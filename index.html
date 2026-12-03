@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Pin map</title>
+<style>
+  :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #1b1f23; --line:#d6dae0; --bg:#f4f6f8; --blue:#1a5fb4; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); font-size: 16px; line-height: 1.4; overflow-x: hidden; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 12px 80px; }
+  h1 { font-size: 1.25rem; margin: 6px 0 2px; }
+  .muted { color: #5b6470; font-size: .85rem; }
+  button, select, input[type=password], input[type=search] { font: inherit; min-height: 44px; border: 1px solid #8a93a0; border-radius: 8px; padding: 6px 12px; background: #fff; max-width: 100%; }
+  button { cursor: pointer; background: #f1f3f5; }
+  button.primary { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 10px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grow { flex: 1 1 200px; min-width: 0; }
+  #keyBox input { width: 100%; margin: 8px 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-height: 40px; padding: 4px 12px; border-radius: 999px; }
+  .chip[aria-pressed=true] { background: #1b1f23; color: #fff; border-color: #1b1f23; }
+  .pin { background: #fff; border: 1px solid var(--line); border-left-width: 8px; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .pin .l1 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 600; overflow-wrap: anywhere; }
+  .num { font-size: 1.05rem; }
+  .meaning { font-weight: 500; color: #444; font-size: .85rem; }
+  .l2 { margin: 4px 0; overflow-wrap: anywhere; }
+  .badge { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .b-confirmed { background: #d7f0de; color: #155d2a; }
+  .b-best { background: #fff1c2; color: #7a5600; }
+  .b-nofit { background: #fbd9d9; color: #8a1c1c; }
+  .b-fit { background: #e6ecf5; color: #20406e; }
+  details > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: var(--blue); font-weight: 500; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "▸"; margin-right: 6px; }
+  details[open] > summary::before { content: "▾"; }
+  .alt { border-top: 1px solid #eceff2; padding: 6px 0; font-size: .92rem; overflow-wrap: anywhere; }
+  .vid { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px solid #eceff2; }
+  .vid input[type=checkbox] { width: 28px; height: 28px; flex: none; margin: 2px 0 0; accent-color: #1a7f37; }
+  .vid label { flex: none; display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: .75rem; color: #444; flex-direction: column; justify-content: center; width: 52px; }
+  .vid .t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .vid .t a { display: inline-block; padding: 6px 0; color: var(--blue); }
+  .vid.done .t a { color: #6a737d; }
+  .small { font-size: .85rem; color: #4b5560; }
+  a { color: var(--blue); overflow-wrap: anywhere; }
+  .err { color: #a01616; font-weight: 600; }
+  .ok { color: #155d2a; }
+  .tag-nohdt { color: #6a737d; font-size: .85rem; }
+  .notes { font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pin map</h1>
+
+  <div id="keyBox" class="panel">
+    <div><strong>Access key needed</strong></div>
+    <div class="muted">Paste your GitHub access key. It is kept only in this browser.</div>
+    <input type="password" id="pat" placeholder="Access key" autocomplete="off" autocapitalize="off" spellcheck="false"/>
+    <div class="row"><button class="primary grow" id="saveKey" type="button">Unlock</button></div>
+    <div id="keyMsg" class="small" role="status"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <div class="muted" id="updated" role="status"></div>
+      <div class="row">
+        <button type="button" id="reload">Reload</button>
+        <button type="button" id="forget">Forget key</button>
+      </div>
+    </div>
+    <div id="msg" class="small" role="status"></div>
+
+    <div class="panel"><div class="legend" id="legend"></div><div class="muted" id="rig" style="margin-top:6px"></div></div>
+
+    <div class="panel">
+      <div class="chips" id="colorChips" aria-label="Filter by color"></div>
+      <div class="row" style="margin-top:8px">
+        <select id="statusSel" aria-label="Filter by status" class="grow">
+          <option value="">All statuses</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="best guess">Best guess</option>
+          <option value="no verified fit">No verified fit</option>
+        </select>
+        <input type="search" id="q" placeholder="Search" class="grow" aria-label="Search"/>
+      </div>
+      <div class="chips" style="margin-top:8px">
+        <button type="button" class="chip" id="onlyVideos" aria-pressed="false">Has videos</button>
+        <button type="button" class="chip" id="onlyUnwatched" aria-pressed="false">Unwatched videos</button>
+      </div>
+      <div class="muted" id="count" style="margin-top:6px"></div>
+    </div>
+
+    <div id="list"></div>
+    <div class="panel muted" id="statusDefs"></div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const GH = { owner: "eugene-elder", repo: "pushpin-map-data", dataPath: "pins.json", watchPath: "watched.json",
+             api: "https://api.github.com", tokenKey: "pushpinMapPat" };
+let DATA = null, WATCH = {}, filters = { color: "", status: "", q: "", videos: false, unwatched: false };
+
+const $ = (id) => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e[k] = v;
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+function safeUrl(u) { return typeof u === "string" && /^https:\/\//i.test(u) ? u : null; }
+function token() { try { return (localStorage.getItem(GH.tokenKey) || "").trim(); } catch (_) { return ""; } }
+function headers(extra) { return Object.assign({ "Authorization": "Bearer " + token(), "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }, extra || {}); }
+const cUrl = (p) => `${GH.api}/repos/${GH.owner}/${GH.repo}/contents/${p}`;
+
+function b64ToText(b64) { const bin = atob(b64.replace(/\s/g, "")); const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0)); return new TextDecoder().decode(bytes); }
+function textToB64(t) { const bytes = new TextEncoder().encode(t); let s = ""; bytes.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s); }
+
+async function getFile(path) {
+  const r = await fetch(cUrl(path) + "?ref=main&t=" + Date.now(), { headers: headers(), cache: "no-store" });
+  if (r.status === 404) return { text: null, sha: null };
+  if (r.status === 401 || r.status === 403) { const e = new Error("Key rejected or has no access to the data repository (HTTP " + r.status + ")."); e.auth = true; throw e; }
+  if (!r.ok) throw new Error("GitHub read failed: HTTP " + r.status);
+  const j = await r.json();
+  let text = j.content ? b64ToText(j.content) : null;
+  if (text == null) {
+    const rr = await fetch(cUrl(path) + "?ref=main", { headers: headers({ "Accept": "application/vnd.github.raw+json" }), cache: "no-store" });
+    if (!rr.ok) throw new Error("GitHub raw read failed: HTTP " + rr.status);
+    text = await rr.text();
+  }
+  return { text, sha: j.sha };
+}
+
+async function putWatched(obj, sha) {
+  const body = { message: "Watched update " + new Date().toISOString(), content: textToB64(JSON.stringify(obj, null, 1) + "\n"), branch: "main" };
+  if (sha) body.sha = sha;
+  return fetch(cUrl(GH.watchPath), { method: "PUT", headers: headers({ "Content-Type": "application/json" }), body: JSON.stringify(body) });
+}
+
+// Re-read sha, merge only this video's flag into the latest remote copy, PUT; retry once on 409/422 (stale sha).
+async function saveWatched(vid, value) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const cur = await getFile(GH.watchPath);
+    let obj = { schema: 1, watched: {} };
+    if (cur.text) { try { obj = JSON.parse(cur.text); } catch (_) { throw new Error("watched.json on GitHub is not valid JSON; not overwriting."); } }
+    if (!obj.watched || typeof obj.watched !== "object") obj.watched = {};
+    obj.watched[vid] = { watched: value, at: new Date().toISOString() };
+    const r = await putWatched(obj, cur.sha);
+    if (r.ok) { WATCH = obj.watched; return; }
+    if ((r.status === 409 || r.status === 422) && attempt === 0) continue;
+    throw new Error("Save failed: HTTP " + r.status);
+  }
+}
+
+function setMsg(text, cls) { const m = $("msg"); m.textContent = text || ""; m.className = "small " + (cls || ""); }
+
+async function load() {
+  setMsg("Loading…");
+  try {
+    const [d, w] = await Promise.all([getFile(GH.dataPath), getFile(GH.watchPath)]);
+    if (!d.text) throw new Error("pins.json not found in the data repository.");
+    DATA = JSON.parse(d.text);
+    WATCH = {};
+    if (w.text) { try { WATCH = JSON.parse(w.text).watched || {}; } catch (_) { setMsg("watched.json is not valid JSON.", "err"); } }
+    $("keyBox").classList.add("hidden"); $("app").classList.remove("hidden");
+    initUi(); render(); setMsg("");
+  } catch (e) {
+    if (e.auth) { $("keyMsg").textContent = e.message; $("keyMsg").className = "small err"; $("keyBox").classList.remove("hidden"); $("app").classList.add("hidden"); }
+    else if (!$("app").classList.contains("hidden")) setMsg(String(e.message || e), "err");
+    else { $("keyMsg").textContent = String(e.message || e); $("keyMsg").className = "small err"; }
+  }
+}
+
+let uiReady = false;
+function initUi() {
+  if (uiReady) { fillLegend(); return; }
+  uiReady = true;
+  fillLegend();
+  const chips = $("colorChips");
+  const colors = ["All"].concat((DATA.legend || []).map((l) => l.color).filter((c) => c !== "Clear"));
+  colors.forEach((c) => {
+    const lg = (DATA.legend || []).find((l) => l.color === c);
+    const b = el("button", { type: "button", class: "chip" });
+    if (lg) b.append(el("span", { class: "dot", style: "background:" + lg.hex + ";margin-right:6px;vertical-align:-2px" }));
+    b.append(c);
+    b.setAttribute("aria-pressed", c === "All" ? "true" : "false");
+    b.addEventListener("click", () => { filters.color = c === "All" ? "" : c; chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false")); render(); });
+    chips.append(b);
+  });
+  $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
+  $("q").addEventListener("input", (e) => { filters.q = e.target.value.trim().toLowerCase(); render(); });
+  for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
+    $(id).addEventListener("click", () => { filters[key] = !filters[key]; $(id).setAttribute("aria-pressed", String(filters[key])); render(); });
+  }
+}
+function fillLegend() {
+  const lg = $("legend"); lg.textContent = "";
+  (DATA.legend || []).forEach((l) => lg.append(el("span", null, el("span", { class: "dot", style: "background:" + l.hex }), l.color + " = " + l.meaning)));
+  $("rig").textContent = DATA.rig ? "Rig: " + DATA.rig : "";
+  $("updated").textContent = "Last updated: " + fmtTime(DATA.updated_at);
+  const sd = $("statusDefs"); sd.textContent = "";
+  Object.entries(DATA.status_defs || {}).forEach(([k, v]) => sd.append(el("div", null, el("strong", { text: k + ": " }), v)));
+}
+function fmtTime(s) {
+  const d = new Date(s); if (isNaN(d)) return s || "unknown";
+  return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.toLocaleDateString(undefined, { dateStyle: "medium" }); }
+function colorHex(name) { const l = (DATA.legend || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
+const statusClass = (s) => s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
+
+function videoRow(v) {
+  const done = !!(WATCH[v.id] && WATCH[v.id].watched);
+  const cb = el("input", { type: "checkbox", checked: done, id: "w_" + v.id });
+  cb.addEventListener("change", async () => {
+    const want = cb.checked; cb.disabled = true; setMsg("Saving…");
+    try { await saveWatched(v.id, want); row.classList.toggle("done", want); setMsg("Saved.", "ok"); setTimeout(() => { if ($("msg").textContent === "Saved.") setMsg(""); }, 1500); }
+    catch (e) { cb.checked = !want; setMsg(String(e.message || e), "err"); }
+    finally { cb.disabled = false; if (filters.unwatched) render(); }
+  });
+  const url = safeUrl(v.url);
+  const meta = [v.channel, fmtDate(v.published)].filter(Boolean).join(" · ");
+  const row = el("div", { class: "vid" + (done ? " done" : "") },
+    el("label", { htmlFor: "w_" + v.id }, cb, el("span", { text: "Watched" })),
+    el("div", { class: "t" },
+      url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: v.title }) : el("span", { text: v.title }),
+      el("div", { class: "small", text: meta }),
+      v.match_note ? el("div", { class: "small", text: v.match_note }) : null));
+  return row;
+}
+
+function pinMatches(p) {
+  if (filters.color && p.color !== filters.color) return false;
+  if (filters.status) {
+    if (filters.status === "no verified fit") { if (p.fit_verified !== false && p.status !== "no verified fit") return false; }
+    else if (p.status !== filters.status) return false;
+  }
+  const vids = (p.hdt_videos || []).concat(p.other_videos || []);
+  if (filters.videos && !vids.length) return false;
+  if (filters.unwatched && !vids.some((v) => !(WATCH[v.id] && WATCH[v.id].watched))) return false;
+  if (filters.q) {
+    const hay = [p.number, p.place, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" ")].join(" ").toLowerCase();
+    if (!hay.includes(filters.q)) return false;
+  }
+  return true;
+}
+
+function render() {
+  if (!DATA) return;
+  const list = $("list"); list.textContent = "";
+  let shown = 0, nvid = 0;
+  (DATA.pins || []).forEach((p) => {
+    if (!pinMatches(p)) return;
+    shown++;
+    const pr = p.primary || {};
+    const card = el("div", { class: "pin", style: "border-left-color:" + colorHex(p.color) });
+    card.append(el("div", { class: "l1" },
+      el("span", { class: "dot", style: "background:" + colorHex(p.color) }),
+      el("span", { class: "num", text: "#" + p.number }),
+      el("span", { class: "meaning", text: p.color + " · " + p.meaning }),
+      el("span", { text: p.place })));
+    const l2 = el("div", { class: "l2" });
+    const pu = safeUrl(pr.source_url);
+    l2.append(el("strong", { text: "Primary: " }), pu ? el("a", { href: pu, target: "_blank", rel: "noopener noreferrer", text: pr.name }) : (pr.name || ""));
+    card.append(l2);
+    const l3 = el("div", { class: "row", style: "gap:6px;margin:4px 0" },
+      el("span", { class: "badge " + statusClass(p.status), text: p.status }),
+      el("span", { class: "badge b-fit", text: pr.fit_type || "" }));
+    if (p.fit_verified === false && p.status !== "no verified fit") l3.append(el("span", { class: "badge b-nofit", text: "no verified fit" }));
+    card.append(l3);
+    const sub = [pr.max_ft, pr.type, pr.distance].filter(Boolean).join(" · ");
+    if (sub) card.append(el("div", { class: "small", text: sub }));
+    if (pr.tractor_note) card.append(el("div", { class: "small", text: pr.tractor_note }));
+
+    const alts = p.alternates || [];
+    if (alts.length) {
+      const d = el("details", null, el("summary", { text: "Alternates (" + alts.length + ")" }));
+      alts.forEach((a) => {
+        const au = safeUrl(a.source_url);
+        d.append(el("div", { class: "alt" },
+          au ? el("a", { href: au, target: "_blank", rel: "noopener noreferrer", text: a.name }) : el("strong", { text: a.name }),
+          el("div", { class: "small", text: [a.max_ft, a.fit_label ? "fit: " + a.fit_label : ""].filter(Boolean).join(" · ") }),
+          a.tractor_note ? el("div", { class: "small", text: a.tractor_note }) : null));
+      });
+      card.append(d);
+    }
+    if (p.notes) card.append(el("details", null, el("summary", { text: "Notes" }), el("div", { class: "notes", text: p.notes })));
+
+    const hv = p.hdt_videos || [], ov = p.other_videos || [];
+    nvid += hv.length + ov.length;
+    if (hv.length) { card.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "HDT videos" })); hv.forEach((v) => card.append(videoRow(v))); }
+    else if (p.hdt_search_note) card.append(el("div", { class: "tag-nohdt", text: "HDT YouTube: " + p.hdt_search_note }));
+    if (ov.length) { card.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "Other videos (not HDT)" })); ov.forEach((v) => card.append(videoRow(v))); }
+    list.append(card);
+  });
+  const total = (DATA.pins || []).length;
+  $("count").textContent = shown + " of " + total + " pins" + (nvid ? " · " + nvid + " videos shown" : "");
+}
+
+function unlock() {
+  const t = $("pat").value.trim();
+  if (!t) { $("keyMsg").textContent = "Paste the key first."; return; }
+  try { localStorage.setItem(GH.tokenKey, t); } catch (e) { $("keyMsg").textContent = "This browser blocks storage: " + e.message; return; }
+  $("pat").value = ""; $("keyMsg").textContent = "Checking…"; $("keyMsg").className = "small";
+  load();
+}
+$("saveKey").addEventListener("click", unlock);
+$("pat").addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+$("reload").addEventListener("click", load);
+$("forget").addEventListener("click", () => {
+  try { localStorage.removeItem(GH.tokenKey); } catch (_) {}
+  DATA = null; WATCH = {}; $("list").textContent = ""; $("app").classList.add("hidden"); $("keyBox").classList.remove("hidden");
+  $("keyMsg").textContent = "Key forgotten on this device."; $("keyMsg").className = "small";
+});
+if (token()) load();
+</script>
+</body>
+</html>
