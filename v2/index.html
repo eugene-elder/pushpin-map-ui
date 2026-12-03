@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://pinmap-service.eugene-elder.workers.dev; base-uri 'none'; form-action 'none'"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Pin map</title>
+<style>
+  :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #1b1f23; --line:#d6dae0; --bg:#f4f6f8; --blue:#1a5fb4; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); font-size: 16px; line-height: 1.4; overflow-x: hidden; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 12px 80px; }
+  h1 { font-size: 1.25rem; margin: 6px 0 2px; }
+  .muted { color: #5b6470; font-size: .85rem; }
+  button, select, input[type=password], input[type=search] { font: inherit; min-height: 44px; border: 1px solid #8a93a0; border-radius: 8px; padding: 6px 12px; background: #fff; max-width: 100%; }
+  button { cursor: pointer; background: #f1f3f5; }
+  button.primary { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 10px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grow { flex: 1 1 200px; min-width: 0; }
+  #keyBox input { width: 100%; margin: 8px 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-height: 40px; padding: 4px 12px; border-radius: 999px; }
+  .chip[aria-pressed=true] { background: #1b1f23; color: #fff; border-color: #1b1f23; }
+  .pin { background: #fff; border: 1px solid var(--line); border-left-width: 8px; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .pin .l1 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 600; overflow-wrap: anywhere; }
+  .num { font-size: 1.05rem; }
+  .meaning { font-weight: 500; color: #444; font-size: .85rem; }
+  .l2 { margin: 4px 0; overflow-wrap: anywhere; }
+  .badge { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .b-confirmed { background: #d7f0de; color: #155d2a; }
+  .b-best { background: #fff1c2; color: #7a5600; }
+  .b-nofit { background: #fbd9d9; color: #8a1c1c; }
+  .b-fit { background: #e6ecf5; color: #20406e; }
+  details > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: var(--blue); font-weight: 500; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "▸"; margin-right: 6px; }
+  details[open] > summary::before { content: "▾"; }
+  .alt { border-top: 1px solid #eceff2; padding: 6px 0; font-size: .92rem; overflow-wrap: anywhere; }
+  .vid { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px solid #eceff2; }
+  .vid input[type=checkbox] { width: 28px; height: 28px; flex: none; margin: 2px 0 0; accent-color: #1a7f37; }
+  .vid label { flex: none; display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: .75rem; color: #444; flex-direction: column; justify-content: center; width: 52px; }
+  .vid .t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .vid .t a { display: inline-block; padding: 6px 0; color: var(--blue); }
+  .vid.done .t a { color: #6a737d; }
+  .small { font-size: .85rem; color: #4b5560; }
+  a { color: var(--blue); overflow-wrap: anywhere; }
+  .err { color: #a01616; font-weight: 600; }
+  .ok { color: #155d2a; }
+  .tag-nohdt { color: #6a737d; font-size: .85rem; }
+  .notes { font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hidden { display: none !important; }
+  /* keypad (v2) */
+  #lockBox { max-width: 340px; margin: 24px auto; text-align: center; }
+  .dots { display: flex; justify-content: center; gap: 14px; margin: 14px 0 6px; }
+  .dots i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #5b6470; background: transparent; }
+  .dots i.on { background: #1b1f23; border-color: #1b1f23; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px auto 6px; max-width: 280px; }
+  .pad button { min-height: 62px; font-size: 1.5rem; font-weight: 600; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  .pad button.fn { font-size: 1rem; font-weight: 500; }
+  #pinMsg { min-height: 2.6em; margin-top: 6px; }
+  @media (prefers-color-scheme: dark) { .dots i { border-color: #8a93a0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pin map</h1>
+
+  <div id="lockBox" class="panel">
+    <div><strong>Enter PIN</strong></div>
+    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
+    <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="row" style="justify-content:space-between">
+      <div class="muted" id="updated" role="status"></div>
+      <div class="row">
+        <button type="button" id="reload">Reload</button>
+        <button type="button" id="lock">Lock</button>
+      </div>
+    </div>
+    <div id="msg" class="small" role="status"></div>
+
+    <div class="panel"><div class="legend" id="legend"></div><div class="muted" id="rig" style="margin-top:6px"></div></div>
+
+    <div class="panel">
+      <div class="chips" id="colorChips" aria-label="Filter by color"></div>
+      <div class="row" style="margin-top:8px">
+        <select id="statusSel" aria-label="Filter by status" class="grow">
+          <option value="">All statuses</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="best guess">Best guess</option>
+          <option value="no verified fit">No verified fit</option>
+        </select>
+        <input type="search" id="q" placeholder="Search" class="grow" aria-label="Search"/>
+      </div>
+      <div class="chips" style="margin-top:8px">
+        <button type="button" class="chip" id="onlyVideos" aria-pressed="false">Has videos</button>
+        <button type="button" class="chip" id="onlyUnwatched" aria-pressed="false">Unwatched videos</button>
+      </div>
+      <div class="muted" id="count" style="margin-top:6px"></div>
+    </div>
+
+    <div id="list"></div>
+    <div class="panel muted" id="statusDefs"></div>
+  </div>
+</main>
+
+<script>
+"use strict";
+// Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
+const API = "https://pinmap-service.eugene-elder.workers.dev";
+const SESSION_KEY = "pinmapSession";
+let DATA = null, WATCH = {}, filters = { color: "", status: "", q: "", videos: false, unwatched: false };
+let lockTimer = null;
+
+const $ = (id) => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e[k] = v;
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+function safeUrl(u) { return typeof u === "string" && /^https:\/\//i.test(u) ? u : null; }
+
+/* ---------- session (bearer token in sessionStorage; cleared when the tab closes or on Lock) ---------- */
+function getSession() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    if (s && s.token && s.expires_at > Date.now()) return s;
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch (_) {}
+  return null;
+}
+function setSession(s) { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (_) {} }
+function clearSession() { try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {} }
+
+class ApiError extends Error { constructor(status, body) { super((body && body.error) || ("HTTP " + status)); this.status = status; this.body = body || {}; } }
+async function api(path, opts) {
+  opts = opts || {};
+  const headers = { "Accept": "application/json" };
+  if (opts.body) headers["Content-Type"] = "application/json";
+  const s = getSession();
+  if (!opts.noAuth) { if (!s) throw new ApiError(401, { error: "no_session" }); headers["Authorization"] = "Bearer " + s.token; }
+  let r;
+  try { r = await fetch(API + path, { method: opts.method || "GET", headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }); }
+  catch (_) { throw new ApiError(0, { error: "network" }); }
+  let j = null; try { j = await r.json(); } catch (_) {}
+  if (!r.ok) throw new ApiError(r.status, j);
+  return j;
+}
+
+/* ---------- lock / unlock UI ---------- */
+let pin = "", busy = false, waitUntil = 0, waitTimer = null;
+function drawDots() { document.querySelectorAll("#dots i").forEach((d, i) => d.classList.toggle("on", i < pin.length)); }
+function pinMsg(t, cls) { const m = $("pinMsg"); m.textContent = t || ""; m.className = "small " + (cls || ""); }
+function fmtWait(sec) { return sec >= 3600 ? Math.ceil(sec / 360) / 10 + " h" : sec >= 60 ? Math.ceil(sec / 60) + " min" : sec + " s"; }
+function startWait(sec) {
+  waitUntil = Date.now() + sec * 1000; clearInterval(waitTimer);
+  const tick = () => {
+    const left = Math.ceil((waitUntil - Date.now()) / 1000);
+    if (left <= 0) { clearInterval(waitTimer); waitUntil = 0; pinMsg(""); return; }
+    pinMsg("Too many wrong tries. Try again in " + fmtWait(left) + ".", "err");
+  };
+  tick(); waitTimer = setInterval(tick, 1000);
+}
+function buildPad() {
+  const pad = $("pad");
+  const keys = ["1","2","3","4","5","6","7","8","9","clear","0","back"];
+  keys.forEach((k) => {
+    const b = el("button", { type: "button", text: k === "clear" ? "Clear" : k === "back" ? "⌫" : k });
+    if (k === "clear" || k === "back") { b.classList.add("fn"); b.setAttribute("aria-label", k === "clear" ? "Clear" : "Delete last digit"); }
+    b.addEventListener("click", () => press(k));
+    pad.append(b);
+  });
+  document.addEventListener("keydown", (e) => {
+    if ($("lockBox").classList.contains("hidden")) return;
+    if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Backspace") press("back"); else if (e.key === "Escape") press("clear");
+  });
+}
+function press(k) {
+  if (busy || waitUntil > Date.now()) return;
+  if (k === "clear") pin = ""; else if (k === "back") pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+  drawDots(); if (!waitUntil) pinMsg("");
+  if (pin.length === 4) submitPin();
+}
+async function submitPin() {
+  busy = true; pinMsg("Checking…");
+  const p = pin;
+  try {
+    const s = await api("/unlock", { method: "POST", body: { pin: p }, noAuth: true });
+    setSession(s); pin = ""; drawDots(); pinMsg("");
+    await load();
+  } catch (e) {
+    pin = ""; drawDots();
+    const b = e.body || {};
+    if (e.status === 429) startWait(b.retry_after || 900);
+    else if (e.status === 401) pinMsg("Wrong PIN." + (typeof b.remaining === "number" ? " " + b.remaining + (b.remaining === 1 ? " try" : " tries") + " left before a wait." : ""), "err");
+    else if (e.status === 409 && b.error === "not_set_up") pinMsg("No PIN has been set yet.", "err");
+    else if (e.status === 0) pinMsg("Can't reach the service. Check your connection.", "err");
+    else pinMsg("Something went wrong (" + (e.status || "error") + ").", "err");
+  } finally { busy = false; }
+}
+function showLock(msg, cls) {
+  clearTimeout(lockTimer);
+  DATA = null; WATCH = {};
+  $("list").textContent = ""; $("app").classList.add("hidden"); $("lockBox").classList.remove("hidden");
+  pin = ""; drawDots(); if (msg !== undefined) pinMsg(msg, cls);
+}
+function lockNow(msg) { clearSession(); showLock(msg || "Locked."); }
+function armAutoLock() {
+  clearTimeout(lockTimer);
+  const s = getSession(); if (!s) return;
+  lockTimer = setTimeout(() => lockNow("Session ended. Enter the PIN again."), Math.max(0, s.expires_at - Date.now()));
+}
+
+/* ---------- data ---------- */
+async function saveWatched(vid, value) {
+  const j = await api("/watched", { method: "POST", body: { id: vid, watched: value } });
+  WATCH = j.watched || WATCH;
+}
+function setMsg(text, cls) { const m = $("msg"); m.textContent = text || ""; m.className = "small " + (cls || ""); }
+function authFailed(e) { return e instanceof ApiError && e.status === 401 && e.body.error !== "bad_pin"; }
+
+async function load() {
+  setMsg("Loading…");
+  try {
+    const j = await api("/data");
+    DATA = j.pins; WATCH = j.watched || {};
+    $("lockBox").classList.add("hidden"); $("app").classList.remove("hidden");
+    initUi(); render(); setMsg(""); armAutoLock();
+  } catch (e) {
+    if (authFailed(e)) { lockNow("Please enter the PIN again."); return; }
+    if (e.status === 429) { startWait(e.body.retry_after || 900); return; }
+    const t = e.status === 502 ? "The service could not read the data right now. Try Reload." : e.status === 0 ? "Can't reach the service." : "Could not load (" + (e.status || "error") + ").";
+    if (!$("app").classList.contains("hidden")) setMsg(t, "err"); else pinMsg(t, "err");
+  }
+}
+
+let uiReady = false;
+function initUi() {
+  if (uiReady) { fillLegend(); return; }
+  uiReady = true;
+  fillLegend();
+  const chips = $("colorChips");
+  const colors = ["All"].concat((DATA.legend || []).map((l) => l.color).filter((c) => c !== "Clear"));
+  colors.forEach((c) => {
+    const lg = (DATA.legend || []).find((l) => l.color === c);
+    const b = el("button", { type: "button", class: "chip" });
+    if (lg) b.append(el("span", { class: "dot", style: "background:" + lg.hex + ";margin-right:6px;vertical-align:-2px" }));
+    b.append(c);
+    b.setAttribute("aria-pressed", c === "All" ? "true" : "false");
+    b.addEventListener("click", () => { filters.color = c === "All" ? "" : c; chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false")); render(); });
+    chips.append(b);
+  });
+  $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
+  $("q").addEventListener("input", (e) => { filters.q = e.target.value.trim().toLowerCase(); render(); });
+  for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
+    $(id).addEventListener("click", () => { filters[key] = !filters[key]; $(id).setAttribute("aria-pressed", String(filters[key])); render(); });
+  }
+}
+function fillLegend() {
+  const lg = $("legend"); lg.textContent = "";
+  (DATA.legend || []).forEach((l) => lg.append(el("span", null, el("span", { class: "dot", style: "background:" + l.hex }), l.color + " = " + l.meaning)));
+  $("rig").textContent = DATA.rig ? "Rig: " + DATA.rig : "";
+  $("updated").textContent = "Last updated: " + fmtTime(DATA.updated_at);
+  const sd = $("statusDefs"); sd.textContent = "";
+  Object.entries(DATA.status_defs || {}).forEach(([k, v]) => sd.append(el("div", null, el("strong", { text: k + ": " }), v)));
+}
+function fmtTime(s) {
+  const d = new Date(s); if (isNaN(d)) return s || "unknown";
+  return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.toLocaleDateString(undefined, { dateStyle: "medium" }); }
+function colorHex(name) { const l = (DATA.legend || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
+const statusClass = (s) => s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
+
+function videoRow(v) {
+  const done = !!(WATCH[v.id] && WATCH[v.id].watched);
+  const cb = el("input", { type: "checkbox", checked: done, id: "w_" + v.id });
+  cb.addEventListener("change", async () => {
+    const want = cb.checked; cb.disabled = true; setMsg("Saving…");
+    try { await saveWatched(v.id, want); row.classList.toggle("done", want); setMsg("Saved.", "ok"); setTimeout(() => { if ($("msg").textContent === "Saved.") setMsg(""); }, 1500); }
+    catch (e) { cb.checked = !want; if (authFailed(e)) { lockNow("Please enter the PIN again."); return; } setMsg(e.status === 0 ? "Can\u2019t reach the service. Not saved." : e.status === 409 ? "Busy, please tap again." : "Save failed (" + (e.status || "error") + ").", "err"); }
+    finally { cb.disabled = false; if (filters.unwatched) render(); }
+  });
+  const url = safeUrl(v.url);
+  const meta = [v.channel, fmtDate(v.published)].filter(Boolean).join(" · ");
+  const row = el("div", { class: "vid" + (done ? " done" : "") },
+    el("label", { htmlFor: "w_" + v.id }, cb, el("span", { text: "Watched" })),
+    el("div", { class: "t" },
+      url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: v.title }) : el("span", { text: v.title }),
+      el("div", { class: "small", text: meta }),
+      v.match_note ? el("div", { class: "small", text: v.match_note }) : null));
+  return row;
+}
+
+function pinMatches(p) {
+  if (filters.color && p.color !== filters.color) return false;
+  if (filters.status) {
+    if (filters.status === "no verified fit") { if (p.fit_verified !== false && p.status !== "no verified fit") return false; }
+    else if (p.status !== filters.status) return false;
+  }
+  const vids = (p.hdt_videos || []).concat(p.other_videos || []);
+  if (filters.videos && !vids.length) return false;
+  if (filters.unwatched && !vids.some((v) => !(WATCH[v.id] && WATCH[v.id].watched))) return false;
+  if (filters.q) {
+    const hay = [p.number, p.place, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" ")].join(" ").toLowerCase();
+    if (!hay.includes(filters.q)) return false;
+  }
+  return true;
+}
+
+function render() {
+  if (!DATA) return;
+  const list = $("list"); list.textContent = "";
+  let shown = 0, nvid = 0;
+  (DATA.pins || []).forEach((p) => {
+    if (!pinMatches(p)) return;
+    shown++;
+    const pr = p.primary || {};
+    const card = el("div", { class: "pin", style: "border-left-color:" + colorHex(p.color) });
+    card.append(el("div", { class: "l1" },
+      el("span", { class: "dot", style: "background:" + colorHex(p.color) }),
+      el("span", { class: "num", text: "#" + p.number }),
+      el("span", { class: "meaning", text: p.color + " · " + p.meaning }),
+      el("span", { text: p.place })));
+    const l2 = el("div", { class: "l2" });
+    const pu = safeUrl(pr.source_url);
+    l2.append(el("strong", { text: "Primary: " }), pu ? el("a", { href: pu, target: "_blank", rel: "noopener noreferrer", text: pr.name }) : (pr.name || ""));
+    card.append(l2);
+    const l3 = el("div", { class: "row", style: "gap:6px;margin:4px 0" },
+      el("span", { class: "badge " + statusClass(p.status), text: p.status }),
+      el("span", { class: "badge b-fit", text: pr.fit_type || "" }));
+    if (p.fit_verified === false && p.status !== "no verified fit") l3.append(el("span", { class: "badge b-nofit", text: "no verified fit" }));
+    card.append(l3);
+    const sub = [pr.max_ft, pr.type, pr.distance].filter(Boolean).join(" · ");
+    if (sub) card.append(el("div", { class: "small", text: sub }));
+    if (pr.tractor_note) card.append(el("div", { class: "small", text: pr.tractor_note }));
+
+    const alts = p.alternates || [];
+    if (alts.length) {
+      const d = el("details", null, el("summary", { text: "Alternates (" + alts.length + ")" }));
+      alts.forEach((a) => {
+        const au = safeUrl(a.source_url);
+        d.append(el("div", { class: "alt" },
+          au ? el("a", { href: au, target: "_blank", rel: "noopener noreferrer", text: a.name }) : el("strong", { text: a.name }),
+          el("div", { class: "small", text: [a.max_ft, a.fit_label ? "fit: " + a.fit_label : ""].filter(Boolean).join(" · ") }),
+          a.tractor_note ? el("div", { class: "small", text: a.tractor_note }) : null));
+      });
+      card.append(d);
+    }
+    if (p.notes) card.append(el("details", null, el("summary", { text: "Notes" }), el("div", { class: "notes", text: p.notes })));
+
+    const hv = p.hdt_videos || [], ov = p.other_videos || [];
+    nvid += hv.length + ov.length;
+    if (hv.length) { card.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "HDT videos" })); hv.forEach((v) => card.append(videoRow(v))); }
+    else if (p.hdt_search_note) card.append(el("div", { class: "tag-nohdt", text: "HDT YouTube: " + p.hdt_search_note }));
+    if (ov.length) { card.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "Other videos (not HDT)" })); ov.forEach((v) => card.append(videoRow(v))); }
+    list.append(card);
+  });
+  const total = (DATA.pins || []).length;
+  $("count").textContent = shown + " of " + total + " pins" + (nvid ? " · " + nvid + " videos shown" : "");
+}
+
+$("reload").addEventListener("click", load);
+$("lock").addEventListener("click", () => lockNow("Locked."));
+buildPad();
+if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
+else if (getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
+</script>
+</body>
+</html>
