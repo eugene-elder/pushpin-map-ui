@@ -45,6 +45,9 @@
   .pinhead .badge { flex: none; align-self: center; }
   .pinbody { padding: 2px 12px 10px; border-top: 1px solid #eceff2; }
   .xall { min-height: 44px; }
+  .badge.b-new { background: #1a7f37; color: #fff; margin-left: 4px; letter-spacing: .02em; }
+  .pinhead .badge.b-new { margin-left: 0; margin-right: 4px; padding: 2px 6px; }
+  .alt .badge.b-new, .l2 .badge.b-new, .vid .t .badge.b-new { vertical-align: 1px; }
   .pin .l1 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 600; overflow-wrap: anywhere; }
   .num { font-size: 1.05rem; }
   .meaning { font-weight: 500; color: #444; font-size: .85rem; }
@@ -138,7 +141,7 @@
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
-let DATA = null, WATCH = {}, filters = { color: "", status: "", q: "", videos: false, unwatched: false };
+let DATA = null, WATCH = {}, filters = { color: "", status: "", q: "", videos: false, unwatched: false, new: false };
 let lockTimer = null;
 
 const $ = (id) => document.getElementById(id);
@@ -272,14 +275,19 @@ function initUi() {
   uiReady = true;
   const chips = $("colorChips");
   // Category buttons in Eugene's order; labels and counts are filled at runtime by fillChips().
-  [{ color: "", label: "All" }, { color: "Green", label: "Family" }, { color: "Orange", label: "Friends" }, { color: "Pink", label: "National Park" }, { color: "Blue", label: "Locations" }].forEach(({ color: c, label }) => {
+  [{ color: "", label: "All" }, { color: "Green", label: "Family" }, { color: "Orange", label: "Friends" }, { color: "Pink", label: "National Park" }, { color: "Blue", label: "Locations" }, { color: "", label: "New", isNew: true }].forEach(({ color: c, label, isNew }) => {
     const lg = (DATA.legend || []).find((l) => l.color === c);
     const b = el("button", { type: "button", class: "chip" });
-    b.dataset.color = c; b.dataset.label = label;
+    b.dataset.color = c; b.dataset.label = label; if (isNew) { b.dataset.new = "1"; b.id = "onlyNew"; }
     if (lg) b.append(el("span", { class: "dot", style: "background:" + lg.hex + ";margin-right:6px;vertical-align:-2px" }));
     b.append(el("span", { class: "chiplabel", text: label }));
     b.setAttribute("aria-pressed", c === "All" ? "true" : "false");
-    b.addEventListener("click", () => { filters.color = c === "All" ? "" : c; chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false")); render(); });
+    b.addEventListener("click", () => {
+      if (isNew) { filters.new = !filters.new; b.setAttribute("aria-pressed", String(filters.new)); render(); return; }
+      filters.color = c === "All" ? "" : c;
+      chips.querySelectorAll("button").forEach((x) => { if (!x.dataset.new) x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      render();
+    });
     chips.append(b);
   });
   $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
@@ -295,9 +303,35 @@ function fillChips() {
   $("colorChips").querySelectorAll("button").forEach((b) => {
     const c = b.dataset.color;
     const n = c ? pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length : pins.length;
+    if (b.dataset.new) { b.querySelector(".chiplabel").textContent = "New (" + newRecordCount() + ")"; return; }
     b.querySelector(".chiplabel").textContent = b.dataset.label + (c ? " (" + n + ")" : "");
   });
 }
+
+/* ---------- "New" = date_added within the last 7 days (today minus date_added < 7), dates in Central time, computed at load ---------- */
+function todayCT() {
+  // YYYY-MM-DD in America/Chicago
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+function dayNum(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }
+function isNew(rec) {
+  if (!rec) return false;
+  const d = dayNum(rec.date_added); if (d == null) return false;
+  const diff = dayNum(todayCT()) - d;
+  return diff >= 0 && diff < 7;
+}
+function pinRecords(p) {
+  const parks = (p.primary && p.primary.name ? [p.primary] : []).concat(p.alternates || []);
+  const vids = (p.hdt_videos || []).concat(p.other_videos || []);
+  return { parks, vids };
+}
+function pinHasNew(p) { const r = pinRecords(p); return isNew(p) || r.parks.some(isNew) || r.vids.some(isNew); }
+function newRecordCount() {
+  let n = 0;
+  (DATA && DATA.pins || []).forEach((p) => { const r = pinRecords(p); n += (isNew(p) ? 1 : 0) + r.parks.filter(isNew).length + r.vids.filter(isNew).length; });
+  return n;
+}
+function newBadge() { return el("span", { class: "badge b-new", text: "New", title: "Added in the last 7 days" }); }
 function fillLegend() {
   $("updated").textContent = "Last updated: " + fmtTime(DATA.updated_at);
   const sd = $("statusDefs"); sd.textContent = "";
@@ -326,6 +360,7 @@ function videoRow(v) {
     el("label", { htmlFor: "w_" + v.id }, cb, el("span", { text: "Watched" })),
     el("div", { class: "t" },
       url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: v.title }) : el("span", { text: v.title }),
+      isNew(v) ? newBadge() : null,
       el("div", { class: "small", text: meta }),
       v.match_note ? el("div", { class: "small", text: v.match_note }) : null));
   return row;
@@ -340,6 +375,7 @@ function pinMatches(p) {
   const vids = (p.hdt_videos || []).concat(p.other_videos || []);
   if (filters.videos && !vids.length) return false;
   if (filters.unwatched && !vids.some((v) => !(WATCH[v.id] && WATCH[v.id].watched))) return false;
+  if (filters.new && !pinHasNew(p)) return false;
   if (filters.q) {
     const hay = [p.number, p.place, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" ")].join(" ").toLowerCase();
     if (!hay.includes(filters.q)) return false;
@@ -386,6 +422,7 @@ function render() {
         el("span", { class: "hsub" },
           el("span", { class: "meaning", text: p.color + " · " + p.meaning }),
           el("span", { class: "hbreak", text: plural(c.parks, "park") + " · " + plural(c.videos, "video") }))),
+      pinHasNew(p) ? newBadge() : null,
       el("span", { class: "badge " + statusClass(p.status), text: p.status }));
     card.append(head);
     const body = el("div", { class: "pinbody" });
@@ -398,6 +435,8 @@ function render() {
     const l2 = el("div", { class: "l2" });
     const pu = safeUrl(pr.source_url);
     l2.append(el("strong", { text: "Primary: " }), pu ? el("a", { href: pu, target: "_blank", rel: "noopener noreferrer", text: pr.name }) : (pr.name || ""));
+    if (isNew(pr)) l2.append(newBadge());
+    if (isNew(p)) l2.append(el("span", { class: "small", style: "margin-left:6px" }, newBadge(), " pin"));
     body.append(l2);
     const l3 = el("div", { class: "row", style: "gap:6px;margin:4px 0" },
       el("span", { class: "badge " + statusClass(p.status), text: p.status }),
@@ -413,10 +452,13 @@ function render() {
       const d = el("details", null, el("summary", { text: "Alternates (" + alts.length + ")" }));
       alts.forEach((a) => {
         const au = safeUrl(a.source_url);
-        d.append(el("div", { class: "alt" },
-          au ? el("a", { href: au, target: "_blank", rel: "noopener noreferrer", text: a.name }) : el("strong", { text: a.name }),
+        const altRow = el("div", { class: "alt" },
+          au ? el("a", { href: au, target: "_blank", rel: "noopener noreferrer", text: a.name }) : el("strong", { text: a.name }));
+        if (isNew(a)) altRow.append(newBadge());
+        altRow.append(
           el("div", { class: "small", text: [a.max_ft, a.fit_label ? "fit: " + a.fit_label : ""].filter(Boolean).join(" · ") }),
-          a.tractor_note ? el("div", { class: "small", text: a.tractor_note }) : null));
+          a.tractor_note ? el("div", { class: "small", text: a.tractor_note }) : null);
+        d.append(altRow);
       });
       body.append(d);
     }
