@@ -29,6 +29,22 @@
   .chip { min-height: 40px; padding: 4px 12px; border-radius: 999px; }
   .chip[aria-pressed=true] { background: #1b1f23; color: #fff; border-color: #1b1f23; }
   .pin { background: #fff; border: 1px solid var(--line); border-left-width: 8px; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  /* collapsible pin sections */
+  details.pin { padding: 0; }
+  details.pin > summary.pinhead { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px 8px 10px; color: inherit; font-weight: 600; border-radius: 8px; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  details.pin > summary.pinhead::before { margin-right: 0; flex: none; color: #5b6470; }
+  details.pin > summary.pinhead:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+  .pinhead .htext { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .pinhead .hline { display: flex; align-items: baseline; gap: 4px; min-width: 0; overflow: hidden; }
+  .pinhead .num { flex: none; font-size: 1.05rem; }
+  .pinhead .htitle { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pinhead .hcount { flex: none; }
+  .pinhead .hsub { display: flex; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; font-weight: 400; }
+  .pinhead .hsub .meaning { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  .pinhead .hbreak { flex: none; font-size: .78rem; color: #5b6470; }
+  .pinhead .badge { flex: none; align-self: center; }
+  .pinbody { padding: 2px 12px 10px; border-top: 1px solid #eceff2; }
+  .xall { min-height: 44px; }
   .pin .l1 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 600; overflow-wrap: anywhere; }
   .num { font-size: 1.05rem; }
   .meaning { font-weight: 500; color: #444; font-size: .85rem; }
@@ -89,7 +105,6 @@
     </div>
     <div id="msg" class="small" role="status"></div>
 
-    <div class="panel"><div class="legend" id="legend"></div><div class="muted" id="rig" style="margin-top:6px"></div></div>
 
     <div class="panel">
       <div class="chips" id="colorChips" aria-label="Filter by color"></div>
@@ -107,6 +122,10 @@
         <button type="button" class="chip" id="onlyUnwatched" aria-pressed="false">Unwatched videos</button>
       </div>
       <div class="muted" id="count" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="xall" id="expandAll">Expand all</button>
+        <button type="button" class="xall" id="collapseAll">Collapse all</button>
+      </div>
     </div>
 
     <div id="list"></div>
@@ -249,16 +268,16 @@ async function load() {
 
 let uiReady = false;
 function initUi() {
-  if (uiReady) { fillLegend(); return; }
+  if (uiReady) { fillLegend(); fillChips(); return; }
   uiReady = true;
-  fillLegend();
   const chips = $("colorChips");
-  const colors = ["All"].concat((DATA.legend || []).map((l) => l.color).filter((c) => c !== "Clear"));
-  colors.forEach((c) => {
+  // Category buttons in Eugene's order; labels and counts are filled at runtime by fillChips().
+  [{ color: "", label: "All" }, { color: "Green", label: "Family" }, { color: "Orange", label: "Friends" }, { color: "Pink", label: "National Park" }, { color: "Blue", label: "Locations" }].forEach(({ color: c, label }) => {
     const lg = (DATA.legend || []).find((l) => l.color === c);
     const b = el("button", { type: "button", class: "chip" });
+    b.dataset.color = c; b.dataset.label = label;
     if (lg) b.append(el("span", { class: "dot", style: "background:" + lg.hex + ";margin-right:6px;vertical-align:-2px" }));
-    b.append(c);
+    b.append(el("span", { class: "chiplabel", text: label }));
     b.setAttribute("aria-pressed", c === "All" ? "true" : "false");
     b.addEventListener("click", () => { filters.color = c === "All" ? "" : c; chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false")); render(); });
     chips.append(b);
@@ -268,11 +287,18 @@ function initUi() {
   for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
     $(id).addEventListener("click", () => { filters[key] = !filters[key]; $(id).setAttribute("aria-pressed", String(filters[key])); render(); });
   }
+  fillLegend(); fillChips();
+}
+// Category pin counts, computed from the loaded JSON at runtime.
+function fillChips() {
+  const pins = DATA.pins || [];
+  $("colorChips").querySelectorAll("button").forEach((b) => {
+    const c = b.dataset.color;
+    const n = c ? pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length : pins.length;
+    b.querySelector(".chiplabel").textContent = b.dataset.label + (c ? " (" + n + ")" : "");
+  });
 }
 function fillLegend() {
-  const lg = $("legend"); lg.textContent = "";
-  (DATA.legend || []).forEach((l) => lg.append(el("span", null, el("span", { class: "dot", style: "background:" + l.hex }), l.color + " = " + l.meaning)));
-  $("rig").textContent = DATA.rig ? "Rig: " + DATA.rig : "";
   $("updated").textContent = "Last updated: " + fmtTime(DATA.updated_at);
   const sd = $("statusDefs"); sd.textContent = "";
   Object.entries(DATA.status_defs || {}).forEach(([k, v]) => sd.append(el("div", null, el("strong", { text: k + ": " }), v)));
@@ -321,6 +347,24 @@ function pinMatches(p) {
   return true;
 }
 
+/* ---------- collapsible pin sections (default collapsed; open state remembered in localStorage, pin numbers only) ---------- */
+const OPEN_KEY = "pinmapOpenPins";
+let OPEN = new Set();
+try { const a = JSON.parse(localStorage.getItem(OPEN_KEY) || "[]"); if (Array.isArray(a)) OPEN = new Set(a.filter((n) => Number.isInteger(n))); } catch (_) {}
+function saveOpen() { try { localStorage.setItem(OPEN_KEY, JSON.stringify([...OPEN].sort((x, y) => x - y))); } catch (_) {} }
+// Count = parks (primary + alternates) + HDT videos, computed from the loaded JSON at runtime.
+function itemCounts(p) {
+  const parks = (p.primary && p.primary.name ? 1 : 0) + (p.alternates || []).length;
+  const videos = (p.hdt_videos || []).length;
+  return { parks, videos, total: parks + videos };
+}
+function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+function setAllOpen(open) {
+  OPEN = open ? new Set((DATA && DATA.pins || []).map((p) => p.number)) : new Set();
+  saveOpen();
+  document.querySelectorAll("#list details.pin").forEach((d) => { d.open = open; });
+}
+
 function render() {
   if (!DATA) return;
   const list = $("list"); list.textContent = "";
@@ -329,24 +373,40 @@ function render() {
     if (!pinMatches(p)) return;
     shown++;
     const pr = p.primary || {};
-    const card = el("div", { class: "pin", style: "border-left-color:" + colorHex(p.color) });
-    card.append(el("div", { class: "l1" },
+    const card = el("details", { class: "pin", style: "border-left-color:" + colorHex(p.color) });
+    card.dataset.pin = String(p.number);
+    const c = itemCounts(p);
+    const head = el("summary", { class: "pinhead" },
       el("span", { class: "dot", style: "background:" + colorHex(p.color) }),
-      el("span", { class: "num", text: "#" + p.number }),
-      el("span", { class: "meaning", text: p.color + " · " + p.meaning }),
-      el("span", { text: p.place })));
+      el("span", { class: "htext" },
+        el("span", { class: "hline" },
+          el("span", { class: "num", text: p.number + "." }),
+          el("span", { class: "htitle", text: p.place || "" }),
+          el("span", { class: "hcount", text: "(" + c.total + ")" })),
+        el("span", { class: "hsub" },
+          el("span", { class: "meaning", text: p.color + " · " + p.meaning }),
+          el("span", { class: "hbreak", text: plural(c.parks, "park") + " · " + plural(c.videos, "video") }))),
+      el("span", { class: "badge " + statusClass(p.status), text: p.status }));
+    card.append(head);
+    const body = el("div", { class: "pinbody" });
+    card.append(body);
+    card.open = OPEN.has(p.number);
+    card.addEventListener("toggle", () => {
+      if (card.open) OPEN.add(p.number); else OPEN.delete(p.number);
+      saveOpen();
+    });
     const l2 = el("div", { class: "l2" });
     const pu = safeUrl(pr.source_url);
     l2.append(el("strong", { text: "Primary: " }), pu ? el("a", { href: pu, target: "_blank", rel: "noopener noreferrer", text: pr.name }) : (pr.name || ""));
-    card.append(l2);
+    body.append(l2);
     const l3 = el("div", { class: "row", style: "gap:6px;margin:4px 0" },
       el("span", { class: "badge " + statusClass(p.status), text: p.status }),
       el("span", { class: "badge b-fit", text: pr.fit_type || "" }));
     if (p.fit_verified === false && p.status !== "no verified fit") l3.append(el("span", { class: "badge b-nofit", text: "no verified fit" }));
-    card.append(l3);
+    body.append(l3);
     const sub = [pr.max_ft, pr.type, pr.distance].filter(Boolean).join(" · ");
-    if (sub) card.append(el("div", { class: "small", text: sub }));
-    if (pr.tractor_note) card.append(el("div", { class: "small", text: pr.tractor_note }));
+    if (sub) body.append(el("div", { class: "small", text: sub }));
+    if (pr.tractor_note) body.append(el("div", { class: "small", text: pr.tractor_note }));
 
     const alts = p.alternates || [];
     if (alts.length) {
@@ -358,21 +418,23 @@ function render() {
           el("div", { class: "small", text: [a.max_ft, a.fit_label ? "fit: " + a.fit_label : ""].filter(Boolean).join(" · ") }),
           a.tractor_note ? el("div", { class: "small", text: a.tractor_note }) : null));
       });
-      card.append(d);
+      body.append(d);
     }
-    if (p.notes) card.append(el("details", null, el("summary", { text: "Notes" }), el("div", { class: "notes", text: p.notes })));
+    if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), el("div", { class: "notes", text: p.notes })));
 
     const hv = p.hdt_videos || [], ov = p.other_videos || [];
     nvid += hv.length + ov.length;
-    if (hv.length) { card.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "HDT videos" })); hv.forEach((v) => card.append(videoRow(v))); }
-    else if (p.hdt_search_note) card.append(el("div", { class: "tag-nohdt", text: "HDT YouTube: " + p.hdt_search_note }));
-    if (ov.length) { card.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "Other videos (not HDT)" })); ov.forEach((v) => card.append(videoRow(v))); }
+    if (hv.length) { body.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "HDT videos" })); hv.forEach((v) => body.append(videoRow(v))); }
+    else if (p.hdt_search_note) body.append(el("div", { class: "tag-nohdt", text: "HDT YouTube: " + p.hdt_search_note }));
+    if (ov.length) { body.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "Other videos (not HDT)" })); ov.forEach((v) => body.append(videoRow(v))); }
     list.append(card);
   });
   const total = (DATA.pins || []).length;
   $("count").textContent = shown + " of " + total + " pins" + (nvid ? " · " + nvid + " videos shown" : "");
 }
 
+$("expandAll").addEventListener("click", () => setAllOpen(true));
+$("collapseAll").addEventListener("click", () => setAllOpen(false));
 $("reload").addEventListener("click", load);
 $("lock").addEventListener("click", () => lockNow("Locked."));
 buildPad();
