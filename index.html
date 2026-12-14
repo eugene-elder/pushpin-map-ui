@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="robots" content="noindex,nofollow"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://pinmap-service.eugene-elder.workers.dev; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://i.ytimg.com; connect-src https://pinmap-service.eugene-elder.workers.dev; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="no-referrer"/>
 <title>Pin map</title>
 <style>
@@ -68,6 +68,15 @@
   .vid .t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .vid .t a { display: inline-block; padding: 6px 0; color: var(--blue); }
   .vid.done .t a { color: #6a737d; }
+  /* thumbnail: height = the video row's height, width keeps 16:9 */
+  .vid a.thumb { flex: none; display: block; position: relative; align-self: stretch; min-height: 44px; width: auto; border-radius: 6px; background: #e6e9ed; }
+  .vid a.thumb img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+  .vid a.thumb.failed { display: none; }
+  @media (hover: hover) {
+    .vid a.thumb img { transition: transform .15s ease, box-shadow .15s ease; transform-origin: left center; }
+    .vid a.thumb:hover { z-index: 1000; }
+    .vid a.thumb:hover img { transform: scale(3); z-index: 1000; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+  }
   .small { font-size: .85rem; color: #4b5560; }
   a { color: var(--blue); overflow-wrap: anywhere; }
   .err { color: #a01616; font-weight: 600; }
@@ -345,6 +354,71 @@ function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.t
 function colorHex(name) { const l = (DATA.legend || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
 const statusClass = (s) => s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
 
+/* YouTube video ID from watch?v=, youtu.be/, /shorts/ or /embed/ links; null for anything else. */
+function youTubeId(v) {
+  const cands = [];
+  if (typeof v.url === "string") cands.push(v.url);
+  for (const u of cands) {
+    let m = /^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})(?:[&#?/]|$)/i.exec(u)
+         || /^https:\/\/youtu\.be\/([A-Za-z0-9_-]{11})(?:[?#]|$)/i.exec(u);
+    if (m) return m[1];
+  }
+  if (typeof v.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(v.id) && typeof v.url === "string" && /^https:\/\/(?:(?:www\.|m\.)?youtube\.com|youtu\.be)\//i.test(v.url)) return v.id;
+  return null;
+}
+function thumbLink(v, url) {
+  const id = youTubeId(v);
+  if (!id || !url) return null;
+  const img = el("img", { alt: v.title || "Video thumbnail", loading: "lazy", decoding: "async", width: 320, height: 180, referrerPolicy: "no-referrer" });
+  const a = el("a", { class: "thumb", href: url, target: "_blank", rel: "noopener noreferrer", tabIndex: -1 }, img);
+  a.setAttribute("aria-hidden", "true");
+  img.addEventListener("error", () => a.classList.add("failed"));
+  img.src = "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
+  if (hoverOK && hoverOK.matches) a.addEventListener("mouseenter", () => keepEnlargedOnScreen(a, img));
+  // observed after insertion (see videoRow), so the row height is known
+  return a;
+}
+// Default size: thumbnail height = its video row's height, width = height x 16/9.
+// Default size: the thumbnail stretches to its video row's height, width = that height x 16/9.
+// If that width would leave less than ~120 px for the title (phones), the thumbnail keeps 16:9 at a smaller
+// size that fits beside the title, aligned to the top of the row.
+function sizeThumbs(rows) {
+  const list = [...rows].map((row) => ({ row, a: row.querySelector("a.thumb") })).filter((x) => x.a && x.row.getBoundingClientRect().height > 0);
+  list.forEach((x) => { x.a.style.width = ""; x.a.style.height = ""; x.a.style.alignSelf = ""; });
+  const contentH = (row) => { const cs = getComputedStyle(row); return row.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
+  // a wider thumbnail can narrow the title and make the row taller, so repeat until the row heights settle
+  for (let pass = 0; pass < 6; pass++) {
+    let changed = false;
+    list.forEach((x) => { x.h = contentH(x.row); x.avail = x.row.clientWidth; });
+    list.forEach((x) => {
+      if (!(x.h > 0)) return;
+      let w = x.h * 16 / 9, hpx = "", self = "";
+      const maxW = x.avail - 52 - 20 - 120;
+      if (w > maxW) { w = Math.max(96, Math.min(maxW, 128)); hpx = Math.round(w * 9 / 16 * 100) / 100 + "px"; self = "flex-start"; }
+      const px = Math.round(w * 100) / 100 + "px";
+      if (x.a.style.width !== px) { x.a.style.width = px; changed = true; }
+      if (x.a.style.height !== hpx) { x.a.style.height = hpx; changed = true; }
+      if (x.a.style.alignSelf !== self) { x.a.style.alignSelf = self; changed = true; }
+    });
+    if (!changed) break;
+  }
+}
+const hoverOK = typeof matchMedia === "function" ? matchMedia("(hover: hover)") : null;
+// Hover enlarges 3x from the left-centre. If that would run past the right or bottom/top edge, shift it back on screen.
+function keepEnlargedOnScreen(a, img) {
+  img.style.translate = "";
+  const r = a.getBoundingClientRect();
+  const m = 6, vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  const w = r.width * 3, h = r.height * 3;
+  let dx = 0, dy = 0;
+  if (r.left + w > vw - m) dx = Math.max(m - r.left, vw - m - (r.left + w));
+  const top = r.top + r.height / 2 - h / 2;
+  if (top < m) dy = m - top; else if (top + h > vh - m) dy = Math.min(0, vh - m - (top + h));
+  if (dx || dy) img.style.translate = dx + "px " + dy + "px";
+}
+const thumbSizer = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => sizeThumbs(entries.map((e) => e.target))) : null;
+window.addEventListener("resize", () => sizeThumbs(document.querySelectorAll("#list .vid")));
+
 function videoRow(v) {
   const done = !!(WATCH[v.id] && WATCH[v.id].watched);
   const cb = el("input", { type: "checkbox", checked: done, id: "w_" + v.id });
@@ -356,13 +430,16 @@ function videoRow(v) {
   });
   const url = safeUrl(v.url);
   const meta = [v.channel, fmtDate(v.published)].filter(Boolean).join(" · ");
+  const thumb = thumbLink(v, url);
   const row = el("div", { class: "vid" + (done ? " done" : "") },
     el("label", { htmlFor: "w_" + v.id }, cb, el("span", { text: "Watched" })),
+    thumb,
     el("div", { class: "t" },
       url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: v.title }) : el("span", { text: v.title }),
       isNew(v) ? newBadge() : null,
       el("div", { class: "small", text: meta }),
       v.match_note ? el("div", { class: "small", text: v.match_note }) : null));
+  if (thumb && thumbSizer) thumbSizer.observe(row);
   return row;
 }
 
