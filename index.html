@@ -183,6 +183,11 @@
           <option value="state">State</option>
           <option value="confidence">Confidence</option>
         </select></span>
+        <span class="sortby"><label for="fitSel">Fit</label>
+        <select id="fitSel" aria-label="Filter by big rig fit" title="Show only pins with verified big rig fit">
+          <option value="">All</option>
+          <option value="bigrig">Big rig</option>
+        </select></span>
         <input type="search" id="q" placeholder="Search" class="grow" aria-label="Search"/>
       </div>
       <div class="chips" id="colorChips" aria-label="Filter by color" style="margin-top:8px"></div>
@@ -205,7 +210,7 @@
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
-let DATA = null, WATCH = {}, filters = { color: "", status: "", q: "", videos: false, unwatched: false, new: false };
+let DATA = null, WATCH = {}, filters = { color: "", status: "", fit: "", q: "", videos: false, unwatched: false, new: false };
 let btbtSort = "newest";
 let lockTimer = null;
 
@@ -336,7 +341,7 @@ async function load() {
 
 let uiReady = false;
 function initUi() {
-  if (uiReady) { fillLegend(); fillChips(); fillStatusCounts(); return; }
+  if (uiReady) { fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); return; }
   uiReady = true;
   const chips = $("colorChips");
   // Category buttons in Eugene's order; labels and counts are filled at runtime by fillChips().
@@ -357,11 +362,12 @@ function initUi() {
   });
   $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
   $("btbtSort").addEventListener("change", (e) => { btbtSort = e.target.value; render(); });
+  $("fitSel").addEventListener("change", (e) => { filters.fit = e.target.value; render(); });
   $("q").addEventListener("input", (e) => { filters.q = e.target.value.trim().toLowerCase(); render(); });
   for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
     $(id).addEventListener("click", () => { filters[key] = !filters[key]; $(id).setAttribute("aria-pressed", String(filters[key])); render(); });
   }
-  fillLegend(); fillChips(); fillStatusCounts();
+  fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts();
 }
 
 // Status dropdown counts, computed from the loaded pins. Each count matches what that option shows.
@@ -379,6 +385,18 @@ function fillStatusCounts() {
     if (!label) return;
     const n = pins.filter((p) => statusOptionMatches(p, o.value)).length;
     o.textContent = label + " (" + n + ")";
+  });
+}
+
+function fillFitCounts() {
+  const pins = allPins();
+  const nAll = pins.length;
+  const nBig = pins.filter((p) => p.fit_verified === true).length;
+  const sel = $("fitSel");
+  if (!sel) return;
+  sel.querySelectorAll("option").forEach((o) => {
+    if (o.value === "") o.textContent = "All (" + nAll + ")";
+    else if (o.value === "bigrig") o.textContent = "Big rig (" + nBig + ")";
   });
 }
 
@@ -536,6 +554,7 @@ function videoRow(v) {
 
 function pinMatches(p) {
   if (filters.color && p.color !== filters.color) return false;
+  if (filters.fit === "bigrig" && p.fit_verified !== true) return false;
   if (filters.status === "new") { if (!pinHasNew(p)) return false; }
   else if (filters.status) {
     if (filters.status === "no verified fit") { if (p.fit_verified !== false && p.status !== "no verified fit") return false; }
