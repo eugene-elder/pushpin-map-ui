@@ -368,7 +368,7 @@ function statusOptionMatches(p, status) {
   return p.status === status;
 }
 function fillStatusCounts() {
-  const pins = (DATA && DATA.pins) || [];
+  const pins = allPins(); // all 50 pins, including the 8 purple BTBT pins
   const labels = { "": "All statuses", "confirmed": "Confirmed", "best guess": "Best guess", "no verified fit": "No verified fit" };
   $("statusSel").querySelectorAll("option").forEach((o) => {
     const label = labels[o.value];
