@@ -181,13 +181,6 @@
           <option value="">All</option>
           <option value="bigrig" selected>Big rig</option>
         </select></span>
-        <span class="sortby"><label for="btbtSort">Sort by</label>
-        <select id="btbtSort" aria-label="Sort BTBT pins" title="Sort the purple BTBT pins">
-          <option value="newest">Newest video</option>
-          <option value="place">Place A-Z</option>
-          <option value="state">State</option>
-          <option value="confidence">Confidence</option>
-        </select></span>
         <input type="search" id="q" placeholder="Search" class="grow" aria-label="Search"/>
       </div>
       <div class="chips" id="colorChips" aria-label="Filter by color" style="margin-top:8px"></div>
@@ -197,6 +190,15 @@
         <button type="button" class="xall" id="onlyUnwatched" aria-pressed="false" aria-label="Unwatched videos" title="Unwatched videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><mask id="uwSlash" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/><path d="M4.5 3.5l15 17" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask><g mask="url(#uwSlash)"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></g><path d="M4.5 3.5l15 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button type="button" class="xall" id="expandAll" aria-label="Expand all" title="Expand all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="xall" id="collapseAll" aria-label="Collapse all" title="Collapse all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <span class="sortby"><label for="btbtSort">Sort by</label>
+        <select id="btbtSort" aria-label="Sort the pin list" title="Sort the displayed pin list">
+          <option value="newest">Newest video</option>
+          <option value="place">Place A-Z</option>
+          <option value="state">State</option>
+          <option value="confidence">Confidence</option>
+        </select></span>
       </div>
     </div>
 
@@ -448,18 +450,28 @@ function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.t
 const VIDEO_LAYER_COLORS = { Purple: "#6d28d9" };
 // BTBT layer (Big Truck Big Travels channel): optional "btbt_pins" array in the data. Always listed above the 42 pins, sortable on its own.
 const CONF_RANK = { high: 3, medium: 2, low: 1 };
-function latestVideo(p) { return (p.hdt_videos || []).reduce((m, v) => (v.published || "") > m ? v.published : m, ""); }
+function pinVideos(p) { return (p.hdt_videos || []).concat(p.other_videos || []); }
+function latestVideo(p) { return pinVideos(p).reduce((m, v) => (v.published || "") > m ? v.published : m, ""); }
+function pinConfidence(p) {
+  if (p.confidence) return CONF_RANK[p.confidence] || 0;
+  if (p.status === "confirmed") return 3;
+  if (p.status === "best guess") return 2;
+  if (p.status === "no verified fit") return 1;
+  return 0;
+}
 function btbtPins() {
-  const a = ((DATA && DATA.btbt_pins) || []).map((p) => Object.assign({ color: "Purple", layer: "btbt" }, p));
+  return ((DATA && DATA.btbt_pins) || []).map((p) => Object.assign({ color: "Purple", layer: "btbt" }, p));
+}
+function allPins() {
+  const a = btbtPins().concat((DATA && DATA.pins) || []);
   const by = {
     newest: (x, y) => latestVideo(y).localeCompare(latestVideo(x)) || (x.number - y.number),
-    place: (x, y) => (x.place || "").localeCompare(y.place || ""),
-    state: (x, y) => (x.region || "").localeCompare(y.region || "") || (x.place || "").localeCompare(y.place || ""),
-    confidence: (x, y) => (CONF_RANK[y.confidence] || 0) - (CONF_RANK[x.confidence] || 0) || (x.place || "").localeCompare(y.place || ""),
+    place: (x, y) => (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
+    state: (x, y) => (x.region || "").localeCompare(y.region || "") || (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
+    confidence: (x, y) => pinConfidence(y) - pinConfidence(x) || (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
   }[btbtSort] || (() => 0);
   return a.sort(by);
 }
-function allPins() { return btbtPins().concat((DATA && DATA.pins) || []); }
 function colorHex(name) { if (VIDEO_LAYER_COLORS[name]) return VIDEO_LAYER_COLORS[name]; const l = (DATA.legend || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
 const statusClass = (s) => /^auto /.test(s || "") ? "b-auto" : s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
 
