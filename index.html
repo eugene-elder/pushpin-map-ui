@@ -327,7 +327,7 @@ async function load() {
 
 let uiReady = false;
 function initUi() {
-  if (uiReady) { fillLegend(); fillChips(); return; }
+  if (uiReady) { fillLegend(); fillChips(); fillStatusCounts(); return; }
   uiReady = true;
   const chips = $("colorChips");
   // Category buttons in Eugene's order; labels and counts are filled at runtime by fillChips().
@@ -351,8 +351,26 @@ function initUi() {
   for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
     $(id).addEventListener("click", () => { filters[key] = !filters[key]; $(id).setAttribute("aria-pressed", String(filters[key])); render(); });
   }
-  fillLegend(); fillChips();
+  fillLegend(); fillChips(); fillStatusCounts();
 }
+
+// Status dropdown counts, computed from the loaded pins. Each count matches what that option shows.
+function statusOptionMatches(p, status) {
+  if (!status) return true;
+  if (status === "no verified fit") return p.fit_verified === false || p.status === "no verified fit";
+  return p.status === status;
+}
+function fillStatusCounts() {
+  const pins = (DATA && DATA.pins) || [];
+  const labels = { "": "All statuses", "confirmed": "Confirmed", "best guess": "Best guess", "no verified fit": "No verified fit" };
+  $("statusSel").querySelectorAll("option").forEach((o) => {
+    const label = labels[o.value];
+    if (!label) return;
+    const n = pins.filter((p) => statusOptionMatches(p, o.value)).length;
+    o.textContent = label + " (" + n + ")";
+  });
+}
+
 // Category pin counts, computed from the loaded JSON at runtime.
 function fillChips() {
   const pins = DATA.pins || [];
