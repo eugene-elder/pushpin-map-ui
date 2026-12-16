@@ -46,6 +46,7 @@
   .pinbody { padding: 2px 12px 10px; border-top: 1px solid #eceff2; }
   .xall { min-height: 36px; min-width: 36px; width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
   .xall svg { width: 18px; height: 18px; display: block; }
+  .xall[aria-pressed=true] { background: #1b1f23; color: #fff; border-color: #1b1f23; }
   .badge.b-new { background: #1a7f37; color: #fff; margin-left: 4px; letter-spacing: .02em; }
   .pinhead .badge.b-new { margin-left: 0; margin-right: 4px; padding: 2px 6px; }
   .alt .badge.b-new, .l2 .badge.b-new, .vid .t .badge.b-new { vertical-align: 1px; }
@@ -130,12 +131,10 @@
         </select>
         <input type="search" id="q" placeholder="Search" class="grow" aria-label="Search"/>
       </div>
-      <div class="chips" style="margin-top:8px">
-        <button type="button" class="chip" id="onlyVideos" aria-pressed="false">Has videos</button>
-        <button type="button" class="chip" id="onlyUnwatched" aria-pressed="false">Unwatched videos</button>
-      </div>
       <div class="muted" id="count" style="margin-top:6px"></div>
       <div class="row" style="margin-top:8px">
+        <button type="button" class="xall" id="onlyVideos" aria-pressed="false" aria-label="Has videos" title="Has videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="xall" id="onlyUnwatched" aria-pressed="false" aria-label="Unwatched videos" title="Unwatched videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="18.5" cy="5.5" r="3" fill="currentColor"/></svg></button>
         <button type="button" class="xall" id="expandAll" aria-label="Expand all" title="Expand all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="xall" id="collapseAll" aria-label="Collapse all" title="Collapse all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
