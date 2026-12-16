@@ -184,9 +184,9 @@
           <option value="confidence">Confidence</option>
         </select></span>
         <span class="sortby"><label for="fitSel">Fit</label>
-        <select id="fitSel" aria-label="Filter by big rig fit" title="Show only pins with verified big rig fit">
+        <select id="fitSel" aria-label="Filter by big rig fit" title="Show only pins with verified big rig fit" autocomplete="off">
           <option value="">All</option>
-          <option value="bigrig">Big rig</option>
+          <option value="bigrig" selected>Big rig</option>
         </select></span>
         <input type="search" id="q" placeholder="Search" class="grow" aria-label="Search"/>
       </div>
@@ -210,7 +210,7 @@
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
-let DATA = null, WATCH = {}, filters = { color: "", status: "", fit: "", q: "", videos: false, unwatched: false, new: false };
+let DATA = null, WATCH = {}, filters = { color: "", status: "", fit: "bigrig", q: "", videos: false, unwatched: false, new: false };
 let btbtSort = "newest";
 let lockTimer = null;
 
