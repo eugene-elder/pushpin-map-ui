@@ -351,7 +351,9 @@ function fmtTime(s) {
   return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.toLocaleDateString(undefined, { dateStyle: "medium" }); }
-function colorHex(name) { const l = (DATA.legend || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
+// Dave Saunders video-layer pins: purple, distinct from Family green, Friends orange, National Park pink, and Locations blue. Locations blue is unchanged.
+const VIDEO_LAYER_COLORS = { Purple: "#6d28d9" };
+function colorHex(name) { if (VIDEO_LAYER_COLORS[name]) return VIDEO_LAYER_COLORS[name]; const l = (DATA.legend || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
 const statusClass = (s) => s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
 
 /* YouTube video ID from watch?v=, youtu.be/, /shorts/ or /embed/ links; null for anything else. */
