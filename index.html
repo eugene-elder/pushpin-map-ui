@@ -345,7 +345,7 @@ function initUi() {
   uiReady = true;
   const chips = $("colorChips");
   // Category buttons in Eugene's order; labels and counts are filled at runtime by fillChips().
-  [{ color: "Purple", label: "BTBT" }, { color: "", label: "All" }, { color: "Green", label: "Family" }, { color: "Orange", label: "Friends" }, { color: "Pink", label: "National Park" }, { color: "Blue", label: "Locations" }].forEach(({ color: c, label, isNew }) => {
+  [{ color: "", label: "All" }, { color: "Green", label: "Family" }, { color: "Orange", label: "Friends" }, { color: "Pink", label: "National Park" }, { color: "Blue", label: "Locations" }, { color: "Purple", label: "BTBT" }].forEach(({ color: c, label, isNew }) => {
     const lg = (DATA.legend || []).find((l) => l.color === c);
     const b = el("button", { type: "button", class: "chip" });
     b.dataset.color = c; b.dataset.label = label;
