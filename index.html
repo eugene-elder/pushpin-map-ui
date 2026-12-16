@@ -44,7 +44,8 @@
   .pinhead .hbreak { flex: none; font-size: .78rem; color: #5b6470; }
   .pinhead .badge { flex: none; align-self: center; }
   .pinbody { padding: 2px 12px 10px; border-top: 1px solid #eceff2; }
-  .xall { min-height: 44px; }
+  .xall { min-height: 36px; min-width: 36px; width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .xall svg { width: 18px; height: 18px; display: block; }
   .badge.b-new { background: #1a7f37; color: #fff; margin-left: 4px; letter-spacing: .02em; }
   .pinhead .badge.b-new { margin-left: 0; margin-right: 4px; padding: 2px 6px; }
   .alt .badge.b-new, .l2 .badge.b-new, .vid .t .badge.b-new { vertical-align: 1px; }
@@ -135,8 +136,8 @@
       </div>
       <div class="muted" id="count" style="margin-top:6px"></div>
       <div class="row" style="margin-top:8px">
-        <button type="button" class="xall" id="expandAll">Expand all</button>
-        <button type="button" class="xall" id="collapseAll">Collapse all</button>
+        <button type="button" class="xall" id="expandAll" aria-label="Expand all" title="Expand all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="xall" id="collapseAll" aria-label="Collapse all" title="Collapse all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
 
