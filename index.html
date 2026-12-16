@@ -113,11 +113,7 @@
   #usmap .mpin circle.ring { fill: none; stroke: #1b1f23; stroke-width: 1.2; stroke-dasharray: 2.2 2; }
   #usmap .mpin text { font-size: 8px; font-weight: 700; fill: #fff; text-anchor: middle; dominant-baseline: central; }
   #usmap .mpin:hover circle.head, #usmap .mpin:focus circle.head, #usmap .mpin.sel circle.head { stroke: #1b1f23; stroke-width: 2.2; }
-  #usmap .mdir { cursor: pointer; outline: none; }
-  #usmap .mdir circle { fill: #fff; stroke: #1a73e8; stroke-width: 1.2; }
-  #usmap .mdir path { fill: none; stroke: #1a73e8; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  #usmap .mdir:hover circle, #usmap .mdir:focus circle { fill: #e8f0fe; }
-  .maptip a.dirlink { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; margin: 6px 6px 0 0; padding: 2px 10px; border: 1px solid #1a73e8; border-radius: 6px; color: #1a73e8; text-decoration: none; font-size: .82rem; }
+  a.dirlink { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; margin: 6px 6px 0 0; padding: 2px 10px; border: 1px solid #1a73e8; border-radius: 6px; color: #1a73e8; text-decoration: none; font-size: .82rem; }
   .maptip { position: absolute; z-index: 5; max-width: 270px; background: #fff; border: 1px solid #8a93a0; border-radius: 8px; padding: 8px 10px; font-size: .82rem; line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.18); pointer-events: auto; }
   .maptip .tt { font-weight: 700; margin-bottom: 2px; }
   .maptip ul { margin: 2px 0 0 16px; padding: 0; }
@@ -572,10 +568,18 @@ function setAllOpen(open) {
 
 function render() {
   if (!DATA) return;
+  hoverPin = null; detailLocked = false;
+  renderList();
+  renderMap();
+}
+function renderList() {
+  if (!DATA) return;
   const list = $("list"); list.textContent = "";
+  const hoverOnly = hoverPin;
+  const countBefore = $("count").textContent;
   let shown = 0, nvid = 0;
   allPins().forEach((p) => {
-    if (!pinMatches(p)) return;
+    if (hoverOnly !== null ? p.number !== hoverOnly : !pinMatches(p)) return;
     shown++;
     const pr = p.primary || {};
     const card = el("details", { class: "pin", style: "border-left-color:" + colorHex(p.color) });
@@ -596,8 +600,9 @@ function render() {
     card.append(head);
     const body = el("div", { class: "pinbody" });
     card.append(body);
-    card.open = OPEN.has(p.number);
+    card.open = hoverOnly !== null ? true : OPEN.has(p.number);
     card.addEventListener("toggle", () => {
+      if (hoverOnly !== null) return;  // hover view never changes which cards are remembered as open
       if (card.open) OPEN.add(p.number); else OPEN.delete(p.number);
       saveOpen();
     });
@@ -643,7 +648,68 @@ function render() {
   const total = allPins().length;
   if (filters.color === "Purple" && !shown) list.append(el("div", { class: "panel muted btbt-empty", text: ((DATA.btbt_pins || []).length ? "No BTBT pins match the other filters." : "No BTBT pins yet. Purple pins from the Big Truck Big Travels video sweep will appear here.") }));
   $("count").textContent = shown + " of " + total + " pins" + (nvid ? " · " + nvid + " videos shown" : "");
-  renderMap();
+  if (hoverOnly !== null) $("count").textContent = countBefore;
+
+}
+
+// Hovering a map pin replaces the bottom list with that pin's own list record, opened, built by the same renderList code.
+let hoverPin = null;
+// detailLocked: the detail panel was opened by a tap, a pin click, or a popup click, so it stays until
+// the same pin is tapped again, the user taps elsewhere, or (desktop) the pointer leaves both the pin and the popup.
+let detailLocked = false, tipPin = null, lastPointerType = "mouse";
+let pressPin = null, pressBefore = null;
+document.addEventListener("pointerdown", (e) => { lastPointerType = e.pointerType || "mouse"; }, true);
+const isTouchLike = () => lastPointerType === "touch" || lastPointerType === "pen";
+function showHoverCard(p) {
+  if (hoverPin === p.number) return;
+  hoverPin = p.number;
+  renderList();
+}
+function lockDetail(p) {
+  detailLocked = true;
+  showHoverCard(p);
+}
+function endHover(p) {
+  if (detailLocked) { if (!isTouchLike()) scheduleLockedCheck(); return; }  // a locked detail is not closed by leaving the pin
+  if (hoverPin === null || (p && hoverPin !== p.number)) return;
+  hoverPin = null;
+  renderListOnly();
+}
+function closeDetail() {
+  const was = hoverPin !== null;
+  detailLocked = false;
+  hoverPin = null;
+  if (was) renderListOnly();
+}
+let lockedTimer = null;
+function scheduleLockedCheck() {
+  clearTimeout(lockedTimer);
+  lockedTimer = setTimeout(() => {
+    if (!detailLocked) return;
+    const overPin = document.querySelector("#pinLayer .mpin:hover"), overTip = $("mapTip").matches(":hover");
+    if (!overPin && !overTip) closeDetail();
+  }, 60);
+}
+function pinPointerDown(e, p) {
+  lastPointerType = e.pointerType || lastPointerType;
+  pressPin = p.number;
+  pressBefore = { pin: hoverPin, locked: detailLocked };
+}
+function pinClick(g, p) {
+  showTip(g, p);
+  const before = (pressPin === p.number && pressBefore) ? pressBefore : { pin: hoverPin, locked: detailLocked };
+  pressPin = null; pressBefore = null;
+  if (isTouchLike() && before.locked && before.pin === p.number) {
+    // Second tap on the same pin: back to the full list.
+    closeDetail(); hideTip();
+    return;
+  }
+  // Tap (or click) on a pin shows the same detail panel as hover and keeps it open.
+  lockDetail(p);
+}
+function renderListOnly() {
+  // Re-render the list with the current filters without rebuilding the map (keeps the hovered pin element alive).
+  renderList();
 }
 
 
@@ -676,12 +742,12 @@ function zoomBy(f, cx, cy) {
 }
 function hideTip() { const t = $("mapTip"); t.classList.add("hidden"); t.textContent = ""; if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } }
 function showTip(g, p) {
-  hideTip(); mapSel = g; g.classList.add("sel");
+  hideTip(); mapSel = g; g.classList.add("sel"); tipPin = p;
   const t = $("mapTip"), lg = (DATA.legend || []).find((l) => l.color === p.color);
   const parks = [p.primary && p.primary.name].concat((p.alternates || []).map((a) => a.name)).filter(Boolean);
   const vids = (p.hdt_videos || []).concat(p.other_videos || []);
   const st = p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : "";
-  t.append(el("div", { class: "tt", text: p.number + ". " + (p.place || "") }),
+  t.append(el("div", { class: "tt", text: (p.label || p.number) + ". " + (p.place || "") }),
     el("div", null, el("span", { class: "dot", style: "background:" + colorHex(p.color) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
       el("span", { text: (p.color || "") + (lg ? " · " + lg.meaning : p.meaning ? " · " + p.meaning : "") })),
     el("div", { text: "Status: " + st }));
@@ -711,36 +777,25 @@ function directionsUrl(p) {
   // Omit origin so Google Maps starts from the device's current location.
   return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.lat + "," + p.lon) + "&travelmode=driving";
 }
-function directionsGlyph(p) {
-  const a = sv("a", { class: "mdir", href: directionsUrl(p), target: "_blank", rel: "noopener noreferrer", "aria-label": "Directions from your current location to pin " + p.number + (p.place ? ", " + p.place : "") });
-  const title = sv("title"); title.textContent = "Directions";
-  a.append(title);
-  a.append(sv("circle", { cx: "12", cy: "-11", r: "6.2" }));
-  // Standard directions arrow: shaft turning up and to the right.
-  a.append(sv("path", { d: "M8.6 -8.2v-3.1a2.2 2.2 0 0 1 2.2 -2.2h3.1m-2.1 -2.1 2.1 2.1 -2.1 2.1" }));
-  a.addEventListener("click", (e) => e.stopPropagation());
-  a.addEventListener("pointerdown", (e) => e.stopPropagation());
-  return a;
-}
-
 function renderMap() {
   const layer = $("pinLayer"); layer.textContent = ""; hideTip();
-  const all = DATA.pins || [], shown = all.filter(pinMatches);
+  const all = allPins(), shown = all.filter(pinMatches);
   const placed = shown.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
   // Draw order: main pins first, the Dave Saunders video layer (purple) last so it sits on top.
   placed.sort((a, b) => (a.color === "Purple") - (b.color === "Purple") || b.lat - a.lat);
   const s = pinScale();
   placed.forEach((p) => {
     const [x, y] = project(p.lat, p.lon);
-    const g = sv("g", { class: "mpin", tabindex: "0", role: "button", "aria-label": "Pin " + p.number + ": " + (p.place || ""), transform: "translate(" + x + " " + y + ") scale(" + s + ")" });
+    const g = sv("g", { class: "mpin", tabindex: "0", role: "button", "aria-label": "Pin " + (p.label || p.number) + ": " + (p.place || ""), transform: "translate(" + x + " " + y + ") scale(" + s + ")" });
     g.dataset.x = x; g.dataset.y = y;
     if (p.map_placement === "best guess") g.append(sv("circle", { class: "ring", r: "10.5" }));
     g.append(sv("circle", { class: "head", r: "8", fill: colorHex(p.color) }));
-    const tx = sv("text", { y: "0.5" }); tx.textContent = String(p.number); g.append(tx);
-    g.append(directionsGlyph(p));
-    g.addEventListener("mouseenter", () => showTip(g, p));
+    const tx = sv("text", { y: "0.5" }); tx.textContent = String(p.label || p.number); g.append(tx);
+    g.addEventListener("pointerdown", (e) => pinPointerDown(e, p));
+    g.addEventListener("mouseenter", () => { showTip(g, p); if (!detailLocked) showHoverCard(p); });
+    g.addEventListener("mouseleave", () => endHover(p));
     g.addEventListener("focus", () => showTip(g, p));
-    g.addEventListener("click", (e) => { e.stopPropagation(); showTip(g, p); });
+    g.addEventListener("click", (e) => { e.stopPropagation(); pinClick(g, p); });
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTip(g, p); } else if (e.key === "Escape") hideTip(); });
     layer.append(g);
   });
@@ -770,8 +825,19 @@ function renderMap() {
     setView({ x: drag.v.x - dx, y: drag.v.y - dy, w: drag.v.w });
   });
   svg.addEventListener("pointerup", () => { drag = null; });
-  svg.addEventListener("click", (e) => { if (!e.target.closest(".mpin")) hideTip(); });
-  $("mapTip").addEventListener("click", (e) => e.stopPropagation());
+  svg.addEventListener("click", (e) => { if (!e.target.closest(".mpin")) { hideTip(); closeDetail(); } });
+  const tip = $("mapTip");
+  tip.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (e.target.closest("a.dirlink")) return;  // Directions opens Google Maps as usual
+    if (tipPin) lockDetail(tipPin);
+  });
+  tip.addEventListener("mouseleave", () => { if (detailLocked && !isTouchLike()) scheduleLockedCheck(); });
+  // Tap or click anywhere outside the map pins and the popup brings the full list back.
+  document.addEventListener("click", (e) => {
+    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest("#mapTip") || e.target.closest("#list"))) return;
+    if (detailLocked) { closeDetail(); hideTip(); }
+  });
   let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => setView(mapView), 150); });
 })();
 
