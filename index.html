@@ -169,10 +169,10 @@
       <div class="chips" id="colorChips" aria-label="Filter by color"></div>
       <div class="row" style="margin-top:8px">
         <select id="statusSel" aria-label="Filter by status or new" class="grow">
-          <option value="">All statuses</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="best guess">Best guess</option>
-          <option value="no verified fit">No verified fit</option>
+          <option value="">All</option>
+          <option value="confirmed">Location confirmed, rig fits</option>
+          <option value="best guess">Town unverified or awaiting review</option>
+          <option value="no verified fit">No confirmed rig fit</option>
           <option value="new">New</option>
         </select>
         <select id="btbtSort" aria-label="Sort BTBT pins" title="Sort the purple BTBT pins">
@@ -370,7 +370,7 @@ function statusOptionMatches(p, status) {
 }
 function fillStatusCounts() {
   const pins = allPins(); // all 50 pins, including the 8 purple BTBT pins
-  const labels = { "": "All statuses", "confirmed": "Confirmed", "best guess": "Best guess", "no verified fit": "No verified fit", "new": "New" };
+  const labels = { "": "All", "confirmed": "Location confirmed, rig fits", "best guess": "Town unverified or awaiting review", "no verified fit": "No confirmed rig fit", "new": "New" };
   $("statusSel").querySelectorAll("option").forEach((o) => {
     const label = labels[o.value];
     if (!label) return;
