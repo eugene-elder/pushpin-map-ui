@@ -755,6 +755,12 @@ function renderMap() {
   const svg = $("usmap");
   const toMap = (e) => { const r = svg.getBoundingClientRect(); return [mapView.x + (e.clientX - r.left) / r.width * mapView.w, mapView.y + (e.clientY - r.top) / r.height * mapView.h]; };
   svg.addEventListener("dblclick", (e) => { const [x, y] = toMap(e); zoomBy(1.6, x, y); });
+  svg.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const [cx, cy] = toMap(e);
+    const step = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    zoomBy(step, cx, cy);
+  }, { passive: false });
   let drag = null;
   svg.addEventListener("pointerdown", (e) => { if (mapZoom() <= 1.001 || e.target.closest(".mpin")) return; drag = { x: e.clientX, y: e.clientY, v: { ...mapView }, moved: false }; svg.setPointerCapture(e.pointerId); });
   svg.addEventListener("pointermove", (e) => {
