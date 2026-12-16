@@ -168,11 +168,12 @@
     <div class="panel">
       <div class="chips" id="colorChips" aria-label="Filter by color"></div>
       <div class="row" style="margin-top:8px">
-        <select id="statusSel" aria-label="Filter by status" class="grow">
+        <select id="statusSel" aria-label="Filter by status or new" class="grow">
           <option value="">All statuses</option>
           <option value="confirmed">Confirmed</option>
           <option value="best guess">Best guess</option>
           <option value="no verified fit">No verified fit</option>
+          <option value="new">New</option>
         </select>
         <select id="btbtSort" aria-label="Sort BTBT pins" title="Sort the purple BTBT pins">
           <option value="newest">BTBT: newest video</option>
@@ -336,18 +337,17 @@ function initUi() {
   uiReady = true;
   const chips = $("colorChips");
   // Category buttons in Eugene's order; labels and counts are filled at runtime by fillChips().
-  [{ color: "Purple", label: "BTBT" }, { color: "", label: "All" }, { color: "Green", label: "Family" }, { color: "Orange", label: "Friends" }, { color: "Pink", label: "National Park" }, { color: "Blue", label: "Locations" }, { color: "", label: "New", isNew: true }].forEach(({ color: c, label, isNew }) => {
+  [{ color: "Purple", label: "BTBT" }, { color: "", label: "All" }, { color: "Green", label: "Family" }, { color: "Orange", label: "Friends" }, { color: "Pink", label: "National Park" }, { color: "Blue", label: "Locations" }].forEach(({ color: c, label, isNew }) => {
     const lg = (DATA.legend || []).find((l) => l.color === c);
     const b = el("button", { type: "button", class: "chip" });
-    b.dataset.color = c; b.dataset.label = label; if (isNew) { b.dataset.new = "1"; b.id = "onlyNew"; }
+    b.dataset.color = c; b.dataset.label = label;
     const dotHex = lg ? lg.hex : VIDEO_LAYER_COLORS[c];
     if (dotHex) b.append(el("span", { class: "dot", style: "background:" + dotHex + ";margin-right:6px;vertical-align:-2px" }));
     b.append(el("span", { class: "chiplabel", text: label }));
     b.setAttribute("aria-pressed", c === "All" ? "true" : "false");
     b.addEventListener("click", () => {
-      if (isNew) { filters.new = !filters.new; b.setAttribute("aria-pressed", String(filters.new)); render(); return; }
       filters.color = c === "All" ? "" : c;
-      chips.querySelectorAll("button").forEach((x) => { if (!x.dataset.new) x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      chips.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
       render();
     });
     chips.append(b);
@@ -364,12 +364,13 @@ function initUi() {
 // Status dropdown counts, computed from the loaded pins. Each count matches what that option shows.
 function statusOptionMatches(p, status) {
   if (!status) return true;
+  if (status === "new") return pinHasNew(p); // pins with something added in the last 7 days
   if (status === "no verified fit") return p.fit_verified === false || p.status === "no verified fit";
   return p.status === status;
 }
 function fillStatusCounts() {
   const pins = allPins(); // all 50 pins, including the 8 purple BTBT pins
-  const labels = { "": "All statuses", "confirmed": "Confirmed", "best guess": "Best guess", "no verified fit": "No verified fit" };
+  const labels = { "": "All statuses", "confirmed": "Confirmed", "best guess": "Best guess", "no verified fit": "No verified fit", "new": "New" };
   $("statusSel").querySelectorAll("option").forEach((o) => {
     const label = labels[o.value];
     if (!label) return;
@@ -384,7 +385,6 @@ function fillChips() {
   $("colorChips").querySelectorAll("button").forEach((b) => {
     const c = b.dataset.color;
     const n = c ? pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length : pins.length;
-    if (b.dataset.new) { b.querySelector(".chiplabel").textContent = "New (" + newRecordCount() + ")"; return; }
     b.querySelector(".chiplabel").textContent = b.dataset.label + (c ? " (" + n + ")" : "");
   });
 }
@@ -533,14 +533,14 @@ function videoRow(v) {
 
 function pinMatches(p) {
   if (filters.color && p.color !== filters.color) return false;
-  if (filters.status) {
+  if (filters.status === "new") { if (!pinHasNew(p)) return false; }
+  else if (filters.status) {
     if (filters.status === "no verified fit") { if (p.fit_verified !== false && p.status !== "no verified fit") return false; }
     else if (p.status !== filters.status) return false;
   }
   const vids = (p.hdt_videos || []).concat(p.other_videos || []);
   if (filters.videos && !vids.length) return false;
   if (filters.unwatched && !vids.some((v) => !(WATCH[v.id] && WATCH[v.id].watched))) return false;
-  if (filters.new && !pinHasNew(p)) return false;
   if (filters.q) {
     const hay = [p.number, p.place, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" ")].join(" ").toLowerCase();
     if (!hay.includes(filters.q)) return false;
