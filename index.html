@@ -59,6 +59,8 @@
   .b-best { background: #fff1c2; color: #7a5600; }
   .b-nofit { background: #fbd9d9; color: #8a1c1c; }
   .b-fit { background: #e6ecf5; color: #20406e; }
+  .b-auto { background: #ede4fb; color: #4c1d95; }
+  .btbt-empty { padding: 10px 12px; border-left: 4px solid #6d28d9; }
   details > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: var(--blue); font-weight: 500; list-style: none; }
   details > summary::-webkit-details-marker { display: none; }
   details > summary::before { content: "▸"; margin-right: 6px; }
@@ -129,6 +131,12 @@
           <option value="best guess">Best guess</option>
           <option value="no verified fit">No verified fit</option>
         </select>
+        <select id="btbtSort" aria-label="Sort BTBT pins" title="Sort the purple BTBT pins">
+          <option value="newest">BTBT: newest video</option>
+          <option value="place">BTBT: place A-Z</option>
+          <option value="state">BTBT: state</option>
+          <option value="confidence">BTBT: confidence</option>
+        </select>
         <input type="search" id="q" placeholder="Search" class="grow" aria-label="Search"/>
       </div>
       <div class="muted" id="count" style="margin-top:6px"></div>
@@ -151,6 +159,7 @@
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
 let DATA = null, WATCH = {}, filters = { color: "", status: "", q: "", videos: false, unwatched: false, new: false };
+let btbtSort = "newest";
 let lockTimer = null;
 
 const $ = (id) => document.getElementById(id);
@@ -284,11 +293,12 @@ function initUi() {
   uiReady = true;
   const chips = $("colorChips");
   // Category buttons in Eugene's order; labels and counts are filled at runtime by fillChips().
-  [{ color: "", label: "All" }, { color: "Green", label: "Family" }, { color: "Orange", label: "Friends" }, { color: "Pink", label: "National Park" }, { color: "Blue", label: "Locations" }, { color: "", label: "New", isNew: true }].forEach(({ color: c, label, isNew }) => {
+  [{ color: "Purple", label: "BTBT" }, { color: "", label: "All" }, { color: "Green", label: "Family" }, { color: "Orange", label: "Friends" }, { color: "Pink", label: "National Park" }, { color: "Blue", label: "Locations" }, { color: "", label: "New", isNew: true }].forEach(({ color: c, label, isNew }) => {
     const lg = (DATA.legend || []).find((l) => l.color === c);
     const b = el("button", { type: "button", class: "chip" });
     b.dataset.color = c; b.dataset.label = label; if (isNew) { b.dataset.new = "1"; b.id = "onlyNew"; }
-    if (lg) b.append(el("span", { class: "dot", style: "background:" + lg.hex + ";margin-right:6px;vertical-align:-2px" }));
+    const dotHex = lg ? lg.hex : VIDEO_LAYER_COLORS[c];
+    if (dotHex) b.append(el("span", { class: "dot", style: "background:" + dotHex + ";margin-right:6px;vertical-align:-2px" }));
     b.append(el("span", { class: "chiplabel", text: label }));
     b.setAttribute("aria-pressed", c === "All" ? "true" : "false");
     b.addEventListener("click", () => {
@@ -300,6 +310,7 @@ function initUi() {
     chips.append(b);
   });
   $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
+  $("btbtSort").addEventListener("change", (e) => { btbtSort = e.target.value; render(); });
   $("q").addEventListener("input", (e) => { filters.q = e.target.value.trim().toLowerCase(); render(); });
   for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
     $(id).addEventListener("click", () => { filters[key] = !filters[key]; $(id).setAttribute("aria-pressed", String(filters[key])); render(); });
@@ -308,7 +319,7 @@ function initUi() {
 }
 // Category pin counts, computed from the loaded JSON at runtime.
 function fillChips() {
-  const pins = DATA.pins || [];
+  const pins = allPins();
   $("colorChips").querySelectorAll("button").forEach((b) => {
     const c = b.dataset.color;
     const n = c ? pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length : pins.length;
@@ -337,7 +348,7 @@ function pinRecords(p) {
 function pinHasNew(p) { const r = pinRecords(p); return isNew(p) || r.parks.some(isNew) || r.vids.some(isNew); }
 function newRecordCount() {
   let n = 0;
-  (DATA && DATA.pins || []).forEach((p) => { const r = pinRecords(p); n += (isNew(p) ? 1 : 0) + r.parks.filter(isNew).length + r.vids.filter(isNew).length; });
+  allPins().forEach((p) => { const r = pinRecords(p); n += (isNew(p) ? 1 : 0) + r.parks.filter(isNew).length + r.vids.filter(isNew).length; });
   return n;
 }
 function newBadge() { return el("span", { class: "badge b-new", text: "New", title: "Added in the last 7 days" }); }
@@ -353,8 +364,22 @@ function fmtTime(s) {
 function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.toLocaleDateString(undefined, { dateStyle: "medium" }); }
 // Dave Saunders video-layer pins: purple, distinct from Family green, Friends orange, National Park pink, and Locations blue. Locations blue is unchanged.
 const VIDEO_LAYER_COLORS = { Purple: "#6d28d9" };
+// BTBT layer (Big Truck Big Travels channel): optional "btbt_pins" array in the data. Always listed above the 42 pins, sortable on its own.
+const CONF_RANK = { high: 3, medium: 2, low: 1 };
+function latestVideo(p) { return (p.hdt_videos || []).reduce((m, v) => (v.published || "") > m ? v.published : m, ""); }
+function btbtPins() {
+  const a = ((DATA && DATA.btbt_pins) || []).map((p) => Object.assign({ color: "Purple", layer: "btbt" }, p));
+  const by = {
+    newest: (x, y) => latestVideo(y).localeCompare(latestVideo(x)) || (x.number - y.number),
+    place: (x, y) => (x.place || "").localeCompare(y.place || ""),
+    state: (x, y) => (x.region || "").localeCompare(y.region || "") || (x.place || "").localeCompare(y.place || ""),
+    confidence: (x, y) => (CONF_RANK[y.confidence] || 0) - (CONF_RANK[x.confidence] || 0) || (x.place || "").localeCompare(y.place || ""),
+  }[btbtSort] || (() => 0);
+  return a.sort(by);
+}
+function allPins() { return btbtPins().concat((DATA && DATA.pins) || []); }
 function colorHex(name) { if (VIDEO_LAYER_COLORS[name]) return VIDEO_LAYER_COLORS[name]; const l = (DATA.legend || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
-const statusClass = (s) => s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
+const statusClass = (s) => /^auto /.test(s || "") ? "b-auto" : s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
 
 /* YouTube video ID from watch?v=, youtu.be/, /shorts/ or /embed/ links; null for anything else. */
 function youTubeId(v) {
@@ -475,7 +500,7 @@ function itemCounts(p) {
 }
 function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 function setAllOpen(open) {
-  OPEN = open ? new Set((DATA && DATA.pins || []).map((p) => p.number)) : new Set();
+  OPEN = open ? new Set(allPins().map((p) => p.number)) : new Set();
   saveOpen();
   document.querySelectorAll("#list details.pin").forEach((d) => { d.open = open; });
 }
@@ -484,7 +509,7 @@ function render() {
   if (!DATA) return;
   const list = $("list"); list.textContent = "";
   let shown = 0, nvid = 0;
-  (DATA.pins || []).forEach((p) => {
+  allPins().forEach((p) => {
     if (!pinMatches(p)) return;
     shown++;
     const pr = p.primary || {};
@@ -495,7 +520,7 @@ function render() {
       el("span", { class: "dot", style: "background:" + colorHex(p.color) }),
       el("span", { class: "htext" },
         el("span", { class: "hline" },
-          el("span", { class: "num", text: p.number + "." }),
+          el("span", { class: "num", text: (p.label || p.number) + "." }),
           el("span", { class: "htitle", text: p.place || "" }),
           el("span", { class: "hcount", text: "(" + c.total + ")" })),
         el("span", { class: "hsub" },
@@ -519,7 +544,7 @@ function render() {
     body.append(l2);
     const l3 = el("div", { class: "row", style: "gap:6px;margin:4px 0" },
       el("span", { class: "badge " + statusClass(p.status), text: p.status }),
-      el("span", { class: "badge b-fit", text: pr.fit_type || "" }));
+      pr.fit_type ? el("span", { class: "badge b-fit", text: pr.fit_type }) : null);
     if (p.fit_verified === false && p.status !== "no verified fit") l3.append(el("span", { class: "badge b-nofit", text: "no verified fit" }));
     body.append(l3);
     const sub = [pr.max_ft, pr.type, pr.distance].filter(Boolean).join(" · ");
@@ -550,7 +575,8 @@ function render() {
     if (ov.length) { body.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "Other videos (not HDT)" })); ov.forEach((v) => body.append(videoRow(v))); }
     list.append(card);
   });
-  const total = (DATA.pins || []).length;
+  const total = allPins().length;
+  if (filters.color === "Purple" && !shown) list.append(el("div", { class: "panel muted btbt-empty", text: ((DATA.btbt_pins || []).length ? "No BTBT pins match the other filters." : "No BTBT pins yet. Purple pins from the Big Truck Big Travels video sweep will appear here.") }));
   $("count").textContent = shown + " of " + total + " pins" + (nvid ? " · " + nvid + " videos shown" : "");
 }
 
