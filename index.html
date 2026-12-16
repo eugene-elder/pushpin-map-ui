@@ -122,6 +122,8 @@
   .mapctl { position: absolute; right: 6px; top: 6px; display: flex; flex-direction: column; gap: 4px; z-index: 4; }
   .mapctl button { min-height: 34px; min-width: 34px; width: 34px; height: 34px; padding: 0; font-size: 1.1rem; line-height: 1; background: rgba(255,255,255,.92); }
 
+  .sortby { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .sortby label { font-size: .9rem; color: #3a414b; }
 </style>
 </head>
 <body>
@@ -173,14 +175,15 @@
           <option value="confirmed">Location confirmed, rig fits</option>
           <option value="best guess">Town unverified or awaiting review</option>
           <option value="no verified fit">No confirmed rig fit</option>
-          <option value="new">New</option>
+          <option value="new">New in the last seven days</option>
         </select>
+        <span class="sortby"><label for="btbtSort">Sort by</label>
         <select id="btbtSort" aria-label="Sort BTBT pins" title="Sort the purple BTBT pins">
-          <option value="newest">BTBT: newest video</option>
-          <option value="place">BTBT: place A-Z</option>
-          <option value="state">BTBT: state</option>
-          <option value="confidence">BTBT: confidence</option>
-        </select>
+          <option value="newest">Newest video</option>
+          <option value="place">Place A-Z</option>
+          <option value="state">State</option>
+          <option value="confidence">Confidence</option>
+        </select></span>
         <input type="search" id="q" placeholder="Search" class="grow" aria-label="Search"/>
       </div>
       <div class="muted" id="count" style="margin-top:6px"></div>
@@ -370,7 +373,7 @@ function statusOptionMatches(p, status) {
 }
 function fillStatusCounts() {
   const pins = allPins(); // all 50 pins, including the 8 purple BTBT pins
-  const labels = { "": "All", "confirmed": "Location confirmed, rig fits", "best guess": "Town unverified or awaiting review", "no verified fit": "No confirmed rig fit", "new": "New" };
+  const labels = { "": "All", "confirmed": "Location confirmed, rig fits", "best guess": "Town unverified or awaiting review", "no verified fit": "No confirmed rig fit", "new": "New in the last seven days" };
   $("statusSel").querySelectorAll("option").forEach((o) => {
     const label = labels[o.value];
     if (!label) return;
