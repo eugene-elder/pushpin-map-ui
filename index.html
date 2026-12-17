@@ -183,6 +183,16 @@
         </select></span>
         <input type="search" id="q" placeholder="Search" class="grow" aria-label="Search"/>
       </div>
+      <div class="row" style="margin-top:8px">
+        <span class="sortby"><label for="siteTypeSel">Site type</label>
+        <select id="siteTypeSel" aria-label="Filter by site type" title="Show only pins of one site type" autocomplete="off">
+          <option value="">All</option>
+          <option value="boondock">Boondock</option>
+          <option value="rv_park">RV Park</option>
+          <option value="other">Other</option>
+          <option value="unknown">Unknown</option>
+        </select></span>
+      </div>
       <div class="chips" id="colorChips" aria-label="Filter by color" style="margin-top:8px"></div>
       <div class="muted" id="count" style="margin-top:6px"></div>
       <div class="row" style="margin-top:8px">
@@ -210,7 +220,7 @@
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
-let DATA = null, WATCH = {}, filters = { color: "", status: "", fit: "bigrig", q: "", videos: false, unwatched: false, new: false };
+let DATA = null, WATCH = {}, filters = { color: "", status: "", fit: "bigrig", q: "", videos: false, unwatched: false, new: false, siteType: "" };
 let btbtSort = "newest";
 let lockTimer = null;
 
@@ -341,7 +351,7 @@ async function load() {
 
 let uiReady = false;
 function initUi() {
-  if (uiReady) { fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); return; }
+  if (uiReady) { fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts(); return; }
   uiReady = true;
   const chips = $("colorChips");
   // Category buttons in Eugene's order; labels and counts are filled at runtime by fillChips().
@@ -363,11 +373,12 @@ function initUi() {
   $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
   $("btbtSort").addEventListener("change", (e) => { btbtSort = e.target.value; render(); });
   $("fitSel").addEventListener("change", (e) => { filters.fit = e.target.value; render(); });
+  $("siteTypeSel").addEventListener("change", (e) => { filters.siteType = e.target.value; render(); });
   $("q").addEventListener("input", (e) => { filters.q = e.target.value.trim().toLowerCase(); render(); });
   for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
     $(id).addEventListener("click", () => { filters[key] = !filters[key]; $(id).setAttribute("aria-pressed", String(filters[key])); render(); });
   }
-  fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts();
+  fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts();
 }
 
 // Status dropdown counts, computed from the loaded pins. Each count matches what that option shows.
@@ -397,6 +408,27 @@ function fillFitCounts() {
   sel.querySelectorAll("option").forEach((o) => {
     if (o.value === "") o.textContent = "All (" + nAll + ")";
     else if (o.value === "bigrig") o.textContent = "Big rig (" + nBig + ")";
+  });
+}
+
+// Site type: boondock, rv_park, other, unknown. A missing or unrecognized site_type counts as unknown.
+const SITE_TYPES = [["boondock", "Boondock"], ["rv_park", "RV Park"], ["other", "Other"], ["unknown", "Unknown"]];
+function pinSiteType(p) {
+  const t = String((p && p.site_type) || "").trim().toLowerCase().replace(/[ -]/g, "_");
+  return SITE_TYPES.some(([v]) => v === t) ? t : "unknown";
+}
+// Counts follow the other active filters (category, status, big rig, videos, unwatched, search), not the site type choice itself.
+function fillSiteTypeCounts() {
+  const sel = $("siteTypeSel");
+  if (!sel || !DATA) return;
+  const keep = filters.siteType;
+  filters.siteType = "";
+  const base = allPins().filter(pinMatches);
+  filters.siteType = keep;
+  sel.querySelectorAll("option").forEach((o) => {
+    const label = o.value ? (SITE_TYPES.find(([v]) => v === o.value) || [o.value, o.value])[1] : "All";
+    const n = o.value ? base.filter((p) => pinSiteType(p) === o.value).length : base.length;
+    o.textContent = label + " (" + n + ")";
   });
 }
 
@@ -565,6 +597,7 @@ function videoRow(v) {
 function pinMatches(p) {
   if (filters.color && p.color !== filters.color) return false;
   if (filters.fit === "bigrig" && p.fit_verified !== true) return false;
+  if (filters.siteType && pinSiteType(p) !== filters.siteType) return false;
   if (filters.status === "new") { if (!pinHasNew(p)) return false; }
   else if (filters.status) {
     if (filters.status === "no verified fit") { if (p.fit_verified !== false && p.status !== "no verified fit") return false; }
@@ -601,6 +634,7 @@ function setAllOpen(open) {
 function render() {
   if (!DATA) return;
   hoverPin = null; detailLocked = false;
+  fillSiteTypeCounts();
   renderList();
   renderMap();
 }
