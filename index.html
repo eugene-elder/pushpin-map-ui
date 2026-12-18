@@ -9,9 +9,9 @@
 <meta name="robots" content="noindex,nofollow"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com; manifest-src 'self'; connect-src https://pinmap-service.eugene-elder.workers.dev; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="no-referrer"/>
-<title>Pin Map · v2026.12.18.1</title>
+<title>Pin Map · v2026.12.18.2</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.18.1"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.18.2"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -65,6 +65,12 @@
   .xall[aria-pressed=true] { background: #1b1f23; color: #fff; border-color: #1b1f23; }
   .sortby { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .sortby label { font-size: .9rem; color: #3a414b; }
+  .sitetypes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .sitetypes .st-title { font-size: .9rem; color: #3a414b; margin-right: 2px; }
+  .st-opt { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border: 1px solid #8a93a0; border-radius: 999px; background: #fff; cursor: pointer; white-space: nowrap; -webkit-user-select: none; user-select: none; }
+  .st-opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+  .st-opt:has(input:checked) { background: #e6ecf5; border-color: #20406e; color: #20406e; }
+  .st-opt:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 1px; }
 
   /* ---------- pin cards ---------- */
   .pin { background: #fff; border: 1px solid var(--line); border-left-width: 8px; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
@@ -95,6 +101,7 @@
   .b-fit { background: #e6ecf5; color: #20406e; }
   .b-auto { background: #ede4fb; color: #4c1d95; }
   .b-dry { background: #fdecd8; color: #8a4b08; }
+  .b-site { background: #e7f3f1; color: #115e55; }
   .badge.b-new { background: #1a7f37; color: #fff; margin-left: 4px; letter-spacing: .02em; }
   .pinhead .badge.b-new { margin-left: 0; margin-right: 4px; padding: 2px 6px; }
   .alt .badge.b-new, .l2 .badge.b-new, .vid .t .badge.b-new { vertical-align: 1px; }
@@ -177,6 +184,9 @@
   .set-range input[type=range] { flex: 1 1 auto; min-height: 44px; margin: 0; accent-color: var(--blue); }
   .set-range output { flex: none; min-width: 2ch; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
   .set-hint { font-size: .8rem; color: #5b6470; margin: 0 0 4px; }
+  .set-sub { margin: 4px 0; }
+  .set-sub .set-sub-title { min-height: 32px; display: flex; align-items: center; }
+  .set-sub .set-row { padding-left: 14px; min-height: 40px; }
   .set-info { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: .9rem; }
   .set-info dt { color: #5b6470; }
   .set-info dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -192,14 +202,14 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer" style="text-align:center;margin-top:10px">Pin Map <span class="js-ver">v2026.12.18.1</span> · <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer" style="text-align:center;margin-top:10px">Pin Map <span class="js-ver">v2026.12.18.2</span> · <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 
   <div id="app" class="hidden">
     <div class="row" style="justify-content:space-between">
       <div class="muted" id="updated" role="status"></div>
       <div class="row">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.18.1</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.18.2</span>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         <button type="button" id="reload">Reload</button>
         <button type="button" id="lock">Lock</button>
@@ -241,14 +251,14 @@
         <input type="search" id="q" placeholder="Search" class="grow" aria-label="Search"/>
       </div>
       <div class="row" style="margin-top:8px">
-        <span class="sortby"><label for="siteTypeSel">Site type</label>
-        <select id="siteTypeSel" aria-label="Filter by site type" title="Show only pins of one site type" autocomplete="off">
-          <option value="">All</option>
-          <option value="boondock">Boondock</option>
-          <option value="rv_park">RV Park</option>
-          <option value="other">Other</option>
-          <option value="unknown">Unknown</option>
-        </select></span>
+        <div class="sitetypes" id="siteTypeBox" role="group" aria-labelledby="siteTypeTitle" title="Show pins with any checked site type. A pin can have more than one site type, so it counts under each.">
+          <span class="st-title" id="siteTypeTitle">Site type</span>
+          <button type="button" class="chip" id="siteTypeAll" aria-pressed="true">All</button>
+          <label class="st-opt"><input type="checkbox" value="rv_park" autocomplete="off"/><span class="st-label">RV Park</span></label>
+          <label class="st-opt"><input type="checkbox" value="boondock" autocomplete="off"/><span class="st-label">Boondock</span></label>
+          <label class="st-opt"><input type="checkbox" value="other" autocomplete="off"/><span class="st-label">Other</span></label>
+          <label class="st-opt"><input type="checkbox" value="unknown" autocomplete="off"/><span class="st-label">Unknown</span></label>
+        </div>
       </div>
       <div class="chips" id="colorChips" aria-label="Filter by color" style="margin-top:8px"></div>
       <div class="muted" id="count" style="margin-top:6px"></div>
@@ -269,7 +279,7 @@
 
     <div id="list"></div>
     <div class="panel muted" id="statusDefs"></div>
-    <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.18.1</span></div>
+    <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.18.2</span></div>
   </div>
 </main>
 
@@ -331,14 +341,14 @@
           <option value="">All</option>
           <option value="bigrig">Big rig</option>
         </select></div>
-      <div class="set-row"><label for="setStartSiteType">Site type</label>
-        <select id="setStartSiteType">
-          <option value="">All</option>
-          <option value="boondock">Boondock</option>
-          <option value="rv_park">RV Park</option>
-          <option value="other">Other</option>
-          <option value="unknown">Unknown</option>
-        </select></div>
+      <div class="set-sub" id="setStartSiteTypes" role="group" aria-labelledby="setStartSiteTypesTitle">
+        <div class="set-sub-title" id="setStartSiteTypesTitle">Site type</div>
+        <p class="set-hint">Shows pins with any checked type. Leave all unchecked for every site type.</p>
+        <div class="set-row"><label for="setStartSt_rv_park">RV Park</label><input type="checkbox" id="setStartSt_rv_park" value="rv_park"/></div>
+        <div class="set-row"><label for="setStartSt_boondock">Boondock</label><input type="checkbox" id="setStartSt_boondock" value="boondock"/></div>
+        <div class="set-row"><label for="setStartSt_other">Other</label><input type="checkbox" id="setStartSt_other" value="other"/></div>
+        <div class="set-row"><label for="setStartSt_unknown">Unknown</label><input type="checkbox" id="setStartSt_unknown" value="unknown"/></div>
+      </div>
       <div class="set-row"><label for="setStartVideos">Only pins with videos</label><input type="checkbox" id="setStartVideos"/></div>
       <div class="set-row"><label for="setStartUnwatched">Only unwatched videos</label><input type="checkbox" id="setStartUnwatched"/></div>
     </div>
@@ -357,7 +367,7 @@
 
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.18.1";
+const UI_VERSION = "v2026.12.18.2";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -372,8 +382,11 @@ const STATUS_OPTIONS = [
   ["no verified fit", "No confirmed rig fit"],
   ["new", null], // label depends on the "Days shown as New" setting, see newStatusLabel()
 ];
-// Site type: boondock, rv_park, other, unknown. A missing or unrecognized site_type counts as unknown.
-const SITE_TYPES = [["boondock", "Boondock"], ["rv_park", "RV Park"], ["other", "Other"], ["unknown", "Unknown"]];
+// Site types are multi-classification: a pin carries is_rv_park / is_boondock / is_other / is_unknown booleans and
+// can be several at once. Older data has a single site_type string instead; see pinSiteTypes().
+const SITE_TYPES = [["rv_park", "is_rv_park", "RV Park"], ["boondock", "is_boondock", "Boondock"], ["other", "is_other", "Other"], ["unknown", "is_unknown", "Unknown"]];
+const SITE_TYPE_KEYS = SITE_TYPES.map(([k]) => k);
+const siteTypeLabel = (k) => (SITE_TYPES.find(([v]) => v === k) || [k, "", titleCase(k)])[2];
 // Category buttons in Eugene's order; counts are filled at runtime by fillChips().
 const CATEGORIES = [
   { color: "", label: "All" },
@@ -400,7 +413,8 @@ const THUMB_SCALE = { small: 0.7, medium: 1, large: 1.4 };
 
 /* ---------- state ---------- */
 let DATA = null, WATCH = {};
-const filters = { color: "", status: "", fit: "bigrig", q: "", videos: false, unwatched: false, siteType: "" };
+// siteTypes: checked site type keys; empty means no site type filter.
+const filters = { color: "", status: "", fit: "bigrig", q: "", videos: false, unwatched: false, siteTypes: [] };
 let sortMode = "newest";
 let lockTimer = null;
 
@@ -428,7 +442,7 @@ function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.t
 /* ---------- settings (localStorage) ---------- */
 const DEFAULT_SETTINGS = Object.freeze({
   satZoom: 19, mapZoom: 1, daysNew: 7, cardState: "remember", thumbSize: "medium",
-  startStatus: "", startFit: "bigrig", startSiteType: "", startVideos: false, startUnwatched: false,
+  startStatus: "", startFit: "bigrig", startSiteTypes: Object.freeze([]), startVideos: false, startUnwatched: false,
 });
 const SETTING_CHOICES = {
   satZoom: [15, 16, 17, 18, 19, 20, 21],
@@ -438,16 +452,35 @@ const SETTING_CHOICES = {
   thumbSize: ["small", "medium", "large"],
   startStatus: STATUS_OPTIONS.map(([v]) => v),
   startFit: ["", "bigrig"],
-  startSiteType: [""].concat(SITE_TYPES.map(([v]) => v)),
   startVideos: [false, true],
   startUnwatched: [false, true],
 };
+// Valid site type keys from a list, deduplicated, in SITE_TYPES order; null if v is not a list.
+function normSiteTypeList(v) {
+  if (!Array.isArray(v)) return null;
+  const want = new Set(v.map((x) => String(x).trim().toLowerCase().replace(/[ -]/g, "_")));
+  return SITE_TYPE_KEYS.filter((k) => want.has(k));
+}
+// Returns the normalized value for a setting, or undefined if the value is not allowed.
+function normSetting(key, v) {
+  if (key === "startSiteTypes") { const a = normSiteTypeList(v); return a ? Object.freeze(a) : undefined; }
+  return SETTING_CHOICES[key].includes(v) ? v : undefined;
+}
+function sameSetting(a, b) { return Array.isArray(a) && Array.isArray(b) ? a.join() === b.join() : a === b; }
 function loadSettings() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"); } catch (_) {}
   if (!saved || typeof saved !== "object") saved = {};
+  // Before v2026.12.18.2 the startup site type was a single value ("" = all) saved as startSiteType.
+  let migrated = false;
+  if (!Array.isArray(saved.startSiteTypes) && "startSiteType" in saved) {
+    const old = typeof saved.startSiteType === "string" ? saved.startSiteType : "";
+    saved.startSiteTypes = old ? [old] : [];
+    migrated = true;
+  }
   const s = {};
-  for (const k of Object.keys(DEFAULT_SETTINGS)) s[k] = SETTING_CHOICES[k].includes(saved[k]) ? saved[k] : DEFAULT_SETTINGS[k];
+  for (const k of Object.keys(DEFAULT_SETTINGS)) { const v = normSetting(k, saved[k]); s[k] = v === undefined ? DEFAULT_SETTINGS[k] : v; }
+  if (migrated) try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (_) {}
   return s;
 }
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {} }
@@ -593,10 +626,22 @@ const SORTS = {
 function allPins() {
   return btbtPins().concat((DATA && DATA.pins) || []).sort(SORTS[sortMode] || (() => 0));
 }
-function pinSiteType(p) {
-  const t = String((p && p.site_type) || "").trim().toLowerCase().replace(/[ -]/g, "_");
-  return SITE_TYPES.some(([v]) => v === t) ? t : "unknown";
+// Site type keys for a pin, in SITE_TYPES order, never empty.
+// Uses the is_* booleans when any is true; otherwise falls back to the legacy site_type (a string, or a list);
+// anything missing or unrecognized counts as unknown.
+function pinSiteTypes(p) {
+  if (!p) return ["unknown"];
+  const flagged = SITE_TYPES.filter(([, field]) => p[field] === true).map(([k]) => k);
+  if (flagged.length) return flagged;
+  const legacy = Array.isArray(p.site_type) ? p.site_type : typeof p.site_type === "string" ? p.site_type.split(/[,;|]/) : [];
+  const keys = normSiteTypeList(legacy);
+  return keys.length ? keys : ["unknown"];
 }
+function pinHasSiteType(p, types) {
+  if (!types.length) return true;
+  return pinSiteTypes(p).some((k) => types.includes(k));
+}
+function siteTypeBadges(p) { return pinSiteTypes(p).map((k) => el("span", { class: "badge b-site", text: siteTypeLabel(k) })); }
 function colorHex(name) { if (VIDEO_LAYER_COLORS[name]) return VIDEO_LAYER_COLORS[name]; const l = ((DATA && DATA.legend) || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
 const statusClass = (s) => /^auto /.test(s || "") ? "b-auto" : s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
 const isWatched = (v) => !!(WATCH[v.id] && WATCH[v.id].watched);
@@ -658,13 +703,13 @@ function statusMatches(p, status) {
 function pinMatches(p) {
   if (filters.color && p.color !== filters.color) return false;
   if (filters.fit === "bigrig" && p.fit_verified !== true) return false;
-  if (filters.siteType && pinSiteType(p) !== filters.siteType) return false;
+  if (!pinHasSiteType(p, filters.siteTypes)) return false;
   if (!statusMatches(p, filters.status)) return false;
   const vids = pinVideos(p);
   if (filters.videos && !vids.length) return false;
   if (filters.unwatched && !vids.some((v) => !isWatched(v))) return false;
   if (filters.q) {
-    const hay = [p.number, p.place, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" ")].join(" ").toLowerCase();
+    const hay = [p.number, p.place, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" "), pinSiteTypes(p).map(siteTypeLabel).join(" ")].join(" ").toLowerCase();
     if (!hay.includes(filters.q)) return false;
   }
   return true;
@@ -703,23 +748,34 @@ function bindFilterControls() {
   $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
   $("btbtSort").addEventListener("change", (e) => { sortMode = e.target.value; render(); });
   $("fitSel").addEventListener("change", (e) => { filters.fit = e.target.value; render(); });
-  $("siteTypeSel").addEventListener("change", (e) => { filters.siteType = e.target.value; render(); });
+  siteTypeBoxes().forEach((cb) => cb.addEventListener("change", () => {
+    filters.siteTypes = SITE_TYPE_KEYS.filter((k) => siteTypeBoxes().some((x) => x.value === k && x.checked));
+    syncSiteTypeBox(); render();
+  }));
+  $("siteTypeAll").addEventListener("click", () => { filters.siteTypes = []; syncSiteTypeBox(); render(); });
   $("q").addEventListener("input", (e) => { filters.q = e.target.value.trim().toLowerCase(); render(); });
   for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
     $(id).addEventListener("click", () => { filters[key] = !filters[key]; syncToggle(id, key); render(); });
   }
 }
 function syncToggle(id, key) { $(id).setAttribute("aria-pressed", String(filters[key])); }
+function siteTypeBoxes() { return [...$("siteTypeBox").querySelectorAll("input[type=checkbox]")]; }
+// "All" reads as pressed when nothing is checked or everything is checked: both show every pin.
+function syncSiteTypeBox() {
+  siteTypeBoxes().forEach((cb) => { cb.checked = filters.siteTypes.includes(cb.value); });
+  const all = !filters.siteTypes.length || filters.siteTypes.length === SITE_TYPE_KEYS.length;
+  $("siteTypeAll").setAttribute("aria-pressed", String(all));
+}
 // Startup filters and card state from Settings, applied once when the app opens.
 function applyStartupPrefs() {
   filters.status = settings.startStatus;
   filters.fit = settings.startFit;
-  filters.siteType = settings.startSiteType;
+  filters.siteTypes = settings.startSiteTypes.slice();
   filters.videos = settings.startVideos;
   filters.unwatched = settings.startUnwatched;
   $("statusSel").value = filters.status;
   $("fitSel").value = filters.fit;
-  $("siteTypeSel").value = filters.siteType;
+  syncSiteTypeBox();
   syncToggle("onlyVideos", "videos");
   syncToggle("onlyUnwatched", "unwatched");
   if (settings.cardState !== "remember") {
@@ -745,17 +801,22 @@ function fillFitCounts() {
   });
 }
 // Site type counts follow the other active filters, not the site type choice itself.
+// A pin with several site types counts under each, so the per-type counts can add up to more than All.
+function siteTypeCounts() {
+  const keep = filters.siteTypes;
+  filters.siteTypes = [];
+  const base = allPins().filter(pinMatches);
+  filters.siteTypes = keep;
+  const counts = { "": base.length };
+  for (const k of SITE_TYPE_KEYS) counts[k] = 0;
+  base.forEach((p) => pinSiteTypes(p).forEach((k) => { counts[k]++; }));
+  return counts;
+}
 function fillSiteTypeCounts() {
   if (!DATA) return;
-  const keep = filters.siteType;
-  filters.siteType = "";
-  const base = allPins().filter(pinMatches);
-  filters.siteType = keep;
-  $("siteTypeSel").querySelectorAll("option").forEach((o) => {
-    const label = o.value ? (SITE_TYPES.find(([v]) => v === o.value) || [o.value, o.value])[1] : "All";
-    const n = o.value ? base.filter((p) => pinSiteType(p) === o.value).length : base.length;
-    o.textContent = label + " (" + n + ")";
-  });
+  const counts = siteTypeCounts();
+  $("siteTypeAll").textContent = "All (" + counts[""] + ")";
+  siteTypeBoxes().forEach((cb) => { cb.nextElementSibling.textContent = siteTypeLabel(cb.value) + " (" + counts[cb.value] + ")"; });
 }
 function fillChips() {
   const pins = allPins();
@@ -939,7 +1000,8 @@ function primaryBlock(p, body) {
   const ua = unpoweredArea(p);
   const badges = el("div", { class: "row", style: "gap:6px;margin:4px 0" },
     el("span", { class: "badge " + statusClass(p.status), text: p.status }),
-    pr.fit_type ? el("span", { class: "badge b-fit", text: pr.fit_type }) : null);
+    pr.fit_type ? el("span", { class: "badge b-fit", text: pr.fit_type }) : null,
+    ...siteTypeBadges(p));
   if (p.fit_verified === false && p.status !== "no verified fit") badges.append(el("span", { class: "badge b-nofit", text: "no verified fit" }));
   if (ua) badges.append(unpoweredBadge());
   body.append(badges);
@@ -1107,7 +1169,8 @@ function showTip(g, p) {
   t.append(el("div", { class: "tt", text: (p.label || p.number) + ". " + (p.place || "") }),
     el("div", null, el("span", { class: "dot", style: "background:" + colorHex(p.color) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
       el("span", { text: (p.color || "") + (lg ? " · " + lg.meaning : p.meaning ? " · " + p.meaning : "") })),
-    el("div", { text: "Status: " + st }));
+    el("div", { text: "Status: " + st }),
+    el("div", { text: "Site type: " + pinSiteTypes(p).map(siteTypeLabel).join(", ") }));
   if (p.map_placement === "best guess") t.append(el("div", { class: "small", text: "Map spot is a best guess; check it against the wall map." }));
   const ua = unpoweredArea(p);
   if (ua) t.append(el("div", { class: "tdry", text: "Unpowered / dry-camp area" + (ua.area_type ? ": " + areaTypeLabel(ua.area_type) : "") }));
@@ -1205,7 +1268,6 @@ const SETTING_INPUTS = [
   ["setThumbSize", "thumbSize", String],
   ["setStartStatus", "startStatus", String],
   ["setStartFit", "startFit", String],
-  ["setStartSiteType", "startSiteType", String],
   ["setStartVideos", "startVideos", Boolean],
   ["setStartUnwatched", "startUnwatched", Boolean],
 ];
@@ -1214,6 +1276,7 @@ function syncSettingsForm() {
     const i = $(id);
     if (i.type === "checkbox") i.checked = settings[key]; else i.value = String(settings[key]);
   }
+  startSiteTypeBoxes().forEach((cb) => { cb.checked = settings.startSiteTypes.includes(cb.value); });
   $("setSatZoomVal").textContent = String(settings.satZoom);
   const newOpt = $("setStartStatus").querySelector('option[value="new"]');
   if (newOpt) newOpt.textContent = newStatusLabel();
@@ -1233,8 +1296,9 @@ function applySetting(key) {
   else if (key === "thumbSize") sizeThumbs(document.querySelectorAll("#list .vid"));
 }
 function updateSetting(key, value) {
-  if (!SETTING_CHOICES[key].includes(value) || settings[key] === value) return;
-  settings[key] = value;
+  const v = normSetting(key, value);
+  if (v === undefined || sameSetting(settings[key], v)) return;
+  settings[key] = v;
   saveSettings();
   applySetting(key);
 }
@@ -1242,9 +1306,10 @@ function resetSettings() {
   const before = settings;
   settings = Object.assign({}, DEFAULT_SETTINGS);
   saveSettings();
-  for (const key of Object.keys(DEFAULT_SETTINGS)) if (before[key] !== settings[key]) applySetting(key);
+  for (const key of Object.keys(DEFAULT_SETTINGS)) if (!sameSetting(before[key], settings[key])) applySetting(key);
   syncSettingsForm();
 }
+function startSiteTypeBoxes() { return [...$("setStartSiteTypes").querySelectorAll("input[type=checkbox]")]; }
 function openSettings() {
   const d = $("settingsDrawer"), b = $("settingsBackdrop");
   syncSettingsForm();
@@ -1272,6 +1337,9 @@ function initSettings() {
       updateSetting(key, v);
     });
   }
+  startSiteTypeBoxes().forEach((cb) => cb.addEventListener("change", () => {
+    updateSetting("startSiteTypes", startSiteTypeBoxes().filter((x) => x.checked).map((x) => x.value));
+  }));
   $("settingsBtn").addEventListener("click", openSettings);
   $("setClose").addEventListener("click", closeSettings);
   $("settingsBackdrop").addEventListener("click", closeSettings);
