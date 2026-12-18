@@ -3,12 +3,15 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
 <meta name="robots" content="noindex,nofollow"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com; manifest-src 'self'; connect-src https://pinmap-service.eugene-elder.workers.dev; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="no-referrer"/>
 <title>Pin Map</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=25"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -122,6 +125,8 @@
   .maptip { position: absolute; z-index: 5; max-width: min(270px, calc(100% - 8px)); max-height: calc(100% - 8px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background: #fff; border: 1px solid #8a93a0; border-radius: 8px; padding: 8px 10px; font-size: .82rem; line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.18); pointer-events: auto; }
   .maptip .tip-actions { position: sticky; bottom: -8px; background: #fff; margin: 6px -10px -8px; padding: 6px 10px 8px; border-top: 1px solid #e5e8ec; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .maptip .tip-actions a.dirlink, .maptip .tip-actions button { margin: 0; }
+  .pin-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; align-items: center; }
+  .pin-actions a.dirlink { margin: 0; }
   .maptip .tt { font-weight: 700; margin-bottom: 2px; }
   .maptip ul { margin: 2px 0 0 16px; padding: 0; }
   .maptip .tsec { margin-top: 4px; font-weight: 600; }
@@ -693,6 +698,13 @@ function renderList() {
     const sub = [pr.max_ft, pr.type, pr.distance].filter(Boolean).join(" · ");
     if (sub) body.append(el("div", { class: "small", text: sub }));
     if (pr.tractor_note) body.append(el("div", { class: "small", text: pr.tractor_note }));
+    if (typeof p.lat === "number" && typeof p.lon === "number") {
+      const cardDir = el("a", { class: "dirlink", href: directionsUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Directions" });
+      cardDir.setAttribute("aria-label", "Directions from your current location to pin " + p.number);
+      const cardSat = el("a", { class: "dirlink satlink", href: satelliteUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Satellite View" });
+      cardSat.setAttribute("aria-label", "Open Google Maps satellite view for pin " + p.number);
+      body.append(el("div", { class: "pin-actions" }, cardDir, cardSat));
+    }
 
     const alts = p.alternates || [];
     if (alts.length) {
