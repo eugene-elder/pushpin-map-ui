@@ -9,9 +9,9 @@
 <meta name="robots" content="noindex,nofollow"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com; manifest-src 'self'; connect-src https://pinmap-service.eugene-elder.workers.dev; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="no-referrer"/>
-<title>Pin Map · v2026.12.17.5</title>
+<title>Pin Map · v2026.12.17.6</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.17.5"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.17.6"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -149,14 +149,14 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer" style="text-align:center;margin-top:10px">Pin Map v2026.12.17.5</div>
+    <div class="ver-footer" style="text-align:center;margin-top:10px">Pin Map v2026.12.17.6 · <button type="button" id="pinRefresh" style="font-size:13px;padding:2px 8px;min-height:26px">Refresh</button></div>
   </div>
 
   <div id="app" class="hidden">
     <div class="row" style="justify-content:space-between">
       <div class="muted" id="updated" role="status"></div>
       <div class="row">
-        <span class="ver-label" id="uiVer">v2026.12.17.5</span>
+        <span class="ver-label" id="uiVer">v2026.12.17.6</span>
         <button type="button" id="reload">Reload</button>
         <button type="button" id="lock">Lock</button>
       </div>
@@ -228,12 +228,12 @@
 
     <div id="list"></div>
     <div class="panel muted" id="statusDefs"></div>
-    <div class="ver-footer">Pin Map v2026.12.17.5</div>
+    <div class="ver-footer">Pin Map v2026.12.17.6</div>
   </div>
 </main>
 
 <script>
-const UI_VERSION = "v2026.12.17.5";
+const UI_VERSION = "v2026.12.17.6";
 "use strict";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
@@ -945,7 +945,9 @@ function renderMap() {
 
 $("expandAll").addEventListener("click", () => setAllOpen(true));
 $("collapseAll").addEventListener("click", () => setAllOpen(false));
-$("reload").addEventListener("click", () => { location.replace(location.pathname + "?v=" + Date.now()); });
+function hardReload() { location.replace(location.pathname + "?v=" + Date.now()); }
+$("reload").addEventListener("click", hardReload);
+if ($("pinRefresh")) $("pinRefresh").addEventListener("click", hardReload);
 $("lock").addEventListener("click", () => lockNow("Locked."));
 buildPad();
 if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
