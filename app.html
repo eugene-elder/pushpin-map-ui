@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.18.4</title>
+<title>Pin Map · v2026.12.18.9</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.18.4"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.18.9"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -29,6 +29,7 @@
     --shadow:0 1px 2px rgba(10,15,28,.08), 0 6px 18px rgba(10,15,28,.07);
     --shadow-lg:0 12px 40px rgba(10,15,28,.28);
     --r:16px; --r-sm:12px; --hdr:68px; --dock:0px;
+    --hl-ink:#ffff00; --hl-bg:#18181b; --hl-ring:#18181b;
     color-scheme: light;
   }
   html[data-theme=night] {
@@ -39,6 +40,7 @@
     --sea:#0c1628; --land:#1b2336; --state:#253049; --stateline:#7083a3; --maplab:#8b98ae;
     --chip:#172036; --chip-on:#eef2f8; --chip-on-ink:#0a0f1c; --act:#2563eb; --act-ink:#ffffff; --act-line:#5b9dff;
     --shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 18px rgba(0,0,0,.35); --shadow-lg:0 12px 40px rgba(0,0,0,.6);
+    --hl-bg:rgba(255,255,0,.12); --hl-ring:rgba(255,255,0,.35);
     color-scheme: dark;
   }
   @media (prefers-color-scheme: dark) {
@@ -50,6 +52,7 @@
       --sea:#0c1628; --land:#1b2336; --state:#253049; --stateline:#7083a3; --maplab:#8b98ae;
       --chip:#172036; --chip-on:#eef2f8; --chip-on-ink:#0a0f1c; --act:#2563eb; --act-ink:#ffffff; --act-line:#5b9dff;
       --shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 18px rgba(0,0,0,.35); --shadow-lg:0 12px 40px rgba(0,0,0,.6);
+      --hl-bg:rgba(255,255,0,.12); --hl-ring:rgba(255,255,0,.35);
       color-scheme: dark;
     }
   }
@@ -220,6 +223,9 @@
   .alt { border-top: 1px solid var(--line2); padding: 10px 0; font-size: .95rem; overflow-wrap: anywhere; }
   .tag-nohdt { color: var(--muted); font-size: .9rem; margin-top: 10px; }
   .notes { font-size: .95rem; white-space: pre-wrap; overflow-wrap: anywhere; padding-bottom: 6px; }
+  /* rig-length sentences: highlighter yellow; on Sunlight it sits on a near-black pill so #ffff00 stays readable in direct sun */
+  .notes mark.riglen { color: var(--hl-ink); background: var(--hl-bg); box-shadow: 0 0 0 1px var(--hl-ring); font-weight: 700; padding: 1px 6px; margin: 0 1px; border-radius: 6px;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .vhead { margin: 14px 0 4px; font-weight: 800; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
   /* ---------- 70-foot-and-above HDT/big-rig check ---------- */
@@ -302,6 +308,27 @@
   .maptip .tip-actions { position: sticky; bottom: -12px; background: var(--card); margin: 10px -14px -12px; padding: 10px 14px 12px; border-top: 1px solid var(--line2); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
   .maptip .tip-actions a.dirlink, .maptip .tip-actions button { margin: 0; font-size: .88rem; padding: 4px 10px; }
   .maptip .tip-actions button { grid-column: 1 / -1; }
+  /* nearby sites inside the map popup */
+  .maptip .nearby { margin: 10px 0 2px; padding: 8px 0 10px; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2); }
+  .maptip .nb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .maptip .nb-head .tsec { margin-top: 0; }
+  .maptip .nb-count { font-size: .78rem; font-weight: 700; color: var(--ink2); text-align: right; }
+  .nb-radius { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+  .maptip .nb-radius { margin: 8px 0; }
+  .nb-radius button, .maptip .nb-radius button { min-height: 46px; margin: 0; padding: 2px 4px; border-radius: 999px; font-size: .9rem; font-weight: 800; color: var(--ink); background: var(--chip); border: 1.5px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .nb-radius button[aria-pressed=true] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); box-shadow: var(--shadow); }
+  .maptip .nb-list { list-style: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line2); border-radius: 12px; background: var(--card2); }
+  .maptip .nb-list li + li { border-top: 1px solid var(--line2); }
+  .maptip .nb-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin: 0; padding: 6px 10px; border: 0; border-radius: 0; background: transparent; color: var(--ink); text-align: left; font-weight: 600; }
+  .maptip .nb-row:active { background: var(--line2); transform: none; }
+  .maptip .nb-row:focus-visible { outline-offset: -3px; }
+  .maptip .nb-row .dot { width: 14px; height: 14px; }
+  .maptip .nb-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .maptip .nb-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .maptip .nb-main .badge { font-size: .7rem; padding: 2px 8px; }
+  .maptip .nb-dist { flex: none; font-weight: 800; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .maptip .nb-empty { padding: 4px 2px; font-weight: 600; color: var(--ink2); }
+  .maptip .nb-empty button { min-height: 44px; margin: 0 0 0 4px; padding: 2px 12px; border-radius: 999px; font-size: .88rem; }
   #statusDefs div { margin: 4px 0; }
   @media (max-width: 600px) {
     .maptip { position: fixed; left: 8px !important; right: 8px; top: auto !important; bottom: calc(var(--dock) + 8px); width: auto; max-width: none; max-height: 52vh !important; max-height: 52dvh !important; border-radius: 20px; z-index: 26; }
@@ -344,10 +371,31 @@
   .set-sub .set-sub-title { min-height: 40px; display: flex; align-items: center; font-weight: 600; }
   .set-sub .set-row { padding-left: 14px; min-height: 52px; }
   .set-hint { font-size: .82rem; color: var(--muted); margin: 0 0 6px; }
+  .set-nearby { margin: 6px 0 10px; }
+  .set-stepper { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .set-stepper .iconbtn { font-size: 1.6rem; line-height: 1; border-radius: 14px; background: var(--card2); }
+  .set-stepper input { width: 6.5ch; min-height: 48px; font: inherit; font-size: 1.2rem; font-weight: 800; text-align: center; color: var(--ink); background: var(--card2); border: 1.5px solid var(--line); border-radius: var(--r-sm); font-variant-numeric: tabular-nums; }
+  .set-stepper .unit { font-weight: 700; color: var(--ink2); }
   .set-info { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; margin: 4px 0 6px; font-size: .95rem; }
   .set-info dt { color: var(--muted); }
   .set-info dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; font-weight: 700; }
   #setReset { width: 100%; margin-top: 4px; min-height: 54px; color: var(--stop); border-color: var(--stop); background: var(--card); }
+  /* settings info glyphs: a ~24px "i" inside a 44px tap target, and one shared plain-English popover */
+  .set-name { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  .set-row > .set-name { flex: 1 1 auto; }
+  .set-name > label { min-width: 0; font-weight: 600; }
+  .set-name.set-reset { gap: 8px; }
+  .set-name.set-reset #setReset { flex: 1 1 auto; width: auto; }
+  .set-info dt .info-i { margin: -10px 0 -10px -2px; vertical-align: middle; }
+  .info-i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: -6px 0; border: 0; border-radius: 50%; background: transparent; color: var(--card); }
+  .info-i > span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--card); font: italic 800 15px/1 Georgia, "Times New Roman", serif; }
+  .info-i[aria-expanded=true] > span { background: var(--act); color: var(--act-ink); box-shadow: 0 0 0 3px var(--focus); }
+  .info-i:active { transform: scale(.94); }
+  .info-pop { position: absolute; z-index: 60; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: var(--card); box-shadow: var(--shadow-lg); font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .info-pop strong { display: block; margin-bottom: 4px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+  .info-pop p { margin: 0; }
+  .info-pop::before { content: ""; position: absolute; left: calc(var(--ax, 24px) - 8px); top: -8px; border: 8px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+  .info-pop.above::before { top: auto; bottom: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -361,7 +409,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.18.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.18.9</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -376,7 +424,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.18.4</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.18.9</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -458,7 +506,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.18.4</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.18.9</span></div>
     </section>
   </div>
 
@@ -499,6 +547,15 @@
       <label for="setSatZoom" class="set-label">Satellite View zoom</label>
       <div class="set-range"><input type="range" id="setSatZoom" min="15" max="21" step="1"/><output id="setSatZoomVal" for="setSatZoom"></output></div>
       <p class="set-hint">Used by every Satellite View button. 15 shows the area, 21 is closest (good for checking a 70-foot-and-above HDT/big-rig turn-in).</p>
+      <div class="set-label" id="setNearbyLabel">Nearby sites radius (miles)</div>
+      <div class="nb-radius set-nearby" id="setNearbyPresets" role="group" aria-labelledby="setNearbyLabel"></div>
+      <div class="set-stepper">
+        <button type="button" class="iconbtn" id="setNearbyLess" aria-label="5 miles less">&minus;</button>
+        <input type="number" id="setNearbyMi" min="1" max="500" step="1" inputmode="numeric" aria-labelledby="setNearbyLabel"/>
+        <span class="unit">mi</span>
+        <button type="button" class="iconbtn" id="setNearbyMore" aria-label="5 miles more">+</button>
+      </div>
+      <p class="set-hint">Nearby sites in the map popup lists other pins within this distance, closest first. Pick a preset or any whole number of miles from 1 to 500.</p>
       <div class="set-row"><label for="setMapZoom">Default map zoom</label>
         <select id="setMapZoom">
           <option value="1">Whole map</option>
@@ -572,7 +629,7 @@
 
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.18.4";
+const UI_VERSION = "v2026.12.18.9";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -625,6 +682,7 @@ const UNPOWERED_FIELDS = [
   ["source_notes", "Source notes"],
 ];
 const THUMB_SCALE = { small: 0.7, medium: 1, large: 1.4 };
+const NEARBY_PRESETS = [15, 25, 50, 100], NEARBY_MIN = 1, NEARBY_MAX = 500;
 
 /* ---------- state ---------- */
 let DATA = null, WATCH = {};
@@ -658,7 +716,7 @@ function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.t
 const DEFAULT_SETTINGS = Object.freeze({
   satZoom: 19, mapZoom: 1, daysNew: 7, cardState: "remember", thumbSize: "medium",
   startStatus: "", startFit: "bigrig", startSiteTypes: Object.freeze([]), startVideos: false, startUnwatched: false,
-  theme: "auto", textSize: "normal",
+  theme: "auto", textSize: "normal", nearbyMi: 15,
 });
 const SETTING_CHOICES = {
   theme: ["auto", "day", "night"],
@@ -681,6 +739,7 @@ function normSiteTypeList(v) {
 }
 // Returns the normalized value for a setting, or undefined if the value is not allowed.
 function normSetting(key, v) {
+  if (key === "nearbyMi") { const n = Number(v); return Number.isInteger(n) && n >= NEARBY_MIN && n <= NEARBY_MAX ? n : undefined; }
   if (key === "startSiteTypes") { const a = normSiteTypeList(v); return a ? Object.freeze(a) : undefined; }
   return SETTING_CHOICES[key].includes(v) ? v : undefined;
 }
@@ -1072,10 +1131,23 @@ function withZoom(u, z) {
   if (/[?&]zoom=\d+(\.\d+)?/.test(u)) return u.replace(/([?&]zoom=)\d+(?:\.\d+)?/, "$1" + z);
   return u.replace(/(@-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,)\d+(?:\.\d+)?z/, "$1" + z + "z");
 }
+const LATLON_RE = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/;
+// The point a Google Maps URL is about: center= / ll= / q= / query= / destination= coordinates, else the @lat,lon viewport.
+function urlLatLon(u) {
+  let q = null;
+  try { q = new URL(u).searchParams; } catch (_) { return null; }
+  for (const k of ["q", "query", "center", "ll", "destination"]) { const m = LATLON_RE.exec(q.get(k) || ""); if (m) return [m[1], m[2]]; }
+  const at = /@(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/.exec(u);
+  return at ? [at[1], at[2]] : null;
+}
+// Satellite imagery (t=k) with a dropped pin (q=) at the pin's point, at the user's Satellite zoom (z=).
+// Pin-data satellite_url values (often pinless map_action=map links) are rebuilt the same way from their coordinates.
 function satelliteUrl(p) {
   const z = settings.satZoom, own = safeUrl(p.satellite_url);
-  if (own) return withZoom(own, z);
-  return "https://www.google.com/maps/@?api=1&map_action=map&center=" + encodeURIComponent(p.lat + "," + p.lon) + "&zoom=" + z + "&basemap=satellite";
+  const ll = (own && urlLatLon(own)) || (typeof p.lat === "number" && typeof p.lon === "number" ? [p.lat, p.lon] : null);
+  if (!ll) return own ? withZoom(own, z) : null;
+  const c = ll[0] + "," + ll[1];
+  return "https://www.google.com/maps?q=" + c + "&ll=" + c + "&t=k&z=" + z;
 }
 const DIR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15v-3.5h6M12.5 9l2.5 2.5-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function mapLinks(p) {
@@ -1316,6 +1388,75 @@ function videosBlock(p, body) {
   if (ov.length) { body.append(el("div", { class: "small vhead", text: "Other videos (not HDT)" })); ov.forEach((v) => body.append(videoRow(v))); }
   return hv.length + ov.length;
 }
+
+/* ---------- notes: highlight the sentences that state what rig / vehicle length a place takes ---------- */
+// A dot only ends a sentence when whitespace or the end follows it, so URLs, domains (Recreation.gov) and
+// decimals (0.5 mi) never split. These words keep their dot without ending the sentence.
+const NOTE_ABBR = new Set(["st", "rd", "mt", "mtn", "ave", "blvd", "dr", "hwy", "hwys", "rte", "ln", "ct", "pkwy", "ste", "apt", "pt", "cyn",
+  "approx", "vs", "mr", "mrs", "ms", "jr", "sr", "inc", "co", "dept", "est", "cf"]);
+function noteAbbrevAt(text, dot, from) {
+  const tok = (/[A-Za-z][A-Za-z.]*$/.exec(text.slice(from, dot)) || [""])[0];
+  if (!tok) return false;
+  const w = tok.toLowerCase();
+  if (/^(?:[a-z]\.)*[a-z]$/.test(w)) return true;  // single letters and initials: U.S., e.g., N.
+  if (w === "ft") return !/\d\+?\s*$/.test(text.slice(from, dot - 2));  // "Ft. Collins", but "maxes at 35 ft." / "75+ ft." ends
+  if (w === "no") return /^\s*\d/.test(text.slice(dot + 1));  // "No. 5"
+  return NOTE_ABBR.has(w);
+}
+// Splits notes into sentences; joined back together they give the exact original text.
+function splitSentences(text) {
+  const out = [], re = /[.!?]+["'”’)\]]*(?=\s|$)|\n/g;
+  let start = 0, m;
+  while ((m = re.exec(text))) {
+    if (m[0] === "." && noteAbbrevAt(text, m.index, start)) continue;
+    let end = m.index + m[0].length;
+    while (end < text.length && /[^\S\n]/.test(text[end])) end++;
+    if (m[0] !== "\n" && text[end] === "\n") end++;
+    out.push(text.slice(start, end));
+    start = re.lastIndex = end;
+  }
+  if (start < text.length) out.push(text.slice(start));
+  return out;
+}
+// The app's own "70-foot-and-above HDT/big-rig" category wording (entrance / routing notes) is not a stated site length.
+const RIG_CATEGORY_RE = /\b\d+-foot-and-above\b(?:\s+HDT\/big-rig)?|\b\d+\+?\s*(?:ft|foot|feet)(?:[\s-]+and[\s-]+(?:above|up|over))?\s+HDT\/big-rig/gi;
+const RIG_MEASURE_RE = /(^|[^\w.,])(\d{1,3}(?:,\d{3})*(?:\.\d+)?)\+?(?:\s*-?\s*(ft|feet|foot|m|meters?|metres?)\b|(['′])(?=\s*(?:rigs?|RVs?|trailers?|motorhomes?|campers?|coach|vehicles?|long|max|maximum|limit|pull|sites?|spots?|pads?)\b))/gi;
+const RIG_NOT_LENGTH_BEFORE_RE = /\b(?:elev(?:ation)?|altitude|clearance|height|heights|summit|climbs?|climbing|gains?|descends?|drops?|grade|sea level|depth)\b\W*(?:\w+\W+){0,2}$/i;
+const RIG_NOT_LENGTH_AFTER_RE = /^\W{0,3}(?:wide|width|high|tall|clearance|overhead|elevation|above|below|deep|from|away|off|climb|gain|drop|descent|walk)\b/i;
+const RIG_CONTEXT_RE = /\b(?:rigs?|RVs?|vehicles?|trailers?|combinations?|combos?|pull[- ]?(?:throughs?|thrus?)|back[- ]?ins?|sites?|spots?|pads?|stalls?|lengths?|long|longer|longest|max|maxes|maxed|maximum|fits?|fitting|limits?|limited|up to|in-line|inline|short|campers?|motorhomes?|coach(?:es)?|(?:fifth|5th)[- ]wheels?|toads?|tow(?:ing|ed)?|bus(?:es)?|semis?|tractors?|HDTs?|big[- ]rigs?|accommodates?|handles?|allows?|bans?|restricts?|restrictions?)\b/i;
+// True when the sentence states a rig / vehicle / site / pull-through length a place or road can take or limits:
+// it needs a length (ft, feet, -foot, m, or 45' before a rig word) that is not an elevation, width, height or
+// distance, and a rig / site / limit word.
+function isRigLengthSentence(s) {
+  const t = s.replace(RIG_CATEGORY_RE, " ");
+  if (!RIG_CONTEXT_RE.test(t)) return false;
+  RIG_MEASURE_RE.lastIndex = 0;
+  let m;
+  while ((m = RIG_MEASURE_RE.exec(t))) {
+    const at = m.index + m[1].length, end = m.index + m[0].length;
+    const n = parseFloat(m[2].replace(/,/g, ""));
+    const ft = /^m/i.test(m[3] || "") ? n * 3.28 : n;
+    if (!(ft > 0 && ft <= 200)) continue;
+    if (RIG_NOT_LENGTH_BEFORE_RE.test(t.slice(Math.max(0, at - 40), at))) continue;
+    if (RIG_NOT_LENGTH_AFTER_RE.test(t.slice(end, end + 30))) continue;
+    return true;
+  }
+  return false;
+}
+// Notes as text nodes (never innerHTML), with each rig-length sentence wrapped in <mark class="riglen">.
+function notesBlock(text) {
+  const box = el("div", { class: "notes" });
+  let plain = "";
+  for (const s of splitSentences(String(text))) {
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+    if (m[2] && isRigLengthSentence(m[2])) {
+      box.append(plain + m[1], el("mark", { class: "riglen", text: m[2] }));
+      plain = m[3];
+    } else plain += s;
+  }
+  if (plain) box.append(plain);
+  return box;
+}
 function pinCard(p, hoverView) {
   const card = el("details", { class: "pin", style: "--pc:" + colorHex(p.color) });
   card.dataset.pin = String(p.number);
@@ -1329,7 +1470,7 @@ function pinCard(p, hoverView) {
   });
   primaryBlock(p, body);
   alternatesBlock(p, body);
-  if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), el("div", { class: "notes", text: p.notes })));
+  if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), notesBlock(p.notes)));
   const nvid = videosBlock(p, body);
   return { card, nvid };
 }
@@ -1337,7 +1478,7 @@ function pinCard(p, hoverView) {
 /* ---------- render ---------- */
 function render() {
   if (!DATA) return;
-  hoverPin = null; detailLocked = false;
+  hoverPin = null; detailLocked = false; mapForce = null;
   fillSiteTypeCounts();
   renderList();
   renderMap();
@@ -1442,6 +1583,94 @@ function applyMapZoom() {
   const w = PROJ.W / settings.mapZoom, h = PROJ.H / settings.mapZoom;
   setView({ x: (PROJ.W - w) / 2, y: (PROJ.H - h) / 2, w, h });
 }
+/* ---------- nearby sites (inside the map popup) ---------- */
+const pinKey = (p) => (p.layer === "btbt" ? "b" : "m") + p.number;
+let mapForce = null;  // a pin picked from Nearby sites that the filters hide; drawn until the filters change
+function milesBetween(a, b) {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * 3958.8 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+const fmtMiles = (d) => (d < 10 ? d.toFixed(1) : String(Math.round(d))) + " mi";
+const isStayAway = (p) => p.stay_away === true || /stay[\s_-]*away/i.test(String(p.status || ""));
+function hasLatLon(p) { return Number.isFinite(p.lat) && Number.isFinite(p.lon); }
+// Every other pin (main + BTBT, whatever the filters) with a map spot, not marked stay-away, within mi miles; closest first.
+function nearbyPins(p, mi) {
+  const k = pinKey(p);
+  return allPins().filter((q) => pinKey(q) !== k && hasLatLon(q) && !isStayAway(q))
+    .map((q) => ({ p: q, d: milesBetween(p, q) })).filter((x) => x.d <= mi)
+    .sort((a, b) => a.d - b.d || a.p.number - b.p.number);
+}
+function radiusButtons(onPick) {
+  const mi = settings.nearbyMi, list = NEARBY_PRESETS.includes(mi) ? NEARBY_PRESETS : NEARBY_PRESETS.concat(mi).sort((a, b) => a - b);
+  return list.map((v) => {
+    const b = el("button", { type: "button", text: v + " mi" });
+    b.dataset.mi = String(v);
+    b.setAttribute("aria-pressed", String(v === mi));
+    if (!NEARBY_PRESETS.includes(v)) b.title = "Custom radius from Settings";
+    b.addEventListener("click", () => onPick(v));
+    return b;
+  });
+}
+function nearbyBlock(p) {
+  const mi = settings.nearbyMi, hits = nearbyPins(p, mi);
+  const box = el("div", { class: "nearby" });
+  box.append(el("div", { class: "nb-head" }, el("span", { class: "tsec", text: "Nearby sites" }),
+    el("span", { class: "nb-count", text: hits.length ? plural(hits.length, "pin") + " within " + mi + " mi" : "" })));
+  const radius = el("div", { class: "nb-radius", role: "group" }, ...radiusButtons((v) => updateSetting("nearbyMi", v)));
+  radius.setAttribute("aria-label", "Nearby sites radius");
+  box.append(radius);
+  if (!hits.length) {
+    const next = NEARBY_PRESETS.find((v) => v > mi);
+    const empty = el("div", { class: "nb-empty", text: "No other pins within " + mi + " mi" + (next ? " —" : ".") });
+    if (next) {
+      const b = el("button", { type: "button", text: "try " + next + " mi" });
+      b.addEventListener("click", () => updateSetting("nearbyMi", next));
+      empty.append(b);
+    }
+    box.append(empty);
+    return box;
+  }
+  const ul = el("ul", { class: "nb-list" });
+  hits.forEach(({ p: q, d }) => {
+    const f = hdtFit(q);
+    const fit = el("span", { class: "badge b-" + f.cls, text: "70+ ft: " + f.short.toLowerCase() });
+    fit.title = f.text;
+    const row = el("button", { type: "button", class: "nb-row" },
+      el("span", { class: "dot", style: "background:" + colorHex(q.color) }),
+      el("span", { class: "nb-main" }, el("span", { class: "nb-name", text: (q.label || q.number) + ". " + (q.place || "") }), fit),
+      el("span", { class: "nb-dist", text: fmtMiles(d) }));
+    row.dataset.key = pinKey(q);
+    row.setAttribute("aria-label", "Pin " + (q.label || q.number) + ", " + (q.place || "") + ", " + fmtMiles(d) + " away, " + f.text);
+    row.addEventListener("click", () => selectPin(q));
+    ul.append(el("li", null, row));
+  });
+  box.append(ul);
+  return box;
+}
+// Rebuilds the open popup's Nearby sites section after a radius change, keeping keyboard focus on the radius chips.
+function refreshNearby() {
+  const t = $("mapTip"), old = t.querySelector(".nearby");
+  if (!tipPin || !old || t.classList.contains("hidden")) return;
+  const hadFocus = old.contains(document.activeElement);
+  const nb = nearbyBlock(tipPin);
+  old.replaceWith(nb);
+  if (hadFocus) { const on = nb.querySelector('.nb-radius button[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); }
+  if (mapSel) positionTip(mapSel, t, false);
+}
+// Selects a pin as if its map pin were tapped: draws it if the filters hide it, pans a zoomed map to it, then opens its popup and card.
+function selectPin(q) {
+  const k = pinKey(q);
+  let g = document.querySelector('#pinLayer .mpin[data-key="' + k + '"]');
+  if (!g) { mapForce = k; renderMap(); g = document.querySelector('#pinLayer .mpin[data-key="' + k + '"]'); }
+  if (!g) return;
+  const x = Number(g.dataset.x), y = Number(g.dataset.y), v = mapView, pad = v.w * 0.08;
+  if (x < v.x + pad || x > v.x + v.w - pad || y < v.y + pad || y > v.y + v.h - pad) setView({ x: x - v.w / 2, y: y - v.h / 2, w: v.w });
+  showTip(g, q);
+  lockDetail(q);
+  const t = $("mapTip");
+  if (t.contains(document.activeElement) || document.activeElement === document.body) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+}
 function hideTip() { const t = $("mapTip"); t.classList.add("hidden"); t.textContent = ""; if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } }
 function showTip(g, p) {
   hideTip(); mapSel = g; g.classList.add("sel"); tipPin = p;
@@ -1459,11 +1688,12 @@ function showTip(g, p) {
   if (p.map_placement === "best guess") t.append(el("div", { class: "small", text: "Map spot is a best guess; check it against the wall map." }));
   const ua = unpoweredArea(p);
   if (ua) t.append(el("div", { class: "tdry", text: "Unpowered / dry-camp area" + (ua.area_type ? ": " + areaTypeLabel(ua.area_type) : "") + (bigRigCapacity(ua) ? " · 70+ ft HDT/big-rig capacity " + bigRigCapacity(ua) : "") }));
-  t.append(el("div", { class: "tsec", text: parks.length ? plural(parks.length, "park") : "No parks listed" }));
+  t.append(nearbyBlock(p), el("div", { class: "tsec", text: parks.length ? plural(parks.length, "park") : "No parks listed" }));
   if (parks.length) { const ul = el("ul"); parks.slice(0, 4).forEach((n, i) => ul.append(el("li", { text: n + (i === 0 ? " (primary)" : "") }))); if (parks.length > 4) ul.append(el("li", { text: "+" + (parks.length - 4) + " more" })); t.append(ul); }
   t.append(el("div", { class: "tsec", text: vids.length ? plural(vids.length, "video") + " (" + vids.filter((v) => !isWatched(v)).length + " unwatched)" : "No videos yet" }));
   if (vids.length) { const ul = el("ul"); vids.slice(0, 3).forEach((v) => ul.append(el("li", { text: v.title || v.id }))); if (vids.length > 3) ul.append(el("li", { text: "+" + (vids.length - 3) + " more" })); t.append(ul); }
-  const go = el("button", { type: "button", text: "Open in list" });
+  const go = el("button", { type: "button", text: "More" });
+  go.setAttribute("aria-label", "More about pin " + (p.label || p.number) + " in the list");
   go.addEventListener("click", () => {
     const card = document.querySelector('#list details.pin[data-pin="' + p.number + '"]');
     if (card) { card.open = true; OPEN.add(p.number); saveOpen(); card.scrollIntoView({ behavior: "smooth", block: "start" }); }
@@ -1472,15 +1702,19 @@ function showTip(g, p) {
   t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), go));
   t.classList.remove("hidden");
   t.scrollTop = 0;
+  positionTip(g, t, true);
+}
+function positionTip(g, t, scrollPinIntoView) {
   if (tipIsSheet()) {
     // Phones: the popup is a bottom sheet (CSS); keep the tapped pin visible above it.
     t.style.left = t.style.top = t.style.maxHeight = "";
     const b = g.getBoundingClientRect(), sheetTop = t.getBoundingClientRect().top;
-    if (b.bottom > sheetTop - 8) window.scrollBy({ top: b.bottom - sheetTop + 16, behavior: "smooth" });
+    if (scrollPinIntoView && b.bottom > sheetTop - 8) window.scrollBy({ top: b.bottom - sheetTop + 16, behavior: "smooth" });
     return;
   }
   // Tablets / desktop: below, above, right, then left of the pin, so the popup never covers the pin itself.
   const wrap = $("mapWrap").getBoundingClientRect(), b = g.getBoundingClientRect(), m = 6;
+  t.style.left = t.style.top = "0px";
   t.style.maxHeight = Math.max(120, Math.floor(wrap.height - 8)) + "px";
   const w = t.offsetWidth, h = t.offsetHeight;
   const px = b.left - wrap.left, py = b.top - wrap.top;
@@ -1498,7 +1732,7 @@ const sheetMQ = typeof matchMedia === "function" ? matchMedia("(max-width: 600px
 function tipIsSheet() { return !!(sheetMQ && sheetMQ.matches); }
 function renderMap() {
   const layer = $("pinLayer"); layer.textContent = ""; hideTip();
-  const shown = allPins().filter(pinMatches);
+  const shown = allPins().filter((p) => pinMatches(p) || pinKey(p) === mapForce);
   const placed = shown.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
   // Draw order: main pins first, the purple BTBT layer last so it sits on top.
   placed.sort((a, b) => (a.color === "Purple") - (b.color === "Purple") || b.lat - a.lat);
@@ -1506,7 +1740,7 @@ function renderMap() {
   placed.forEach((p) => {
     const [x, y] = project(p.lat, p.lon);
     const g = sv("g", { class: "mpin", tabindex: "0", role: "button", "aria-label": "Pin " + (p.label || p.number) + ": " + (p.place || ""), transform: "translate(" + x + " " + y + ") scale(" + s + ")" });
-    g.dataset.x = x; g.dataset.y = y;
+    g.dataset.x = x; g.dataset.y = y; g.dataset.key = pinKey(p);
     g.append(sv("circle", { class: "hit", r: "16" }));
     if (p.map_placement === "best guess") g.append(sv("circle", { class: "ring", r: "13.5" }));
     g.append(sv("circle", { class: "head", r: "10", fill: colorHex(p.color) }));
@@ -1583,6 +1817,7 @@ function syncSettingsForm() {
   }
   startSiteTypeBoxes().forEach((cb) => { cb.checked = settings.startSiteTypes.includes(cb.value); });
   $("setSatZoomVal").textContent = String(settings.satZoom);
+  syncNearbySetting();
   const newOpt = $("setStartStatus").querySelector('option[value="new"]');
   if (newOpt) newOpt.textContent = newStatusLabel();
   fillSettingsInfo();
@@ -1600,6 +1835,23 @@ function applySetting(key) {
   else if (key === "daysNew") { if (DATA) { fillStatusCounts(); render(); } syncSettingsForm(); }
   else if (key === "cardState") { if (settings.cardState !== "remember") setAllOpen(settings.cardState === "expanded"); }
   else if (key === "thumbSize") sizeThumbs(document.querySelectorAll("#list .vid"));
+  else if (key === "nearbyMi") { syncNearbySetting(); refreshNearby(); }
+}
+function syncNearbySetting() {
+  const box = $("setNearbyPresets");
+  box.textContent = "";
+  box.append(...radiusButtons((v) => updateSetting("nearbyMi", v)));
+  if (document.activeElement !== $("setNearbyMi")) $("setNearbyMi").value = String(settings.nearbyMi);
+}
+function setNearbyFromInput() {
+  const i = $("setNearbyMi"), n = Math.round(Number(i.value));
+  if (i.value.trim() !== "" && Number.isFinite(n)) updateSetting("nearbyMi", Math.min(NEARBY_MAX, Math.max(NEARBY_MIN, n)));
+  i.value = String(settings.nearbyMi);
+}
+function stepNearby(dir) {
+  const v = settings.nearbyMi, n = dir > 0 ? Math.floor(v / 5) * 5 + 5 : Math.ceil(v / 5) * 5 - 5;
+  updateSetting("nearbyMi", Math.min(NEARBY_MAX, Math.max(NEARBY_MIN, n)));
+  $("setNearbyMi").value = String(settings.nearbyMi);
 }
 function updateSetting(key, value) {
   const v = normSetting(key, value);
@@ -1615,6 +1867,83 @@ function resetSettings() {
   for (const key of Object.keys(DEFAULT_SETTINGS)) if (!sameSetting(before[key], settings[key])) applySetting(key);
   syncSettingsForm();
 }
+/* ---------- Settings info glyphs ---------- */
+// [element the glyph sits next to, setting name, plain-English explanation]
+const SETTING_INFO = [
+  ['label[for="setTheme"]', "Theme", "Sunlight is a high-contrast light look that stays readable on a tablet in direct sun. Night is a dark look for after sundown. Match device follows your tablet or phone's own light or dark mode."],
+  ['label[for="setSatZoom"]', "Satellite View zoom", "How close Google Maps starts when you tap Satellite View. 15 shows the whole area around a pin; 21 is close enough to see single sites and whether a 70+ ft rig can make the turn-in. A pin is always dropped on the exact spot."],
+  ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
+  ['label[for="setMapZoom"]', "Default map zoom", "How far the map is zoomed in when the app opens. Whole map shows the US and southern Canada; bigger numbers start closer in. You can still zoom with + and − any time."],
+  ['label[for="setDaysNew"]', "Days shown as New", "A pin, park or video added within this many days gets a green NEW badge, and the Status filter's New choice shows just those."],
+  ['label[for="setCardState"]', "Pin cards on open", "Whether the pin cards in the list start opened or closed when the app opens. Remember last keeps each card the way you left it on this device."],
+  ['label[for="setStartStatus"]', "Startup status filter", "Which pins the Status filter shows when the app opens. It only sets where the filter starts; you can change it any time on the main screen."],
+  ['label[for="setStartFit"]', "Startup 70+ ft HDT/big-rig fit", "Verified starts with only the pins where a park is confirmed to fit a 70-foot-and-above HDT/big-rig. All also shows pins that are unchecked or have no verified fit."],
+  ["#setStartSiteTypesTitle", "Overnight site type", "Which kinds of overnight spots show when the app opens: RV parks, boondocking, other, or unknown. A pin can be more than one kind. Leave them all unchecked to show every kind."],
+  ['label[for="setStartVideos"]', "Only pins with videos", "Start with only the pins that have at least one YouTube video."],
+  ['label[for="setStartUnwatched"]', "Only unwatched videos", "Start with only the pins that still have videos you haven't ticked off as watched."],
+  ["#infoFiltered", "Filtered pins", "How many pins pass the filters set right now on the main screen, out of all the pins in the data."],
+  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, list and startup choices. Your pins, PIN and watched videos are not touched."],
+];
+let infoOpenBtn = null;
+function initSettingInfo() {
+  const drawer = $("settingsDrawer"), pop = el("div", { class: "info-pop hidden", id: "infoPop" });
+  pop.setAttribute("aria-live", "polite");
+  drawer.append(pop);
+  for (const [sel, title, text] of SETTING_INFO) {
+    let target = drawer.querySelector(sel);
+    if (!target) continue;
+    if (target.tagName === "DD") target = target.previousElementSibling;
+    const b = el("button", { type: "button", class: "info-i" }, el("span", { text: "i" }));
+    b.setAttribute("aria-label", "About " + title);
+    b.setAttribute("aria-expanded", "false");
+    b.setAttribute("aria-controls", "infoPop");
+    b.addEventListener("click", (e) => { e.stopPropagation(); if (infoOpenBtn === b) closeInfo(); else openInfo(b, title, text); });
+    if (target.tagName === "DT") { target.append(b); continue; }
+    const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" ? " set-reset" : "") });
+    target.classList.remove("set-label");
+    target.replaceWith(w);
+    w.append(target, b);
+  }
+  document.addEventListener("click", (e) => { if (infoOpenBtn && !pop.contains(e.target)) closeInfo(); });
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !infoOpenBtn) return;
+    const b = infoOpenBtn;
+    e.preventDefault(); e.stopImmediatePropagation();
+    closeInfo(); b.focus({ preventScroll: true });
+  }, true);
+  drawer.querySelector(".drawer-body").addEventListener("scroll", () => { if (infoOpenBtn) placeInfo(infoOpenBtn); }, { passive: true });
+  window.addEventListener("resize", () => closeInfo());
+}
+// One popover at a time, inside the drawer: below the glyph, or above it when there is no room, never past the drawer's edges.
+function openInfo(b, title, text) {
+  closeInfo();
+  const pop = $("infoPop");
+  pop.textContent = "";
+  pop.append(el("strong", { text: title }), el("p", { text }));
+  b.setAttribute("aria-expanded", "true");
+  infoOpenBtn = b;
+  placeInfo(b);
+}
+// Keeps the popover next to its glyph while the drawer scrolls; closes it once the glyph scrolls out of view.
+function placeInfo(b) {
+  const pop = $("infoPop"), d = $("settingsDrawer").getBoundingClientRect(), body = b.closest(".drawer-body").getBoundingClientRect(), r = b.getBoundingClientRect(), m = 12;
+  if (r.bottom < body.top + 8 || r.top > body.bottom - 8) { closeInfo(); return; }
+  const w = Math.min(320, d.width - 2 * m);
+  pop.style.width = w + "px";
+  pop.classList.remove("hidden", "above");
+  const cx = r.left + r.width / 2 - d.left, left = Math.max(m, Math.min(d.width - w - m, cx - w / 2)), h = pop.offsetHeight;
+  let top = r.bottom - d.top - 4;
+  if (top + h > d.height - m && r.top - d.top + 4 - h >= m) { top = r.top - d.top + 4 - h; pop.classList.add("above"); }
+  pop.style.left = left + "px";
+  pop.style.top = Math.max(m, top) + "px";
+  pop.style.setProperty("--ax", Math.max(16, Math.min(w - 16, cx - left)) + "px");
+}
+function closeInfo() {
+  if (!infoOpenBtn) return;
+  infoOpenBtn.setAttribute("aria-expanded", "false");
+  infoOpenBtn = null;
+  $("infoPop").classList.add("hidden");
+}
 function startSiteTypeBoxes() { return [...$("setStartSiteTypes").querySelectorAll("input[type=checkbox]")]; }
 function openSettings() {
   const d = $("settingsDrawer"), b = $("settingsBackdrop");
@@ -1628,6 +1957,7 @@ function openSettings() {
 }
 function closeSettings() {
   const d = $("settingsDrawer"), b = $("settingsBackdrop");
+  closeInfo();
   if (!d.classList.contains("open")) return;
   d.classList.remove("open"); b.classList.remove("open");
   document.documentElement.classList.remove("drawer-open");
@@ -1646,6 +1976,10 @@ function initSettings() {
   startSiteTypeBoxes().forEach((cb) => cb.addEventListener("change", () => {
     updateSetting("startSiteTypes", startSiteTypeBoxes().filter((x) => x.checked).map((x) => x.value));
   }));
+  $("setNearbyMi").addEventListener("change", setNearbyFromInput);
+  $("setNearbyMi").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); setNearbyFromInput(); } });
+  $("setNearbyLess").addEventListener("click", () => stepNearby(-1));
+  $("setNearbyMore").addEventListener("click", () => stepNearby(1));
   $("settingsBtn").addEventListener("click", openSettings);
   $("dockSettings").addEventListener("click", openSettings);
   $("setClose").addEventListener("click", closeSettings);
@@ -1659,6 +1993,7 @@ function hardReload() { location.replace(location.pathname + "?v=" + Date.now())
 document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
 initMap();
 initSettings();
+initSettingInfo();
 $("expandAll").addEventListener("click", () => setAllOpen(true));
 $("collapseAll").addEventListener("click", () => setAllOpen(false));
 $("reload").addEventListener("click", hardReload);
