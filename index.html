@@ -2,101 +2,45 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <meta name="robots" content="noindex,nofollow"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com; manifest-src 'self'; connect-src https://pinmap-service.eugene-elder.workers.dev; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="no-referrer"/>
-<title>Pin Map · v2026.12.17.6</title>
+<title>Pin Map · v2026.12.18.1</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.17.6"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.18.1"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <style>
+  /* ---------- base ---------- */
   :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #1b1f23; --line:#d6dae0; --bg:#f4f6f8; --blue:#1a5fb4; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); font-size: 16px; line-height: 1.4; overflow-x: hidden; }
   main { max-width: 760px; margin: 0 auto; padding: 12px 12px 80px; }
   h1 { font-size: 1.25rem; margin: 6px 0 2px; }
-  .muted { color: #5b6470; font-size: .85rem; }
+  a { color: var(--blue); overflow-wrap: anywhere; }
   button, select, input[type=password], input[type=search] { font: inherit; min-height: 44px; border: 1px solid #8a93a0; border-radius: 8px; padding: 6px 12px; background: #fff; max-width: 100%; }
   button { cursor: pointer; background: #f1f3f5; }
   button.primary { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 600; }
   .panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 10px 0; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .grow { flex: 1 1 200px; min-width: 0; }
-  #keyBox input { width: 100%; margin: 8px 0; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); flex: none; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { min-height: 40px; padding: 4px 12px; border-radius: 999px; }
-  .chip[aria-pressed=true] { background: #1b1f23; color: #fff; border-color: #1b1f23; }
-  .pin { background: #fff; border: 1px solid var(--line); border-left-width: 8px; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
-  /* collapsible pin sections */
-  details.pin { padding: 0; }
-  details.pin > summary.pinhead { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px 8px 10px; color: inherit; font-weight: 600; border-radius: 8px; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-  details.pin > summary.pinhead::before { margin-right: 0; flex: none; color: #5b6470; }
-  details.pin > summary.pinhead:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
-  .pinhead .htext { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-  .pinhead .hline { display: flex; align-items: baseline; gap: 4px; min-width: 0; overflow: hidden; }
-  .pinhead .num { flex: none; font-size: 1.05rem; }
-  .pinhead .htitle { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pinhead .hcount { flex: none; }
-  .pinhead .hsub { display: flex; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; font-weight: 400; }
-  .pinhead .hsub .meaning { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
-  .pinhead .hbreak { flex: none; font-size: .78rem; color: #5b6470; }
-  .pinhead .badge { flex: none; align-self: center; }
-  .pinbody { padding: 2px 12px 10px; border-top: 1px solid #eceff2; }
-  .xall { min-height: 36px; min-width: 36px; width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-  .xall svg { width: 18px; height: 18px; display: block; }
-  .xall[aria-pressed=true] { background: #1b1f23; color: #fff; border-color: #1b1f23; }
-  .badge.b-new { background: #1a7f37; color: #fff; margin-left: 4px; letter-spacing: .02em; }
-  .pinhead .badge.b-new { margin-left: 0; margin-right: 4px; padding: 2px 6px; }
-  .alt .badge.b-new, .l2 .badge.b-new, .vid .t .badge.b-new { vertical-align: 1px; }
-  .pin .l1 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-weight: 600; overflow-wrap: anywhere; }
-  .num { font-size: 1.05rem; }
-  .meaning { font-weight: 500; color: #444; font-size: .85rem; }
-  .l2 { margin: 4px 0; overflow-wrap: anywhere; }
-  .badge { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-  .b-confirmed { background: #d7f0de; color: #155d2a; }
-  .b-best { background: #fff1c2; color: #7a5600; }
-  .b-nofit { background: #fbd9d9; color: #8a1c1c; }
-  .b-fit { background: #e6ecf5; color: #20406e; }
-  .b-auto { background: #ede4fb; color: #4c1d95; }
-  .btbt-empty { padding: 10px 12px; border-left: 4px solid #6d28d9; }
-  details > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: var(--blue); font-weight: 500; list-style: none; }
-  details > summary::-webkit-details-marker { display: none; }
-  details > summary::before { content: "▸"; margin-right: 6px; }
-  details[open] > summary::before { content: "▾"; }
-  .alt { border-top: 1px solid #eceff2; padding: 6px 0; font-size: .92rem; overflow-wrap: anywhere; }
-  .vid { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px solid #eceff2; }
-  .vid input[type=checkbox] { width: 28px; height: 28px; flex: none; margin: 2px 0 0; accent-color: #1a7f37; }
-  .vid label { flex: none; display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: .75rem; color: #444; flex-direction: column; justify-content: center; width: 52px; }
-  .vid .t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-  .vid .t a { display: inline-block; padding: 6px 0; color: var(--blue); }
-  .vid.done .t a { color: #6a737d; }
-  /* thumbnail: height = the video row's height, width keeps 16:9 */
-  .vid a.thumb { flex: none; display: block; position: relative; align-self: stretch; min-height: 44px; width: auto; border-radius: 6px; background: #e6e9ed; }
-  .vid a.thumb img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
-  .vid a.thumb.failed { display: none; }
-  @media (hover: hover) {
-    .vid a.thumb img { transition: transform .15s ease, box-shadow .15s ease; transform-origin: left center; }
-    .vid a.thumb:hover { z-index: 1000; }
-    .vid a.thumb:hover img { transform: scale(3); z-index: 1000; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
-  }
+  .muted { color: #5b6470; font-size: .85rem; }
   .small { font-size: .85rem; color: #4b5560; }
-  a { color: var(--blue); overflow-wrap: anywhere; }
   .err { color: #a01616; font-weight: 600; }
   .ok { color: #155d2a; }
-  .tag-nohdt { color: #6a737d; font-size: .85rem; }
-  .notes { font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
   .hidden { display: none !important; }
-  /* keypad (v2) */
+  .ver-label { font-size: 15px; font-weight: 500; color: #475569; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-right: 6px; }
+  .ver-footer { text-align: right; font-size: 15px; font-weight: 500; color: #475569; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 14px 4px 6px; }
+  .iconbtn { min-width: 44px; width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .iconbtn svg { width: 22px; height: 22px; display: block; }
+
+  /* ---------- PIN keypad ---------- */
   #lockBox { max-width: 340px; margin: 24px auto; text-align: center; }
   .dots { display: flex; justify-content: center; gap: 14px; margin: 14px 0 6px; }
   .dots i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #5b6470; background: transparent; }
@@ -105,7 +49,88 @@
   .pad button { min-height: 62px; font-size: 1.5rem; font-weight: 600; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
   .pad button.fn { font-size: 1rem; font-weight: 500; }
   #pinMsg { min-height: 2.6em; margin-top: 6px; }
+  #pinRefresh { font-size: 13px; padding: 2px 8px; min-height: 26px; }
   @media (prefers-color-scheme: dark) { .dots i { border-color: #8a93a0; } }
+
+  /* ---------- filters ---------- */
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { min-height: 40px; padding: 4px 12px; border-radius: 999px; }
+  .chip[aria-pressed=true] { background: #1b1f23; color: #fff; border-color: #1b1f23; }
+  .chip .dot { margin-right: 6px; vertical-align: -2px; }
+  .xall { min-height: 36px; min-width: 36px; width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .xall svg { width: 18px; height: 18px; display: block; }
+  .xall[aria-pressed=true] { background: #1b1f23; color: #fff; border-color: #1b1f23; }
+  .sortby { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .sortby label { font-size: .9rem; color: #3a414b; }
+
+  /* ---------- pin cards ---------- */
+  .pin { background: #fff; border: 1px solid var(--line); border-left-width: 8px; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  details > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; color: var(--blue); font-weight: 500; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "▸"; margin-right: 6px; }
+  details[open] > summary::before { content: "▾"; }
+  details.pin { padding: 0; }
+  details.pin > summary.pinhead { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px 8px 10px; color: inherit; font-weight: 600; border-radius: 8px; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  details.pin > summary.pinhead::before { margin-right: 0; flex: none; color: #5b6470; }
+  details.pin > summary.pinhead:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+  .pinhead .htext { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .pinhead .hline { display: flex; align-items: baseline; gap: 4px; min-width: 0; overflow: hidden; }
+  .pinhead .htitle { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pinhead .hcount { flex: none; }
+  .pinhead .hsub { display: flex; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; font-weight: 400; }
+  .pinhead .hsub .meaning { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  .pinhead .hbreak { flex: none; font-size: .78rem; color: #5b6470; }
+  .pinhead .badge { flex: none; align-self: center; }
+  .pinbody { padding: 2px 12px 10px; border-top: 1px solid #eceff2; }
+  .num { flex: none; font-size: 1.05rem; }
+  .meaning { font-weight: 500; color: #444; font-size: .85rem; }
+  .l2 { margin: 4px 0; overflow-wrap: anywhere; }
+  .badge { font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .b-confirmed { background: #d7f0de; color: #155d2a; }
+  .b-best { background: #fff1c2; color: #7a5600; }
+  .b-nofit { background: #fbd9d9; color: #8a1c1c; }
+  .b-fit { background: #e6ecf5; color: #20406e; }
+  .b-auto { background: #ede4fb; color: #4c1d95; }
+  .b-dry { background: #fdecd8; color: #8a4b08; }
+  .badge.b-new { background: #1a7f37; color: #fff; margin-left: 4px; letter-spacing: .02em; }
+  .pinhead .badge.b-new { margin-left: 0; margin-right: 4px; padding: 2px 6px; }
+  .alt .badge.b-new, .l2 .badge.b-new, .vid .t .badge.b-new { vertical-align: 1px; }
+  .btbt-empty { padding: 10px 12px; border-left: 4px solid #6d28d9; }
+  .alt { border-top: 1px solid #eceff2; padding: 6px 0; font-size: .92rem; overflow-wrap: anywhere; }
+  .tag-nohdt { color: #6a737d; font-size: .85rem; }
+  .notes { font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .vhead { margin-top: 6px; font-weight: 600; }
+  .dry { margin: 6px 0; padding: 6px 10px; border-left: 3px solid #d97706; background: #fff8ef; border-radius: 6px; font-size: .88rem; }
+  .dry .dry-title { font-weight: 600; color: #8a4b08; }
+  .dry dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 4px 0 0; }
+  .dry dt { color: #5b6470; }
+  .dry dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+  /* ---------- video rows ---------- */
+  .vid { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px solid #eceff2; }
+  .vid input[type=checkbox] { width: 28px; height: 28px; flex: none; margin: 2px 0 0; accent-color: #1a7f37; }
+  .vid label { flex: none; display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: .75rem; color: #444; flex-direction: column; justify-content: center; width: 52px; }
+  .vid .t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .vid .t a { display: inline-block; padding: 6px 0; color: var(--blue); }
+  .vid.done .t a { color: #6a737d; }
+  /* thumbnail: by default its height = the video row's height and width keeps 16:9 (sizeThumbs) */
+  .vid a.thumb { flex: none; display: block; position: relative; align-self: stretch; min-height: 44px; width: auto; border-radius: 6px; background: #e6e9ed; }
+  .vid a.thumb img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+  .vid a.thumb.failed { display: none; }
+  @media (hover: hover) {
+    .vid a.thumb img { transition: transform .15s ease, box-shadow .15s ease; transform-origin: left center; }
+    .vid a.thumb:hover { z-index: 1000; }
+    .vid a.thumb:hover img { transform: scale(3); z-index: 1000; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+  }
+
+  /* ---------- Directions / Satellite View buttons ---------- */
+  a.dirlink { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; margin: 6px 6px 0 0; padding: 2px 10px; border: 1px solid #1a73e8; border-radius: 6px; color: #1a73e8; text-decoration: none; font-size: .82rem; }
+  a.dirlink svg { width: 14px; height: 14px; flex: none; }
+  .pin-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; align-items: center; }
+  .pin-actions a.dirlink { margin: 0; }
 
   /* ---------- US map (Natural Earth 1:50m, public domain; inlined so the page CSP needs no outside files) ---------- */
   #mapPanel { padding: 8px; }
@@ -121,23 +146,41 @@
   #usmap .mpin circle.ring { fill: none; stroke: #1b1f23; stroke-width: 1.2; stroke-dasharray: 2.2 2; }
   #usmap .mpin text { font-size: 8px; font-weight: 700; fill: #fff; text-anchor: middle; dominant-baseline: central; }
   #usmap .mpin:hover circle.head, #usmap .mpin:focus circle.head, #usmap .mpin.sel circle.head { stroke: #1b1f23; stroke-width: 2.2; }
-  a.dirlink { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; margin: 6px 6px 0 0; padding: 2px 10px; border: 1px solid #1a73e8; border-radius: 6px; color: #1a73e8; text-decoration: none; font-size: .82rem; }
+  .mapctl { position: absolute; right: 6px; top: 6px; display: flex; flex-direction: column; gap: 4px; z-index: 4; }
+  .mapctl button { min-height: 34px; min-width: 34px; width: 34px; height: 34px; padding: 0; font-size: 1.1rem; line-height: 1; background: rgba(255,255,255,.92); }
+  /* map popup: scrolls inside itself on iPhone, actions stay pinned to its bottom */
   .maptip { position: absolute; z-index: 5; max-width: min(270px, calc(100% - 8px)); max-height: calc(100% - 8px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background: #fff; border: 1px solid #8a93a0; border-radius: 8px; padding: 8px 10px; font-size: .82rem; line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.18); pointer-events: auto; }
-  .maptip .tip-actions { position: sticky; bottom: -8px; background: #fff; margin: 6px -10px -8px; padding: 6px 10px 8px; border-top: 1px solid #e5e8ec; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .maptip .tip-actions a.dirlink, .maptip .tip-actions button { margin: 0; }
-  .pin-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; align-items: center; }
-  .pin-actions a.dirlink { margin: 0; }
-  .ver-label { font-size: 15px; font-weight: 500; color: #475569; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-right: 6px; }
-  .ver-footer { text-align: right; font-size: 15px; font-weight: 500; color: #475569; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 14px 4px 6px; }
   .maptip .tt { font-weight: 700; margin-bottom: 2px; }
   .maptip ul { margin: 2px 0 0 16px; padding: 0; }
   .maptip .tsec { margin-top: 4px; font-weight: 600; }
+  .maptip .tdry { margin-top: 4px; color: #8a4b08; font-weight: 600; }
   .maptip button { min-height: 32px; padding: 2px 10px; margin-top: 6px; font-size: .82rem; }
-  .mapctl { position: absolute; right: 6px; top: 6px; display: flex; flex-direction: column; gap: 4px; z-index: 4; }
-  .mapctl button { min-height: 34px; min-width: 34px; width: 34px; height: 34px; padding: 0; font-size: 1.1rem; line-height: 1; background: rgba(255,255,255,.92); }
+  .maptip .tip-actions { position: sticky; bottom: -8px; background: #fff; margin: 6px -10px -8px; padding: 6px 10px 8px; border-top: 1px solid #e5e8ec; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .maptip .tip-actions a.dirlink, .maptip .tip-actions button { margin: 0; }
 
-  .sortby { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .sortby label { font-size: .9rem; color: #3a414b; }
+  /* ---------- Settings drawer ---------- */
+  html.drawer-open, html.drawer-open body { overflow: hidden; }
+  .drawer-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(15,20,25,.45); opacity: 0; transition: opacity .25s ease; -webkit-tap-highlight-color: transparent; }
+  .drawer-backdrop.open { opacity: 1; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 51; width: min(380px, 92vw); display: flex; flex-direction: column; background: #fff; box-shadow: -6px 0 24px rgba(0,0,0,.2); transform: translateX(100%); transition: transform .25s ease; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0; }
+  .drawer.open { transform: none; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { font-size: 1.1rem; margin: 0; }
+  .drawer-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 4px 16px 24px; }
+  .set-group { padding: 10px 0; border-bottom: 1px solid #eceff2; }
+  .set-group h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: #5b6470; margin: 4px 0 6px; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
+  .set-row > label { flex: 1 1 auto; min-width: 0; }
+  .set-row select { flex: 0 1 auto; width: 56%; }
+  .set-row input[type=checkbox] { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--blue); }
+  .set-range { display: flex; align-items: center; gap: 10px; }
+  .set-range input[type=range] { flex: 1 1 auto; min-height: 44px; margin: 0; accent-color: var(--blue); }
+  .set-range output { flex: none; min-width: 2ch; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .set-hint { font-size: .8rem; color: #5b6470; margin: 0 0 4px; }
+  .set-info { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: .9rem; }
+  .set-info dt { color: #5b6470; }
+  .set-info dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  #setReset { width: 100%; margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -149,20 +192,20 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer" style="text-align:center;margin-top:10px">Pin Map v2026.12.17.6 · <button type="button" id="pinRefresh" style="font-size:13px;padding:2px 8px;min-height:26px">Refresh</button></div>
+    <div class="ver-footer" style="text-align:center;margin-top:10px">Pin Map <span class="js-ver">v2026.12.18.1</span> · <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 
   <div id="app" class="hidden">
     <div class="row" style="justify-content:space-between">
       <div class="muted" id="updated" role="status"></div>
       <div class="row">
-        <span class="ver-label" id="uiVer">v2026.12.17.6</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.18.1</span>
+        <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
         <button type="button" id="reload">Reload</button>
         <button type="button" id="lock">Lock</button>
       </div>
     </div>
     <div id="msg" class="small" role="status"></div>
-
 
     <div class="panel" id="mapPanel">
       <div class="mapwrap" id="mapWrap">
@@ -180,8 +223,6 @@
       </div>
       <div class="muted" id="mapNote" style="margin-top:6px"></div>
     </div>
-
-
 
     <div class="panel">
       <div class="row">
@@ -228,20 +269,142 @@
 
     <div id="list"></div>
     <div class="panel muted" id="statusDefs"></div>
-    <div class="ver-footer">Pin Map v2026.12.17.6</div>
+    <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.18.1</span></div>
   </div>
 </main>
 
+<div class="drawer-backdrop hidden" id="settingsBackdrop"></div>
+<aside class="drawer hidden" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="drawer-head">
+    <h2 id="settingsTitle">Settings</h2>
+    <button type="button" class="iconbtn" id="setClose" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="drawer-body">
+    <div class="set-group">
+      <h3>Map</h3>
+      <label for="setSatZoom">Satellite View zoom</label>
+      <div class="set-range"><input type="range" id="setSatZoom" min="15" max="21" step="1"/><output id="setSatZoomVal" for="setSatZoom"></output></div>
+      <p class="set-hint">Used by every Satellite View button. 15 shows the area, 21 is closest.</p>
+      <div class="set-row"><label for="setMapZoom">Default map zoom</label>
+        <select id="setMapZoom">
+          <option value="1">Whole map</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+          <option value="3">3×</option>
+          <option value="4">4×</option>
+        </select></div>
+    </div>
+    <div class="set-group">
+      <h3>List</h3>
+      <div class="set-row"><label for="setDaysNew">Days shown as New</label>
+        <select id="setDaysNew">
+          <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+          <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="10">10</option>
+          <option value="14">14</option><option value="21">21</option><option value="30">30</option>
+        </select></div>
+      <div class="set-row"><label for="setCardState">Pin cards on open</label>
+        <select id="setCardState">
+          <option value="remember">Remember last</option>
+          <option value="collapsed">Collapsed</option>
+          <option value="expanded">Expanded</option>
+        </select></div>
+      <div class="set-row"><label for="setThumbSize">Thumbnail size</label>
+        <select id="setThumbSize">
+          <option value="small">Small</option>
+          <option value="medium">Medium</option>
+          <option value="large">Large</option>
+        </select></div>
+    </div>
+    <div class="set-group">
+      <h3>Startup filters</h3>
+      <p class="set-hint">Applied each time the app opens.</p>
+      <div class="set-row"><label for="setStartStatus">Status</label>
+        <select id="setStartStatus">
+          <option value="">All</option>
+          <option value="confirmed">Location confirmed, rig fits</option>
+          <option value="best guess">Town unverified or awaiting review</option>
+          <option value="no verified fit">No confirmed rig fit</option>
+          <option value="new">New in the last seven days</option>
+        </select></div>
+      <div class="set-row"><label for="setStartFit">Big-Rig Fit</label>
+        <select id="setStartFit">
+          <option value="">All</option>
+          <option value="bigrig">Big rig</option>
+        </select></div>
+      <div class="set-row"><label for="setStartSiteType">Site type</label>
+        <select id="setStartSiteType">
+          <option value="">All</option>
+          <option value="boondock">Boondock</option>
+          <option value="rv_park">RV Park</option>
+          <option value="other">Other</option>
+          <option value="unknown">Unknown</option>
+        </select></div>
+      <div class="set-row"><label for="setStartVideos">Only pins with videos</label><input type="checkbox" id="setStartVideos"/></div>
+      <div class="set-row"><label for="setStartUnwatched">Only unwatched videos</label><input type="checkbox" id="setStartUnwatched"/></div>
+    </div>
+    <div class="set-group">
+      <h3>About</h3>
+      <dl class="set-info">
+        <dt>UI version</dt><dd id="infoVersion"></dd>
+        <dt>Data updated</dt><dd id="infoUpdated"></dd>
+        <dt>Total pins</dt><dd id="infoTotal"></dd>
+        <dt>Filtered pins</dt><dd id="infoFiltered"></dd>
+      </dl>
+    </div>
+    <button type="button" id="setReset">Reset to Defaults</button>
+  </div>
+</aside>
+
 <script>
-const UI_VERSION = "v2026.12.17.6";
 "use strict";
+const UI_VERSION = "v2026.12.18.1";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
-let DATA = null, WATCH = {}, filters = { color: "", status: "", fit: "bigrig", q: "", videos: false, unwatched: false, new: false, siteType: "" };
-let btbtSort = "newest";
+const SETTINGS_KEY = "pinmapSettings";
+const OPEN_KEY = "pinmapOpenPins";
+
+/* ---------- constants ---------- */
+const STATUS_OPTIONS = [
+  ["", "All"],
+  ["confirmed", "Location confirmed, rig fits"],
+  ["best guess", "Town unverified or awaiting review"],
+  ["no verified fit", "No confirmed rig fit"],
+  ["new", null], // label depends on the "Days shown as New" setting, see newStatusLabel()
+];
+// Site type: boondock, rv_park, other, unknown. A missing or unrecognized site_type counts as unknown.
+const SITE_TYPES = [["boondock", "Boondock"], ["rv_park", "RV Park"], ["other", "Other"], ["unknown", "Unknown"]];
+// Category buttons in Eugene's order; counts are filled at runtime by fillChips().
+const CATEGORIES = [
+  { color: "", label: "All" },
+  { color: "Green", label: "Family" },
+  { color: "Orange", label: "Friends" },
+  { color: "Pink", label: "National Park" },
+  { color: "Blue", label: "Locations" },
+  { color: "Purple", label: "BTBT" },
+];
+// BTBT / video-layer pins: purple, distinct from Family green, Friends orange, National Park pink, and Locations blue.
+const VIDEO_LAYER_COLORS = { Purple: "#6d28d9" };
+const CONF_RANK = { high: 3, medium: 2, low: 1 };
+const AREA_TYPE_LABELS = { tractor_overflow: "Tractor overflow", nearby_alternate: "Nearby alternate", on_site_lot: "On-site lot" };
+const UNPOWERED_FIELDS = [
+  ["area_type", "Type"],
+  ["hdt_72ft_capacity", "72 ft HDT capacity"],
+  ["surface", "Surface"],
+  ["fee", "Fee"],
+  ["time_limit", "Time limit"],
+  ["restrictions", "Restrictions"],
+  ["source_notes", "Source notes"],
+];
+const THUMB_SCALE = { small: 0.7, medium: 1, large: 1.4 };
+
+/* ---------- state ---------- */
+let DATA = null, WATCH = {};
+const filters = { color: "", status: "", fit: "bigrig", q: "", videos: false, unwatched: false, siteType: "" };
+let sortMode = "newest";
 let lockTimer = null;
 
+/* ---------- DOM helpers ---------- */
 const $ = (id) => document.getElementById(id);
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -251,7 +414,44 @@ function el(tag, props, ...kids) {
   for (const k of kids) if (k != null) e.append(k);
   return e;
 }
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs) { const n = document.createElementNS(SVGNS, tag); for (const k in attrs || {}) n.setAttribute(k, attrs[k]); return n; }
 function safeUrl(u) { return typeof u === "string" && /^https:\/\//i.test(u) ? u : null; }
+function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+function titleCase(s) { return String(s).replace(/[_-]+/g, " ").trim().toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()); }
+function fmtTime(s) {
+  const d = new Date(s); if (isNaN(d)) return s || "unknown";
+  return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.toLocaleDateString(undefined, { dateStyle: "medium" }); }
+
+/* ---------- settings (localStorage) ---------- */
+const DEFAULT_SETTINGS = Object.freeze({
+  satZoom: 19, mapZoom: 1, daysNew: 7, cardState: "remember", thumbSize: "medium",
+  startStatus: "", startFit: "bigrig", startSiteType: "", startVideos: false, startUnwatched: false,
+});
+const SETTING_CHOICES = {
+  satZoom: [15, 16, 17, 18, 19, 20, 21],
+  mapZoom: [1, 1.5, 2, 3, 4],
+  daysNew: [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30],
+  cardState: ["remember", "collapsed", "expanded"],
+  thumbSize: ["small", "medium", "large"],
+  startStatus: STATUS_OPTIONS.map(([v]) => v),
+  startFit: ["", "bigrig"],
+  startSiteType: [""].concat(SITE_TYPES.map(([v]) => v)),
+  startVideos: [false, true],
+  startUnwatched: [false, true],
+};
+function loadSettings() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"); } catch (_) {}
+  if (!saved || typeof saved !== "object") saved = {};
+  const s = {};
+  for (const k of Object.keys(DEFAULT_SETTINGS)) s[k] = SETTING_CHOICES[k].includes(saved[k]) ? saved[k] : DEFAULT_SETTINGS[k];
+  return s;
+}
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {} }
+let settings = loadSettings();
 
 /* ---------- session (bearer token in sessionStorage; cleared when the tab closes or on Lock) ---------- */
 function getSession() {
@@ -279,8 +479,9 @@ async function api(path, opts) {
   if (!r.ok) throw new ApiError(r.status, j);
   return j;
 }
+function authFailed(e) { return e instanceof ApiError && e.status === 401 && e.body.error !== "bad_pin"; }
 
-/* ---------- lock / unlock UI ---------- */
+/* ---------- PIN lock screen ---------- */
 let pin = "", busy = false, waitUntil = 0, waitTimer = null;
 function drawDots() { document.querySelectorAll("#dots i").forEach((d, i) => d.classList.toggle("on", i < pin.length)); }
 function pinMsg(t, cls) { const m = $("pinMsg"); m.textContent = t || ""; m.className = "small " + (cls || ""); }
@@ -296,8 +497,7 @@ function startWait(sec) {
 }
 function buildPad() {
   const pad = $("pad");
-  const keys = ["1","2","3","4","5","6","7","8","9","clear","0","back"];
-  keys.forEach((k) => {
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "back"].forEach((k) => {
     const b = el("button", { type: "button", text: k === "clear" ? "Clear" : k === "back" ? "⌫" : k });
     if (k === "clear" || k === "back") { b.classList.add("fn"); b.setAttribute("aria-label", k === "clear" ? "Clear" : "Delete last digit"); }
     b.addEventListener("click", () => press(k));
@@ -333,6 +533,7 @@ async function submitPin() {
 }
 function showLock(msg, cls) {
   clearTimeout(lockTimer);
+  closeSettings();
   DATA = null; WATCH = {};
   $("list").textContent = ""; $("app").classList.add("hidden"); $("lockBox").classList.remove("hidden");
   pin = ""; drawDots(); if (msg !== undefined) pinMsg(msg, cls);
@@ -344,21 +545,22 @@ function armAutoLock() {
   lockTimer = setTimeout(() => lockNow("Session ended. Enter the PIN again."), Math.max(0, s.expires_at - Date.now()));
 }
 
-/* ---------- data ---------- */
+/* ---------- data loading ---------- */
+function setMsg(text, cls) { const m = $("msg"); m.textContent = text || ""; m.className = "small " + (cls || ""); }
 async function saveWatched(vid, value) {
   const j = await api("/watched", { method: "POST", body: { id: vid, watched: value } });
   WATCH = j.watched || WATCH;
 }
-function setMsg(text, cls) { const m = $("msg"); m.textContent = text || ""; m.className = "small " + (cls || ""); }
-function authFailed(e) { return e instanceof ApiError && e.status === 401 && e.body.error !== "bad_pin"; }
-
 async function load() {
   setMsg("Loading…");
   try {
     const j = await api("/data");
     DATA = j.pins; WATCH = j.watched || {};
     $("lockBox").classList.add("hidden"); $("app").classList.remove("hidden");
-    initUi(); render(); setMsg(""); armAutoLock();
+    const firstLoad = !uiReady;
+    initUi(); render();
+    if (firstLoad) applyMapZoom();
+    setMsg(""); armAutoLock();
   } catch (e) {
     if (authFailed(e)) { lockNow("Please enter the PIN again."); return; }
     if (e.status === 429) { startWait(e.body.retry_after || 900); return; }
@@ -367,138 +569,12 @@ async function load() {
   }
 }
 
-let uiReady = false;
-function initUi() {
-  if (uiReady) { fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts(); return; }
-  uiReady = true;
-  const chips = $("colorChips");
-  // Category buttons in Eugene's order; labels and counts are filled at runtime by fillChips().
-  [{ color: "", label: "All" }, { color: "Green", label: "Family" }, { color: "Orange", label: "Friends" }, { color: "Pink", label: "National Park" }, { color: "Blue", label: "Locations" }, { color: "Purple", label: "BTBT" }].forEach(({ color: c, label, isNew }) => {
-    const lg = (DATA.legend || []).find((l) => l.color === c);
-    const b = el("button", { type: "button", class: "chip" });
-    b.dataset.color = c; b.dataset.label = label;
-    const dotHex = lg ? lg.hex : VIDEO_LAYER_COLORS[c];
-    if (dotHex) b.append(el("span", { class: "dot", style: "background:" + dotHex + ";margin-right:6px;vertical-align:-2px" }));
-    b.append(el("span", { class: "chiplabel", text: label }));
-    b.setAttribute("aria-pressed", c === "All" ? "true" : "false");
-    b.addEventListener("click", () => {
-      filters.color = c === "All" ? "" : c;
-      chips.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      render();
-    });
-    chips.append(b);
-  });
-  $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
-  $("btbtSort").addEventListener("change", (e) => { btbtSort = e.target.value; render(); });
-  $("fitSel").addEventListener("change", (e) => { filters.fit = e.target.value; render(); });
-  $("siteTypeSel").addEventListener("change", (e) => { filters.siteType = e.target.value; render(); });
-  $("q").addEventListener("input", (e) => { filters.q = e.target.value.trim().toLowerCase(); render(); });
-  for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
-    $(id).addEventListener("click", () => { filters[key] = !filters[key]; $(id).setAttribute("aria-pressed", String(filters[key])); render(); });
-  }
-  fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts();
+/* ---------- pin model ---------- */
+function btbtPins() {
+  return ((DATA && DATA.btbt_pins) || []).map((p) => Object.assign({ color: "Purple", layer: "btbt" }, p));
 }
-
-// Status dropdown counts, computed from the loaded pins. Each count matches what that option shows.
-function statusOptionMatches(p, status) {
-  if (!status) return true;
-  if (status === "new") return pinHasNew(p); // pins with something added in the last 7 days
-  if (status === "no verified fit") return p.fit_verified === false || p.status === "no verified fit";
-  return p.status === status;
-}
-function fillStatusCounts() {
-  const pins = allPins(); // all 50 pins, including the 8 purple BTBT pins
-  const labels = { "": "All", "confirmed": "Location confirmed, rig fits", "best guess": "Town unverified or awaiting review", "no verified fit": "No confirmed rig fit", "new": "New in the last seven days" };
-  $("statusSel").querySelectorAll("option").forEach((o) => {
-    const label = labels[o.value];
-    if (!label) return;
-    const n = pins.filter((p) => statusOptionMatches(p, o.value)).length;
-    o.textContent = label + " (" + n + ")";
-  });
-}
-
-function fillFitCounts() {
-  const pins = allPins();
-  const nAll = pins.length;
-  const nBig = pins.filter((p) => p.fit_verified === true).length;
-  const sel = $("fitSel");
-  if (!sel) return;
-  sel.querySelectorAll("option").forEach((o) => {
-    if (o.value === "") o.textContent = "All (" + nAll + ")";
-    else if (o.value === "bigrig") o.textContent = "Big rig (" + nBig + ")";
-  });
-}
-
-// Site type: boondock, rv_park, other, unknown. A missing or unrecognized site_type counts as unknown.
-const SITE_TYPES = [["boondock", "Boondock"], ["rv_park", "RV Park"], ["other", "Other"], ["unknown", "Unknown"]];
-function pinSiteType(p) {
-  const t = String((p && p.site_type) || "").trim().toLowerCase().replace(/[ -]/g, "_");
-  return SITE_TYPES.some(([v]) => v === t) ? t : "unknown";
-}
-// Counts follow the other active filters (category, status, big rig, videos, unwatched, search), not the site type choice itself.
-function fillSiteTypeCounts() {
-  const sel = $("siteTypeSel");
-  if (!sel || !DATA) return;
-  const keep = filters.siteType;
-  filters.siteType = "";
-  const base = allPins().filter(pinMatches);
-  filters.siteType = keep;
-  sel.querySelectorAll("option").forEach((o) => {
-    const label = o.value ? (SITE_TYPES.find(([v]) => v === o.value) || [o.value, o.value])[1] : "All";
-    const n = o.value ? base.filter((p) => pinSiteType(p) === o.value).length : base.length;
-    o.textContent = label + " (" + n + ")";
-  });
-}
-
-// Category pin counts, computed from the loaded JSON at runtime.
-function fillChips() {
-  const pins = allPins();
-  $("colorChips").querySelectorAll("button").forEach((b) => {
-    const c = b.dataset.color;
-    const n = c ? pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length : pins.length;
-    b.querySelector(".chiplabel").textContent = b.dataset.label + (c ? " (" + n + ")" : "");
-  });
-}
-
-/* ---------- "New" = date_added within the last 7 days (today minus date_added < 7), dates in Central time, computed at load ---------- */
-function todayCT() {
-  // YYYY-MM-DD in America/Chicago
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-}
-function dayNum(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }
-function isNew(rec) {
-  if (!rec) return false;
-  const d = dayNum(rec.date_added); if (d == null) return false;
-  const diff = dayNum(todayCT()) - d;
-  return diff >= 0 && diff < 7;
-}
-function pinRecords(p) {
-  const parks = (p.primary && p.primary.name ? [p.primary] : []).concat(p.alternates || []);
-  const vids = (p.hdt_videos || []).concat(p.other_videos || []);
-  return { parks, vids };
-}
-function pinHasNew(p) { const r = pinRecords(p); return isNew(p) || r.parks.some(isNew) || r.vids.some(isNew); }
-function newRecordCount() {
-  let n = 0;
-  allPins().forEach((p) => { const r = pinRecords(p); n += (isNew(p) ? 1 : 0) + r.parks.filter(isNew).length + r.vids.filter(isNew).length; });
-  return n;
-}
-function newBadge() { return el("span", { class: "badge b-new", text: "New", title: "Added in the last 7 days" }); }
-function fillLegend() {
-  $("updated").textContent = "Last updated: " + fmtTime(DATA.updated_at);
-  const sd = $("statusDefs"); sd.textContent = "";
-  Object.entries(DATA.status_defs || {}).forEach(([k, v]) => sd.append(el("div", null, el("strong", { text: k + ": " }), v)));
-}
-function fmtTime(s) {
-  const d = new Date(s); if (isNaN(d)) return s || "unknown";
-  return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-}
-function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.toLocaleDateString(undefined, { dateStyle: "medium" }); }
-// Dave Saunders video-layer pins: purple, distinct from Family green, Friends orange, National Park pink, and Locations blue. Locations blue is unchanged.
-const VIDEO_LAYER_COLORS = { Purple: "#6d28d9" };
-// BTBT layer (Big Truck Big Travels channel): optional "btbt_pins" array in the data. Always listed above the 42 pins, sortable on its own.
-const CONF_RANK = { high: 3, medium: 2, low: 1 };
 function pinVideos(p) { return (p.hdt_videos || []).concat(p.other_videos || []); }
+function pinParks(p) { return (p.primary && p.primary.name ? [p.primary] : []).concat(p.alternates || []); }
 function latestVideo(p) { return pinVideos(p).reduce((m, v) => (v.published || "") > m ? v.published : m, ""); }
 function pinConfidence(p) {
   if (p.confidence) return CONF_RANK[p.confidence] || 0;
@@ -507,34 +583,235 @@ function pinConfidence(p) {
   if (p.status === "no verified fit") return 1;
   return 0;
 }
-function btbtPins() {
-  return ((DATA && DATA.btbt_pins) || []).map((p) => Object.assign({ color: "Purple", layer: "btbt" }, p));
-}
+const SORTS = {
+  newest: (x, y) => latestVideo(y).localeCompare(latestVideo(x)) || (x.number - y.number),
+  place: (x, y) => (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
+  state: (x, y) => (x.region || "").localeCompare(y.region || "") || (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
+  confidence: (x, y) => pinConfidence(y) - pinConfidence(x) || (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
+};
+// Every pin (BTBT purple pins included), in the chosen sort order.
 function allPins() {
-  const a = btbtPins().concat((DATA && DATA.pins) || []);
-  const by = {
-    newest: (x, y) => latestVideo(y).localeCompare(latestVideo(x)) || (x.number - y.number),
-    place: (x, y) => (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
-    state: (x, y) => (x.region || "").localeCompare(y.region || "") || (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
-    confidence: (x, y) => pinConfidence(y) - pinConfidence(x) || (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
-  }[btbtSort] || (() => 0);
-  return a.sort(by);
+  return btbtPins().concat((DATA && DATA.pins) || []).sort(SORTS[sortMode] || (() => 0));
 }
-function colorHex(name) { if (VIDEO_LAYER_COLORS[name]) return VIDEO_LAYER_COLORS[name]; const l = (DATA.legend || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
+function pinSiteType(p) {
+  const t = String((p && p.site_type) || "").trim().toLowerCase().replace(/[ -]/g, "_");
+  return SITE_TYPES.some(([v]) => v === t) ? t : "unknown";
+}
+function colorHex(name) { if (VIDEO_LAYER_COLORS[name]) return VIDEO_LAYER_COLORS[name]; const l = ((DATA && DATA.legend) || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
 const statusClass = (s) => /^auto /.test(s || "") ? "b-auto" : s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
+const isWatched = (v) => !!(WATCH[v.id] && WATCH[v.id].watched);
+// Count = parks (primary + alternates) + HDT videos.
+function itemCounts(p) {
+  const parks = pinParks(p).length;
+  const videos = (p.hdt_videos || []).length;
+  return { parks, videos, total: parks + videos };
+}
 
-/* YouTube video ID from watch?v=, youtu.be/, /shorts/ or /embed/ links; null for anything else. */
+/* ---------- unpowered / dry-camp area ---------- */
+function unpoweredArea(p) {
+  const u = p && p.unpowered_area;
+  return u && typeof u === "object" && u.exists === true ? u : null;
+}
+function areaTypeLabel(t) { return AREA_TYPE_LABELS[t] || titleCase(t); }
+function fmtFieldValue(key, v) {
+  if (key === "area_type") return areaTypeLabel(v);
+  if (typeof v === "boolean") return v ? "Yes" : "No";
+  if (Array.isArray(v)) return v.filter((x) => x != null && x !== "").join(", ");
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+function unpoweredBadge() { return el("span", { class: "badge b-dry", text: "Unpowered / dry-camp area" }); }
+function unpoweredBlock(u) {
+  const dl = el("dl");
+  for (const [key, label] of UNPOWERED_FIELDS) {
+    const v = u[key];
+    if (v == null || v === "") continue;
+    const text = fmtFieldValue(key, v);
+    if (text) dl.append(el("dt", { text: label }), el("dd", { text }));
+  }
+  return el("div", { class: "dry" }, el("div", { class: "dry-title", text: "Unpowered / dry-camp area" }), dl.childElementCount ? dl : null);
+}
+
+/* ---------- "New" = date_added within the last N days (N from Settings, default 7), dates in Central time ---------- */
+function todayCT() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+function dayNum(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000 : null; }
+function isNew(rec) {
+  if (!rec) return false;
+  const d = dayNum(rec.date_added); if (d == null) return false;
+  const diff = dayNum(todayCT()) - d;
+  return diff >= 0 && diff < settings.daysNew;
+}
+function pinHasNew(p) { return isNew(p) || pinParks(p).some(isNew) || pinVideos(p).some(isNew); }
+function newSpan() { const n = settings.daysNew; return n === 7 ? "seven days" : n === 1 ? "day" : n + " days"; }
+function newStatusLabel() { return "New in the last " + newSpan(); }
+function newBadge() { return el("span", { class: "badge b-new", text: "New", title: "Added in the last " + newSpan() }); }
+
+/* ---------- filtering ---------- */
+function statusMatches(p, status) {
+  if (!status) return true;
+  if (status === "new") return pinHasNew(p);
+  if (status === "no verified fit") return p.fit_verified === false || p.status === "no verified fit";
+  return p.status === status;
+}
+function pinMatches(p) {
+  if (filters.color && p.color !== filters.color) return false;
+  if (filters.fit === "bigrig" && p.fit_verified !== true) return false;
+  if (filters.siteType && pinSiteType(p) !== filters.siteType) return false;
+  if (!statusMatches(p, filters.status)) return false;
+  const vids = pinVideos(p);
+  if (filters.videos && !vids.length) return false;
+  if (filters.unwatched && !vids.some((v) => !isWatched(v))) return false;
+  if (filters.q) {
+    const hay = [p.number, p.place, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" ")].join(" ").toLowerCase();
+    if (!hay.includes(filters.q)) return false;
+  }
+  return true;
+}
+
+/* ---------- filter controls and live counts ---------- */
+let uiReady = false;
+function initUi() {
+  if (!uiReady) {
+    uiReady = true;
+    buildChips();
+    bindFilterControls();
+    applyStartupPrefs();
+  }
+  fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts();
+}
+function buildChips() {
+  const chips = $("colorChips");
+  CATEGORIES.forEach(({ color: c, label }) => {
+    const lg = (DATA.legend || []).find((l) => l.color === c);
+    const b = el("button", { type: "button", class: "chip" });
+    b.dataset.color = c; b.dataset.label = label;
+    const dotHex = lg ? lg.hex : VIDEO_LAYER_COLORS[c];
+    if (dotHex) b.append(el("span", { class: "dot", style: "background:" + dotHex }));
+    b.append(el("span", { class: "chiplabel", text: label }));
+    b.setAttribute("aria-pressed", String(c === filters.color));
+    b.addEventListener("click", () => {
+      filters.color = c;
+      chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      render();
+    });
+    chips.append(b);
+  });
+}
+function bindFilterControls() {
+  $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
+  $("btbtSort").addEventListener("change", (e) => { sortMode = e.target.value; render(); });
+  $("fitSel").addEventListener("change", (e) => { filters.fit = e.target.value; render(); });
+  $("siteTypeSel").addEventListener("change", (e) => { filters.siteType = e.target.value; render(); });
+  $("q").addEventListener("input", (e) => { filters.q = e.target.value.trim().toLowerCase(); render(); });
+  for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
+    $(id).addEventListener("click", () => { filters[key] = !filters[key]; syncToggle(id, key); render(); });
+  }
+}
+function syncToggle(id, key) { $(id).setAttribute("aria-pressed", String(filters[key])); }
+// Startup filters and card state from Settings, applied once when the app opens.
+function applyStartupPrefs() {
+  filters.status = settings.startStatus;
+  filters.fit = settings.startFit;
+  filters.siteType = settings.startSiteType;
+  filters.videos = settings.startVideos;
+  filters.unwatched = settings.startUnwatched;
+  $("statusSel").value = filters.status;
+  $("fitSel").value = filters.fit;
+  $("siteTypeSel").value = filters.siteType;
+  syncToggle("onlyVideos", "videos");
+  syncToggle("onlyUnwatched", "unwatched");
+  if (settings.cardState !== "remember") {
+    OPEN = settings.cardState === "expanded" ? new Set(allPins().map((p) => p.number)) : new Set();
+    saveOpen();
+  }
+}
+// Status counts cover all pins (BTBT included); each count matches what that option shows.
+function fillStatusCounts() {
+  const pins = allPins();
+  $("statusSel").querySelectorAll("option").forEach((o) => {
+    const opt = STATUS_OPTIONS.find(([v]) => v === o.value);
+    if (!opt) return;
+    const label = opt[1] || newStatusLabel();
+    o.textContent = label + " (" + pins.filter((p) => statusMatches(p, o.value)).length + ")";
+  });
+}
+function fillFitCounts() {
+  const pins = allPins();
+  $("fitSel").querySelectorAll("option").forEach((o) => {
+    if (o.value === "") o.textContent = "All (" + pins.length + ")";
+    else if (o.value === "bigrig") o.textContent = "Big rig (" + pins.filter((p) => p.fit_verified === true).length + ")";
+  });
+}
+// Site type counts follow the other active filters, not the site type choice itself.
+function fillSiteTypeCounts() {
+  if (!DATA) return;
+  const keep = filters.siteType;
+  filters.siteType = "";
+  const base = allPins().filter(pinMatches);
+  filters.siteType = keep;
+  $("siteTypeSel").querySelectorAll("option").forEach((o) => {
+    const label = o.value ? (SITE_TYPES.find(([v]) => v === o.value) || [o.value, o.value])[1] : "All";
+    const n = o.value ? base.filter((p) => pinSiteType(p) === o.value).length : base.length;
+    o.textContent = label + " (" + n + ")";
+  });
+}
+function fillChips() {
+  const pins = allPins();
+  $("colorChips").querySelectorAll("button").forEach((b) => {
+    const c = b.dataset.color;
+    const n = c ? pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length : pins.length;
+    b.querySelector(".chiplabel").textContent = b.dataset.label + (c ? " (" + n + ")" : "");
+  });
+}
+function fillLegend() {
+  $("updated").textContent = "Last updated: " + fmtTime(DATA.updated_at);
+  const sd = $("statusDefs"); sd.textContent = "";
+  Object.entries(DATA.status_defs || {}).forEach(([k, v]) => sd.append(el("div", null, el("strong", { text: k + ": " }), v)));
+}
+
+/* ---------- Google Maps links ---------- */
+function directionsUrl(p) {
+  // Omit origin so Google Maps starts from the device's current location.
+  return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.lat + "," + p.lon) + "&travelmode=driving";
+}
+function withZoom(u, z) {
+  if (/[?&]zoom=\d+(\.\d+)?/.test(u)) return u.replace(/([?&]zoom=)\d+(?:\.\d+)?/, "$1" + z);
+  return u.replace(/(@-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,)\d+(?:\.\d+)?z/, "$1" + z + "z");
+}
+function satelliteUrl(p) {
+  const z = settings.satZoom, own = safeUrl(p.satellite_url);
+  if (own) return withZoom(own, z);
+  return "https://www.google.com/maps/@?api=1&map_action=map&center=" + encodeURIComponent(p.lat + "," + p.lon) + "&zoom=" + z + "&basemap=satellite";
+}
+const DIR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15v-3.5h6M12.5 9l2.5 2.5-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function mapLinks(p) {
+  const dir = el("a", { class: "dirlink", href: directionsUrl(p), target: "_blank", rel: "noopener noreferrer" });
+  dir.innerHTML = DIR_ICON;
+  dir.append("Directions");
+  dir.setAttribute("aria-label", "Directions from your current location to pin " + p.number);
+  const sat = el("a", { class: "dirlink satlink", href: satelliteUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Satellite View" });
+  sat.setAttribute("aria-label", "Open Google Maps satellite view for pin " + p.number);
+  sat._pin = p;
+  return [dir, sat];
+}
+function refreshSatelliteLinks() {
+  document.querySelectorAll("a.satlink").forEach((a) => { if (a._pin) a.href = satelliteUrl(a._pin); });
+}
+
+/* ---------- video thumbnails ---------- */
+// YouTube video ID from watch?v=, youtu.be/, /shorts/, /embed/ or /live/ links; null for anything else.
 function youTubeId(v) {
-  const cands = [];
-  if (typeof v.url === "string") cands.push(v.url);
-  for (const u of cands) {
-    let m = /^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})(?:[&#?/]|$)/i.exec(u)
-         || /^https:\/\/youtu\.be\/([A-Za-z0-9_-]{11})(?:[?#]|$)/i.exec(u);
+  if (typeof v.url === "string") {
+    const m = /^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})(?:[&#?/]|$)/i.exec(v.url)
+           || /^https:\/\/youtu\.be\/([A-Za-z0-9_-]{11})(?:[?#]|$)/i.exec(v.url);
     if (m) return m[1];
   }
   if (typeof v.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(v.id) && typeof v.url === "string" && /^https:\/\/(?:(?:www\.|m\.)?youtube\.com|youtu\.be)\//i.test(v.url)) return v.id;
   return null;
 }
+const hoverOK = typeof matchMedia === "function" ? matchMedia("(hover: hover)") : null;
 function thumbLink(v, url) {
   const id = youTubeId(v);
   if (!id || !url) return null;
@@ -544,26 +821,28 @@ function thumbLink(v, url) {
   img.addEventListener("error", () => a.classList.add("failed"));
   img.src = "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
   if (hoverOK && hoverOK.matches) a.addEventListener("mouseenter", () => keepEnlargedOnScreen(a, img));
-  // observed after insertion (see videoRow), so the row height is known
   return a;
 }
-// Default size: thumbnail height = its video row's height, width = height x 16/9.
-// Default size: the thumbnail stretches to its video row's height, width = that height x 16/9.
-// If that width would leave less than ~120 px for the title (phones), the thumbnail keeps 16:9 at a smaller
-// size that fits beside the title, aligned to the top of the row.
+// Medium: the thumbnail stretches to its video row's height, width = that height x 16/9.
+// Small/Large: 16:9 at that scale of the title block's height, aligned to the top of the row
+// (measured from the title, not the row, so a larger thumbnail cannot feed back into its own size).
+// If the width would leave less than ~120 px for the title (phones), it shrinks to fit beside the title.
 function sizeThumbs(rows) {
+  const f = THUMB_SCALE[settings.thumbSize] || 1;
   const list = [...rows].map((row) => ({ row, a: row.querySelector("a.thumb") })).filter((x) => x.a && x.row.getBoundingClientRect().height > 0);
   list.forEach((x) => { x.a.style.width = ""; x.a.style.height = ""; x.a.style.alignSelf = ""; });
   const contentH = (row) => { const cs = getComputedStyle(row); return row.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
+  const titleH = (row) => Math.max(44, (row.querySelector(".t") || row).offsetHeight);
   // a wider thumbnail can narrow the title and make the row taller, so repeat until the row heights settle
   for (let pass = 0; pass < 6; pass++) {
     let changed = false;
-    list.forEach((x) => { x.h = contentH(x.row); x.avail = x.row.clientWidth; });
+    list.forEach((x) => { x.h = f === 1 ? contentH(x.row) : titleH(x.row); x.avail = x.row.clientWidth; });
     list.forEach((x) => {
       if (!(x.h > 0)) return;
-      let w = x.h * 16 / 9, hpx = "", self = "";
+      let w = x.h * 16 / 9 * f, hpx = "", self = "";
+      if (f !== 1) { hpx = Math.round(w * 9 / 16 * 100) / 100 + "px"; self = "flex-start"; }
       const maxW = x.avail - 52 - 20 - 120;
-      if (w > maxW) { w = Math.max(96, Math.min(maxW, 128)); hpx = Math.round(w * 9 / 16 * 100) / 100 + "px"; self = "flex-start"; }
+      if (w > maxW) { w = Math.max(96 * f, Math.min(maxW, 128 * f)); hpx = Math.round(w * 9 / 16 * 100) / 100 + "px"; self = "flex-start"; }
       const px = Math.round(w * 100) / 100 + "px";
       if (x.a.style.width !== px) { x.a.style.width = px; changed = true; }
       if (x.a.style.height !== hpx) { x.a.style.height = hpx; changed = true; }
@@ -572,7 +851,6 @@ function sizeThumbs(rows) {
     if (!changed) break;
   }
 }
-const hoverOK = typeof matchMedia === "function" ? matchMedia("(hover: hover)") : null;
 // Hover enlarges 3x from the left-centre. If that would run past the right or bottom/top edge, shift it back on screen.
 function keepEnlargedOnScreen(a, img) {
   img.style.translate = "";
@@ -585,18 +863,25 @@ function keepEnlargedOnScreen(a, img) {
   if (top < m) dy = m - top; else if (top + h > vh - m) dy = Math.min(0, vh - m - (top + h));
   if (dx || dy) img.style.translate = dx + "px " + dy + "px";
 }
-const thumbSizer = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => sizeThumbs(entries.map((e) => e.target))) : null;
+// Sizing runs on the next frame: resizing a row inside its own ResizeObserver callback triggers a "loop completed" error.
+const pendingThumbRows = new Set();
+let thumbFrame = 0;
+const thumbSizer = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => {
+  entries.forEach((e) => pendingThumbRows.add(e.target));
+  if (thumbFrame) return;
+  thumbFrame = requestAnimationFrame(() => {
+    thumbFrame = 0;
+    const rows = [...pendingThumbRows].filter((r) => r.isConnected);
+    pendingThumbRows.clear();
+    sizeThumbs(rows);
+  });
+}) : null;
 window.addEventListener("resize", () => sizeThumbs(document.querySelectorAll("#list .vid")));
 
+/* ---------- video rows (watched checkbox saves to the service) ---------- */
 function videoRow(v) {
-  const done = !!(WATCH[v.id] && WATCH[v.id].watched);
+  const done = isWatched(v);
   const cb = el("input", { type: "checkbox", checked: done, id: "w_" + v.id });
-  cb.addEventListener("change", async () => {
-    const want = cb.checked; cb.disabled = true; setMsg("Saving…");
-    try { await saveWatched(v.id, want); row.classList.toggle("done", want); setMsg("Saved.", "ok"); setTimeout(() => { if ($("msg").textContent === "Saved.") setMsg(""); }, 1500); }
-    catch (e) { cb.checked = !want; if (authFailed(e)) { lockNow("Please enter the PIN again."); return; } setMsg(e.status === 0 ? "Can\u2019t reach the service. Not saved." : e.status === 409 ? "Busy, please tap again." : "Save failed (" + (e.status || "error") + ").", "err"); }
-    finally { cb.disabled = false; if (filters.unwatched) render(); }
-  });
   const url = safeUrl(v.url);
   const meta = [v.channel, fmtDate(v.published)].filter(Boolean).join(" · ");
   const thumb = thumbLink(v, url);
@@ -608,147 +893,136 @@ function videoRow(v) {
       isNew(v) ? newBadge() : null,
       el("div", { class: "small", text: meta }),
       v.match_note ? el("div", { class: "small", text: v.match_note }) : null));
+  cb.addEventListener("change", async () => {
+    const want = cb.checked; cb.disabled = true; setMsg("Saving…");
+    try { await saveWatched(v.id, want); row.classList.toggle("done", want); setMsg("Saved.", "ok"); setTimeout(() => { if ($("msg").textContent === "Saved.") setMsg(""); }, 1500); }
+    catch (e) { cb.checked = !want; if (authFailed(e)) { lockNow("Please enter the PIN again."); return; } setMsg(e.status === 0 ? "Can\u2019t reach the service. Not saved." : e.status === 409 ? "Busy, please tap again." : "Save failed (" + (e.status || "error") + ").", "err"); }
+    finally { cb.disabled = false; if (filters.unwatched) render(); }
+  });
   if (thumb && thumbSizer) thumbSizer.observe(row);
   return row;
 }
 
-function pinMatches(p) {
-  if (filters.color && p.color !== filters.color) return false;
-  if (filters.fit === "bigrig" && p.fit_verified !== true) return false;
-  if (filters.siteType && pinSiteType(p) !== filters.siteType) return false;
-  if (filters.status === "new") { if (!pinHasNew(p)) return false; }
-  else if (filters.status) {
-    if (filters.status === "no verified fit") { if (p.fit_verified !== false && p.status !== "no verified fit") return false; }
-    else if (p.status !== filters.status) return false;
-  }
-  const vids = (p.hdt_videos || []).concat(p.other_videos || []);
-  if (filters.videos && !vids.length) return false;
-  if (filters.unwatched && !vids.some((v) => !(WATCH[v.id] && WATCH[v.id].watched))) return false;
-  if (filters.q) {
-    const hay = [p.number, p.place, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" ")].join(" ").toLowerCase();
-    if (!hay.includes(filters.q)) return false;
-  }
-  return true;
-}
-
-/* ---------- collapsible pin sections (default collapsed; open state remembered in localStorage, pin numbers only) ---------- */
-const OPEN_KEY = "pinmapOpenPins";
+/* ---------- collapsible pin cards (open state remembered in localStorage, pin numbers only) ---------- */
 let OPEN = new Set();
 try { const a = JSON.parse(localStorage.getItem(OPEN_KEY) || "[]"); if (Array.isArray(a)) OPEN = new Set(a.filter((n) => Number.isInteger(n))); } catch (_) {}
 function saveOpen() { try { localStorage.setItem(OPEN_KEY, JSON.stringify([...OPEN].sort((x, y) => x - y))); } catch (_) {} }
-// Count = parks (primary + alternates) + HDT videos, computed from the loaded JSON at runtime.
-function itemCounts(p) {
-  const parks = (p.primary && p.primary.name ? 1 : 0) + (p.alternates || []).length;
-  const videos = (p.hdt_videos || []).length;
-  return { parks, videos, total: parks + videos };
-}
-function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 function setAllOpen(open) {
   OPEN = open ? new Set(allPins().map((p) => p.number)) : new Set();
   saveOpen();
   document.querySelectorAll("#list details.pin").forEach((d) => { d.open = open; });
 }
 
+function pinHead(p) {
+  const c = itemCounts(p);
+  return el("summary", { class: "pinhead" },
+    el("span", { class: "dot", style: "background:" + colorHex(p.color) }),
+    el("span", { class: "htext" },
+      el("span", { class: "hline" },
+        el("span", { class: "num", text: (p.label || p.number) + "." }),
+        el("span", { class: "htitle", text: p.place || "" }),
+        el("span", { class: "hcount", text: "(" + c.total + ")" })),
+      el("span", { class: "hsub" },
+        el("span", { class: "meaning", text: p.color + " · " + p.meaning }),
+        el("span", { class: "hbreak", text: plural(c.parks, "park") + " · " + plural(c.videos, "video") }))),
+    pinHasNew(p) ? newBadge() : null,
+    el("span", { class: "badge " + statusClass(p.status), text: p.status }));
+}
+function primaryBlock(p, body) {
+  const pr = p.primary || {};
+  const l2 = el("div", { class: "l2" });
+  const pu = safeUrl(pr.source_url);
+  l2.append(el("strong", { text: "Primary: " }), pu ? el("a", { href: pu, target: "_blank", rel: "noopener noreferrer", text: pr.name }) : (pr.name || ""));
+  if (isNew(pr)) l2.append(newBadge());
+  if (isNew(p)) l2.append(el("span", { class: "small", style: "margin-left:6px" }, newBadge(), " pin"));
+  body.append(l2);
+  const ua = unpoweredArea(p);
+  const badges = el("div", { class: "row", style: "gap:6px;margin:4px 0" },
+    el("span", { class: "badge " + statusClass(p.status), text: p.status }),
+    pr.fit_type ? el("span", { class: "badge b-fit", text: pr.fit_type }) : null);
+  if (p.fit_verified === false && p.status !== "no verified fit") badges.append(el("span", { class: "badge b-nofit", text: "no verified fit" }));
+  if (ua) badges.append(unpoweredBadge());
+  body.append(badges);
+  const sub = [pr.max_ft, pr.type, pr.distance].filter(Boolean).join(" · ");
+  if (sub) body.append(el("div", { class: "small", text: sub }));
+  if (pr.tractor_note) body.append(el("div", { class: "small", text: pr.tractor_note }));
+  if (ua) body.append(unpoweredBlock(ua));
+  if (typeof p.lat === "number" && typeof p.lon === "number") body.append(el("div", { class: "pin-actions" }, ...mapLinks(p)));
+}
+function alternatesBlock(p, body) {
+  const alts = p.alternates || [];
+  if (!alts.length) return;
+  const d = el("details", null, el("summary", { text: "Alternates (" + alts.length + ")" }));
+  alts.forEach((a) => {
+    const au = safeUrl(a.source_url);
+    const row = el("div", { class: "alt" }, au ? el("a", { href: au, target: "_blank", rel: "noopener noreferrer", text: a.name }) : el("strong", { text: a.name }));
+    if (isNew(a)) row.append(newBadge());
+    row.append(
+      el("div", { class: "small", text: [a.max_ft, a.fit_label ? "fit: " + a.fit_label : ""].filter(Boolean).join(" · ") }),
+      a.tractor_note ? el("div", { class: "small", text: a.tractor_note }) : null);
+    d.append(row);
+  });
+  body.append(d);
+}
+function videosBlock(p, body) {
+  const hv = p.hdt_videos || [], ov = p.other_videos || [];
+  if (hv.length) { body.append(el("div", { class: "small vhead", text: "HDT videos" })); hv.forEach((v) => body.append(videoRow(v))); }
+  else if (p.hdt_search_note) body.append(el("div", { class: "tag-nohdt", text: "HDT YouTube: " + p.hdt_search_note }));
+  if (ov.length) { body.append(el("div", { class: "small vhead", text: "Other videos (not HDT)" })); ov.forEach((v) => body.append(videoRow(v))); }
+  return hv.length + ov.length;
+}
+function pinCard(p, hoverView) {
+  const card = el("details", { class: "pin", style: "border-left-color:" + colorHex(p.color) });
+  card.dataset.pin = String(p.number);
+  const body = el("div", { class: "pinbody" });
+  card.append(pinHead(p), body);
+  card.open = hoverView || OPEN.has(p.number);
+  card.addEventListener("toggle", () => {
+    if (hoverView) return;  // hover view never changes which cards are remembered as open
+    if (card.open) OPEN.add(p.number); else OPEN.delete(p.number);
+    saveOpen();
+  });
+  primaryBlock(p, body);
+  alternatesBlock(p, body);
+  if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), el("div", { class: "notes", text: p.notes })));
+  const nvid = videosBlock(p, body);
+  return { card, nvid };
+}
+
+/* ---------- render ---------- */
 function render() {
   if (!DATA) return;
   hoverPin = null; detailLocked = false;
   fillSiteTypeCounts();
   renderList();
   renderMap();
+  fillSettingsInfo();
 }
+// Hovering or tapping a map pin replaces the list with that pin's own card, opened (same code path).
 function renderList() {
   if (!DATA) return;
   const list = $("list"); list.textContent = "";
   const hoverOnly = hoverPin;
   const countBefore = $("count").textContent;
   let shown = 0, nvid = 0;
-  allPins().forEach((p) => {
+  const pins = allPins();
+  pins.forEach((p) => {
     if (hoverOnly !== null ? p.number !== hoverOnly : !pinMatches(p)) return;
     shown++;
-    const pr = p.primary || {};
-    const card = el("details", { class: "pin", style: "border-left-color:" + colorHex(p.color) });
-    card.dataset.pin = String(p.number);
-    const c = itemCounts(p);
-    const head = el("summary", { class: "pinhead" },
-      el("span", { class: "dot", style: "background:" + colorHex(p.color) }),
-      el("span", { class: "htext" },
-        el("span", { class: "hline" },
-          el("span", { class: "num", text: (p.label || p.number) + "." }),
-          el("span", { class: "htitle", text: p.place || "" }),
-          el("span", { class: "hcount", text: "(" + c.total + ")" })),
-        el("span", { class: "hsub" },
-          el("span", { class: "meaning", text: p.color + " · " + p.meaning }),
-          el("span", { class: "hbreak", text: plural(c.parks, "park") + " · " + plural(c.videos, "video") }))),
-      pinHasNew(p) ? newBadge() : null,
-      el("span", { class: "badge " + statusClass(p.status), text: p.status }));
-    card.append(head);
-    const body = el("div", { class: "pinbody" });
-    card.append(body);
-    card.open = hoverOnly !== null ? true : OPEN.has(p.number);
-    card.addEventListener("toggle", () => {
-      if (hoverOnly !== null) return;  // hover view never changes which cards are remembered as open
-      if (card.open) OPEN.add(p.number); else OPEN.delete(p.number);
-      saveOpen();
-    });
-    const l2 = el("div", { class: "l2" });
-    const pu = safeUrl(pr.source_url);
-    l2.append(el("strong", { text: "Primary: " }), pu ? el("a", { href: pu, target: "_blank", rel: "noopener noreferrer", text: pr.name }) : (pr.name || ""));
-    if (isNew(pr)) l2.append(newBadge());
-    if (isNew(p)) l2.append(el("span", { class: "small", style: "margin-left:6px" }, newBadge(), " pin"));
-    body.append(l2);
-    const l3 = el("div", { class: "row", style: "gap:6px;margin:4px 0" },
-      el("span", { class: "badge " + statusClass(p.status), text: p.status }),
-      pr.fit_type ? el("span", { class: "badge b-fit", text: pr.fit_type }) : null);
-    if (p.fit_verified === false && p.status !== "no verified fit") l3.append(el("span", { class: "badge b-nofit", text: "no verified fit" }));
-    body.append(l3);
-    const sub = [pr.max_ft, pr.type, pr.distance].filter(Boolean).join(" · ");
-    if (sub) body.append(el("div", { class: "small", text: sub }));
-    if (pr.tractor_note) body.append(el("div", { class: "small", text: pr.tractor_note }));
-    if (typeof p.lat === "number" && typeof p.lon === "number") {
-      const cardDir = el("a", { class: "dirlink", href: directionsUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Directions" });
-      cardDir.setAttribute("aria-label", "Directions from your current location to pin " + p.number);
-      const cardSat = el("a", { class: "dirlink satlink", href: satelliteUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Satellite View" });
-      cardSat.setAttribute("aria-label", "Open Google Maps satellite view for pin " + p.number);
-      body.append(el("div", { class: "pin-actions" }, cardDir, cardSat));
-    }
-
-    const alts = p.alternates || [];
-    if (alts.length) {
-      const d = el("details", null, el("summary", { text: "Alternates (" + alts.length + ")" }));
-      alts.forEach((a) => {
-        const au = safeUrl(a.source_url);
-        const altRow = el("div", { class: "alt" },
-          au ? el("a", { href: au, target: "_blank", rel: "noopener noreferrer", text: a.name }) : el("strong", { text: a.name }));
-        if (isNew(a)) altRow.append(newBadge());
-        altRow.append(
-          el("div", { class: "small", text: [a.max_ft, a.fit_label ? "fit: " + a.fit_label : ""].filter(Boolean).join(" · ") }),
-          a.tractor_note ? el("div", { class: "small", text: a.tractor_note }) : null);
-        d.append(altRow);
-      });
-      body.append(d);
-    }
-    if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), el("div", { class: "notes", text: p.notes })));
-
-    const hv = p.hdt_videos || [], ov = p.other_videos || [];
-    nvid += hv.length + ov.length;
-    if (hv.length) { body.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "HDT videos" })); hv.forEach((v) => body.append(videoRow(v))); }
-    else if (p.hdt_search_note) body.append(el("div", { class: "tag-nohdt", text: "HDT YouTube: " + p.hdt_search_note }));
-    if (ov.length) { body.append(el("div", { class: "small", style: "margin-top:6px;font-weight:600", text: "Other videos (not HDT)" })); ov.forEach((v) => body.append(videoRow(v))); }
-    list.append(card);
+    const r = pinCard(p, hoverOnly !== null);
+    nvid += r.nvid;
+    list.append(r.card);
   });
-  const total = allPins().length;
   if (filters.color === "Purple" && !shown) list.append(el("div", { class: "panel muted btbt-empty", text: ((DATA.btbt_pins || []).length ? "No BTBT pins match the other filters." : "No BTBT pins yet. Purple pins from the Big Truck Big Travels video sweep will appear here.") }));
-  $("count").textContent = shown + " of " + total + " pins" + (nvid ? " · " + nvid + " videos shown" : "");
-  if (hoverOnly !== null) $("count").textContent = countBefore;
-
+  $("count").textContent = hoverOnly !== null ? countBefore : shown + " of " + pins.length + " pins" + (nvid ? " · " + nvid + " videos shown" : "");
 }
 
-// Hovering a map pin replaces the bottom list with that pin's own list record, opened, built by the same renderList code.
+/* ---------- map pin hover / tap detail ---------- */
 let hoverPin = null;
 // detailLocked: the detail panel was opened by a tap, a pin click, or a popup click, so it stays until
 // the same pin is tapped again, the user taps elsewhere, or (desktop) the pointer leaves both the pin and the popup.
 let detailLocked = false, tipPin = null, lastPointerType = "mouse";
-let pressPin = null, pressBefore = null;
+let pressPin = null, pressBefore = null, lockedTimer = null;
 document.addEventListener("pointerdown", (e) => { lastPointerType = e.pointerType || "mouse"; }, true);
 const isTouchLike = () => lastPointerType === "touch" || lastPointerType === "pen";
 function showHoverCard(p) {
@@ -756,23 +1030,19 @@ function showHoverCard(p) {
   hoverPin = p.number;
   renderList();
 }
-function lockDetail(p) {
-  detailLocked = true;
-  showHoverCard(p);
-}
+function lockDetail(p) { detailLocked = true; showHoverCard(p); }
 function endHover(p) {
   if (detailLocked) { if (!isTouchLike()) scheduleLockedCheck(); return; }  // a locked detail is not closed by leaving the pin
   if (hoverPin === null || (p && hoverPin !== p.number)) return;
   hoverPin = null;
-  renderListOnly();
+  renderList();
 }
 function closeDetail() {
   const was = hoverPin !== null;
   detailLocked = false;
   hoverPin = null;
-  if (was) renderListOnly();
+  if (was) renderList();
 }
-let lockedTimer = null;
 function scheduleLockedCheck() {
   clearTimeout(lockedTimer);
   lockedTimer = setTimeout(() => {
@@ -795,14 +1065,8 @@ function pinClick(g, p) {
     closeDetail(); hideTip();
     return;
   }
-  // Tap (or click) on a pin shows the same detail panel as hover and keeps it open.
   lockDetail(p);
 }
-function renderListOnly() {
-  // Re-render the list with the current filters without rebuilding the map (keeps the hovered pin element alive).
-  renderList();
-}
-
 
 /* ---------- US map: Albers equal-area conic (29.5°N / 45.5°N, center 96°W), same math the base map was drawn with ---------- */
 const PROJ = { W: 1000, H: 678, k: 1347.4002408914419, tx: 510.41629749243685, ty: 381.5511605784516, n: 0.6028370046288244, C: 1.351221325417899, rho0: 1.3032624269880215, lon0: -96 };
@@ -810,8 +1074,6 @@ function project(lat, lon) {
   const r = Math.PI / 180, rho = Math.sqrt(Math.max(0, PROJ.C - 2 * PROJ.n * Math.sin(lat * r))) / PROJ.n, th = PROJ.n * (lon - PROJ.lon0) * r;
   return [PROJ.k * rho * Math.sin(th) + PROJ.tx, -PROJ.k * (PROJ.rho0 - rho * Math.cos(th)) + PROJ.ty];
 }
-const SVGNS = "http://www.w3.org/2000/svg";
-function sv(tag, attrs) { const n = document.createElementNS(SVGNS, tag); for (const k in attrs || {}) n.setAttribute(k, attrs[k]); return n; }
 let mapView = { x: 0, y: 0, w: PROJ.W, h: PROJ.H }, mapSel = null;
 function mapZoom() { return PROJ.W / mapView.w; }
 // Pins keep the same on-screen size (about 16 px across) at any zoom and screen width, so zooming in separates close pins.
@@ -831,21 +1093,27 @@ function zoomBy(f, cx, cy) {
   const w = mapView.w / f, h = w * PROJ.H / PROJ.W;
   setView({ x: cx - (cx - mapView.x) * (w / mapView.w), y: cy - (cy - mapView.y) * (h / mapView.h), w, h });
 }
+function applyMapZoom() {
+  const w = PROJ.W / settings.mapZoom, h = PROJ.H / settings.mapZoom;
+  setView({ x: (PROJ.W - w) / 2, y: (PROJ.H - h) / 2, w, h });
+}
 function hideTip() { const t = $("mapTip"); t.classList.add("hidden"); t.textContent = ""; if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } }
 function showTip(g, p) {
   hideTip(); mapSel = g; g.classList.add("sel"); tipPin = p;
   const t = $("mapTip"), lg = (DATA.legend || []).find((l) => l.color === p.color);
-  const parks = [p.primary && p.primary.name].concat((p.alternates || []).map((a) => a.name)).filter(Boolean);
-  const vids = (p.hdt_videos || []).concat(p.other_videos || []);
+  const parks = pinParks(p).map((x) => x.name).filter(Boolean);
+  const vids = pinVideos(p);
   const st = p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : "";
   t.append(el("div", { class: "tt", text: (p.label || p.number) + ". " + (p.place || "") }),
     el("div", null, el("span", { class: "dot", style: "background:" + colorHex(p.color) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
       el("span", { text: (p.color || "") + (lg ? " · " + lg.meaning : p.meaning ? " · " + p.meaning : "") })),
     el("div", { text: "Status: " + st }));
   if (p.map_placement === "best guess") t.append(el("div", { class: "small", text: "Map spot is a best guess; check it against the wall map." }));
+  const ua = unpoweredArea(p);
+  if (ua) t.append(el("div", { class: "tdry", text: "Unpowered / dry-camp area" + (ua.area_type ? ": " + areaTypeLabel(ua.area_type) : "") }));
   t.append(el("div", { class: "tsec", text: parks.length ? plural(parks.length, "park") : "No parks listed" }));
   if (parks.length) { const ul = el("ul"); parks.slice(0, 4).forEach((n, i) => ul.append(el("li", { text: n + (i === 0 ? " (primary)" : "") }))); if (parks.length > 4) ul.append(el("li", { text: "+" + (parks.length - 4) + " more" })); t.append(ul); }
-  t.append(el("div", { class: "tsec", text: vids.length ? plural(vids.length, "video") + " (" + vids.filter((v) => !(WATCH[v.id] && WATCH[v.id].watched)).length + " unwatched)" : "No videos yet" }));
+  t.append(el("div", { class: "tsec", text: vids.length ? plural(vids.length, "video") + " (" + vids.filter((v) => !isWatched(v)).length + " unwatched)" : "No videos yet" }));
   if (vids.length) { const ul = el("ul"); vids.slice(0, 3).forEach((v) => ul.append(el("li", { text: v.title || v.id }))); if (vids.length > 3) ul.append(el("li", { text: "+" + (vids.length - 3) + " more" })); t.append(ul); }
   const go = el("button", { type: "button", text: "Open in list" });
   go.addEventListener("click", () => {
@@ -853,11 +1121,7 @@ function showTip(g, p) {
     if (card) { card.open = true; OPEN.add(p.number); saveOpen(); card.scrollIntoView({ behavior: "smooth", block: "start" }); }
     hideTip();
   });
-  const dir = el("a", { class: "dirlink", href: directionsUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Directions" });
-  dir.setAttribute("aria-label", "Directions from your current location to pin " + p.number);
-  const sat = el("a", { class: "dirlink satlink", href: satelliteUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Satellite View" });
-  sat.setAttribute("aria-label", "Open Google Maps satellite view for pin " + p.number);
-  t.append(el("div", { class: "tip-actions" }, dir, sat, go));
+  t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), go));
   t.classList.remove("hidden");
   const wrap = $("mapWrap").getBoundingClientRect(), b = g.getBoundingClientRect();
   t.style.maxHeight = Math.max(120, Math.floor(wrap.height - 8)) + "px";
@@ -868,20 +1132,11 @@ function showTip(g, p) {
   top = Math.max(4, Math.min(wrap.height - t.offsetHeight - 4, top));
   t.style.left = left + "px"; t.style.top = top + "px";
 }
-
-function directionsUrl(p) {
-  // Omit origin so Google Maps starts from the device's current location.
-  return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.lat + "," + p.lon) + "&travelmode=driving";
-}
-function satelliteUrl(p) {
-  if (p.satellite_url) return p.satellite_url;
-  return "https://www.google.com/maps/@?api=1&map_action=map&center=" + encodeURIComponent(p.lat + "," + p.lon) + "&zoom=19&basemap=satellite";
-}
 function renderMap() {
   const layer = $("pinLayer"); layer.textContent = ""; hideTip();
-  const all = allPins(), shown = all.filter(pinMatches);
+  const shown = allPins().filter(pinMatches);
   const placed = shown.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
-  // Draw order: main pins first, the Dave Saunders video layer (purple) last so it sits on top.
+  // Draw order: main pins first, the purple BTBT layer last so it sits on top.
   placed.sort((a, b) => (a.color === "Purple") - (b.color === "Purple") || b.lat - a.lat);
   const s = pinScale();
   placed.forEach((p) => {
@@ -903,7 +1158,7 @@ function renderMap() {
   $("mapNote").textContent = placed.length + " of " + shown.length + " pins on the map" + (guess ? " · dashed ring = best-guess spot (" + guess + ")" : "") +
     (missing ? " · " + missing + " not placed yet (no map spot in the data)" : "") + " · Southern Canada is shown, so pins there sit at their real spots.";
 }
-(function initMap() {
+function initMap() {
   $("zoomIn").addEventListener("click", () => zoomBy(1.6));
   $("zoomOut").addEventListener("click", () => zoomBy(1 / 1.6));
   $("zoomReset").addEventListener("click", () => setView({ x: 0, y: 0, w: PROJ.W, h: PROJ.H }));
@@ -913,8 +1168,7 @@ function renderMap() {
   svg.addEventListener("wheel", (e) => {
     e.preventDefault();
     const [cx, cy] = toMap(e);
-    const step = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-    zoomBy(step, cx, cy);
+    zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, cx, cy);
   }, { passive: false });
   let drag = null;
   svg.addEventListener("pointerdown", (e) => { if (mapZoom() <= 1.001 || e.target.closest(".mpin")) return; drag = { x: e.clientX, y: e.clientY, v: { ...mapView }, moved: false }; svg.setPointerCapture(e.pointerId); });
@@ -940,14 +1194,100 @@ function renderMap() {
     if (detailLocked) { closeDetail(); hideTip(); }
   });
   let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => setView(mapView), 150); });
-})();
+}
 
+/* ---------- Settings drawer ---------- */
+const SETTING_INPUTS = [
+  ["setSatZoom", "satZoom", Number],
+  ["setMapZoom", "mapZoom", Number],
+  ["setDaysNew", "daysNew", Number],
+  ["setCardState", "cardState", String],
+  ["setThumbSize", "thumbSize", String],
+  ["setStartStatus", "startStatus", String],
+  ["setStartFit", "startFit", String],
+  ["setStartSiteType", "startSiteType", String],
+  ["setStartVideos", "startVideos", Boolean],
+  ["setStartUnwatched", "startUnwatched", Boolean],
+];
+function syncSettingsForm() {
+  for (const [id, key] of SETTING_INPUTS) {
+    const i = $(id);
+    if (i.type === "checkbox") i.checked = settings[key]; else i.value = String(settings[key]);
+  }
+  $("setSatZoomVal").textContent = String(settings.satZoom);
+  const newOpt = $("setStartStatus").querySelector('option[value="new"]');
+  if (newOpt) newOpt.textContent = newStatusLabel();
+  fillSettingsInfo();
+}
+function fillSettingsInfo() {
+  $("infoVersion").textContent = UI_VERSION;
+  $("infoUpdated").textContent = DATA ? fmtTime(DATA.updated_at) : "Not loaded";
+  $("infoTotal").textContent = DATA ? String(allPins().length) : "–";
+  $("infoFiltered").textContent = DATA ? String(allPins().filter(pinMatches).length) : "–";
+}
+function applySetting(key) {
+  if (key === "satZoom") refreshSatelliteLinks();
+  else if (key === "mapZoom") applyMapZoom();
+  else if (key === "daysNew") { if (DATA) { fillStatusCounts(); render(); } syncSettingsForm(); }
+  else if (key === "cardState") { if (settings.cardState !== "remember") setAllOpen(settings.cardState === "expanded"); }
+  else if (key === "thumbSize") sizeThumbs(document.querySelectorAll("#list .vid"));
+}
+function updateSetting(key, value) {
+  if (!SETTING_CHOICES[key].includes(value) || settings[key] === value) return;
+  settings[key] = value;
+  saveSettings();
+  applySetting(key);
+}
+function resetSettings() {
+  const before = settings;
+  settings = Object.assign({}, DEFAULT_SETTINGS);
+  saveSettings();
+  for (const key of Object.keys(DEFAULT_SETTINGS)) if (before[key] !== settings[key]) applySetting(key);
+  syncSettingsForm();
+}
+function openSettings() {
+  const d = $("settingsDrawer"), b = $("settingsBackdrop");
+  syncSettingsForm();
+  d.classList.remove("hidden"); b.classList.remove("hidden");
+  void d.offsetWidth; // start from the off-screen position so the slide-in transition runs
+  d.classList.add("open"); b.classList.add("open");
+  document.documentElement.classList.add("drawer-open");
+  $("settingsBtn").setAttribute("aria-expanded", "true");
+  $("setClose").focus({ preventScroll: true });
+}
+function closeSettings() {
+  const d = $("settingsDrawer"), b = $("settingsBackdrop");
+  if (!d.classList.contains("open")) return;
+  d.classList.remove("open"); b.classList.remove("open");
+  document.documentElement.classList.remove("drawer-open");
+  $("settingsBtn").setAttribute("aria-expanded", "false");
+  setTimeout(() => { if (!d.classList.contains("open")) { d.classList.add("hidden"); b.classList.add("hidden"); } }, 260);
+}
+function initSettings() {
+  for (const [id, key, cast] of SETTING_INPUTS) {
+    const i = $(id);
+    i.addEventListener(i.type === "range" ? "input" : "change", () => {
+      const v = i.type === "checkbox" ? i.checked : cast(i.value);
+      if (key === "satZoom") $("setSatZoomVal").textContent = String(v);
+      updateSetting(key, v);
+    });
+  }
+  $("settingsBtn").addEventListener("click", openSettings);
+  $("setClose").addEventListener("click", closeSettings);
+  $("settingsBackdrop").addEventListener("click", closeSettings);
+  $("setReset").addEventListener("click", resetSettings);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSettings(); });
+}
 
+/* ---------- boot ---------- */
+function hardReload() { location.replace(location.pathname + "?v=" + Date.now()); }
+document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
+initMap();
+initSettings();
 $("expandAll").addEventListener("click", () => setAllOpen(true));
 $("collapseAll").addEventListener("click", () => setAllOpen(false));
-function hardReload() { location.replace(location.pathname + "?v=" + Date.now()); }
 $("reload").addEventListener("click", hardReload);
-if ($("pinRefresh")) $("pinRefresh").addEventListener("click", hardReload);
+$("pinRefresh").addEventListener("click", hardReload);
 $("lock").addEventListener("click", () => lockNow("Locked."));
 buildPad();
 if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
