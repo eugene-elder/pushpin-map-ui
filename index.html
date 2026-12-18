@@ -837,7 +837,9 @@ function showTip(g, p) {
   });
   const dir = el("a", { class: "dirlink", href: directionsUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Directions" });
   dir.setAttribute("aria-label", "Directions from your current location to pin " + p.number);
-  t.append(el("div", { class: "tip-actions" }, dir, go));
+  const sat = el("a", { class: "dirlink satlink", href: satelliteUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Satellite View" });
+  sat.setAttribute("aria-label", "Open Google Maps satellite view for pin " + p.number);
+  t.append(el("div", { class: "tip-actions" }, dir, sat, go));
   t.classList.remove("hidden");
   const wrap = $("mapWrap").getBoundingClientRect(), b = g.getBoundingClientRect();
   t.style.maxHeight = Math.max(120, Math.floor(wrap.height - 8)) + "px";
@@ -852,6 +854,10 @@ function showTip(g, p) {
 function directionsUrl(p) {
   // Omit origin so Google Maps starts from the device's current location.
   return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.lat + "," + p.lon) + "&travelmode=driving";
+}
+function satelliteUrl(p) {
+  if (p.satellite_url) return p.satellite_url;
+  return "https://www.google.com/maps/@?api=1&map_action=map&center=" + encodeURIComponent(p.lat + "," + p.lon) + "&zoom=17&basemap=satellite";
 }
 function renderMap() {
   const layer = $("pinLayer"); layer.textContent = ""; hideTip();
@@ -906,7 +912,7 @@ function renderMap() {
   tip.addEventListener("pointerdown", (e) => { e.stopPropagation(); });
   tip.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (e.target.closest("a.dirlink")) return;  // Directions opens Google Maps as usual
+    if (e.target.closest("a.dirlink, a.satlink")) return;  // Directions and Satellite View open Google Maps as usual
     if (tipPin) lockDetail(tipPin);
   });
   tip.addEventListener("mouseleave", () => { if (detailLocked && !isTouchLike()) scheduleLockedCheck(); });
