@@ -1346,7 +1346,7 @@ function noteAbbrevAt(text, dot, from) {
   if (!tok) return false;
   const w = tok.toLowerCase();
   if (/^(?:[a-z]\.)*[a-z]$/.test(w)) return true;  // single letters and initials: U.S., e.g., N.
-  if (w === "ft") return !/\d\s*$/.test(text.slice(from, dot - 2));  // "Ft. Collins", but "maxes at 35 ft." ends
+  if (w === "ft") return !/\d\+?\s*$/.test(text.slice(from, dot - 2));  // "Ft. Collins", but "maxes at 35 ft." / "75+ ft." ends
   if (w === "no") return /^\s*\d/.test(text.slice(dot + 1));  // "No. 5"
   return NOTE_ABBR.has(w);
 }
