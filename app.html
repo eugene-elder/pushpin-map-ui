@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.18.4</title>
+<title>Pin Map · v2026.12.18.5</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.18.4"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.18.5"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -29,6 +29,7 @@
     --shadow:0 1px 2px rgba(10,15,28,.08), 0 6px 18px rgba(10,15,28,.07);
     --shadow-lg:0 12px 40px rgba(10,15,28,.28);
     --r:16px; --r-sm:12px; --hdr:68px; --dock:0px;
+    --hl-ink:#ffff00; --hl-bg:#18181b; --hl-ring:#18181b;
     color-scheme: light;
   }
   html[data-theme=night] {
@@ -39,6 +40,7 @@
     --sea:#0c1628; --land:#1b2336; --state:#253049; --stateline:#7083a3; --maplab:#8b98ae;
     --chip:#172036; --chip-on:#eef2f8; --chip-on-ink:#0a0f1c; --act:#2563eb; --act-ink:#ffffff; --act-line:#5b9dff;
     --shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 18px rgba(0,0,0,.35); --shadow-lg:0 12px 40px rgba(0,0,0,.6);
+    --hl-bg:rgba(255,255,0,.12); --hl-ring:rgba(255,255,0,.35);
     color-scheme: dark;
   }
   @media (prefers-color-scheme: dark) {
@@ -50,6 +52,7 @@
       --sea:#0c1628; --land:#1b2336; --state:#253049; --stateline:#7083a3; --maplab:#8b98ae;
       --chip:#172036; --chip-on:#eef2f8; --chip-on-ink:#0a0f1c; --act:#2563eb; --act-ink:#ffffff; --act-line:#5b9dff;
       --shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 18px rgba(0,0,0,.35); --shadow-lg:0 12px 40px rgba(0,0,0,.6);
+      --hl-bg:rgba(255,255,0,.12); --hl-ring:rgba(255,255,0,.35);
       color-scheme: dark;
     }
   }
@@ -220,6 +223,9 @@
   .alt { border-top: 1px solid var(--line2); padding: 10px 0; font-size: .95rem; overflow-wrap: anywhere; }
   .tag-nohdt { color: var(--muted); font-size: .9rem; margin-top: 10px; }
   .notes { font-size: .95rem; white-space: pre-wrap; overflow-wrap: anywhere; padding-bottom: 6px; }
+  /* rig-length sentences: highlighter yellow; on Sunlight it sits on a near-black pill so #ffff00 stays readable in direct sun */
+  .notes mark.riglen { color: var(--hl-ink); background: var(--hl-bg); box-shadow: 0 0 0 1px var(--hl-ring); font-weight: 700; padding: 1px 6px; margin: 0 1px; border-radius: 6px;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .vhead { margin: 14px 0 4px; font-weight: 800; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
   /* ---------- 70-foot-and-above HDT/big-rig check ---------- */
@@ -361,7 +367,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.18.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.18.5</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -376,7 +382,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.18.4</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.18.5</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -458,7 +464,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.18.4</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.18.5</span></div>
     </section>
   </div>
 
@@ -572,7 +578,7 @@
 
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.18.4";
+const UI_VERSION = "v2026.12.18.5";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1316,6 +1322,75 @@ function videosBlock(p, body) {
   if (ov.length) { body.append(el("div", { class: "small vhead", text: "Other videos (not HDT)" })); ov.forEach((v) => body.append(videoRow(v))); }
   return hv.length + ov.length;
 }
+
+/* ---------- notes: highlight the sentences that state what rig / vehicle length a place takes ---------- */
+// A dot only ends a sentence when whitespace or the end follows it, so URLs, domains (Recreation.gov) and
+// decimals (0.5 mi) never split. These words keep their dot without ending the sentence.
+const NOTE_ABBR = new Set(["st", "rd", "mt", "mtn", "ave", "blvd", "dr", "hwy", "hwys", "rte", "ln", "ct", "pkwy", "ste", "apt", "pt", "cyn",
+  "approx", "vs", "mr", "mrs", "ms", "jr", "sr", "inc", "co", "dept", "est", "cf"]);
+function noteAbbrevAt(text, dot, from) {
+  const tok = (/[A-Za-z][A-Za-z.]*$/.exec(text.slice(from, dot)) || [""])[0];
+  if (!tok) return false;
+  const w = tok.toLowerCase();
+  if (/^(?:[a-z]\.)*[a-z]$/.test(w)) return true;  // single letters and initials: U.S., e.g., N.
+  if (w === "ft") return !/\d\s*$/.test(text.slice(from, dot - 2));  // "Ft. Collins", but "maxes at 35 ft." ends
+  if (w === "no") return /^\s*\d/.test(text.slice(dot + 1));  // "No. 5"
+  return NOTE_ABBR.has(w);
+}
+// Splits notes into sentences; joined back together they give the exact original text.
+function splitSentences(text) {
+  const out = [], re = /[.!?]+["'”’)\]]*(?=\s|$)|\n/g;
+  let start = 0, m;
+  while ((m = re.exec(text))) {
+    if (m[0] === "." && noteAbbrevAt(text, m.index, start)) continue;
+    let end = m.index + m[0].length;
+    while (end < text.length && /[^\S\n]/.test(text[end])) end++;
+    if (m[0] !== "\n" && text[end] === "\n") end++;
+    out.push(text.slice(start, end));
+    start = re.lastIndex = end;
+  }
+  if (start < text.length) out.push(text.slice(start));
+  return out;
+}
+// The app's own "70-foot-and-above HDT/big-rig" category wording (entrance / routing notes) is not a stated site length.
+const RIG_CATEGORY_RE = /\b\d+-foot-and-above\b(?:\s+HDT\/big-rig)?|\b\d+\+?\s*(?:ft|foot|feet)(?:[\s-]+and[\s-]+(?:above|up|over))?\s+HDT\/big-rig/gi;
+const RIG_MEASURE_RE = /(^|[^\w.,])(\d{1,3}(?:,\d{3})*(?:\.\d+)?)\+?(?:\s*-?\s*(ft|feet|foot|m|meters?|metres?)\b|(['′])(?=\s*(?:rigs?|RVs?|trailers?|motorhomes?|campers?|coach|vehicles?|long|max|maximum|limit|pull|sites?|spots?|pads?)\b))/gi;
+const RIG_NOT_LENGTH_BEFORE_RE = /\b(?:elev(?:ation)?|altitude|clearance|height|heights|summit|climbs?|climbing|gains?|descends?|drops?|grade|sea level|depth)\b\W*(?:\w+\W+){0,2}$/i;
+const RIG_NOT_LENGTH_AFTER_RE = /^\W{0,3}(?:wide|width|high|tall|clearance|overhead|elevation|above|below|deep|from|away|off|climb|gain|drop|descent|walk)\b/i;
+const RIG_CONTEXT_RE = /\b(?:rigs?|RVs?|vehicles?|trailers?|combinations?|combos?|pull[- ]?(?:throughs?|thrus?)|back[- ]?ins?|sites?|spots?|pads?|stalls?|lengths?|long|longer|longest|max|maxes|maxed|maximum|fits?|fitting|limits?|limited|up to|in-line|inline|short|campers?|motorhomes?|coach(?:es)?|(?:fifth|5th)[- ]wheels?|toads?|tow(?:ing|ed)?|bus(?:es)?|semis?|tractors?|HDTs?|big[- ]rigs?|accommodates?|handles?|allows?|bans?|restricts?|restrictions?)\b/i;
+// True when the sentence states a rig / vehicle / site / pull-through length a place or road can take or limits:
+// it needs a length (ft, feet, -foot, m, or 45' before a rig word) that is not an elevation, width, height or
+// distance, and a rig / site / limit word.
+function isRigLengthSentence(s) {
+  const t = s.replace(RIG_CATEGORY_RE, " ");
+  if (!RIG_CONTEXT_RE.test(t)) return false;
+  RIG_MEASURE_RE.lastIndex = 0;
+  let m;
+  while ((m = RIG_MEASURE_RE.exec(t))) {
+    const at = m.index + m[1].length, end = m.index + m[0].length;
+    const n = parseFloat(m[2].replace(/,/g, ""));
+    const ft = /^m/i.test(m[3] || "") ? n * 3.28 : n;
+    if (!(ft > 0 && ft <= 200)) continue;
+    if (RIG_NOT_LENGTH_BEFORE_RE.test(t.slice(Math.max(0, at - 40), at))) continue;
+    if (RIG_NOT_LENGTH_AFTER_RE.test(t.slice(end, end + 30))) continue;
+    return true;
+  }
+  return false;
+}
+// Notes as text nodes (never innerHTML), with each rig-length sentence wrapped in <mark class="riglen">.
+function notesBlock(text) {
+  const box = el("div", { class: "notes" });
+  let plain = "";
+  for (const s of splitSentences(String(text))) {
+    const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+    if (m[2] && isRigLengthSentence(m[2])) {
+      box.append(plain + m[1], el("mark", { class: "riglen", text: m[2] }));
+      plain = m[3];
+    } else plain += s;
+  }
+  if (plain) box.append(plain);
+  return box;
+}
 function pinCard(p, hoverView) {
   const card = el("details", { class: "pin", style: "--pc:" + colorHex(p.color) });
   card.dataset.pin = String(p.number);
@@ -1329,7 +1404,7 @@ function pinCard(p, hoverView) {
   });
   primaryBlock(p, body);
   alternatesBlock(p, body);
-  if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), el("div", { class: "notes", text: p.notes })));
+  if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), notesBlock(p.notes)));
   const nvid = videosBlock(p, body);
   return { card, nvid };
 }
