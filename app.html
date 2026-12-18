@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.18.9</title>
+<title>Pin Map · v2026.12.18.10</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.18.9"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.18.10"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -297,6 +297,34 @@
   .maplegend .ringkey { width: 14px; height: 14px; border-radius: 50%; border: 1.6px dashed var(--ink); }
   @media (max-width: 600px) { .maplegend { display: none; } }
   #mapNote { margin: 8px 4px 2px; }
+  /* ---------- Draft-Pin Mode: a working draft from Site Builder, read-only here. Amber square, thick black edge, never round, never dashed ---------- */
+  .draftkey { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 0; background: #ffb000; border: 3px solid #000; box-sizing: border-box; }
+  .maplegend .draftkey { width: 14px; height: 14px; }
+  .xall .draftkey { width: 20px; height: 20px; border-width: 3.5px; }
+  #usmap .mpin.mdraft rect.hit { fill: transparent; stroke: none; }
+  #usmap .mpin.mdraft rect.head { fill: #ffb000; stroke: #000; stroke-width: 3.5; }
+  #usmap .mpin.mdraft rect.halo { fill: none; stroke: none; }
+  #usmap .mpin.mdraft text { fill: #000; stroke: none; font-size: 10.5px; font-weight: 900; }
+  #usmap .mpin.mdraft:hover rect.head, #usmap .mpin.mdraft:focus rect.head, #usmap .mpin.mdraft.sel rect.head { stroke: #000; stroke-width: 4.5; }
+  #usmap .mpin.mdraft:hover rect.halo-in, #usmap .mpin.mdraft:focus rect.halo-in, #usmap .mpin.mdraft.sel rect.halo-in { stroke: #fff; stroke-width: 3; }
+  #usmap .mpin.mdraft:hover rect.halo-out, #usmap .mpin.mdraft:focus rect.halo-out, #usmap .mpin.mdraft.sel rect.halo-out { stroke: #000; stroke-width: 2.5; }
+  .draft-banner { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #ffb000; color: #000; border: 3px solid #000; border-radius: 10px; font-size: .92rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .draft-banner .draftkey { width: 18px; height: 18px; background: #000; border-color: #000; }
+  .badge.b-draft { background: #000; color: #ffb000; border: 2px solid #000; }
+  html[data-theme=night] .badge.b-draft { border-color: #ffb000; }
+  @media (prefers-color-scheme: dark) { html[data-theme=auto] .badge.b-draft { border-color: #ffb000; } }
+  .pin.draft { border: 3px solid #ffb000; box-shadow: 0 0 0 1px #000, var(--shadow); }
+  .pin.draft::before { width: 9px; background: repeating-linear-gradient(180deg, #ffb000 0 14px, #000 14px 28px); }
+  details.pin.draft > summary.pinhead { flex-wrap: wrap; padding-top: 0; }
+  .pin.draft .draft-banner { flex: 0 0 calc(100% + 34px); margin: 0 -14px 2px -20px; border-radius: 0; border-width: 0 0 3px; padding: 9px 14px 9px 20px; }
+  .pinhead .dsq { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 3px; background: #ffb000; color: #000; border: 3.5px solid #000; border-radius: 0; font-size: .82rem; font-weight: 900; box-sizing: border-box; }
+  .draft-coords { margin: 10px 0 4px; font-size: .95rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .draft-coords b { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+  .maptip.tip-draft { border: 3px solid #000; border-top: 8px solid #ffb000; }
+  html[data-theme=night] .maptip.tip-draft { border-color: #ffb000; }
+  @media (prefers-color-scheme: dark) { html[data-theme=auto] .maptip.tip-draft { border-color: #ffb000; } }
+  .maptip .draft-banner { margin: 0 0 8px; }
+  .maptip .notes { margin-top: 4px; font-size: .9rem; }
   /* map popup: scrolls inside itself on iPhone, actions stay pinned to its bottom */
   .maptip { position: absolute; z-index: 5; width: min(330px, calc(100% - 8px)); max-height: calc(100% - 8px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-top: 6px solid var(--pc, var(--brand)); border-radius: 16px; padding: 12px 14px; font-size: .9rem; line-height: 1.4; box-shadow: var(--shadow-lg); pointer-events: auto; }
   .maptip .tt { font-weight: 800; font-size: 1.08rem; margin-bottom: 4px; letter-spacing: -.01em; }
@@ -409,7 +437,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.18.9</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.18.10</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -424,7 +452,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.18.9</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.18.10</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -497,6 +525,7 @@
         <div class="toggles">
           <button type="button" class="xall" id="onlyVideos" aria-pressed="false" aria-label="Has videos" title="Has videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Has videos</span></button>
           <button type="button" class="xall" id="onlyUnwatched" aria-pressed="false" aria-label="Unwatched videos" title="Unwatched videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><mask id="uwSlash" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/><path d="M4.5 3.5l15 17" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask><g mask="url(#uwSlash)"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></g><path d="M4.5 3.5l15 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Unwatched</span></button>
+          <button type="button" class="xall" id="showDrafts" aria-pressed="true" aria-label="Drafts" title="Show the working draft pin from Site Builder (amber square)"><i class="draftkey" aria-hidden="true"></i><span>Drafts</span></button>
           <span class="spacer"></span>
           <button type="button" class="xall" id="expandAll" aria-label="Expand all" title="Expand all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Expand</span></button>
           <button type="button" class="xall" id="collapseAll" aria-label="Collapse all" title="Collapse all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Collapse</span></button>
@@ -506,7 +535,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.18.9</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.18.10</span></div>
     </section>
   </div>
 
@@ -564,6 +593,7 @@
           <option value="3">3×</option>
           <option value="4">4×</option>
         </select></div>
+      <div class="set-row"><label for="setShowDrafts">Drafts (amber D1 square)</label><input type="checkbox" id="setShowDrafts"/></div>
     </div>
     <div class="set-group">
       <h3>List</h3>
@@ -629,7 +659,7 @@
 
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.18.9";
+const UI_VERSION = "v2026.12.18.10";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -716,7 +746,7 @@ function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.t
 const DEFAULT_SETTINGS = Object.freeze({
   satZoom: 19, mapZoom: 1, daysNew: 7, cardState: "remember", thumbSize: "medium",
   startStatus: "", startFit: "bigrig", startSiteTypes: Object.freeze([]), startVideos: false, startUnwatched: false,
-  theme: "auto", textSize: "normal", nearbyMi: 15,
+  theme: "auto", textSize: "normal", nearbyMi: 15, showDrafts: true,
 });
 const SETTING_CHOICES = {
   theme: ["auto", "day", "night"],
@@ -730,6 +760,7 @@ const SETTING_CHOICES = {
   startFit: ["", "bigrig"],
   startVideos: [false, true],
   startUnwatched: [false, true],
+  showDrafts: [false, true],
 };
 // Valid site type keys from a list, deduplicated, in SITE_TYPES order; null if v is not a list.
 function normSiteTypeList(v) {
@@ -905,9 +936,67 @@ const SORTS = {
   state: (x, y) => (x.region || "").localeCompare(y.region || "") || (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
   confidence: (x, y) => pinConfidence(y) - pinConfidence(x) || (x.place || "").localeCompare(y.place || "") || (x.number - y.number),
 };
-// Every pin (BTBT purple pins included), in the chosen sort order.
+// Every pin (BTBT purple pins included), in the chosen sort order. Draft pins are never in here, so they stay out of
+// every count, fit / status / site type filter and Nearby sites list.
 function allPins() {
   return btbtPins().concat((DATA && DATA.pins) || []).sort(SORTS[sortMode] || (() => 0));
+}
+
+/* ---------- Draft-Pin Mode: pins.json's draft_pins, edited only by voice/chat through Site Builder; read-only here ---------- */
+const isDraft = (p) => !!p && p.layer === "draft";
+function coord(v) {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) return Number(v);
+  return null;
+}
+function draftPins() {
+  const raw = DATA && Array.isArray(DATA.draft_pins) ? DATA.draft_pins : [];
+  return raw.filter((d) => d && typeof d === "object" && !Array.isArray(d)).map((d, i) => Object.assign({}, d, {
+    layer: "draft", key: "d" + i, draft_id: String(d.draft_id || "D1"),
+    lat: coord(d.lat), lon: coord(d.lon), fit_verified: null,
+  }));
+}
+function draftMatches(p) {
+  if (!settings.showDrafts) return false;
+  if (filters.q) {
+    const hay = [p.draft_id, p.name, p.location, p.notes, "draft"].join(" ").toLowerCase();
+    if (!hay.includes(filters.q)) return false;
+  }
+  return true;
+}
+const draftTitle = (p) => p.name || p.location || "Draft pin";
+const pinLabel = (p) => (isDraft(p) ? p.draft_id : (p.label || p.number));
+function draftBanner() {
+  return el("span", { class: "draft-banner" }, el("i", { class: "draftkey" }), "DRAFT · in progress");
+}
+function draftChip() {
+  const b = el("span", { class: "badge b-draft", text: "Draft: not classified" });
+  b.title = "A draft is never counted, filtered or verified for 70-foot-and-above HDT/big-rig fit.";
+  return b;
+}
+const fmtCoords = (p) => p.lat.toFixed(5) + ", " + p.lon.toFixed(5);
+let draftOpen = true;
+function draftCard(p) {
+  const card = el("details", { class: "pin draft" });
+  card.dataset.draft = p.key;
+  card.open = hoverPin === p.key || draftOpen;
+  card.addEventListener("toggle", () => { if (hoverPin !== p.key) draftOpen = card.open; });
+  const sub = [p.location && p.location !== draftTitle(p) ? p.location : "", "Draft"].filter(Boolean).join(" · ");
+  const sq = el("span", { class: "dsq", text: p.draft_id });
+  sq.setAttribute("aria-hidden", "true");
+  // The banner lives in the summary so it stays visible while the card is collapsed.
+  const head = el("summary", { class: "pinhead" }, draftBanner(), sq,
+    el("span", { class: "htext" },
+      el("span", { class: "hline" }, el("span", { class: "num", text: p.draft_id + "." }), el("span", { class: "htitle", text: draftTitle(p) })),
+      el("span", { class: "hsub" }, el("span", { class: "meaning", text: sub })),
+      el("span", { class: "hhdt" }, draftChip())));
+  const body = el("div", { class: "pinbody" });
+  if (hasLatLon(p)) body.append(el("div", { class: "draft-coords" }, el("b", { text: "Coordinates" }), fmtCoords(p)));
+  else body.append(el("div", { class: "draft-coords muted", text: "No coordinates yet, so this draft is not on the map." }));
+  if (p.notes) body.append(el("div", { class: "small vhead", text: "Notes" }), notesBlock(p.notes));
+  if (hasLatLon(p)) body.append(el("div", { class: "pin-actions" }, ...mapLinks(p)));
+  card.append(head, body);
+  return card;
 }
 // Site type keys for a pin, in SITE_TYPES order, never empty.
 // Uses the is_* booleans when any is true; otherwise falls back to the legacy site_type (a string, or a list);
@@ -1007,7 +1096,7 @@ function initUi() {
     bindFilterControls();
     applyStartupPrefs();
   }
-  fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts();
+  fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts(); syncDraftToggle();
 }
 function buildChips() {
   const chips = $("colorChips");
@@ -1040,6 +1129,12 @@ function bindFilterControls() {
   for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
     $(id).addEventListener("click", () => { filters[key] = !filters[key]; syncToggle(id, key); render(); });
   }
+  $("showDrafts").addEventListener("click", () => updateSetting("showDrafts", !settings.showDrafts));
+}
+function syncDraftToggle() {
+  const n = draftPins().length, b = $("showDrafts");
+  b.setAttribute("aria-pressed", String(settings.showDrafts));
+  b.title = (settings.showDrafts ? "Hide" : "Show") + " the working draft pin from Site Builder (amber square)" + (DATA ? " · " + (n ? plural(n, "draft") + " in the data" : "no draft in the data right now") : "");
 }
 function syncToggle(id, key) { $(id).setAttribute("aria-pressed", String(filters[key])); }
 function siteTypeBoxes() { return [...$("siteTypeBox").querySelectorAll("input[type=checkbox]")]; }
@@ -1120,6 +1215,8 @@ function fillLegend() {
     if (hex) ml.append(el("span", null, el("i", { class: "dot", style: "background:" + hex }), label));
   });
   ml.append(el("span", null, el("i", { class: "ringkey" }), "Best-guess spot"));
+  const d = draftPins()[0];
+  ml.append(el("span", { class: "lg-draft" }, el("i", { class: "draftkey" }), "Draft (" + (d ? d.draft_id : "D1") + ")"));
 }
 
 /* ---------- Google Maps links ---------- */
@@ -1144,7 +1241,8 @@ function urlLatLon(u) {
 // Pin-data satellite_url values (often pinless map_action=map links) are rebuilt the same way from their coordinates.
 function satelliteUrl(p) {
   const z = settings.satZoom, own = safeUrl(p.satellite_url);
-  const ll = (own && urlLatLon(own)) || (typeof p.lat === "number" && typeof p.lon === "number" ? [p.lat, p.lon] : null);
+  // A draft's own lat/lon always win: Site Builder may still be moving the pin while its satellite_url lags behind.
+  const ll = (isDraft(p) && hasLatLon(p) ? [p.lat, p.lon] : null) || (own && urlLatLon(own)) || (typeof p.lat === "number" && typeof p.lon === "number" ? [p.lat, p.lon] : null);
   if (!ll) return own ? withZoom(own, z) : null;
   const c = ll[0] + "," + ll[1];
   return "https://www.google.com/maps?q=" + c + "&ll=" + c + "&t=k&z=" + z;
@@ -1154,9 +1252,10 @@ function mapLinks(p) {
   const dir = el("a", { class: "dirlink", href: directionsUrl(p), target: "_blank", rel: "noopener noreferrer" });
   dir.innerHTML = DIR_ICON;
   dir.append("Directions");
-  dir.setAttribute("aria-label", "Directions from your current location to pin " + p.number);
+  const what = (isDraft(p) ? "draft " : "pin ") + pinLabel(p);
+  dir.setAttribute("aria-label", "Directions from your current location to " + what);
   const sat = el("a", { class: "dirlink satlink", href: satelliteUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Satellite View" });
-  sat.setAttribute("aria-label", "Open Google Maps satellite view for pin " + p.number);
+  sat.setAttribute("aria-label", "Open Google Maps satellite view for " + what);
   sat._pin = p;
   return [dir, sat];
 }
@@ -1490,17 +1589,22 @@ function renderList() {
   const list = $("list"); list.textContent = "";
   const hoverOnly = hoverPin;
   const countBefore = $("count").textContent;
-  let shown = 0, nvid = 0;
+  let shown = 0, nvid = 0, drafts = 0;
+  draftPins().forEach((p) => {
+    if (hoverOnly !== null ? p.key !== hoverOnly : !draftMatches(p)) return;
+    drafts++;
+    list.append(draftCard(p));
+  });
   const pins = allPins();
   pins.forEach((p) => {
-    if (hoverOnly !== null ? p.number !== hoverOnly : !pinMatches(p)) return;
+    if (hoverOnly !== null ? pinKey(p) !== hoverOnly : !pinMatches(p)) return;
     shown++;
     const r = pinCard(p, hoverOnly !== null);
     nvid += r.nvid;
     list.append(r.card);
   });
   if (filters.color === "Purple" && !shown) list.append(el("div", { class: "panel muted btbt-empty", text: ((DATA.btbt_pins || []).length ? "No BTBT pins match the other filters." : "No BTBT pins yet. Purple pins from the Big Truck Big Travels video sweep will appear here.") }));
-  $("count").textContent = hoverOnly !== null ? countBefore : shown + " of " + pins.length + " pins" + (nvid ? " · " + nvid + " videos shown" : "");
+  $("count").textContent = hoverOnly !== null ? countBefore : shown + " of " + pins.length + " pins" + (nvid ? " · " + nvid + " videos shown" : "") + (drafts ? " · " + plural(drafts, "draft") : "");
 }
 
 /* ---------- map pin hover / tap detail ---------- */
@@ -1512,14 +1616,14 @@ let pressPin = null, pressBefore = null, lockedTimer = null;
 document.addEventListener("pointerdown", (e) => { lastPointerType = e.pointerType || "mouse"; }, true);
 const isTouchLike = () => lastPointerType === "touch" || lastPointerType === "pen";
 function showHoverCard(p) {
-  if (hoverPin === p.number) return;
-  hoverPin = p.number;
+  if (hoverPin === pinKey(p)) return;
+  hoverPin = pinKey(p);
   renderList();
 }
 function lockDetail(p) { detailLocked = true; showHoverCard(p); }
 function endHover(p) {
   if (detailLocked) { if (!isTouchLike()) scheduleLockedCheck(); return; }  // a locked detail is not closed by leaving the pin
-  if (hoverPin === null || (p && hoverPin !== p.number)) return;
+  if (hoverPin === null || (p && hoverPin !== pinKey(p))) return;
   hoverPin = null;
   renderList();
 }
@@ -1539,14 +1643,14 @@ function scheduleLockedCheck() {
 }
 function pinPointerDown(e, p) {
   lastPointerType = e.pointerType || lastPointerType;
-  pressPin = p.number;
+  pressPin = pinKey(p);
   pressBefore = { pin: hoverPin, locked: detailLocked };
 }
 function pinClick(g, p) {
   showTip(g, p);
-  const before = (pressPin === p.number && pressBefore) ? pressBefore : { pin: hoverPin, locked: detailLocked };
+  const before = (pressPin === pinKey(p) && pressBefore) ? pressBefore : { pin: hoverPin, locked: detailLocked };
   pressPin = null; pressBefore = null;
-  if (isTouchLike() && before.locked && before.pin === p.number) {
+  if (isTouchLike() && before.locked && before.pin === pinKey(p)) {
     // Second tap on the same pin: back to the full list.
     closeDetail(); hideTip();
     return;
@@ -1584,7 +1688,7 @@ function applyMapZoom() {
   setView({ x: (PROJ.W - w) / 2, y: (PROJ.H - h) / 2, w, h });
 }
 /* ---------- nearby sites (inside the map popup) ---------- */
-const pinKey = (p) => (p.layer === "btbt" ? "b" : "m") + p.number;
+const pinKey = (p) => (isDraft(p) ? p.key : (p.layer === "btbt" ? "b" : "m") + p.number);
 let mapForce = null;  // a pin picked from Nearby sites that the filters hide; drawn until the filters change
 function milesBetween(a, b) {
   const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
@@ -1671,10 +1775,40 @@ function selectPin(q) {
   const t = $("mapTip");
   if (t.contains(document.activeElement) || document.activeElement === document.body) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
 }
-function hideTip() { const t = $("mapTip"); t.classList.add("hidden"); t.textContent = ""; if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } }
+function hideTip() { const t = $("mapTip"); t.classList.add("hidden"); t.classList.remove("tip-draft"); t.textContent = ""; if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } }
+function moreButton(p, cardSel, onOpen) {
+  const go = el("button", { type: "button", text: "More" });
+  go.setAttribute("aria-label", "More about " + (isDraft(p) ? "draft " : "pin ") + pinLabel(p) + " in the list");
+  go.addEventListener("click", () => {
+    const card = document.querySelector(cardSel);
+    if (card) { card.open = true; if (onOpen) onOpen(); card.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    hideTip();
+  });
+  return go;
+}
+// Drafts get no Nearby sites, status, site type or fit verdict: they are not classified yet.
+function showDraftTip(t, p) {
+  t.classList.add("tip-draft");
+  t.style.removeProperty("--pc");
+  t.append(draftBanner(),
+    el("div", { class: "tt", text: p.draft_id + ". " + draftTitle(p) }),
+    p.location && p.location !== draftTitle(p) ? el("div", { text: p.location }) : null,
+    el("div", { class: "thdt" }, draftChip()),
+    el("div", { class: "draft-coords" }, el("b", { text: "Coordinates" }), fmtCoords(p)));
+  if (p.notes) t.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
+  t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), moreButton(p, '#list details.pin[data-draft="' + p.key + '"]', () => { draftOpen = true; })));
+}
 function showTip(g, p) {
   hideTip(); mapSel = g; g.classList.add("sel"); tipPin = p;
-  const t = $("mapTip"), lg = (DATA.legend || []).find((l) => l.color === p.color);
+  const t = $("mapTip");
+  if (isDraft(p)) {
+    showDraftTip(t, p);
+    t.classList.remove("hidden");
+    t.scrollTop = 0;
+    positionTip(g, t, true);
+    return;
+  }
+  const lg = (DATA.legend || []).find((l) => l.color === p.color);
   const parks = pinParks(p).map((x) => x.name).filter(Boolean);
   const vids = pinVideos(p);
   const st = p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : "";
@@ -1692,13 +1826,7 @@ function showTip(g, p) {
   if (parks.length) { const ul = el("ul"); parks.slice(0, 4).forEach((n, i) => ul.append(el("li", { text: n + (i === 0 ? " (primary)" : "") }))); if (parks.length > 4) ul.append(el("li", { text: "+" + (parks.length - 4) + " more" })); t.append(ul); }
   t.append(el("div", { class: "tsec", text: vids.length ? plural(vids.length, "video") + " (" + vids.filter((v) => !isWatched(v)).length + " unwatched)" : "No videos yet" }));
   if (vids.length) { const ul = el("ul"); vids.slice(0, 3).forEach((v) => ul.append(el("li", { text: v.title || v.id }))); if (vids.length > 3) ul.append(el("li", { text: "+" + (vids.length - 3) + " more" })); t.append(ul); }
-  const go = el("button", { type: "button", text: "More" });
-  go.setAttribute("aria-label", "More about pin " + (p.label || p.number) + " in the list");
-  go.addEventListener("click", () => {
-    const card = document.querySelector('#list details.pin[data-pin="' + p.number + '"]');
-    if (card) { card.open = true; OPEN.add(p.number); saveOpen(); card.scrollIntoView({ behavior: "smooth", block: "start" }); }
-    hideTip();
-  });
+  const go = moreButton(p, '#list details.pin[data-pin="' + p.number + '"]', () => { OPEN.add(p.number); saveOpen(); });
   t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), go));
   t.classList.remove("hidden");
   t.scrollTop = 0;
@@ -1737,14 +1865,27 @@ function renderMap() {
   // Draw order: main pins first, the purple BTBT layer last so it sits on top.
   placed.sort((a, b) => (a.color === "Purple") - (b.color === "Purple") || b.lat - a.lat);
   const s = pinScale();
-  placed.forEach((p) => {
-    const [x, y] = project(p.lat, p.lon);
-    const g = sv("g", { class: "mpin", tabindex: "0", role: "button", "aria-label": "Pin " + (p.label || p.number) + ": " + (p.place || ""), transform: "translate(" + x + " " + y + ") scale(" + s + ")" });
+  // Drafts are drawn last so the amber square always sits on top of real pins.
+  const drafts = draftPins().filter((p) => draftMatches(p) || p.key === mapForce), placedDrafts = drafts.filter(hasLatLon);
+  placed.concat(placedDrafts).forEach((p) => {
+    const [x, y] = project(p.lat, p.lon), draft = isDraft(p);
+    const g = sv("g", { class: "mpin" + (draft ? " mdraft" : ""), tabindex: "0", role: "button", "aria-label": draft ? "Draft " + p.draft_id + ", in progress: " + draftTitle(p) : "Pin " + (p.label || p.number) + ": " + (p.place || ""), transform: "translate(" + x + " " + y + ") scale(" + s + ")" });
     g.dataset.x = x; g.dataset.y = y; g.dataset.key = pinKey(p);
-    g.append(sv("circle", { class: "hit", r: "16" }));
-    if (p.map_placement === "best guess") g.append(sv("circle", { class: "ring", r: "13.5" }));
-    g.append(sv("circle", { class: "head", r: "10", fill: colorHex(p.color) }));
-    const tx = sv("text", { y: "0.5" }); tx.textContent = String(p.label || p.number); g.append(tx);
+    if (draft) {
+      // Square, never round, never a dashed ring; 44 px tap target.
+      g.append(sv("rect", { class: "hit", x: "-22", y: "-22", width: "44", height: "44" }),
+        sv("rect", { class: "halo halo-out", x: "-19", y: "-19", width: "38", height: "38" }),
+        sv("rect", { class: "halo halo-in", x: "-16", y: "-16", width: "32", height: "32" }),
+        sv("rect", { class: "head", x: "-12", y: "-12", width: "24", height: "24" }));
+      const tx = sv("text", { y: "0.5" }); tx.textContent = p.draft_id;
+      if (p.draft_id.length > 2) tx.setAttribute("style", "font-size:" + Math.max(6, 21 / p.draft_id.length) + "px");
+      g.append(tx);
+    } else {
+      g.append(sv("circle", { class: "hit", r: "16" }));
+      if (p.map_placement === "best guess") g.append(sv("circle", { class: "ring", r: "13.5" }));
+      g.append(sv("circle", { class: "head", r: "10", fill: colorHex(p.color) }));
+      const tx = sv("text", { y: "0.5" }); tx.textContent = String(p.label || p.number); g.append(tx);
+    }
     g.addEventListener("pointerdown", (e) => pinPointerDown(e, p));
     // Touch taps go through click only: a synthetic hover would open the popup under the finger and can swallow the tap on iOS.
     g.addEventListener("mouseenter", () => { if (isTouchLike()) return; showTip(g, p); if (!detailLocked) showHoverCard(p); });
@@ -1756,7 +1897,8 @@ function renderMap() {
   });
   const guess = placed.filter((p) => p.map_placement === "best guess").length, missing = shown.length - placed.length;
   $("mapNote").textContent = placed.length + " of " + shown.length + " pins on the map" + (guess ? " · dashed ring = best-guess spot (" + guess + ")" : "") +
-    (missing ? " · " + missing + " not placed yet (no map spot in the data)" : "") + " · Southern Canada is shown, so pins there sit at their real spots.";
+    (missing ? " · " + missing + " not placed yet (no map spot in the data)" : "") +
+    (placedDrafts.length ? " · amber square = draft in progress (" + placedDrafts.map((p) => p.draft_id).join(", ") + ")" : "") + " · Southern Canada is shown, so pins there sit at their real spots.";
 }
 function initMap() {
   $("zoomIn").addEventListener("click", () => zoomBy(1.6));
@@ -1802,6 +1944,7 @@ const SETTING_INPUTS = [
   ["setTextSize", "textSize", String],
   ["setSatZoom", "satZoom", Number],
   ["setMapZoom", "mapZoom", Number],
+  ["setShowDrafts", "showDrafts", Boolean],
   ["setDaysNew", "daysNew", Number],
   ["setCardState", "cardState", String],
   ["setThumbSize", "thumbSize", String],
@@ -1836,6 +1979,7 @@ function applySetting(key) {
   else if (key === "cardState") { if (settings.cardState !== "remember") setAllOpen(settings.cardState === "expanded"); }
   else if (key === "thumbSize") sizeThumbs(document.querySelectorAll("#list .vid"));
   else if (key === "nearbyMi") { syncNearbySetting(); refreshNearby(); }
+  else if (key === "showDrafts") { syncDraftToggle(); $("setShowDrafts").checked = settings.showDrafts; if (DATA) render(); }
 }
 function syncNearbySetting() {
   const box = $("setNearbyPresets");
@@ -1874,6 +2018,7 @@ const SETTING_INFO = [
   ['label[for="setSatZoom"]', "Satellite View zoom", "How close Google Maps starts when you tap Satellite View. 15 shows the whole area around a pin; 21 is close enough to see single sites and whether a 70+ ft rig can make the turn-in. A pin is always dropped on the exact spot."],
   ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
   ['label[for="setMapZoom"]', "Default map zoom", "How far the map is zoomed in when the app opens. Whole map shows the US and southern Canada; bigger numbers start closer in. You can still zoom with + and − any time."],
+  ['label[for="setShowDrafts"]', "Drafts (Draft-Pin Mode)", "A draft is a new spot you are still working out by voice or chat with Site Builder. It shows as an amber square with a thick black edge, labeled D1, so it never looks like a real pin. It is read-only here, is never counted or filtered as a 70+ ft HDT/big-rig fit or site type, and never appears in any pin's Nearby sites list. Turn this off to hide it from the map and list; the Drafts button by the filters does the same thing."],
   ['label[for="setDaysNew"]', "Days shown as New", "A pin, park or video added within this many days gets a green NEW badge, and the Status filter's New choice shows just those."],
   ['label[for="setCardState"]', "Pin cards on open", "Whether the pin cards in the list start opened or closed when the app opens. Remember last keeps each card the way you left it on this device."],
   ['label[for="setStartStatus"]', "Startup status filter", "Which pins the Status filter shows when the app opens. It only sets where the filter starts; you can change it any time on the main screen."],
@@ -1882,7 +2027,7 @@ const SETTING_INFO = [
   ['label[for="setStartVideos"]', "Only pins with videos", "Start with only the pins that have at least one YouTube video."],
   ['label[for="setStartUnwatched"]', "Only unwatched videos", "Start with only the pins that still have videos you haven't ticked off as watched."],
   ["#infoFiltered", "Filtered pins", "How many pins pass the filters set right now on the main screen, out of all the pins in the data."],
-  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, list and startup choices. Your pins, PIN and watched videos are not touched."],
+  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts (back on), list and startup choices. Your pins, PIN and watched videos are not touched."],
 ];
 let infoOpenBtn = null;
 function initSettingInfo() {
