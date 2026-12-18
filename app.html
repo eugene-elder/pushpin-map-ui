@@ -380,6 +380,22 @@
   .set-info dt { color: var(--muted); }
   .set-info dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; font-weight: 700; }
   #setReset { width: 100%; margin-top: 4px; min-height: 54px; color: var(--stop); border-color: var(--stop); background: var(--card); }
+  /* settings info glyphs: a ~24px "i" inside a 44px tap target, and one shared plain-English popover */
+  .set-name { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  .set-row > .set-name { flex: 1 1 auto; }
+  .set-name > label { min-width: 0; font-weight: 600; }
+  .set-name.set-reset { gap: 8px; }
+  .set-name.set-reset #setReset { flex: 1 1 auto; width: auto; }
+  .set-info dt .info-i { margin: -10px 0 -10px -2px; vertical-align: middle; }
+  .info-i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: -6px 0; border: 0; border-radius: 50%; background: transparent; color: var(--card); }
+  .info-i > span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--card); font: italic 800 15px/1 Georgia, "Times New Roman", serif; }
+  .info-i[aria-expanded=true] > span { background: var(--act); color: var(--act-ink); box-shadow: 0 0 0 3px var(--focus); }
+  .info-i:active { transform: scale(.94); }
+  .info-pop { position: absolute; z-index: 60; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: var(--card); box-shadow: var(--shadow-lg); font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .info-pop strong { display: block; margin-bottom: 4px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+  .info-pop p { margin: 0; }
+  .info-pop::before { content: ""; position: absolute; left: calc(var(--ax, 24px) - 8px); top: -8px; border: 8px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+  .info-pop.above::before { top: auto; bottom: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -1851,6 +1867,83 @@ function resetSettings() {
   for (const key of Object.keys(DEFAULT_SETTINGS)) if (!sameSetting(before[key], settings[key])) applySetting(key);
   syncSettingsForm();
 }
+/* ---------- Settings info glyphs ---------- */
+// [element the glyph sits next to, setting name, plain-English explanation]
+const SETTING_INFO = [
+  ['label[for="setTheme"]', "Theme", "Sunlight is a high-contrast light look that stays readable on a tablet in direct sun. Night is a dark look for after sundown. Match device follows your tablet or phone's own light or dark mode."],
+  ['label[for="setSatZoom"]', "Satellite View zoom", "How close Google Maps starts when you tap Satellite View. 15 shows the whole area around a pin; 21 is close enough to see single sites and whether a 70+ ft rig can make the turn-in. A pin is always dropped on the exact spot."],
+  ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
+  ['label[for="setMapZoom"]', "Default map zoom", "How far the map is zoomed in when the app opens. Whole map shows the US and southern Canada; bigger numbers start closer in. You can still zoom with + and − any time."],
+  ['label[for="setDaysNew"]', "Days shown as New", "A pin, park or video added within this many days gets a green NEW badge, and the Status filter's New choice shows just those."],
+  ['label[for="setCardState"]', "Pin cards on open", "Whether the pin cards in the list start opened or closed when the app opens. Remember last keeps each card the way you left it on this device."],
+  ['label[for="setStartStatus"]', "Startup status filter", "Which pins the Status filter shows when the app opens. It only sets where the filter starts; you can change it any time on the main screen."],
+  ['label[for="setStartFit"]', "Startup 70+ ft HDT/big-rig fit", "Verified starts with only the pins where a park is confirmed to fit a 70-foot-and-above HDT/big-rig. All also shows pins that are unchecked or have no verified fit."],
+  ["#setStartSiteTypesTitle", "Overnight site type", "Which kinds of overnight spots show when the app opens: RV parks, boondocking, other, or unknown. A pin can be more than one kind. Leave them all unchecked to show every kind."],
+  ['label[for="setStartVideos"]', "Only pins with videos", "Start with only the pins that have at least one YouTube video."],
+  ['label[for="setStartUnwatched"]', "Only unwatched videos", "Start with only the pins that still have videos you haven't ticked off as watched."],
+  ["#infoFiltered", "Filtered pins", "How many pins pass the filters set right now on the main screen, out of all the pins in the data."],
+  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, list and startup choices. Your pins, PIN and watched videos are not touched."],
+];
+let infoOpenBtn = null;
+function initSettingInfo() {
+  const drawer = $("settingsDrawer"), pop = el("div", { class: "info-pop hidden", id: "infoPop" });
+  pop.setAttribute("aria-live", "polite");
+  drawer.append(pop);
+  for (const [sel, title, text] of SETTING_INFO) {
+    let target = drawer.querySelector(sel);
+    if (!target) continue;
+    if (target.tagName === "DD") target = target.previousElementSibling;
+    const b = el("button", { type: "button", class: "info-i" }, el("span", { text: "i" }));
+    b.setAttribute("aria-label", "About " + title);
+    b.setAttribute("aria-expanded", "false");
+    b.setAttribute("aria-controls", "infoPop");
+    b.addEventListener("click", (e) => { e.stopPropagation(); if (infoOpenBtn === b) closeInfo(); else openInfo(b, title, text); });
+    if (target.tagName === "DT") { target.append(b); continue; }
+    const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" ? " set-reset" : "") });
+    target.classList.remove("set-label");
+    target.replaceWith(w);
+    w.append(target, b);
+  }
+  document.addEventListener("click", (e) => { if (infoOpenBtn && !pop.contains(e.target)) closeInfo(); });
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !infoOpenBtn) return;
+    const b = infoOpenBtn;
+    e.preventDefault(); e.stopImmediatePropagation();
+    closeInfo(); b.focus({ preventScroll: true });
+  }, true);
+  drawer.querySelector(".drawer-body").addEventListener("scroll", () => { if (infoOpenBtn) placeInfo(infoOpenBtn); }, { passive: true });
+  window.addEventListener("resize", () => closeInfo());
+}
+// One popover at a time, inside the drawer: below the glyph, or above it when there is no room, never past the drawer's edges.
+function openInfo(b, title, text) {
+  closeInfo();
+  const pop = $("infoPop");
+  pop.textContent = "";
+  pop.append(el("strong", { text: title }), el("p", { text }));
+  b.setAttribute("aria-expanded", "true");
+  infoOpenBtn = b;
+  placeInfo(b);
+}
+// Keeps the popover next to its glyph while the drawer scrolls; closes it once the glyph scrolls out of view.
+function placeInfo(b) {
+  const pop = $("infoPop"), d = $("settingsDrawer").getBoundingClientRect(), body = b.closest(".drawer-body").getBoundingClientRect(), r = b.getBoundingClientRect(), m = 12;
+  if (r.bottom < body.top + 8 || r.top > body.bottom - 8) { closeInfo(); return; }
+  const w = Math.min(320, d.width - 2 * m);
+  pop.style.width = w + "px";
+  pop.classList.remove("hidden", "above");
+  const cx = r.left + r.width / 2 - d.left, left = Math.max(m, Math.min(d.width - w - m, cx - w / 2)), h = pop.offsetHeight;
+  let top = r.bottom - d.top - 4;
+  if (top + h > d.height - m && r.top - d.top + 4 - h >= m) { top = r.top - d.top + 4 - h; pop.classList.add("above"); }
+  pop.style.left = left + "px";
+  pop.style.top = Math.max(m, top) + "px";
+  pop.style.setProperty("--ax", Math.max(16, Math.min(w - 16, cx - left)) + "px");
+}
+function closeInfo() {
+  if (!infoOpenBtn) return;
+  infoOpenBtn.setAttribute("aria-expanded", "false");
+  infoOpenBtn = null;
+  $("infoPop").classList.add("hidden");
+}
 function startSiteTypeBoxes() { return [...$("setStartSiteTypes").querySelectorAll("input[type=checkbox]")]; }
 function openSettings() {
   const d = $("settingsDrawer"), b = $("settingsBackdrop");
@@ -1864,6 +1957,7 @@ function openSettings() {
 }
 function closeSettings() {
   const d = $("settingsDrawer"), b = $("settingsBackdrop");
+  closeInfo();
   if (!d.classList.contains("open")) return;
   d.classList.remove("open"); b.classList.remove("open");
   document.documentElement.classList.remove("drawer-open");
@@ -1899,6 +1993,7 @@ function hardReload() { location.replace(location.pathname + "?v=" + Date.now())
 document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
 initMap();
 initSettings();
+initSettingInfo();
 $("expandAll").addEventListener("click", () => setAllOpen(true));
 $("collapseAll").addEventListener("click", () => setAllOpen(false));
 $("reload").addEventListener("click", hardReload);
