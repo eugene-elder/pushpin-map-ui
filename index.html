@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.20.1</title>
+<title>Pin Map · v2026.12.20.2</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.20.1"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.20.2"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -158,6 +158,16 @@
   .chip { min-height: 48px; padding: 6px 16px; border-radius: 999px; background: var(--chip); display: inline-flex; align-items: center; font-size: .95rem; }
   .chip[aria-pressed=true] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); box-shadow: var(--shadow); }
   .chip .dot { margin-right: 8px; }
+  .chip .sakey { width: 18px; height: 18px; margin-right: 8px; }
+  .chip.chip-stayaway { border-color: #c8102e; color: #8a0012; min-height: 48px; min-width: 44px; }
+  .chip.chip-stayaway .chiplabel { font-weight: 800; }
+  .chip.chip-stayaway[aria-pressed=true] { background: #c8102e; color: #fff; border-color: #8a0012; }
+  html[data-theme=night] .chip.chip-stayaway { color: #ffb4b4; border-color: #e24b5a; }
+  html[data-theme=night] .chip.chip-stayaway[aria-pressed=true] { background: #c8102e; color: #fff; border-color: #ff8a80; }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme=auto] .chip.chip-stayaway { color: #ffb4b4; border-color: #e24b5a; }
+    html[data-theme=auto] .chip.chip-stayaway[aria-pressed=true] { background: #c8102e; color: #fff; border-color: #ff8a80; }
+  }
   .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   @media (min-width: 1000px) and (max-width: 1199px) { .fgrid { grid-template-columns: 1fr; } }
   @media (max-width: 380px) { .fgrid { grid-template-columns: 1fr; } }
@@ -485,7 +495,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.20.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.20.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -500,7 +510,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.20.1</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.20.2</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -574,7 +584,6 @@
           <button type="button" class="xall" id="onlyVideos" aria-pressed="false" aria-label="Has videos" title="Has videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Has videos</span></button>
           <button type="button" class="xall" id="onlyUnwatched" aria-pressed="false" aria-label="Unwatched videos" title="Unwatched videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><mask id="uwSlash" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/><path d="M4.5 3.5l15 17" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask><g mask="url(#uwSlash)"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></g><path d="M4.5 3.5l15 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Unwatched</span></button>
           <button type="button" class="xall" id="showDrafts" aria-pressed="true" aria-label="Drafts" title="Show the working draft pin from Site Builder (amber square)"><i class="draftkey" aria-hidden="true"></i><span>Drafts</span></button>
-          <button type="button" class="xall" id="showStayAway" aria-pressed="true" aria-label="Stay Away" title="Show the Stay Away warning spots (red octagon)"><i class="sakey" aria-hidden="true"></i><span>Stay Away</span></button>
           <span class="spacer"></span>
           <button type="button" class="xall" id="expandAll" aria-label="Expand all" title="Expand all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Expand</span></button>
           <button type="button" class="xall" id="collapseAll" aria-label="Collapse all" title="Collapse all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Collapse</span></button>
@@ -584,7 +593,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.20.1</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.20.2</span></div>
     </section>
   </div>
 
@@ -709,7 +718,7 @@
 
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.20.1";
+const UI_VERSION = "v2026.12.20.2";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1009,6 +1018,8 @@ function draftPins() {
 }
 function draftMatches(p) {
   if (!settings.showDrafts) return false;
+  // Stay Away Category shows only stay-away spots, so drafts stay hidden with the regular pins.
+  if (filters.color === "StayAway") return false;
   if (filters.q) {
     const hay = [p.draft_id, p.name, p.location, p.notes, "draft"].join(" ").toLowerCase();
     if (!hay.includes(filters.q)) return false;
@@ -1094,7 +1105,12 @@ function stayAwayPins() {
   }));
 }
 function stayAwayMatches(p) {
-  if (!settings.showStayAway) return false;
+  // Stay Away follows the Category chips: All (honors Settings), Stay Away (always, even if Settings is off),
+  // or any other Category (hidden). Search still filters Stay Away whenever it is visible.
+  if (filters.color !== "StayAway") {
+    if (filters.color) return false;
+    if (!settings.showStayAway) return false;
+  }
   if (filters.q) {
     const hay = [p.id, p.name, p.location, p.warning_reason, p.caption_excerpt, p.notes, p.source_channel, p.clips.map((c) => c.title + " " + c.channel).join(" "), "stay away"].join(" ").toLowerCase();
     if (!hay.includes(filters.q)) return false;
@@ -1103,7 +1119,7 @@ function stayAwayMatches(p) {
 }
 const stayAwayTitle = (p) => p.name || p.location || "Stay-away spot";
 const SA_OCT = (r) => Array.from({ length: 8 }, (_, i) => { const a = (22.5 + 45 * i) * Math.PI / 180; return (r * Math.cos(a)).toFixed(2) + "," + (r * Math.sin(a)).toFixed(2); }).join(" ");
-// The same red octagon as the map marker, for the legend, filter button, banner and list card.
+// The same red octagon as the map marker, for the legend, Category chip, banner and list card.
 function stayAwayIcon() {
   const s = sv("svg", { viewBox: "-17 -17 34 34", "aria-hidden": "true", focusable: "false" });
   s.append(sv("polygon", { points: SA_OCT(16.5), fill: "#000" }), sv("polygon", { points: SA_OCT(14.5), fill: "#fff" }), sv("polygon", { points: SA_OCT(12), fill: "#d0021b" }),
@@ -1251,7 +1267,7 @@ function initUi() {
     bindFilterControls();
     applyStartupPrefs();
   }
-  fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts(); syncDraftToggle(); syncStayAwayToggle();
+  fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts(); syncDraftToggle();
 }
 function buildChips() {
   const chips = $("colorChips");
@@ -1270,6 +1286,18 @@ function buildChips() {
     });
     chips.append(b);
   });
+  const sa = el("button", { type: "button", class: "chip chip-stayaway" });
+  sa.dataset.color = "StayAway"; sa.dataset.label = "Stay Away";
+  sa.append(stayAwayIcon(), el("span", { class: "chiplabel", text: "Stay Away" }));
+  sa.setAttribute("aria-pressed", String(filters.color === "StayAway"));
+  sa.setAttribute("aria-label", "Stay Away");
+  sa.title = "Show only Stay Away warning spots";
+  sa.addEventListener("click", () => {
+    filters.color = "StayAway";
+    chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === sa)));
+    render();
+  });
+  chips.append(sa);
 }
 function bindFilterControls() {
   $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
@@ -1285,12 +1313,6 @@ function bindFilterControls() {
     $(id).addEventListener("click", () => { filters[key] = !filters[key]; syncToggle(id, key); render(); });
   }
   $("showDrafts").addEventListener("click", () => updateSetting("showDrafts", !settings.showDrafts));
-  $("showStayAway").addEventListener("click", () => updateSetting("showStayAway", !settings.showStayAway));
-}
-function syncStayAwayToggle() {
-  const n = stayAwayPins().length, b = $("showStayAway");
-  b.setAttribute("aria-pressed", String(settings.showStayAway));
-  b.title = (settings.showStayAway ? "Hide" : "Show") + " the Stay Away warning spots (red octagon)" + (DATA ? " · " + (n ? n + " stay-away spot" + (n === 1 ? "" : "s") + " in the data" : "none in the data right now") : "");
 }
 function syncDraftToggle() {
   const n = draftPins().length, b = $("showDrafts");
@@ -1361,7 +1383,9 @@ function fillChips() {
   const pins = allPins();
   $("colorChips").querySelectorAll("button").forEach((b) => {
     const c = b.dataset.color;
-    const n = c ? pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length : pins.length;
+    const n = c === "StayAway" ? stayAwayPins().length
+      : c ? pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length
+      : pins.length;
     b.querySelector(".chiplabel").textContent = b.dataset.label + (c ? " (" + n + ")" : "");
   });
 }
@@ -2176,7 +2200,7 @@ function applySetting(key) {
   else if (key === "thumbSize") sizeThumbs(document.querySelectorAll("#list .vid"));
   else if (key === "nearbyMi") { syncNearbySetting(); refreshNearby(); }
   else if (key === "showDrafts") { syncDraftToggle(); $("setShowDrafts").checked = settings.showDrafts; if (DATA) render(); }
-  else if (key === "showStayAway") { syncStayAwayToggle(); $("setShowStayAway").checked = settings.showStayAway; if (DATA) render(); }
+  else if (key === "showStayAway") { $("setShowStayAway").checked = settings.showStayAway; if (DATA) render(); }
 }
 function syncNearbySetting() {
   const box = $("setNearbyPresets");
@@ -2216,7 +2240,7 @@ const SETTING_INFO = [
   ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
   ['label[for="setMapZoom"]', "Default map zoom", "How far the map is zoomed in when the app opens. Whole map shows the US and southern Canada; bigger numbers start closer in. You can still zoom with + and − any time."],
   ['label[for="setShowDrafts"]', "Drafts (Draft-Pin Mode)", "A draft is a new spot you are still working out by voice or chat with Site Builder. It shows as an amber square with a thick black edge, labeled D1, so it never looks like a real pin. It is read-only here, is never counted or filtered as a 70+ ft HDT/big-rig fit or site type, and never appears in any pin's Nearby sites list. Turn this off to hide it from the map and list; the Drafts button by the filters does the same thing."],
-  ['label[for="setShowStayAway"]', "Stay Away", "A Stay Away spot is a place a YouTube video warned RVers not to stop, for example a parking lot so sloped you can't level the rig or open the slides. It shows as a red stop-sign octagon labeled SA1, and its popup and list card open with a red STAY AWAY banner, the reason, the video's own words, and a button to watch that moment of the clip. It is never counted as a 70+ ft HDT/big-rig fit or site type and never appears in any pin's Nearby sites list. Turn this off to hide it from the map and list; the Stay Away button by the filters does the same thing."],
+  ['label[for="setShowStayAway"]', "Stay Away", "A Stay Away spot is a place a YouTube video warned RVers not to stop, for example a parking lot so sloped you can't level the rig or open the slides. It shows as a red stop-sign octagon labeled SA1, and its popup and list card open with a red STAY AWAY banner, the reason, the video's own words, and a button to watch that moment of the clip. It is never counted as a 70+ ft HDT/big-rig fit or site type and never appears in any pin's Nearby sites list. When this is checked, Stay Away appears under the All Category. You can also show Stay Away on its own with the Stay Away Category chip. Uncheck this to hide Stay Away while All is selected."],
   ['label[for="setDaysNew"]', "Days shown as New", "A pin, park or video added within this many days gets a green NEW badge, and the Status filter's New choice shows just those."],
   ['label[for="setCardState"]', "Pin cards on open", "Whether the pin cards in the list start opened or closed when the app opens. Remember last keeps each card the way you left it on this device."],
   ['label[for="setStartStatus"]', "Startup status filter", "Which pins the Status filter shows when the app opens. It only sets where the filter starts; you can change it any time on the main screen."],
@@ -2334,7 +2358,6 @@ function initSettings() {
 /* ---------- boot ---------- */
 function hardReload() { location.replace(location.pathname + "?v=" + Date.now()); }
 document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
-$("showStayAway").querySelector(".sakey").replaceWith(stayAwayIcon());
 initMap();
 initSettings();
 initSettingInfo();
