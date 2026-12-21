@@ -7,13 +7,13 @@
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <meta name="robots" content="noindex,nofollow"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com; manifest-src 'self'; connect-src https://pinmap-service.eugene-elder.workers.dev; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com; manifest-src 'self'; connect-src https://pinmap-service.eugene-elder.workers.dev; frame-src 'self'; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.21.3</title>
+<title>Pin Map · v2026.12.21.4</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.3"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.4"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -507,7 +507,7 @@
   .set-row > .set-name { flex: 1 1 auto; }
   .set-name > label { min-width: 0; font-weight: 600; }
   .set-name.set-reset { gap: 8px; }
-  .set-name.set-reset #setReset, .set-name.set-reset #setRigReset { flex: 1 1 auto; width: auto; }
+  .set-name.set-reset #setReset, .set-name.set-reset #setRigReset, .set-name.set-reset #setCabPreview { flex: 1 1 auto; width: auto; }
   .set-info dt .info-i { margin: -10px 0 -10px -2px; vertical-align: middle; }
   .info-i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: -6px 0; border: 0; border-radius: 50%; background: transparent; color: var(--card); }
   .info-i > span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--card); font: italic 800 15px/1 Georgia, "Times New Roman", serif; }
@@ -561,6 +561,29 @@
     .rig-alert-item .rig-alert-num { font-size: 1.12rem; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* ---------- In-Truck Tablet Preview: desktop frame of the landscape cab tablet ---------- */
+  #setCabPreview { width: 100%; min-height: 52px; font-size: 1.05rem; font-weight: 800; }
+  #setCabPreview:disabled { opacity: .62; cursor: not-allowed; }
+  html.cab-preview, html.cab-preview body { overflow: hidden; height: 100%; background: #07090f; }
+  html.cab-preview #lockBox, html.cab-preview #app, html.cab-preview #rigAlert,
+  html.cab-preview #settingsBackdrop, html.cab-preview #settingsDrawer { display: none !important; }
+  #cabPreviewChrome { display: none; }
+  html.cab-preview #cabPreviewChrome { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: #07090f; color: #fff; }
+  .cab-preview-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px;
+    padding: 8px 14px; background: #111827; border-bottom: 3px solid #ffb000; }
+  .cab-preview-bar .cab-preview-title { flex: 1 1 220px; min-width: 0; font-weight: 900; font-size: 1.05rem; letter-spacing: .02em; color: #fff; }
+  .cab-preview-bar .cab-preview-sub { display: block; font-size: .78rem; font-weight: 700; color: #ffb000; }
+  .cab-preview-bar button { min-height: 48px; min-width: 48px; font-weight: 800; color: #0a0f1c; background: #fff; border: 2px solid #fff; }
+  #cabPreviewTheme { background: #ffb000; border-color: #ffb000; color: #2a1a00; }
+  #cabPreviewAlert { background: #c8102e; border-color: #ff8a80; color: #fff; }
+  #cabPreviewExit { background: #fff; color: #0a0f1c; }
+  .cab-preview-stage { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 12px; overflow: hidden; }
+  #cabTablet { flex: none; transform-origin: center center; }
+  .cab-tablet-bezel { width: 1316px; height: 836px; padding: 18px; border-radius: 36px; background: linear-gradient(180deg, #2a3142, #121722);
+    box-shadow: 0 0 0 3px #4b5568, 0 18px 50px rgba(0,0,0,.55), inset 0 0 0 2px #0b0e16; }
+  .cab-tablet-bezel iframe { display: block; width: 1280px; height: 800px; border: 0; border-radius: 18px; background: #000; }
+  html.cab-preview-frame, html.cab-preview-frame body { overflow-x: hidden; }
 </style>
 </head>
 <body>
@@ -573,7 +596,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -588,7 +611,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.21.3</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.21.4</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -671,7 +694,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.3</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.4</span></div>
     </section>
   </div>
 
@@ -718,6 +741,12 @@
           <option value="large">Large</option>
           <option value="xlarge">Extra large</option>
         </select></div>
+    </div>
+    <div class="set-group" id="setCabPreviewGroup">
+      <h3>Desktop preview</h3>
+      <button type="button" id="setCabPreview">In-Truck Tablet Preview</button>
+      <p class="set-hint" id="setCabPreviewHint">Frames the app in a landscape cab-tablet viewport on desktop so you can check the in-cab layout without grabbing the tablet.</p>
+      <p class="set-hint hidden" id="setCabPreviewNote">This preview is for a desktop window larger than the cab tablet. On this screen the app is already phone- or tablet-sized.</p>
     </div>
     <div class="set-group" id="setRigGroup">
       <h3>My Rig (HDT)</h3>
@@ -835,9 +864,25 @@
   </div>
 </aside>
 
+<div id="cabPreviewChrome" hidden>
+  <div class="cab-preview-bar" id="cabPreviewBar" role="toolbar" aria-label="In-Truck Tablet Preview">
+    <div class="cab-preview-title">In-Truck Tablet Preview<span class="cab-preview-sub">Landscape HDT-cab tablet · 1280×800</span></div>
+    <button type="button" id="cabPreviewTheme">Sunlight / Night</button>
+    <button type="button" id="cabPreviewAlert">Test Red Rig Alert</button>
+    <button type="button" id="cabPreviewExit">Exit Preview</button>
+  </div>
+  <div class="cab-preview-stage" id="cabPreviewStage">
+    <div id="cabTablet">
+      <div class="cab-tablet-bezel">
+        <iframe id="cabPreviewFrame" title="In-cab landscape tablet preview" width="1280" height="800"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.21.3";
+const UI_VERSION = "v2026.12.21.4";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1171,16 +1216,26 @@ function applyDisplay() {
 applyDisplay();
 
 /* ---------- session (bearer token in sessionStorage; cleared when the tab closes or on Lock) ---------- */
+function inCabPreviewFrame() {
+  try { return window.parent !== window && /(?:^|[?&])cabPreview=1(?:&|$)/.test(location.search); } catch (_) { return false; }
+}
+function sessionStore() {
+  if (inCabPreviewFrame()) {
+    try { return window.parent.sessionStorage; } catch (_) {}
+  }
+  return sessionStorage;
+}
 function getSession() {
   try {
-    const s = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    const store = sessionStore();
+    const s = JSON.parse(store.getItem(SESSION_KEY) || "null");
     if (s && s.token && s.expires_at > Date.now()) return s;
-    sessionStorage.removeItem(SESSION_KEY);
+    store.removeItem(SESSION_KEY);
   } catch (_) {}
   return null;
 }
-function setSession(s) { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (_) {} }
-function clearSession() { try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {} }
+function setSession(s) { try { sessionStore().setItem(SESSION_KEY, JSON.stringify(s)); } catch (_) {} }
+function clearSession() { try { sessionStore().removeItem(SESSION_KEY); } catch (_) {} }
 
 class ApiError extends Error { constructor(status, body) { super((body && body.error) || ("HTTP " + status)); this.status = status; this.body = body || {}; } }
 async function api(path, opts) {
@@ -2220,6 +2275,12 @@ let mapView = { x: 0, y: 0, w: PROJ.W, h: PROJ.H }, mapSel = null;
 function mapZoom() { return PROJ.W / mapView.w; }
 // Pins keep the same on-screen size (about 20 px across, 32 px tap area) at any zoom and screen width, so zooming in separates close pins.
 function pinScale() { const px = $("usmap").getBoundingClientRect().width || PROJ.W; return mapView.w / px; }
+function invalidateMapSize() {
+  try {
+    if (typeof map !== "undefined" && map && typeof map.invalidateSize === "function") map.invalidateSize();
+  } catch (_) {}
+  if ($("usmap") && $("mapWrap")) setView(mapView);
+}
 function setView(v) {
   const w = Math.min(PROJ.W, Math.max(PROJ.W / 8, v.w)), h = w * PROJ.H / PROJ.W;
   const x = Math.min(PROJ.W - w, Math.max(0, v.x)), y = Math.min(PROJ.H - h, Math.max(0, v.y));
@@ -2518,7 +2579,7 @@ function initMap() {
     if (e.target.closest && (e.target.closest(".mpin") || e.target.closest("#mapTip") || e.target.closest("#list") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#settingsBtn") || e.target.closest("#dockSettings"))) return;
     if (detailLocked) { closeDetail(); hideTip(); }
   });
-  let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => setView(mapView), 150); });
+  let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => invalidateMapSize(), 150); });
 }
 
 /* ---------- Rig Safety Alert panel ---------- */
@@ -2743,6 +2804,7 @@ const SETTING_INFO = [
   ['label[for="setRigAxle"]', "Heaviest Axle Weight", "Optional. Weight on the heaviest axle, in pounds, for bridges with posted axle limits. Leave blank if you do not know it."],
   ["#setRigReset", "Reset rig defaults", "Puts only the My Rig fields back to 72 ft long, 13 ft 3 in tall, and blank kingpin, combined weight, and axle weight. Other Settings stay as they are."],
   ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts and Stay Away (back on), list and startup choices, and My Rig (72 ft, 13 ft 3 in, blank weights). Your pins, PIN and watched videos are not touched."],
+  ["#setCabPreview", "In-Truck Tablet Preview", "On a Windows desktop browser this frames the live app in a landscape cab-tablet viewport so you can check Sunlight, Night, and Rig Safety Alerts without grabbing the tablet. Escape or Exit Preview returns to the full window."],
 ];
 let infoOpenBtn = null;
 function initSettingInfo() {
@@ -2759,7 +2821,7 @@ function initSettingInfo() {
     b.setAttribute("aria-controls", "infoPop");
     b.addEventListener("click", (e) => { e.stopPropagation(); if (infoOpenBtn === b) closeInfo(); else openInfo(b, title, text); });
     if (target.tagName === "DT") { target.append(b); continue; }
-    const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" || target.id === "setRigReset" ? " set-reset" : "") });
+    const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" || target.id === "setRigReset" || target.id === "setCabPreview" ? " set-reset" : "") });
     target.classList.remove("set-label");
     target.replaceWith(w);
     w.append(target, b);
@@ -2808,6 +2870,7 @@ function startSiteTypeBoxes() { return [...$("setStartSiteTypes").querySelectorA
 function openSettings() {
   const d = $("settingsDrawer"), b = $("settingsBackdrop");
   syncSettingsForm();
+  syncCabPreviewControls();
   d.classList.remove("hidden"); b.classList.remove("hidden");
   void d.offsetWidth; // start from the off-screen position so the slide-in transition runs
   d.classList.add("open"); b.classList.add("open");
@@ -2870,6 +2933,133 @@ function initSettings() {
     if (e.key !== "Escape") return;
     if ($("settingsDrawer").classList.contains("open")) closeSettings();
     else if (rigAlertOpen) closeRigAlert();
+    else if (document.documentElement.classList.contains("cab-preview")) exitCabPreview();
+  });
+}
+
+/* ---------- In-Truck Tablet Preview ---------- */
+const CAB_TABLET_W = 1280, CAB_TABLET_H = 800, CAB_BEZEL = 18;
+function cabPreviewAvailable() {
+  return window.innerWidth >= 1400 && window.innerHeight >= 860;
+}
+function cabPreviewFrameWin() {
+  const frame = $("cabPreviewFrame");
+  try { return frame && frame.contentWindow; } catch (_) { return null; }
+}
+function postCabPreview(action, value) {
+  const win = cabPreviewFrameWin();
+  if (!win) return;
+  try { win.postMessage({ type: "cab-preview", action, value }, location.origin); } catch (_) {}
+}
+function fitCabPreview() {
+  if (!document.documentElement.classList.contains("cab-preview")) return;
+  const bar = $("cabPreviewBar"), tablet = $("cabTablet"), stage = $("cabPreviewStage");
+  if (!bar || !tablet || !stage) return;
+  const pad = 12;
+  const availW = Math.max(320, window.innerWidth - pad * 2);
+  const availH = Math.max(240, window.innerHeight - bar.offsetHeight - pad * 2);
+  const frameW = CAB_TABLET_W + CAB_BEZEL * 2, frameH = CAB_TABLET_H + CAB_BEZEL * 2;
+  const scale = Math.min(availW / frameW, availH / frameH, 1);
+  tablet.style.width = frameW + "px";
+  tablet.style.height = frameH + "px";
+  tablet.style.transform = "scale(" + scale + ")";
+  stage.style.minHeight = Math.round(frameH * scale) + "px";
+}
+function syncCabPreviewControls() {
+  const group = $("setCabPreviewGroup"), btn = $("setCabPreview"), hint = $("setCabPreviewHint"), note = $("setCabPreviewNote");
+  if (!group || !btn) return;
+  if (inCabPreviewFrame()) { group.classList.add("hidden"); return; }
+  group.classList.remove("hidden");
+  const ok = cabPreviewAvailable();
+  btn.disabled = !ok;
+  hint.classList.toggle("hidden", !ok);
+  note.classList.toggle("hidden", ok);
+}
+function enterCabPreview() {
+  if (inCabPreviewFrame() || !cabPreviewAvailable()) return;
+  closeSettings();
+  const chrome = $("cabPreviewChrome"), frame = $("cabPreviewFrame");
+  document.documentElement.classList.add("cab-preview");
+  chrome.hidden = false;
+  chrome.classList.remove("hidden");
+  const url = location.pathname + "?cabPreview=1";
+  frame.src = url;
+  fitCabPreview();
+  $("cabPreviewExit").focus({ preventScroll: true });
+}
+function exitCabPreview() {
+  if (!document.documentElement.classList.contains("cab-preview")) return;
+  const chrome = $("cabPreviewChrome"), frame = $("cabPreviewFrame");
+  document.documentElement.classList.remove("cab-preview");
+  chrome.hidden = true;
+  frame.removeAttribute("src");
+  settings = loadSettings();
+  applyDisplay();
+  syncSettingsForm();
+  invalidateMapSize();
+  requestAnimationFrame(() => { invalidateMapSize(); setTimeout(invalidateMapSize, 180); });
+}
+function sampleCabHazardPin() {
+  const rig = getRigSettings();
+  const sampleClear = 157;
+  const minClear = sampleClear < rig.minClearanceInches ? sampleClear : Math.max(12, rig.minClearanceInches - 1);
+  let tons = 18;
+  if (rig.grossCombinedWeightLbs != null) tons = Math.max(1, Math.floor(rig.grossCombinedWeightLbs / 4000));
+  return {
+    number: "TEST",
+    label: "TEST",
+    place: "Sample 13' 1\" low overpass & weight-posted bridge",
+    color: "Blue",
+    bridges: {
+      status: "flagged",
+      summary: "Sample approach: 13' 1\" low overpass and a weight-posted bridge.",
+      min_clearance_in: minClear,
+      min_operating_tons: tons,
+    },
+  };
+}
+function openCabPreviewHazard() {
+  closeSettings();
+  const p = sampleCabHazardPin();
+  const ev = evaluateRigSafety(p, getRigSettings());
+  safetyPin = p;
+  if (ev.alerts.length) openRigAlert(p, ev);
+}
+function toggleCabPreviewTheme() {
+  const win = cabPreviewFrameWin();
+  if (!win || !win.document) return;
+  const cur = win.document.documentElement.dataset.theme;
+  postCabPreview("theme", cur === "night" ? "day" : "night");
+}
+function initCabPreview() {
+  if (inCabPreviewFrame()) {
+    document.documentElement.classList.add("cab-preview-frame");
+    syncCabPreviewControls();
+    window.addEventListener("message", (e) => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== "cab-preview") return;
+      if (e.data.action === "theme" && (e.data.value === "day" || e.data.value === "night")) updateSetting("theme", e.data.value);
+      else if (e.data.action === "red-alert") openCabPreviewHazard();
+      else if (e.data.action === "invalidate") invalidateMapSize();
+    });
+    window.addEventListener("resize", () => invalidateMapSize());
+    return;
+  }
+  syncCabPreviewControls();
+  $("setCabPreview").addEventListener("click", enterCabPreview);
+  $("cabPreviewTheme").addEventListener("click", toggleCabPreviewTheme);
+  $("cabPreviewAlert").addEventListener("click", () => postCabPreview("red-alert"));
+  $("cabPreviewExit").addEventListener("click", exitCabPreview);
+  $("cabPreviewFrame").addEventListener("load", () => {
+    if (!document.documentElement.classList.contains("cab-preview")) return;
+    postCabPreview("invalidate");
+    fitCabPreview();
+  });
+  window.addEventListener("resize", () => {
+    syncCabPreviewControls();
+    if (!document.documentElement.classList.contains("cab-preview")) return;
+    if (!cabPreviewAvailable()) { exitCabPreview(); return; }
+    fitCabPreview();
+    postCabPreview("invalidate");
   });
 }
 
@@ -2880,6 +3070,7 @@ initMap();
 initSettings();
 initSettingInfo();
 initRigAlert();
+initCabPreview();
 $("expandAll").addEventListener("click", () => setAllOpen(true));
 $("collapseAll").addEventListener("click", () => setAllOpen(false));
 $("reload").addEventListener("click", hardReload);
