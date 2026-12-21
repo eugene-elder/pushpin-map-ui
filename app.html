@@ -7,16 +7,17 @@
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <meta name="robots" content="noindex,nofollow"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com; manifest-src 'self'; connect-src https://pinmap-service.eugene-elder.workers.dev; frame-src 'self'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; manifest-src 'self'; connect-src https://pinmap-service.eugene-elder.workers.dev; frame-src 'self'; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.21.6</title>
+<title>Pin Map · v2026.12.21.7</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.6"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.7"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
+<link rel="stylesheet" href="vendor/leaflet.css"/>
 <style>
   /* ---------- theme tokens: "Sunlight" is high-contrast for a tablet on the dash; "Night" is for after dark ---------- */
   :root {
@@ -627,6 +628,40 @@
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
+  /* ---------- RV park turning geometry: Leaflet park view, overlays, snapshot card ---------- */
+  #parkMapPanel { margin-top: 10px; }
+  #parkMapPanel.hidden { display: none !important; }
+  .park-map-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .park-map-title { flex: 1 1 160px; min-width: 0; font-weight: 800; font-size: 1.02rem; }
+  .park-map-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .park-map-pills button { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; font-weight: 800; }
+  .park-map-pills button[aria-pressed=true] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+  #parkLeaflet { width: 100%; height: 340px; border-radius: 12px; overflow: hidden; background: #1b2336; border: 1.5px solid var(--line); }
+  @media (max-width: 600px) { #parkLeaflet { height: 260px; } }
+  .park-map-attr { margin: 6px 2px 0; font-size: .72rem; color: var(--muted); }
+  .leaflet-container { font: inherit; background: #1b2336; }
+  .turn-pad-label { background: #0a0f1c; color: #fff; border: 2px solid #fff; border-radius: 8px; font-weight: 900; font-size: 12px; padding: 2px 6px; box-shadow: 0 1px 4px rgba(0,0,0,.45); text-align: center; line-height: 16px; }
+  .turn-pad-label::before { display: none; }
+  .turn-entry-marker { background: #0b3d91; color: #fff; border: 2px solid #fff; border-radius: 999px; font-weight: 900; font-size: 11px; padding: 2px 7px; }
+  .access-card { margin: 10px 0; padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card2); }
+  .access-card h3 { margin: 0 0 8px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .access-status { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: .82rem; border: 1.5px solid var(--line); }
+  .access-status.pass { background: var(--go-bg); color: var(--go); border-color: var(--go); }
+  .access-status.tight { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .access-status.needs_visual_review { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .access-meta { margin: 8px 0 0; font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; }
+  .access-preview-btn { margin-top: 10px; width: 100%; min-height: 48px; font-weight: 800; }
+  .sat-snap { margin: 10px 0; }
+  .sat-snap-btn { display: block; width: 100%; padding: 0; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); min-height: 44px; text-align: left; }
+  .sat-snap-btn img { display: block; width: 100%; height: 180px; object-fit: cover; background: #1b2336; }
+  .sat-snap-cap { display: block; padding: 8px 12px 10px; font-size: .9rem; font-weight: 700; color: var(--ink); }
+  #satLightbox { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: rgba(7,9,15,.94); color: #fff; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+  #satLightbox.hidden { display: none !important; }
+  #satLightbox img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; }
+  #satLightboxCap { margin: 8px 0; font-weight: 700; }
+  #satLightboxClose { align-self: flex-end; min-width: 56px; min-height: 56px; font-size: 1.2rem; font-weight: 900; background: #fff; color: #0a0f1c; border-color: #fff; }
+  #cabPreviewTurn { background: #16a34a; border-color: #86efac; color: #052e16; }
+
   /* ---------- In-Truck Tablet Preview: desktop frame of the landscape cab tablet ---------- */
   #setCabPreview { width: 100%; min-height: 52px; font-size: 1.05rem; font-weight: 800; }
   #setCabPreview:disabled { opacity: .62; cursor: not-allowed; }
@@ -661,7 +696,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.6</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.7</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -676,7 +711,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.21.6</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.21.7</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -704,6 +739,19 @@
           <div class="maptip hidden" id="mapTip" role="status"></div>
         </div>
         <div class="muted" id="mapNote"></div>
+
+        <div id="parkMapPanel" class="hidden" aria-label="Park turning geometry map">
+          <div class="park-map-head">
+            <div class="park-map-title" id="parkMapTitle">Park view</div>
+            <div class="park-map-pills" role="group" aria-label="Park map layers">
+              <button type="button" id="parkSatBtn" aria-pressed="true">Satellite</button>
+              <button type="button" id="parkStreetBtn" aria-pressed="false">Street</button>
+              <button type="button" id="turningOverlayToggle" aria-pressed="true">Turning Overlays</button>
+            </div>
+          </div>
+          <div id="parkLeaflet" role="application" aria-label="Satellite and street park map with turning overlays"></div>
+          <div class="park-map-attr" id="parkMapAttr">Satellite imagery © Esri · Street map © OpenStreetMap</div>
+        </div>
       </div>
     </section>
 
@@ -780,7 +828,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.6</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.7</span></div>
     </section>
   </div>
 
@@ -950,11 +998,19 @@
   </div>
 </aside>
 
+
+<div id="satLightbox" class="hidden" role="dialog" aria-modal="true" aria-labelledby="satLightboxCap">
+  <button type="button" id="satLightboxClose" aria-label="Close satellite snapshot">Close</button>
+  <img id="satLightboxImg" alt="Annotated satellite view"/>
+  <div id="satLightboxCap"></div>
+</div>
+
 <div id="cabPreviewChrome" hidden>
   <div class="cab-preview-bar" id="cabPreviewBar" role="toolbar" aria-label="In-Truck Tablet Preview">
     <div class="cab-preview-title">In-Truck Tablet Preview<span class="cab-preview-sub">Landscape HDT-cab tablet · 1280×800</span></div>
     <button type="button" id="cabPreviewTheme">Sunlight / Night</button>
     <button type="button" id="cabPreviewAlert">Test Red Rig Alert</button>
+    <button type="button" id="cabPreviewTurn">Test Turning Overlay</button>
     <button type="button" id="cabPreviewExit">Exit Preview</button>
   </div>
   <div class="cab-preview-stage" id="cabPreviewStage">
@@ -966,9 +1022,10 @@
   </div>
 </div>
 
+<script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.21.6";
+const UI_VERSION = "v2026.12.21.7";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -2606,6 +2663,7 @@ function pinCard(p, hoverView) {
   const pLine = personLine(p); if (pLine) body.append(pLine);
   const rigBadge = rigSafetyBadge(p); if (rigBadge) body.append(el("div", { class: "row", style: "gap:6px;margin:6px 0" }, rigBadge));
   const vLine = rigVerifiedLine(p); if (vLine) body.append(vLine);
+  const accessCard = accessGeometryCard(p); if (accessCard) body.append(accessCard);
   primaryBlock(p, body);
   alternatesBlock(p, body);
   if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), notesBlock(p.notes)));
@@ -2617,6 +2675,7 @@ function pinCard(p, hoverView) {
 function render() {
   if (!DATA) return;
   hoverPin = null; detailLocked = false; mapForce = null;
+  hideParkMap();
   fillSiteTypeCounts();
   renderList();
   renderMap();
@@ -2669,6 +2728,7 @@ function lockDetail(p) {
   detailLocked = true;
   showHoverCard(p);
   if (p && !isDraft(p) && !isStayAwayPin(p)) presentRigSafety(p);
+  if (p) showParkMap(p, false);
 }
 function endHover(p) {
   if (detailLocked) { if (!isTouchLike()) scheduleLockedCheck(); return; }  // a locked detail is not closed by leaving the pin
@@ -2683,13 +2743,18 @@ function closeDetail() {
   safetyPin = null;
   closeRigAlert();
   if (was) renderList();
+  hideParkMap();
 }
 function scheduleLockedCheck() {
   clearTimeout(lockedTimer);
   lockedTimer = setTimeout(() => {
     if (!detailLocked) return;
     const overPin = document.querySelector("#pinLayer .mpin:hover"), overTip = $("mapTip").matches(":hover");
-    if (!overPin && !overTip) closeDetail();
+    const overPark = $("parkMapPanel") && $("parkMapPanel").matches(":hover");
+    const overList = $("list") && $("list").matches(":hover");
+    const overAlert = $("rigAlert") && $("rigAlert").matches(":hover");
+    const overLightbox = $("satLightbox") && !$("satLightbox").classList.contains("hidden") && $("satLightbox").matches(":hover");
+    if (!overPin && !overTip && !overPark && !overList && !overAlert && !overLightbox) closeDetail();
   }, 60);
 }
 function pinPointerDown(e, p) {
@@ -2735,6 +2800,7 @@ function setView(v) {
   document.querySelectorAll("#pinLayer .mpin").forEach((g) => g.setAttribute("transform", "translate(" + g.dataset.x + " " + g.dataset.y + ") scale(" + s + ")"));
   hideTip();
   drawCoeLayer();
+  syncParkMapFromSelection();
 }
 function zoomBy(f, cx, cy) {
   if (cx === undefined) { cx = mapView.x + mapView.w / 2; cy = mapView.y + mapView.h / 2; }
@@ -2914,6 +2980,7 @@ function showTip(g, p) {
   t.classList.remove("hidden");
   t.scrollTop = 0;
   positionTip(g, t, true);
+  showParkMap(p, false);
 }
 function positionTip(g, t, scrollPinIntoView) {
   if (tipIsSheet()) {
@@ -3043,7 +3110,7 @@ function initMap() {
   tip.addEventListener("mouseleave", () => { if (detailLocked && !isTouchLike()) scheduleLockedCheck(); });
   // Tap or click anywhere outside the map pins and the popup brings the full list back.
   document.addEventListener("click", (e) => {
-    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest("#usmap") || e.target.closest("#mapTip") || e.target.closest("#list") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#settingsBtn") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#coeFilters"))) return;
+    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest("#usmap") || e.target.closest("#mapTip") || e.target.closest("#list") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#settingsBtn") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox"))) return;
     if (detailLocked) { closeDetail(); hideTip(); }
   });
   let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => invalidateMapSize(), 150); });
@@ -3283,7 +3350,7 @@ const SETTING_INFO = [
   ['label[for="setRigAxle"]', "Heaviest Axle Weight", "Optional. Weight on the heaviest axle, in pounds, for bridges with posted axle limits. Leave blank if you do not know it."],
   ["#setRigReset", "Reset rig defaults", "Puts only the My Rig fields back to 72 ft long, 13 ft 3 in tall, and blank kingpin, combined weight, and axle weight. Other Settings stay as they are."],
   ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts and Stay Away (back on), list and startup choices, and My Rig (72 ft, 13 ft 3 in, blank weights). Your pins, PIN and watched videos are not touched."],
-  ["#setCabPreview", "In-Truck Tablet Preview", "On a Windows desktop browser this frames the live app in a landscape cab-tablet viewport so you can check Sunlight, Night, and Rig Safety Alerts without grabbing the tablet. Escape or Exit Preview returns to the full window."],
+  ["#setCabPreview", "In-Truck Tablet Preview", "On a Windows desktop browser this frames the live app in a landscape cab-tablet viewport so you can check Sunlight, Night, Rig Safety Alerts, and turning-geometry overlays without grabbing the tablet. Escape or Exit Preview returns to the full window."],
 ];
 let infoOpenBtn = null;
 function initSettingInfo() {
@@ -3411,7 +3478,8 @@ function initSettings() {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (catMenuOpen()) { closeCatMenu(); $("catTrigger").focus(); return; }
-    if ($("settingsDrawer").classList.contains("open")) closeSettings();
+    if (satLightboxOpen()) closeSatLightbox();
+    else if ($("settingsDrawer").classList.contains("open")) closeSettings();
     else if (rigAlertOpen) closeRigAlert();
     else if (document.documentElement.classList.contains("cab-preview")) exitCabPreview();
   });
@@ -3519,6 +3587,7 @@ function initCabPreview() {
       if (e.origin !== location.origin || !e.data || e.data.type !== "cab-preview") return;
       if (e.data.action === "theme" && (e.data.value === "day" || e.data.value === "night")) updateSetting("theme", e.data.value);
       else if (e.data.action === "red-alert") openCabPreviewHazard();
+      else if (e.data.action === "turning-overlay") showSampleTurningOverlay();
       else if (e.data.action === "invalidate") invalidateMapSize();
     });
     window.addEventListener("resize", () => invalidateMapSize());
@@ -3528,6 +3597,7 @@ function initCabPreview() {
   $("setCabPreview").addEventListener("click", enterCabPreview);
   $("cabPreviewTheme").addEventListener("click", toggleCabPreviewTheme);
   $("cabPreviewAlert").addEventListener("click", () => postCabPreview("red-alert"));
+  $("cabPreviewTurn").addEventListener("click", () => postCabPreview("turning-overlay"));
   $("cabPreviewExit").addEventListener("click", exitCabPreview);
   $("cabPreviewFrame").addEventListener("load", () => {
     if (!document.documentElement.classList.contains("cab-preview")) return;
@@ -3543,6 +3613,273 @@ function initCabPreview() {
   });
 }
 
+
+/* ---------- RV Park Turning-Geometry Visualization ---------- */
+const TURN_COLORS = { green: "#16a34a", amber: "#d97706", red: "#dc2626" };
+let parkLeaflet = null, parkStreetLayer = null, parkSatLayer = null, parkOverlayGroup = null;
+let parkBasemap = "satellite", turningOverlaysOn = true, parkMapPin = null, parkSampleForced = false;
+function pinAccess(p) {
+  return p && p.access_geometry && typeof p.access_geometry === "object" && !Array.isArray(p.access_geometry) ? p.access_geometry : null;
+}
+function safeImageUrl(u) {
+  if (typeof u !== "string") return null;
+  const s = u.trim();
+  if (/^https:\/\//i.test(s)) return s;
+  if (/^\/?[A-Za-z0-9._\/-]+\.(png|jpe?g|webp)$/i.test(s) && !s.includes("..")) return s;
+  return null;
+}
+function pinSnapshotUrl(p) {
+  const access = pinAccess(p);
+  return safeImageUrl((access && access.snapshot_url) || (p && p.snapshot_url));
+}
+function latLonPair(c) {
+  if (!Array.isArray(c) || c.length < 2) return null;
+  const lat = coord(c[0]), lon = coord(c[1]);
+  return lat == null || lon == null ? null : [lat, lon];
+}
+function cleanCoords(list) {
+  return (Array.isArray(list) ? list : []).map(latLonPair).filter(Boolean);
+}
+function accessHasOverlayData(access) {
+  if (!access) return false;
+  const segs = Array.isArray(access.route_segments) ? access.route_segments : [];
+  const pads = Array.isArray(access.pads) ? access.pads : [];
+  return segs.some((s) => s && cleanCoords(s.coords).length >= 2) || pads.some((p) => p && cleanCoords(p.coords).length >= 3);
+}
+function accessHasSummary(access) {
+  if (!access) return false;
+  return !!(access.status || access.notes || access.summary || access.turning_radius_note || finiteNum(access.max_rig_observed_ft) != null || finiteNum(access.largest_parked_rig_ft) != null || finiteNum(access.entrance_lat) != null);
+}
+function sampleTurningGeometry(lat, lon) {
+  const dLat = 0.00022, dLon = 0.00028;
+  const rect = (clat, clon, hLat, hLon) => [
+    [clat - hLat, clon - hLon], [clat - hLat, clon + hLon], [clat + hLat, clon + hLon], [clat + hLat, clon - hLon],
+  ];
+  return {
+    route_segments: [
+      { label: "Clear entry", kind: "entry", severity: "green", coords: [[lat - dLat * 2.2, lon - dLon * 2.4], [lat - dLat * 1.1, lon - dLon * 1.2]], note: "Wide, clear entry apron" },
+      { label: "Tight approach", kind: "interior", severity: "amber", coords: [[lat - dLat * 1.1, lon - dLon * 1.2], [lat - dLat * 0.2, lon - dLon * 0.15]], note: "Caution: tight corner" },
+      { label: "Pinch-point turn", kind: "interior", severity: "red", coords: [[lat - dLat * 0.2, lon - dLon * 0.15], [lat + dLat * 0.7, lon + dLon * 0.35]], note: "Hard-stop pinch point" },
+      { label: "Clear exit", kind: "exit", severity: "green", coords: [[lat + dLat * 0.7, lon + dLon * 0.35], [lat + dLat * 1.8, lon + dLon * 1.6]], note: "Clear exit lane" },
+    ],
+    pads: [
+      { label: "Site 12", length_ft: 72, type: "pull_through", coords: rect(lat + dLat * 0.15, lon + dLon * 0.85, dLat * 0.28, dLon * 0.42) },
+      { label: "Site 8", length_ft: 55, type: "back_in", coords: rect(lat - dLat * 0.55, lon + dLon * 0.55, dLat * 0.22, dLon * 0.32) },
+    ],
+  };
+}
+function geometryForPin(p, forceSample) {
+  const access = pinAccess(p) || {};
+  if (forceSample || parkSampleForced) {
+    const sample = sampleTurningGeometry(p.lat, p.lon);
+    return Object.assign({}, access, sample);
+  }
+  return access;
+}
+function padLabel(pad) {
+  const ft = finiteNum(pad && pad.length_ft);
+  const kind = String((pad && pad.type) || "").toLowerCase() === "back_in" ? "BI" : "PT";
+  return (ft != null ? ft + " ft " : "") + kind;
+}
+function snapshotCaption(p) {
+  const access = pinAccess(p) || {};
+  const bits = [];
+  const rig = finiteNum(access.max_rig_observed_ft) || finiteNum(access.largest_parked_rig_ft);
+  if (rig != null) bits.push("Largest observed rig: " + rig + " ft");
+  if (access.turning_radius_note) bits.push(String(access.turning_radius_note));
+  else if (access.summary) bits.push(String(access.summary));
+  else if (access.notes) bits.push(String(access.notes));
+  bits.push("Scale: park-level satellite");
+  return bits.join(" · ");
+}
+function accessGeometryCard(p) {
+  const access = pinAccess(p);
+  if (!access && !pinSnapshotUrl(p)) return null;
+  const wrap = el("div", { class: "access-block" });
+  const snap = pinSnapshotUrl(p);
+  if (snap) {
+    const box = el("div", { class: "sat-snap" });
+    const btn = el("button", { type: "button", class: "sat-snap-btn" });
+    btn.setAttribute("aria-label", "Enlarge annotated satellite view for " + (p.place || "this pin"));
+    const img = el("img", { alt: "Annotated satellite view of " + (p.place || "this park"), src: snap });
+    img.addEventListener("error", () => { box.classList.add("hidden"); });
+    btn.append(img, el("span", { class: "sat-snap-cap", text: "Annotated Satellite View · " + snapshotCaption(p) }));
+    btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openSatLightbox(snap, snapshotCaption(p)); });
+    box.append(btn);
+    wrap.append(box);
+  }
+  if (accessHasSummary(access) || accessHasOverlayData(access) || snap) {
+    const card = el("div", { class: "access-card" });
+    card.append(el("h3", { text: "Access & Turning Geometry" }));
+    if (access && access.status) {
+      const badge = el("span", { class: "access-status " + String(access.status), text: titleCase(access.status) });
+      card.append(badge);
+    }
+    const meta = [];
+    const rig = finiteNum(access && access.max_rig_observed_ft) || finiteNum(access && access.largest_parked_rig_ft);
+    if (rig != null) meta.push("Largest observed rig: " + rig + " ft");
+    if (access && access.turning_radius_note) meta.push(String(access.turning_radius_note));
+    else if (access && access.notes) meta.push(String(access.notes));
+    else if (access && access.summary) meta.push(String(access.summary));
+    if (meta.length) card.append(el("div", { class: "access-meta", text: meta.join(" · ") }));
+    if (access) {
+      const preview = el("button", { type: "button", class: "access-preview-btn", text: "Preview Sample Turning Overlay" });
+      preview.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        parkSampleForced = true;
+        turningOverlaysOn = true;
+        showParkMap(p, true);
+      });
+      card.append(preview);
+    }
+    wrap.append(card);
+  }
+  return wrap.childNodes.length ? wrap : null;
+}
+function openSatLightbox(src, caption) {
+  const box = $("satLightbox"), img = $("satLightboxImg"), cap = $("satLightboxCap");
+  if (!box || !img) return;
+  img.src = src;
+  cap.textContent = caption || "Annotated Satellite View";
+  box.classList.remove("hidden");
+  $("satLightboxClose").focus({ preventScroll: true });
+}
+function closeSatLightbox() {
+  const box = $("satLightbox");
+  if (!box || box.classList.contains("hidden")) return false;
+  box.classList.add("hidden");
+  $("satLightboxImg").removeAttribute("src");
+  return true;
+}
+function satLightboxOpen() {
+  const box = $("satLightbox");
+  return !!(box && !box.classList.contains("hidden"));
+}
+function ensureParkLeaflet() {
+  if (parkLeaflet || typeof L === "undefined" || !$("parkLeaflet")) return parkLeaflet;
+  parkLeaflet = L.map("parkLeaflet", { zoomControl: true, attributionControl: false, maxZoom: 21 });
+  parkStreetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 21, subdomains: "abc" });
+  parkSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 21 });
+  parkOverlayGroup = L.layerGroup().addTo(parkLeaflet);
+  setParkBasemap(parkBasemap);
+  return parkLeaflet;
+}
+function setParkBasemap(kind) {
+  parkBasemap = kind === "street" ? "street" : "satellite";
+  if (!parkLeaflet) return;
+  if (parkSatLayer) parkLeaflet.removeLayer(parkSatLayer);
+  if (parkStreetLayer) parkLeaflet.removeLayer(parkStreetLayer);
+  (parkBasemap === "street" ? parkStreetLayer : parkSatLayer).addTo(parkLeaflet);
+  const sat = $("parkSatBtn"), street = $("parkStreetBtn");
+  if (sat) sat.setAttribute("aria-pressed", String(parkBasemap === "satellite"));
+  if (street) street.setAttribute("aria-pressed", String(parkBasemap === "street"));
+  const attr = $("parkMapAttr");
+  if (attr) attr.textContent = parkBasemap === "street" ? "Street map © OpenStreetMap" : "Satellite imagery © Esri";
+  if (parkLeaflet) parkLeaflet.getContainer().dataset.basemap = parkBasemap;
+}
+function clearParkOverlays() {
+  if (parkOverlayGroup) {
+    parkOverlayGroup.eachLayer((layer) => { try { layer.unbindTooltip(); layer.closeTooltip(); } catch (_) {} });
+    parkOverlayGroup.clearLayers();
+  }
+  document.querySelectorAll("#parkLeaflet .leaflet-tooltip-pane, #parkLeaflet .leaflet-marker-pane").forEach((pane) => {
+    pane.querySelectorAll(".turn-pad-label, .turn-entry-marker").forEach((n) => n.remove());
+  });
+}
+function drawParkOverlays(p) {
+  clearParkOverlays();
+  if (!parkLeaflet || !parkOverlayGroup || !p) return;
+  const access = geometryForPin(p, parkSampleForced);
+  const toggle = $("turningOverlayToggle");
+  if (toggle) toggle.setAttribute("aria-pressed", String(turningOverlaysOn));
+  const entranceLat = finiteNum(access.entrance_lat), entranceLon = finiteNum(access.entrance_lon);
+  if (entranceLat != null && entranceLon != null) {
+    const icon = L.divIcon({ className: "turn-entry-marker", html: "Entrance", iconSize: [72, 22], iconAnchor: [36, 11] });
+    parkOverlayGroup.addLayer(L.marker([entranceLat, entranceLon], { icon, keyboard: false, title: "Park entrance" }));
+  }
+  if (!turningOverlaysOn) return;
+  (Array.isArray(access.route_segments) ? access.route_segments : []).forEach((seg) => {
+    const coords = cleanCoords(seg && seg.coords);
+    if (coords.length < 2) return;
+    const sev = TURN_COLORS[seg.severity] ? seg.severity : "green";
+    const line = L.polyline(coords, { color: TURN_COLORS[sev], weight: 7, opacity: 0.95, className: "turn-seg turn-seg-" + sev, lineCap: "round", lineJoin: "round" });
+    if (seg.label || seg.note) line.bindTooltip([seg.label, seg.note].filter(Boolean).join(" · "), { sticky: true });
+    parkOverlayGroup.addLayer(line);
+  });
+  (Array.isArray(access.pads) ? access.pads : []).forEach((pad) => {
+    const coords = cleanCoords(pad && pad.coords);
+    if (coords.length < 3) return;
+    const poly = L.polygon(coords, { color: "#f8fafc", weight: 3, fillColor: "#38bdf8", fillOpacity: 0.28, className: "turn-pad" });
+    parkOverlayGroup.addLayer(poly);
+    const center = poly.getBounds().getCenter();
+    const label = padLabel(pad);
+    const icon = L.divIcon({ className: "turn-pad-label", html: label, iconSize: [78, 22], iconAnchor: [39, 11] });
+    parkOverlayGroup.addLayer(L.marker(center, { icon, keyboard: false, interactive: false, title: label }));
+  });
+}
+function parkMapShouldShow(p) {
+  if (!p || !hasLatLon(p) || isDraft(p) || isStayAwayPin(p) || isCoePark(p)) return false;
+  if (pinAccess(p) || parkSampleForced) return true;
+  return mapZoom() >= 3;
+}
+function showParkMap(p, forceSample) {
+  const panel = $("parkMapPanel");
+  if (!panel) return;
+  const samePin = parkMapPin && p && pinKey(parkMapPin) === pinKey(p);
+  if (forceSample) parkSampleForced = true;
+  else if (!samePin) parkSampleForced = false;
+  if (!parkMapShouldShow(p)) { hideParkMap(); return; }
+  parkMapPin = p;
+  panel.classList.remove("hidden");
+  $("parkMapTitle").textContent = (p.place || "Park") + " · turning geometry";
+  const hasGeom = !!(pinAccess(p) || parkSampleForced);
+  $("turningOverlayToggle").classList.toggle("hidden", !hasGeom);
+  if (hasGeom && turningOverlaysOn == null) turningOverlaysOn = true;
+  ensureParkLeaflet();
+  if (!parkLeaflet) return;
+  setParkBasemap(parkBasemap);
+  parkLeaflet.setView([p.lat, p.lon], 19);
+  drawParkOverlays(p);
+  requestAnimationFrame(() => { try { parkLeaflet.invalidateSize(); } catch (_) {} });
+}
+function hideParkMap() {
+  const panel = $("parkMapPanel");
+  if (panel) panel.classList.add("hidden");
+  parkMapPin = null;
+  parkSampleForced = false;
+  clearParkOverlays();
+}
+function syncParkMapFromSelection() {
+  const p = tipPin || parkMapPin;
+  if (p && parkMapShouldShow(p)) showParkMap(p, parkSampleForced);
+  else if (!detailLocked) hideParkMap();
+}
+function showSampleTurningOverlay() {
+  const pins = (typeof allPins === "function" ? allPins() : []).filter(hasLatLon);
+  const p = pins[0];
+  if (!p) return;
+  parkSampleForced = true;
+  turningOverlaysOn = true;
+  parkBasemap = "satellite";
+  selectPin(p);
+  showParkMap(p, true);
+  const panel = $("parkMapPanel");
+  if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function initTurningGeometry() {
+  const sat = $("parkSatBtn"), street = $("parkStreetBtn"), toggle = $("turningOverlayToggle");
+  if (sat) sat.addEventListener("click", () => setParkBasemap("satellite"));
+  if (street) street.addEventListener("click", () => setParkBasemap("street"));
+  if (toggle) toggle.addEventListener("click", () => {
+    turningOverlaysOn = !turningOverlaysOn;
+    toggle.setAttribute("aria-pressed", String(turningOverlaysOn));
+    if (parkMapPin) drawParkOverlays(parkMapPin);
+  });
+  const close = $("satLightboxClose"), box = $("satLightbox");
+  if (close) close.addEventListener("click", closeSatLightbox);
+  if (box) box.addEventListener("click", (e) => { if (e.target === box) closeSatLightbox(); });
+}
+
 /* ---------- boot ---------- */
 function hardReload() { location.replace(location.pathname + "?v=" + Date.now()); }
 document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
@@ -3551,6 +3888,7 @@ initSettings();
 initSettingInfo();
 initRigAlert();
 initCabPreview();
+initTurningGeometry();
 $("expandAll").addEventListener("click", () => setAllOpen(true));
 $("collapseAll").addEventListener("click", () => setAllOpen(false));
 $("reload").addEventListener("click", hardReload);
