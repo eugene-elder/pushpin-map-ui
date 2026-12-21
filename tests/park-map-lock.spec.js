@@ -79,8 +79,13 @@ test.describe("Click-to-open locked satellite panel", () => {
     await page.mouse.click(center.x, center.y);
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkMapTitle")).toContainText("First Satellite Park");
-    await expect(page.locator("#parkMapClose")).toBeVisible();
-    await assertTouchTargets(page, ["#parkMapClose"]);
+    await expect(page.locator("#parkMapClose")).toHaveCount(0);
+    await expect(page.locator("#parkMapPanel").getByRole("button", { name: "Close" })).toHaveCount(0);
+    await expect(page.locator("#parkSatBtn")).toHaveText("Satellite");
+    await expect(page.locator("#parkStreetBtn")).toHaveText("Street");
+    await expect(page.locator("#turningOverlayToggle")).toHaveText("Turning Overlays");
+    await expect(page.locator("#parkMapPanel .park-map-pills button")).toHaveCount(3);
+    await assertTouchTargets(page, ["#parkSatBtn", "#parkStreetBtn", "#turningOverlayToggle"]);
     await page.mouse.move(12, 12);
     await page.waitForTimeout(400);
     await expect(page.locator("#parkMapPanel")).toBeVisible();
@@ -92,23 +97,26 @@ test.describe("Click-to-open locked satellite panel", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("Close dismisses the satellite panel and clicking another pin switches it", async ({ page }) => {
+  test("the toolbar has no Close button and clicking another pin replaces the panel", async ({ page }) => {
     const errors = await boot(page);
     await page.locator('#pinLayer .mpin[data-key="m1"]').click();
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkMapTitle")).toContainText("First Satellite Park");
+    await expect(page.locator("#parkMapClose")).toHaveCount(0);
+    await expect(page.locator("#parkSatBtn")).toBeVisible();
+    await expect(page.locator("#parkStreetBtn")).toBeVisible();
+    await expect(page.locator("#turningOverlayToggle")).toBeVisible();
 
     await page.locator("#usmap").click({ position: { x: 8, y: 8 } });
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await page.locator('#pinLayer .mpin[data-key="m2"]').click();
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkMapTitle")).toContainText("Second Satellite Park");
-
-    await page.locator("#parkMapClose").click();
-    await expect(page.locator("#parkMapPanel")).toBeHidden();
+    await expect(page.locator("#parkMapPanel").getByRole("button", { name: "Close" })).toHaveCount(0);
     await page.mouse.move(12, 12);
     await page.waitForTimeout(300);
-    await expect(page.locator("#parkMapPanel")).toBeHidden();
+    await expect(page.locator("#parkMapPanel")).toBeVisible();
+    await expect(page.locator("#parkMapTitle")).toContainText("Second Satellite Park");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });
