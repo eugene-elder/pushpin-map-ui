@@ -65,7 +65,7 @@ test.describe("Resizable map popup", () => {
       };
     });
     expect(metrics.resize).toBe("both");
-    expect(metrics.overflow === "auto" || metrics.overflowX === "auto").toBeTruthy();
+    expect(metrics.overflowY === "auto" || metrics.overflow === "auto" || metrics.overflowX === "auto").toBeTruthy();
     expect(parseFloat(metrics.minWidth)).toBeGreaterThanOrEqual(240);
     expect(parseFloat(metrics.minHeight)).toBeGreaterThanOrEqual(180);
     expect(metrics.backgroundImage).not.toBe("none");

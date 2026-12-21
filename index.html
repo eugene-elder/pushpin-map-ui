@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.21.10</title>
+<title>Pin Map · v2026.12.21.11</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.10"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.11"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -144,8 +144,18 @@
   /* ---------- layout: one column on phones / portrait tablets, map + list side by side on landscape tablets ---------- */
   .layout { max-width: 1680px; margin: 0 auto; padding: 4px max(12px, env(safe-area-inset-right)) calc(var(--dock) + 24px) max(12px, env(safe-area-inset-left)); }
   @media (min-width: 1000px) {
-    .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr); gap: 18px; align-items: start; }
-    .mapcol { position: sticky; top: calc(var(--hdr) + env(safe-area-inset-top)); }
+    html, body { height: 100%; overflow: hidden; }
+    #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr); gap: 18px; align-items: stretch;
+      flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; padding-bottom: 12px; }
+    .mapcol, .listcol { min-height: 0; max-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; scrollbar-width: auto; scrollbar-color: var(--muted) var(--card2); }
+    .mapcol { position: relative; top: auto; }
+    .mapcol::-webkit-scrollbar, .listcol::-webkit-scrollbar { width: 12px; }
+    .mapcol::-webkit-scrollbar-track, .listcol::-webkit-scrollbar-track { background: var(--card2); }
+    .mapcol::-webkit-scrollbar-thumb, .listcol::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 8px; border: 2px solid var(--card2); }
+    .listcol { padding-top: 8px; padding-bottom: 28px; }
+    details.pin, .sat-snap, .sat-snap-btn, .access-preview-btn { scroll-margin-top: 12px; scroll-margin-bottom: 12px; }
   }
   @media (max-width: 999px) { .layout { max-width: 860px; } :root { --dock: calc(76px + env(safe-area-inset-bottom)); } }
 
@@ -433,8 +443,11 @@
   .maptip.tip-stayaway .tip-actions a.dirlink { padding: 4px 8px; gap: 6px; white-space: nowrap; }
   .maptip.tip-stayaway .tip-actions button { grid-column: auto; padding: 4px 14px; }
   .maptip .notes { margin-top: 4px; font-size: .9rem; }
-  /* map popup: scrolls inside itself on iPhone, actions stay pinned to its bottom */
-  .maptip { position: absolute; z-index: 5; width: min(330px, calc(100% - 8px)); min-width: min(240px, calc(100% - 8px)); min-height: min(180px, calc(100% - 8px)); max-width: calc(100% - 8px); max-height: calc(100% - 8px); resize: both; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; background-color: var(--card); background-image: linear-gradient(135deg, transparent 0 5px, var(--ink) 5px 7px, transparent 7px 10px, var(--ink) 10px 12px, transparent 12px); background-repeat: no-repeat; background-position: right 5px bottom 5px; background-size: 14px 14px; color: var(--ink); border: 1px solid var(--line); border-top: 6px solid var(--pc, var(--brand)); border-radius: 16px; padding: 12px 14px 18px; font-size: .9rem; line-height: 1.4; box-shadow: var(--shadow-lg); pointer-events: auto; }
+  /* map popup: bounded to the map, scrolls inside itself, actions stay reachable at the bottom */
+  .maptip { position: absolute; z-index: 5; width: min(330px, calc(100% - 8px)); min-width: min(240px, calc(100% - 8px)); min-height: min(180px, calc(100% - 8px)); max-width: calc(100% - 8px); max-height: calc(100% - 8px); resize: both; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; scrollbar-gutter: stable; scrollbar-width: auto; scrollbar-color: var(--muted) var(--card2); background-color: var(--card); background-image: linear-gradient(135deg, transparent 0 5px, var(--ink) 5px 7px, transparent 7px 10px, var(--ink) 10px 12px, transparent 12px); background-repeat: no-repeat; background-position: right 5px bottom 5px; background-size: 14px 14px; color: var(--ink); border: 1px solid var(--line); border-top: 6px solid var(--pc, var(--brand)); border-radius: 16px; padding: 12px 16px 22px 14px; font-size: .9rem; line-height: 1.4; box-shadow: var(--shadow-lg); pointer-events: auto; }
+  .maptip::-webkit-scrollbar { width: 12px; }
+  .maptip::-webkit-scrollbar-track { background: var(--card2); border-radius: 8px; }
+  .maptip::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 8px; border: 2px solid var(--card2); }
   .maptip::-webkit-resizer { background: linear-gradient(135deg, transparent 42%, var(--ink) 42% 52%, transparent 52% 64%, var(--ink) 64% 74%, transparent 74%); border-bottom-right-radius: 12px; }
   .maptip .tt { font-weight: 800; font-size: 1.08rem; margin-bottom: 4px; letter-spacing: -.01em; }
   .maptip ul { margin: 2px 0 0 18px; padding: 0; }
@@ -442,7 +455,12 @@
   .maptip .tdry { margin-top: 8px; padding: 6px 10px; border-radius: 10px; background: #ffb000; color: #2a1a00; font-weight: 800; }
   .maptip .thdt { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .maptip button { min-height: 48px; padding: 4px 14px; margin-top: 6px; font-size: .9rem; }
-  .maptip .tip-actions { position: sticky; bottom: -12px; background: var(--card); margin: 10px -14px -12px; padding: 10px 14px 12px; border-top: 1px solid var(--line2); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+  .maptip .tip-actions { position: sticky; bottom: 0; background: var(--card); margin: 10px -16px 0 -14px; padding: 10px 16px 16px 14px; border-top: 1px solid var(--line2); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+  .maptip .sat-snap, .maptip .access-block, .maptip .access-card { margin-bottom: 8px; }
+  .maptip .sat-snap-btn img { height: 140px; }
+  @media (min-width: 601px) {
+    .maptip .tip-actions { position: static; }
+  }
   .maptip .tip-actions a.dirlink, .maptip .tip-actions button { margin: 0; font-size: .88rem; padding: 4px 10px; }
   .maptip .tip-actions button { grid-column: 1 / -1; }
   /* nearby sites inside the map popup */
@@ -468,7 +486,7 @@
   .maptip .nb-empty button { min-height: 44px; margin: 0 0 0 4px; padding: 2px 12px; border-radius: 999px; font-size: .88rem; }
   #statusDefs div { margin: 4px 0; }
   @media (max-width: 600px) {
-    .maptip { position: fixed; left: 8px !important; right: 8px; top: auto !important; bottom: calc(var(--dock) + 8px); width: auto; min-width: 0; min-height: 0; max-width: none; max-height: 52vh !important; max-height: 52dvh !important; resize: none; background-image: none; border-radius: 20px; z-index: 26; }
+    .maptip { position: fixed; left: 8px !important; right: 8px; top: auto !important; bottom: calc(var(--dock) + 8px); width: auto; min-width: 0; min-height: 0; max-width: none; max-height: 52vh !important; max-height: 52dvh !important; resize: none; background-image: none; border-radius: 20px; z-index: 26; overflow-y: auto; }
     .maptip.tip-stayaway { width: auto; max-height: 62vh !important; max-height: 62dvh !important; }
   }
 
@@ -756,7 +774,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.10</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.11</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -772,7 +790,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.21.10</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.21.11</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -889,7 +907,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.10</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.11</span></div>
     </section>
   </div>
 
@@ -1157,7 +1175,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.21.10";
+const UI_VERSION = "v2026.12.21.11";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1165,6 +1183,7 @@ const SETTINGS_KEY = "pinmapSettings";
 const OPEN_KEY = "pinmapOpenPins";
 const TIP_SIZE_KEY = "pinmapTipSize";
 const PIN_HOVER_DELAY_MS = 250;
+const PIN_HOVER_LEAVE_MS = 250;
 const TIP_MIN_W = 240, TIP_MIN_H = 180;
 
 /* ---------- constants ---------- */
@@ -2273,6 +2292,7 @@ function normCoePark(d, i) {
     back_in_count: finiteNum(d.back_in_count), total_rv_sites: finiteNum(d.total_rv_sites),
     hookups: d.hookups, wooded_shaded: d.wooded_shaded === true,
     warnings: Array.isArray(d.warnings) ? d.warnings.filter((w) => w && typeof w === "object") : [],
+    videos: Array.isArray(d.videos) ? d.videos.filter((v) => v && typeof v === "object").map((v) => Object.assign({}, v, { id: v.id || v.video_id || "" })) : [],
     call_verification: {
       verified_at: cv.verified_at || null,
       gatehouse_clearance_in: cv.gatehouse_clearance_in == null ? null : cv.gatehouse_clearance_in,
@@ -2298,6 +2318,9 @@ function coeMatches(p) {
     const n = coePadCount(p, coeFilters.padFt);
     if (!(n > 0) && !(p.max_site_length_ft != null && p.max_site_length_ft >= coeFilters.padFt)) return false;
   }
+  const vids = Array.isArray(p.videos) ? p.videos : [];
+  if (filters.videos && !vids.length) return false;
+  if (filters.unwatched && !vids.some((v) => !isWatched(v))) return false;
   return hasLatLon(p);
 }
 function visibleCoeParks() { return coeParks().filter(coeMatches); }
@@ -3323,7 +3346,7 @@ let hoverPin = null;
 // the same pin is tapped again, the user taps elsewhere, or (desktop) the pointer leaves both the pin and the popup.
 let detailLocked = false, tipPin = null, lastPointerType = "mouse";
 let pressPin = null, pressBefore = null, lockedTimer = null;
-let pinHoverTimer = null, pinHoverPending = null, lastPointer = null, coeHoverKey = null;
+let pinHoverTimer = null, pinHoverPending = null, pinHoverLeaveTimer = null, lastPointer = null, coeHoverKey = null;
 let tipResizing = false, tipResizeDrag = null, tipResizeClickGuard = false, tipOpenSize = null;
 document.addEventListener("pointerdown", (e) => { lastPointerType = e.pointerType || "mouse"; }, true);
 document.addEventListener("pointermove", (e) => { lastPointer = { x: e.clientX, y: e.clientY }; }, true);
@@ -3331,6 +3354,33 @@ const isTouchLike = () => lastPointerType === "touch" || lastPointerType === "pe
 function cancelPinHoverOpen() {
   if (pinHoverTimer !== null) { clearTimeout(pinHoverTimer); pinHoverTimer = null; }
   pinHoverPending = null;
+}
+function cancelPinHoverLeave() {
+  if (pinHoverLeaveTimer !== null) { clearTimeout(pinHoverLeaveTimer); pinHoverLeaveTimer = null; }
+}
+function tipStillHovered() {
+  const tip = $("mapTip");
+  return !!(tip && !tip.classList.contains("hidden") && tip.matches(":hover"));
+}
+function pinOrTipHovered() {
+  if (tipStillHovered()) return true;
+  if (document.querySelector("#pinLayer .mpin:hover")) return true;
+  if (coeHoverKey && lastPointer && hitCoePark(lastPointer.x, lastPointer.y)) return true;
+  return false;
+}
+function schedulePinHoverLeave() {
+  if (isTouchLike() || detailLocked || tipResizing) return;
+  cancelPinHoverLeave();
+  pinHoverLeaveTimer = setTimeout(() => {
+    pinHoverLeaveTimer = null;
+    if (detailLocked || tipResizing || pinOrTipHovered()) return;
+    hideTip();
+    if (hoverPin !== null) {
+      hoverPin = null;
+      renderList();
+    }
+    hideParkMap();
+  }, PIN_HOVER_LEAVE_MS);
 }
 function pinStillHovered(g, p) {
   if (isCoePark(p)) {
@@ -3342,11 +3392,13 @@ function pinStillHovered(g, p) {
 }
 function openPinHover(g, p) {
   if (isTouchLike() || !pinStillHovered(g, p)) return;
+  cancelPinHoverLeave();
   showTip(g, p);
   if (!detailLocked) showHoverCard(p);
 }
 function schedulePinHoverOpen(g, p) {
   const key = pinKey(p);
+  cancelPinHoverLeave();
   if (pinHoverPending === key && pinHoverTimer !== null) return;
   cancelPinHoverOpen();
   pinHoverPending = key;
@@ -3373,12 +3425,14 @@ function lockDetail(p) {
 function endHover(p) {
   if (p && pinHoverPending === pinKey(p)) cancelPinHoverOpen();
   if (detailLocked) { if (!isTouchLike()) scheduleLockedCheck(); return; }  // a locked detail is not closed by leaving the pin
+  if (!isTouchLike()) { schedulePinHoverLeave(); return; }
   if (hoverPin === null || (p && hoverPin !== pinKey(p))) return;
   hoverPin = null;
   renderList();
 }
 function closeDetail() {
   cancelPinHoverOpen();
+  cancelPinHoverLeave();
   const was = hoverPin !== null;
   detailLocked = false;
   hoverPin = null;
@@ -3544,7 +3598,16 @@ function selectPin(q) {
   const t = $("mapTip");
   if (t.contains(document.activeElement) || document.activeElement === document.body) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
 }
-function hideTip() { const t = $("mapTip"); t.classList.add("hidden"); t.classList.remove("tip-draft", "tip-stayaway", "tip-coe"); t.textContent = ""; t.style.width = ""; t.style.height = ""; if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } coeSel = null; drawCoeLayer(); }
+function hideTip() { cancelPinHoverLeave(); const t = $("mapTip"); t.classList.add("hidden"); t.classList.remove("tip-draft", "tip-stayaway", "tip-coe"); t.textContent = ""; t.style.width = ""; t.style.height = ""; if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } coeSel = null; drawCoeLayer(); }
+function armTipScroll(tip) {
+  if (!tip || tip._tipScrollArmed) return;
+  tip._tipScrollArmed = true;
+  if (window.L && L.DomEvent && typeof L.DomEvent.disableScrollPropagation === "function") {
+    L.DomEvent.disableScrollPropagation(tip);
+  }
+  tip.addEventListener("wheel", (e) => { e.stopPropagation(); }, { passive: true });
+  tip.addEventListener("mousewheel", (e) => { e.stopPropagation(); }, { passive: true });
+}
 function loadTipSize() {
   try {
     const saved = JSON.parse(localStorage.getItem(TIP_SIZE_KEY) || "null");
@@ -3704,6 +3767,7 @@ function showTip(g, p) {
   if (parks.length) { const ul = el("ul"); parks.slice(0, 4).forEach((n, i) => ul.append(el("li", { text: n + (i === 0 ? " (primary)" : "") }))); if (parks.length > 4) ul.append(el("li", { text: "+" + (parks.length - 4) + " more" })); t.append(ul); }
   t.append(el("div", { class: "tsec", text: vids.length ? plural(vids.length, "video") + " (" + vids.filter((v) => !isWatched(v)).length + " unwatched)" : "No videos yet" }));
   if (vids.length) { const ul = el("ul"); vids.slice(0, 3).forEach((v) => ul.append(el("li", { text: v.title || v.id }))); if (vids.length > 3) ul.append(el("li", { text: "+" + (vids.length - 3) + " more" })); t.append(ul); }
+  const accessCard = accessGeometryCard(p); if (accessCard) t.append(accessCard);
   const go = moreButton(p, '#list details.pin[data-pin="' + p.number + '"]', () => { OPEN.add(p.number); saveOpen(); });
   t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), editPinButton(p), go));
   t.classList.remove("hidden");
@@ -3784,7 +3848,7 @@ function renderMap() {
     }
     g.addEventListener("pointerdown", (e) => pinPointerDown(e, p));
     // Touch taps go through click only: a synthetic hover would open the popup under the finger and can swallow the tap on iOS.
-    g.addEventListener("mouseenter", () => { if (isTouchLike()) return; schedulePinHoverOpen(g, p); });
+    g.addEventListener("mouseenter", () => { if (isTouchLike()) return; cancelPinHoverLeave(); schedulePinHoverOpen(g, p); });
     g.addEventListener("mouseleave", () => { if (!isTouchLike()) endHover(p); });
     g.addEventListener("focus", () => showTip(g, p));
     g.addEventListener("click", (e) => { e.stopPropagation(); pinClick(g, p); });
@@ -3849,8 +3913,10 @@ function initMap() {
   svg.addEventListener("mouseleave", () => {
     if (coeHoverKey && pinHoverPending === coeHoverKey) cancelPinHoverOpen();
     coeHoverKey = null;
+    if (!detailLocked && !isTouchLike()) schedulePinHoverLeave();
   });
   const tip = $("mapTip");
+  armTipScroll(tip);
   tip.addEventListener("pointerdown", (e) => {
     e.stopPropagation();
     if (tipIsSheet() || !tipCornerHit(tip, e)) return;
@@ -3873,7 +3939,12 @@ function initMap() {
     if (e.target.closest("a.dirlink, a.satlink, a.sa-watch, a.coe-call, a.coe-rec, button.warn-ok, button.warn-undo")) return;  // Directions, Satellite View, warning clips, COE call, Recreation.gov, and warning ack buttons open as usual
     if (tipPin) lockDetail(tipPin);
   });
-  tip.addEventListener("mouseleave", () => { if (tipResizing) return; if (detailLocked && !isTouchLike()) scheduleLockedCheck(); });
+  tip.addEventListener("mouseenter", () => { cancelPinHoverLeave(); });
+  tip.addEventListener("mouseleave", () => {
+    if (tipResizing) return;
+    if (detailLocked && !isTouchLike()) scheduleLockedCheck();
+    else if (!isTouchLike()) schedulePinHoverLeave();
+  });
   // Tap or click anywhere outside the map pins and the popup brings the full list back.
   document.addEventListener("click", (e) => {
     if ((tipResizing || tipResizeDrag) && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) { endTipResize(); return; }
@@ -4614,6 +4685,9 @@ function ensureParkLeaflet() {
   parkStreetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 21, subdomains: "abc" });
   parkSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 21 });
   parkOverlayGroup = L.layerGroup().addTo(parkLeaflet);
+  const stampZoom = () => { const el = $("parkLeaflet"); if (el && parkLeaflet) el.dataset.zoom = String(parkLeaflet.getZoom()); };
+  parkLeaflet.on("zoom zoomend", stampZoom);
+  stampZoom();
   setParkBasemap(parkBasemap);
   return parkLeaflet;
 }
