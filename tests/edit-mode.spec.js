@@ -164,7 +164,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const captured = await mockEditApi(page, opts);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.12");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.13");
   return { errors, captured };
 }
 
@@ -211,7 +211,10 @@ test.describe("Edit Mode", () => {
     await expect(edited.locator(".edit-pin-btn")).toBeVisible();
     const btbt = await openPinCard(page, 90);
     await expect(btbt.locator(".edit-pin-btn")).toBeVisible();
+    await page.locator("#q").fill("Steep Lot");
+    await expect(page.locator('#list details.pin[data-stayaway="s0"]')).toBeVisible();
     await expect(page.locator('#list details.pin[data-stayaway="s0"] .edit-pin-btn')).toHaveCount(0);
+    await page.locator("#q").fill("");
 
     await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#mapTip .edit-pin-btn")).toBeVisible();

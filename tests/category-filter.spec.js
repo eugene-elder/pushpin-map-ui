@@ -107,8 +107,23 @@ async function setTheme(page, theme) {
   await closeSettingsIfOpen(page);
 }
 
+const CATEGORY_VALUES = ["Green", "Orange", "Pink", "Blue", "Purple", "StayAway"];
+
 function catBox(page, value) {
   return page.locator(`#catOptions input[type=checkbox][value="${value}"]`);
+}
+
+async function onlyCategories(page, values) {
+  if (!(await page.locator("#catMenu").isVisible())) await openCategory(page);
+  await page.locator("#catClear").click();
+  for (const value of values) await catBox(page, value).check();
+}
+
+async function expectCategoryChecks(page, checked) {
+  for (const value of CATEGORY_VALUES) {
+    if (checked.includes(value)) await expect(catBox(page, value)).toBeChecked();
+    else await expect(catBox(page, value)).not.toBeChecked();
+  }
 }
 
 test.describe("Category multi-select dropdown", () => {
@@ -125,8 +140,7 @@ test.describe("Category multi-select dropdown", () => {
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeLessThanOrEqual(56);
 
-    await openCategory(page);
-    await catBox(page, "Blue").check();
+    await onlyCategories(page, ["Blue"]);
     await expect(page.locator("#catTriggerLabel")).toHaveText("Category: Locations");
     await catBox(page, "Purple").check();
     await expect(page.locator("#catTriggerLabel")).toHaveText("Category: Locations, BTBT");
@@ -152,26 +166,32 @@ test.describe("Category multi-select dropdown", () => {
     await expect(rows.nth(5).locator(".sakey")).toBeVisible();
     await expect(page.locator("#catAll")).toHaveText("All");
     await expect(page.locator("#catClear")).toHaveText("Clear");
+    await expectCategoryChecks(page, CATEGORY_VALUES);
 
-    await catBox(page, "Blue").check();
-    await catBox(page, "Purple").check();
     await page.locator("#catClear").click();
-    await expect(page.locator("#catTriggerLabel")).toHaveText("Category: All");
-    await expect(catBox(page, "Blue")).not.toBeChecked();
+    await expect(page.locator("#catTriggerLabel")).toHaveText("Category: None");
+    await expectCategoryChecks(page, []);
+    await expect(page.locator("#count")).toHaveText("0 of 6 pins");
+    await expect(page.locator("#list")).not.toContainText("Family Camp");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator("#pinLayer .mpin")).toHaveCount(0);
+
     await catBox(page, "Green").check();
+    await expect(page.locator("#catTriggerLabel")).toHaveText("Category: Family");
+    await expect(page.locator("#count")).toHaveText("1 of 6 pins");
     await page.locator("#catAll").click();
     await expect(page.locator("#catTriggerLabel")).toHaveText("Category: All");
-    await expect(page.locator("#count")).toContainText("6 of 6 pins");
+    await expectCategoryChecks(page, CATEGORY_VALUES);
+    await expect(page.locator("#count")).toHaveText("6 of 6 pins");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("selecting one, multiple, and all categories updates pins and counts", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#count")).toContainText("6 of 6 pins");
-    await expect(page.locator("#count")).toContainText("1 stay away");
+    await expect(page.locator("#count")).toHaveText("6 of 6 pins");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
 
-    await openCategory(page);
-    await catBox(page, "Blue").check();
+    await onlyCategories(page, ["Blue"]);
     await expect(page.locator("#count")).toHaveText("2 of 6 pins");
     await expect(page.locator("#list")).toContainText("Location Yard");
     await expect(page.locator("#list")).toContainText("Second Location");
@@ -184,22 +204,79 @@ test.describe("Category multi-select dropdown", () => {
     await expect(page.locator("#list")).toContainText("Location Yard");
 
     await catBox(page, "StayAway").check();
-    await expect(page.locator("#count")).toContainText("3 of 6 pins");
-    await expect(page.locator("#count")).toContainText("1 stay away");
-    await expect(page.locator("#list")).toContainText("Steep Lot");
+    await expect(page.locator("#count")).toHaveText("3 of 6 pins");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
 
     await page.locator("#catAll").click();
-    await expect(page.locator("#count")).toContainText("6 of 6 pins");
+    await expectCategoryChecks(page, CATEGORY_VALUES);
+    await expect(page.locator("#count")).toHaveText("6 of 6 pins");
     await expect(page.locator("#list")).toContainText("Family Camp");
     await expect(page.locator("#list")).toContainText("Friend Stop");
     await expect(page.locator("#list")).toContainText("Park Loop");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("Settings has no Stay Away checkbox", async ({ page }) => {
+    const errors = await boot(page);
+    await openSettings(page);
+    await expect(page.locator("#setShowStayAway")).toHaveCount(0);
+    await expect(page.locator('label[for="setShowStayAway"]')).toHaveCount(0);
+    await expect(page.locator("#setShowDrafts")).toHaveCount(1);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("Stay Away stays hidden on the whole-US map until zoomed in, unless selected alone or searched", async ({ page }) => {
+    const errors = await boot(page);
+    await expect(page.locator("#catTriggerLabel")).toHaveText("Category: All");
+    await expect(page.locator("#count")).toHaveText("6 of 6 pins");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+
+    await onlyCategories(page, ["Blue", "StayAway"]);
+    await expect(page.locator("#count")).toHaveText("2 of 6 pins");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+
+    await page.locator("#catAll").click();
+    await page.locator("#catTrigger").click();
+    await expect(page.locator("#catMenu")).toBeHidden();
+
+    await page.locator("#zoomIn").click();
+    await page.locator("#zoomIn").click();
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+    await page.locator("#zoomIn").click();
+    await expect(page.locator("#count")).toContainText("6 of 6 pins");
+    await expect(page.locator("#count")).toContainText("1 stay away");
+    await expect(page.locator("#list")).toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
+
+    await page.locator("#zoomReset").click();
+    await expect(page.locator("#count")).toHaveText("6 of 6 pins");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+
+    await onlyCategories(page, ["StayAway"]);
+    await expect(page.locator("#catTriggerLabel")).toHaveText("Category: Stay Away");
+    await expect(page.locator("#count")).toContainText("1 stay away");
+    await expect(page.locator("#list")).toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
+
+    await page.locator("#catAll").click();
+    await page.locator("#catTrigger").click();
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+
+    await page.locator("#q").fill("Steep Lot");
+    await expect(page.locator("#count")).toContainText("1 stay away");
+    await expect(page.locator("#list")).toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("menu stays open while toggling and closes on outside click, trigger, and Escape", async ({ page }) => {
     const errors = await boot(page);
-    await openCategory(page);
-    await catBox(page, "Blue").check();
+    await onlyCategories(page, ["Blue"]);
     await expect(page.locator("#catMenu")).toBeVisible();
     await catBox(page, "Purple").check();
     await expect(page.locator("#catMenu")).toBeVisible();
@@ -247,7 +324,7 @@ for (const theme of [
       expect(menuBox.y).toBeGreaterThanOrEqual(-1);
       expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(viewport.width + 1);
       expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(viewport.height + 1);
-      await catBox(page, "Blue").check();
+      await onlyCategories(page, ["Blue"]);
       await expect(page.locator("#catMenu")).toBeVisible();
       await expect(page.locator("#count")).toHaveText("2 of 6 pins");
       await assertNoHorizontalOverflow(page);

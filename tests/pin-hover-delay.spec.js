@@ -162,6 +162,8 @@ test.describe("Pushpin hover delay", () => {
     await page.locator("#usmap").click({ position: { x: 12, y: 12 } });
     await expect(tip).toBeHidden();
 
+    await page.locator("#q").fill("Steep Hover Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
     const stay = await pinCenter(page, "s0");
     await page.mouse.move(stay.x, stay.y);
     await page.waitForTimeout(150);
