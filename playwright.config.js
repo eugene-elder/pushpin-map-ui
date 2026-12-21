@@ -2,6 +2,7 @@ const { defineConfig } = require("@playwright/test");
 
 module.exports = defineConfig({
   testDir: "./tests",
+  testIgnore: /satellite-worker\.test\.js/,
   timeout: 45000,
   expect: { timeout: 8000 },
   fullyParallel: false,

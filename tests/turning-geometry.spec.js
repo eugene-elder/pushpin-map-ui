@@ -158,9 +158,10 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     if (await page.locator("#rigAlert.open").count()) await page.locator("#rigAlertDismiss").click();
     const card = page.locator('#list details.pin[data-pin="1"]');
     await expect(card).toBeVisible();
-    await expect(card.locator(".sat-snap-cap")).toContainText("Annotated Satellite View");
+    await expect(card.locator(".sat-snap-cap")).toContainText("Satellite Fit View — Tap to expand");
     await expect(card.locator(".access-card")).toContainText("Access & Turning Geometry");
     await card.locator(".sat-snap-btn").scrollIntoViewIfNeeded();
+    await expect(card.locator(".sat-snap-btn img")).toHaveAttribute("src", /turning-snapshot\.png/);
     await card.locator(".sat-snap-btn").click();
     const lightbox = page.locator("#satLightbox");
     await expect(lightbox).toBeVisible();
