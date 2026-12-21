@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.21.7</title>
+<title>Pin Map · v2026.12.21.8</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.7"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.8"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -532,13 +532,30 @@
   .rig-unit input { width: 100%; }
   .rig-readout { margin: 0 0 8px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--card2); border: 1px solid var(--line2);
     font-weight: 700; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; color: var(--ink); }
-  #setRigReset { width: 100%; margin-top: 8px; min-height: 48px; }
+  #setRigReset, #setWarnReset, #setAckClear { width: 100%; margin-top: 8px; min-height: 48px; }
+  .warn-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 58px; border-top: 1px solid var(--line2); }
+  .warn-cat-row > label { flex: 1 1 auto; min-width: 0; font-weight: 700; }
+  .warn-cat-row select, #setWarnSensitivity { flex: 0 1 auto; width: 46%; min-height: 48px; min-width: 44px; font: inherit; font-weight: 800; color: var(--ink); background: var(--card2); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; }
+  #setAckCount { margin: 4px 0 0; font-weight: 800; }
+  .warn-list { margin: 8px 0; display: flex; flex-direction: column; gap: 8px; }
+  .warn-item { padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card2); }
+  .warn-item.sev-danger { border-color: var(--stop); background: var(--stop-bg); }
+  .warn-item.sev-warning { border-color: #c47b00; background: var(--warn-bg); }
+  .warn-item.sev-muted, .warn-item.sev-reviewed, .warn-item.sev-clear { border-color: var(--line); background: var(--card2); }
+  .warn-item .warn-head { font-weight: 800; overflow-wrap: anywhere; }
+  .warn-item .warn-detail { margin-top: 4px; font-size: .92rem; font-weight: 600; overflow-wrap: anywhere; }
+  .warn-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: .03em; background: var(--card); color: var(--ink2); border: 1.5px solid var(--line); }
+  .warn-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .warn-actions button { min-height: 44px; min-width: 44px; padding: 8px 12px; font-weight: 800; }
+  .rig-alert-item .warn-actions button { width: 100%; }
+  .rig-alert-item.sev-reviewed, .rig-alert-item.sev-muted { border-color: var(--line); background: var(--card2); }
+  .rig-alert-item.sev-reviewed .rig-alert-num, .rig-alert-item.sev-muted .rig-alert-num { color: var(--ink2); }
   /* settings info glyphs: a ~24px "i" inside a 44px tap target, and one shared plain-English popover */
   .set-name { display: flex; align-items: center; gap: 2px; min-width: 0; }
   .set-row > .set-name { flex: 1 1 auto; }
   .set-name > label { min-width: 0; font-weight: 600; }
   .set-name.set-reset { gap: 8px; }
-  .set-name.set-reset #setReset, .set-name.set-reset #setRigReset, .set-name.set-reset #setCabPreview { flex: 1 1 auto; width: auto; }
+  .set-name.set-reset #setReset, .set-name.set-reset #setRigReset, .set-name.set-reset #setWarnReset, .set-name.set-reset #setAckClear, .set-name.set-reset #setCabPreview { flex: 1 1 auto; width: auto; }
   .set-info dt .info-i { margin: -10px 0 -10px -2px; vertical-align: middle; }
   .info-i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: -6px 0; border: 0; border-radius: 50%; background: transparent; color: var(--card); }
   .info-i > span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--card); font: italic 800 15px/1 Georgia, "Times New Roman", serif; }
@@ -696,7 +713,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.7</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.8</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -711,7 +728,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.21.7</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.21.8</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -828,7 +845,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.7</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.8</span></div>
     </section>
   </div>
 
@@ -884,8 +901,15 @@
     </div>
     <div class="set-group" id="setRigGroup">
       <h3>My Rig (HDT)</h3>
-      <div class="set-row"><label for="setRigLength">Rig Length (ft)</label>
+      <div class="set-row"><label for="setRigTractor">Tractor Length (ft)</label>
+        <input type="number" id="setRigTractor" inputmode="numeric" min="1" max="80" step="1" value="31"/></div>
+      <p class="set-hint">Rear-mounted pin. Default 31 ft.</p>
+      <div class="set-row"><label for="setRigTrailer">Trailer Length (ft)</label>
+        <input type="number" id="setRigTrailer" inputmode="numeric" min="1" max="80" step="1" value="42"/></div>
+      <p class="set-hint">Bumper to front cap. Default 42 ft.</p>
+      <div class="set-row"><label for="setRigLength">Combined Length Ceiling (ft)</label>
         <input type="number" id="setRigLength" inputmode="numeric" min="1" max="200" step="1" value="72"/></div>
+      <p class="set-hint">Tractor + trailer overall. Default 72 ft for a 70-foot-and-above HDT/big-rig.</p>
       <div class="set-label" id="setRigHeightLabel">Rig Height</div>
       <div class="rig-height" role="group" aria-labelledby="setRigHeightLabel">
         <label class="rig-unit" for="setRigHeightFt"><span>Feet</span>
@@ -896,8 +920,8 @@
       <p class="rig-readout" id="setRigReadout" aria-live="polite">13' 3" (159 in) · Min overpass clearance: 13' 4" (160 in)</p>
       <div class="set-field">
         <label for="setRigKingpin">Kingpin to Axle Center (ft)</label>
-        <input type="number" id="setRigKingpin" inputmode="decimal" min="0" step="0.1" placeholder="Optional"/>
-        <p class="set-hint">For turning radius &amp; off-tracking: measure kingpin to midpoint between 2 axles (or center axle on 3-axle rigs).</p>
+        <input type="number" id="setRigKingpin" inputmode="decimal" min="0" step="0.1" value="31"/>
+        <p class="set-hint">For turning radius &amp; off-tracking: measure kingpin to midpoint between 2 axles (or center axle on 3-axle rigs). Default 31 ft.</p>
       </div>
       <div class="set-field">
         <label for="setRigGcw">Gross Combined Weight (lbs)</label>
@@ -910,6 +934,21 @@
         <p class="set-hint">Optional — for bridges with posted axle limits</p>
       </div>
       <button type="button" id="setRigReset">Reset to Defaults</button>
+      <div class="set-sub" id="setWarnGroup">
+        <div class="set-sub-title" id="setWarnCatsTitle">Warning Categories</div>
+        <p class="set-hint">Alert keeps full Red/Amber cab alerts. Caution caps a category at Amber. Mute hides Red/Amber cab alerts but still shows a muted note on the pin.</p>
+        <div id="setWarnCats"></div>
+        <div class="set-row"><label for="setWarnSensitivity">Sensitivity</label>
+          <select id="setWarnSensitivity">
+            <option value="standard">Standard</option>
+            <option value="conservative">Conservative</option>
+            <option value="relaxed">Relaxed</option>
+          </select></div>
+        <p class="set-hint" id="setWarnSensHint">Standard: scores 1–2 Green, 3 Amber, 4–5 Red. Conservative: 1 Green, 2–3 Amber, 4–5 Red. Relaxed: 1–3 Green, 4 Amber, 5 Red.</p>
+        <button type="button" id="setWarnReset">Reset Preferences</button>
+        <button type="button" id="setAckClear">Clear Acknowledged Warnings</button>
+        <p class="set-hint hidden" id="setAckCount"></p>
+      </div>
     </div>
     <div class="set-group">
       <h3>Map</h3>
@@ -1025,7 +1064,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.21.7";
+const UI_VERSION = "v2026.12.21.8";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1114,12 +1153,26 @@ function fmtTime(s) {
 function fmtDate(s) { const d = new Date(s); if (isNaN(d)) return ""; return d.toLocaleDateString(undefined, { dateStyle: "medium" }); }
 
 /* ---------- settings (localStorage) ---------- */
+const WARNING_CATEGORIES = [
+  ["low_clearance", "Low Clearance"],
+  ["weight_limit", "Weight Limit"],
+  ["tight_turn", "Tight Turn"],
+  ["approach_road", "Approach Road"],
+  ["gatehouse", "Gatehouse"],
+  ["low_limbs", "Low Limbs"],
+  ["flood_closure", "Flood / Closure"],
+  ["gravel_road", "Gravel Road"],
+];
+const WARNING_CATEGORY_KEYS = WARNING_CATEGORIES.map(([k]) => k);
+const DEFAULT_WARNING_PREFS = Object.freeze(Object.fromEntries(WARNING_CATEGORY_KEYS.map((k) => [k, "alert"])));
+const ACK_KEY = "pinmapWarningAcks";
 const DEFAULT_SETTINGS = Object.freeze({
   satZoom: 19, mapZoom: 1, daysNew: 7, cardState: "remember", thumbSize: "medium",
   startStatus: "", startFit: "bigrig", startSiteTypes: Object.freeze([]), startVideos: false, startUnwatched: false,
   theme: "auto", textSize: "normal", nearbyMi: 15, showDrafts: true, showStayAway: true,
-  rigLengthFt: 72, rigHeightInches: 159, kingpinToAxleCenterFt: null,
+  tractorLengthFt: 31, trailerLengthFt: 42, rigLengthFt: 72, rigHeightInches: 159, kingpinToAxleCenterFt: 31,
   grossCombinedWeightLbs: null, heaviestAxleWeightLbs: null,
+  warningPrefs: DEFAULT_WARNING_PREFS, warningSensitivity: "standard",
 });
 const SETTING_CHOICES = {
   theme: ["auto", "day", "night"],
@@ -1135,6 +1188,7 @@ const SETTING_CHOICES = {
   startUnwatched: [false, true],
   showDrafts: [false, true],
   showStayAway: [false, true],
+  warningSensitivity: ["standard", "conservative", "relaxed"],
 };
 // Valid site type keys from a list, deduplicated, in SITE_TYPES order; null if v is not a list.
 function normSiteTypeList(v) {
@@ -1147,11 +1201,21 @@ function normSetting(key, v) {
   if (key === "nearbyMi") { const n = Number(v); return Number.isInteger(n) && n >= NEARBY_MIN && n <= NEARBY_MAX ? n : undefined; }
   if (key === "startSiteTypes") { const a = normSiteTypeList(v); return a ? Object.freeze(a) : undefined; }
   if (key === "rigLengthFt") { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 200 ? n : undefined; }
+  if (key === "tractorLengthFt" || key === "trailerLengthFt") { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 80 ? n : undefined; }
   if (key === "rigHeightInches") { const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= 300 ? n : undefined; }
   if (key === "kingpinToAxleCenterFt") {
-    if (v === null || v === undefined || v === "") return null;
+    if (v === null || v === undefined || v === "") return DEFAULT_SETTINGS.kingpinToAxleCenterFt;
     const n = Number(v);
     return Number.isFinite(n) && n > 0 && n <= 80 ? Math.round(n * 10) / 10 : undefined;
+  }
+  if (key === "warningPrefs") {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+    const out = {};
+    for (const k of WARNING_CATEGORY_KEYS) {
+      const pref = String(v[k] || "alert").toLowerCase();
+      out[k] = pref === "caution" || pref === "mute" ? pref : "alert";
+    }
+    return out;
   }
   if (key === "grossCombinedWeightLbs" || key === "heaviestAxleWeightLbs") {
     if (v === null || v === undefined || v === "") return null;
@@ -1160,7 +1224,11 @@ function normSetting(key, v) {
   }
   return SETTING_CHOICES[key].includes(v) ? v : undefined;
 }
-function sameSetting(a, b) { return Array.isArray(a) && Array.isArray(b) ? a.join() === b.join() : a === b; }
+function sameSetting(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) return a.join() === b.join();
+  if (a && b && typeof a === "object" && typeof b === "object") return JSON.stringify(a) === JSON.stringify(b);
+  return a === b;
+}
 function loadSettings() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"); } catch (_) {}
@@ -1173,7 +1241,7 @@ function loadSettings() {
     migrated = true;
   }
   const s = {};
-  for (const k of Object.keys(DEFAULT_SETTINGS)) { const v = normSetting(k, saved[k]); s[k] = v === undefined ? DEFAULT_SETTINGS[k] : v; }
+  for (const k of Object.keys(DEFAULT_SETTINGS)) { const v = normSetting(k, saved[k]); s[k] = v === undefined ? (k === "warningPrefs" ? { ...DEFAULT_WARNING_PREFS } : DEFAULT_SETTINGS[k]) : v; }
   if (migrated) try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (_) {}
   return s;
 }
@@ -1182,12 +1250,16 @@ let settings = loadSettings();
 function getRigSettings() {
   const rigHeightInches = settings.rigHeightInches;
   return {
+    tractorLengthFt: settings.tractorLengthFt,
+    trailerLengthFt: settings.trailerLengthFt,
     rigLengthFt: settings.rigLengthFt,
     rigHeightInches,
     minClearanceInches: rigHeightInches + 1,
     kingpinToAxleCenterFt: settings.kingpinToAxleCenterFt,
     grossCombinedWeightLbs: settings.grossCombinedWeightLbs,
     heaviestAxleWeightLbs: settings.heaviestAxleWeightLbs,
+    warningPrefs: { ...(settings.warningPrefs || DEFAULT_WARNING_PREFS) },
+    warningSensitivity: settings.warningSensitivity || "standard",
   };
 }
 function splitRigHeight(total) {
@@ -1266,8 +1338,112 @@ function pinBridgeFacts(p) {
     flagged: leg.flagged,
   };
 }
-function evaluateRigSafety(p, rig) {
-  rig = rig || getRigSettings();
+function warningCatLabel(c) {
+  const hit = WARNING_CATEGORIES.find(([k]) => k === c);
+  return hit ? hit[1] : titleCase(c || "Warning");
+}
+function pinSafetyKey(p) {
+  if (!p) return "";
+  if (p.layer === "coe") return p.key || ("c" + (p.id || ""));
+  if (p.layer === "btbt") return "b" + p.number;
+  if (p.number != null) return "m" + p.number;
+  return String(p.key || p.label || p.place || "pin");
+}
+function warningFingerprint(a) {
+  return [
+    a.categoryKey || a.kind || "",
+    a.sourceKey || a.source || "",
+    a.detail || a.headline || "",
+    a.clearanceIn == null ? "" : a.clearanceIn,
+    a.weightTons == null ? "" : a.weightTons,
+    a.maxLengthFt == null ? "" : a.maxLengthFt,
+  ].join("|");
+}
+function loadAcks() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ACK_KEY) || "{}");
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  } catch (_) { return {}; }
+}
+function saveAcks(acks) { try { localStorage.setItem(ACK_KEY, JSON.stringify(acks || {})); } catch (_) {} }
+function ackId(pinKey, fingerprint) { return pinKey + "::" + fingerprint; }
+function isWarningAcked(pinKey, fingerprint) {
+  const hit = loadAcks()[ackId(pinKey, fingerprint)];
+  return !!(hit && hit.at);
+}
+function acknowledgedCount() { return Object.keys(loadAcks()).length; }
+function markWarningOk(pinKey, fingerprint) {
+  const acks = loadAcks();
+  acks[ackId(pinKey, fingerprint)] = { at: new Date().toISOString() };
+  saveAcks(acks);
+}
+function undoWarningOk(pinKey, fingerprint) {
+  const acks = loadAcks();
+  delete acks[ackId(pinKey, fingerprint)];
+  saveAcks(acks);
+}
+function clearAcknowledgedWarnings() { saveAcks({}); }
+function scoreToCab(score, sensitivity) {
+  const n = Number(score);
+  if (!Number.isFinite(n)) return null;
+  const s = Math.min(5, Math.max(1, Math.round(n)));
+  if (sensitivity === "conservative") return s <= 1 ? "clear" : s <= 3 ? "warning" : "danger";
+  if (sensitivity === "relaxed") return s <= 3 ? "clear" : s === 4 ? "warning" : "danger";
+  return s <= 2 ? "clear" : s === 3 ? "warning" : "danger";
+}
+function storedSevToCab(sev) {
+  const s = String(sev || "").toLowerCase();
+  if (s === "red" || s === "danger") return "danger";
+  if (s === "amber" || s === "warning") return "warning";
+  return "clear";
+}
+function categoryPref(rig, categoryKey) {
+  const prefs = (rig && rig.warningPrefs) || settings.warningPrefs || DEFAULT_WARNING_PREFS;
+  const pref = String((categoryKey && prefs[categoryKey]) || "alert").toLowerCase();
+  return pref === "caution" || pref === "mute" ? pref : "alert";
+}
+function applyCategoryPref(sev, pref) {
+  if (sev === "clear") return "clear";
+  if (pref === "mute") return "muted";
+  if (pref === "caution" && sev === "danger") return "warning";
+  return sev;
+}
+function measureCategorizedWarning(w, rig) {
+  const bits = [];
+  let sev = null;
+  const clearIn = finiteNum(w.clearance_in);
+  const tons = finiteNum(w.weight_tons);
+  const maxLen = finiteNum(w.max_length_ft);
+  if (clearIn != null) {
+    if (clearIn < rig.minClearanceInches) {
+      sev = "danger";
+      bits.push("LOW CLEARANCE: " + formatFtIn(clearIn) + " — YOUR RIG NEEDS " + formatFtIn(rig.minClearanceInches));
+    } else {
+      sev = "clear";
+      bits.push(formatFtIn(clearIn) + " clearance is OK for your " + formatFtIn(rig.rigHeightInches) + " rig");
+    }
+  }
+  if (tons != null) {
+    if (rig.grossCombinedWeightLbs != null && (tons * 2000) < rig.grossCombinedWeightLbs) {
+      sev = "danger";
+      bits.push("OVER WEIGHT: " + fmtTonsLimit(tons) + " LIMIT — YOUR RIG IS " + fmtLbs(rig.grossCombinedWeightLbs));
+    } else if (rig.grossCombinedWeightLbs == null) {
+      if (sev !== "danger") sev = "warning";
+      bits.push(fmtTonsLimit(tons) + " posted — enter Gross Combined Weight to check");
+    } else if (sev == null || sev === "clear") {
+      if (sev == null) sev = "clear";
+    }
+  }
+  if (maxLen != null) {
+    const need = Math.max(rig.rigLengthFt || 0, rig.trailerLengthFt || 0);
+    if (maxLen < need) {
+      sev = "danger";
+      bits.push("TOO LONG: " + maxLen + " ft max — YOUR RIG IS " + need + " ft");
+    } else if (sev == null) sev = "clear";
+  }
+  return { sev, bits, clearIn, tons, maxLen };
+}
+function collectBridgeAccessAlerts(p, rig) {
   const facts = pinBridgeFacts(p || {});
   const access = p && p.access_geometry && typeof p.access_geometry === "object" && !Array.isArray(p.access_geometry) ? p.access_geometry : null;
   const alerts = [];
@@ -1275,22 +1451,27 @@ function evaluateRigSafety(p, rig) {
   if (facts.minClear != null && facts.minClear < rig.minClearanceInches) {
     heightDanger = true;
     alerts.push({
-      severity: "danger", kind: "height",
+      severity: "danger", kind: "height", categoryKey: "low_clearance",
+      category: "Low Clearance",
       headline: "LOW OVERPASS: " + formatFtIn(facts.minClear) + " — YOUR RIG NEEDS " + formatFtIn(rig.minClearanceInches),
       detail: facts.summary || "Posted clearance is below your rig's minimum overpass clearance.",
+      clearanceIn: facts.minClear,
     });
   }
   if (rig.grossCombinedWeightLbs != null && facts.minTons != null && (facts.minTons * 2000) < rig.grossCombinedWeightLbs) {
     weightDanger = true;
     alerts.push({
-      severity: "danger", kind: "weight",
+      severity: "danger", kind: "weight", categoryKey: "weight_limit",
+      category: "Weight Limit",
       headline: "OVER BRIDGE WEIGHT: " + fmtTonsLimit(facts.minTons) + " LIMIT — YOUR RIG IS " + fmtLbs(rig.grossCombinedWeightLbs),
       detail: facts.summary || "Posted operating weight is below your Gross Combined Weight.",
+      weightTons: facts.minTons,
     });
   }
   if (facts.closed) {
     alerts.push({
-      severity: "danger", kind: "closed",
+      severity: "danger", kind: "closed", categoryKey: "flood_closure",
+      category: "Flood / Closure",
       headline: "BRIDGE CLOSED",
       detail: facts.summary || "A closed bridge is listed on the approach.",
     });
@@ -1302,8 +1483,11 @@ function evaluateRigSafety(p, rig) {
     const needWeight = rig.grossCombinedWeightLbs == null ? " Enter Gross Combined Weight in My Rig to check the posted limit." : " Verify this bridge against your rig weight and height.";
     alerts.push({
       severity: "warning", kind: "flagged",
+      categoryKey: facts.minTons != null ? "weight_limit" : (facts.minClear != null ? "low_clearance" : "weight_limit"),
+      category: facts.minTons != null ? "Weight Limit" : (facts.minClear != null ? "Low Clearance" : "Weight Limit"),
       headline: "BRIDGE CAUTION" + (bits.length ? ": " + bits.join(" · ") : ""),
       detail: (facts.summary || "A bridge on the approach is flagged.") + needWeight,
+      clearanceIn: facts.minClear, weightTons: facts.minTons,
     });
   }
   if (access && access.status === "tight") {
@@ -1314,33 +1498,163 @@ function evaluateRigSafety(p, rig) {
     if (finiteNum(access.min_outer_turn_radius_ft) != null) extra.push("Min outer turn radius: " + access.min_outer_turn_radius_ft + " ft");
     if (finiteNum(access.swept_width_90deg_ft) != null) extra.push("90° swept width: " + access.swept_width_90deg_ft + " ft");
     alerts.push({
-      severity: severe ? "danger" : "warning", kind: "access",
+      severity: severe ? "danger" : "warning", kind: "access", categoryKey: "tight_turn",
+      category: "Tight Turn",
       headline: "TIGHT ACCESS / TURNING RADIUS",
       detail: [access.summary, extra.join(" · ")].filter(Boolean).join(" — ") || "Turn-in geometry is tight for a 70-foot-and-above HDT/big-rig.",
     });
   } else if (access && access.status === "needs_visual_review") {
     alerts.push({
-      severity: "warning", kind: "access",
+      severity: "warning", kind: "access", categoryKey: "tight_turn",
+      category: "Tight Turn",
       headline: "ACCESS NEEDS VISUAL REVIEW",
       detail: access.summary || "Satellite review of the turn-in is still needed before you roll in.",
     });
   }
-  const severity = alerts.some((a) => a.severity === "danger") ? "danger" : alerts.length ? "warning" : "clear";
-  const accessClear = !access || access.status === "pass";
+  return { alerts, facts, access };
+}
+function collectCategorizedWarnings(p, rig) {
+  const out = [];
+  (p && Array.isArray(p.warnings) ? p.warnings : []).forEach((w) => {
+    if (!w || typeof w !== "object") return;
+    const categoryKey = String(w.category || "").trim();
+    const measured = measureCategorizedWarning(w, rig);
+    let sev = measured.sev;
+    if (sev == null) {
+      const scored = scoreToCab(w.severity_score, rig.warningSensitivity);
+      sev = scored != null ? scored : storedSevToCab(w.severity);
+    }
+    const text = (typeof w.text === "string" && w.text.trim()) ? w.text.trim() : "Call ahead before you roll in.";
+    const headline = measured.bits[0] || warningCatLabel(categoryKey);
+    out.push({
+      severity: sev,
+      kind: p && p.layer === "coe" ? "coe" : "warning",
+      categoryKey,
+      category: warningCatLabel(categoryKey),
+      source: w.source ? (typeof coeSrcLabel === "function" ? coeSrcLabel(w.source) : titleCase(w.source)) : "",
+      sourceKey: w.source || "",
+      headline,
+      detail: measured.bits.length > 1 ? measured.bits.slice(1).join(" · ") + " — " + text : text,
+      clearanceIn: measured.clearIn, weightTons: measured.tons, maxLengthFt: measured.maxLen,
+      severityScore: finiteNum(w.severity_score),
+    });
+  });
+  const cv = p && p.call_verification && typeof p.call_verification === "object" ? p.call_verification : null;
+  if (cv && finiteNum(cv.gatehouse_clearance_in) != null) {
+    const already = out.some((a) => a.categoryKey === "gatehouse" && a.clearanceIn === finiteNum(cv.gatehouse_clearance_in));
+    if (!already) {
+      const measured = measureCategorizedWarning({ clearance_in: cv.gatehouse_clearance_in }, rig);
+      out.push({
+        severity: measured.sev || "clear", kind: "coe", categoryKey: "gatehouse", category: "Gatehouse",
+        source: "Call verified", sourceKey: "call_verified",
+        headline: measured.bits[0] || "Gatehouse",
+        detail: "Gatehouse clearance: " + cv.gatehouse_clearance_in + " in",
+        clearanceIn: measured.clearIn,
+      });
+    }
+  }
+  return out;
+}
+function personalizeAlerts(p, rawAlerts, rig) {
+  const pinKey = pinSafetyKey(p);
+  const cab = [], notes = [], reviewed = [];
+  rawAlerts.forEach((a) => {
+    const fingerprint = warningFingerprint(a);
+    const pref = categoryPref(rig, a.categoryKey);
+    const acked = isWarningAcked(pinKey, fingerprint);
+    const base = a.severity === "muted" ? "warning" : a.severity;
+    const item = Object.assign({}, a, { fingerprint, pinKey, pref, acked });
+    if (base === "clear" || base == null) {
+      notes.push(Object.assign(item, { severity: "clear", display: "clear" }));
+      return;
+    }
+    if (acked) {
+      reviewed.push(Object.assign(item, { severity: "reviewed", display: "reviewed" }));
+      return;
+    }
+    const capped = applyCategoryPref(base, pref);
+    if (capped === "muted") {
+      notes.push(Object.assign(item, { severity: "muted", display: "muted" }));
+      return;
+    }
+    cab.push(Object.assign(item, { severity: capped, display: capped }));
+  });
+  const severity = cab.some((a) => a.severity === "danger") ? "danger" : cab.length ? "warning" : "clear";
+  return { severity, alerts: cab, notes, reviewed, pinKey };
+}
+function evaluateRigSafety(p, rig) {
+  rig = rig || getRigSettings();
+  const collected = collectBridgeAccessAlerts(p, rig);
+  const raw = collected.alerts.concat(collectCategorizedWarnings(p, rig));
+  const personalized = personalizeAlerts(p, raw, rig);
+  const accessClear = !collected.access || collected.access.status === "pass";
   const v2Clear = !!(p && p.bridges && p.bridges.status === "clear");
-  const verifiedClear = severity === "clear" && accessClear && (v2Clear || !!(p && p.last_verified_at && !facts.flagged));
+  const verifiedClear = personalized.severity === "clear" && accessClear && (v2Clear || !!(p && p.last_verified_at && !collected.facts.flagged));
   return {
-    severity, alerts, verifiedClear,
+    severity: personalized.severity, alerts: personalized.alerts, notes: personalized.notes, reviewed: personalized.reviewed,
+    verifiedClear,
     lastVerifiedAt: p && p.last_verified_at ? p.last_verified_at : null,
     rulesVersion: p && p.verification_rules_version ? p.verification_rules_version : null,
   };
 }
+function evaluatePlaceSafety(p, rig) {
+  if (p && p.layer === "coe") return evaluateCoeSafety(p, rig);
+  return evaluateRigSafety(p, rig);
+}
 function rigSafetyBadge(p) {
-  const ev = evaluateRigSafety(p);
+  const ev = evaluatePlaceSafety(p);
   if (ev.severity === "danger") return el("span", { class: "badge b-stop rig-badge", text: "Rig Hazard" });
   if (ev.severity === "warning") return el("span", { class: "badge b-warn rig-badge", text: "Rig Caution" });
   if (ev.verifiedClear) return el("span", { class: "badge b-go rig-badge", text: "Bridges & Access Clear" });
+  if (p && p.layer === "coe" && ev.severity === "clear") return el("span", { class: "badge b-go rig-badge", text: "Clear for my rig" });
   return null;
+}
+function warningActionButtons(p, item) {
+  const wrap = el("div", { class: "warn-actions" });
+  if (item.acked || item.display === "reviewed") {
+    wrap.append(el("span", { class: "warn-chip", text: "Reviewed by you" }));
+    const undo = el("button", { type: "button", class: "warn-undo", text: "Undo" });
+    undo.addEventListener("click", (e) => {
+      e.stopPropagation();
+      undoWarningOk(item.pinKey || pinSafetyKey(p), item.fingerprint);
+      refreshRigSafety();
+    });
+    wrap.append(undo);
+    return wrap;
+  }
+  if (item.display === "muted" || item.severity === "muted") {
+    wrap.append(el("span", { class: "warn-chip", text: "Muted" }));
+    return wrap;
+  }
+  if (item.severity === "clear" || item.display === "clear") return wrap;
+  const ok = el("button", { type: "button", class: "warn-ok", text: "Mark OK for my rig" });
+  ok.addEventListener("click", (e) => {
+    e.stopPropagation();
+    markWarningOk(item.pinKey || pinSafetyKey(p), item.fingerprint);
+    refreshRigSafety();
+  });
+  wrap.append(ok);
+  return wrap;
+}
+function warningListBlock(p) {
+  if (!p) return null;
+  const ev = evaluatePlaceSafety(p);
+  const items = [].concat(ev.alerts || [], ev.reviewed || [], ev.notes || []);
+  if (!items.length) return null;
+  const box = el("div", { class: "warn-list" });
+  items.forEach((item) => {
+    const row = el("div", { class: "warn-item sev-" + (item.display || item.severity) });
+    if (item.category || item.source) {
+      row.append(el("div", { class: "rig-alert-pills" },
+        item.category ? el("span", { class: "rig-cat-pill", text: item.category }) : null,
+        item.source ? el("span", { class: "rig-src-pill", text: item.source }) : null));
+    }
+    row.append(el("div", { class: "warn-head", text: item.headline }));
+    if (item.detail) row.append(el("div", { class: "warn-detail", text: item.detail }));
+    row.append(warningActionButtons(p, item));
+    box.append(row);
+  });
+  return box;
 }
 function rigVerifiedLine(p) {
   if (!p || !p.last_verified_at) return null;
@@ -1819,7 +2133,7 @@ const isCoePark = (p) => !!p && p.layer === "coe";
 const COE_CAT_LABEL = {
   approach_road: "Approach Road", gatehouse: "Gatehouse", flood_closure: "Flood / Closure",
   low_clearance: "Low Clearance", weight_limit: "Weight Limit", tight_turn: "Tight Turn",
-  gravel_road: "Gravel Road", steep_grade: "Steep Grade",
+  gravel_road: "Gravel Road", steep_grade: "Steep Grade", low_limbs: "Low Limbs",
 };
 const COE_SRC_LABEL = {
   ridb_directions: "RIDB directions", usace_status: "USACE status", nbi_bridge: "NBI bridge",
@@ -1888,22 +2202,18 @@ function coeMatches(p) {
   return hasLatLon(p);
 }
 function visibleCoeParks() { return coeParks().filter(coeMatches); }
-function evaluateCoeSafety(p) {
-  const alerts = [];
-  (p && p.warnings || []).forEach((w) => {
-    const sev = String(w.severity || "").toLowerCase();
-    if (sev !== "red" && sev !== "amber") return;
-    alerts.push({
-      severity: sev === "red" ? "danger" : "warning",
-      kind: "coe",
-      category: coeCatLabel(w.category),
-      source: coeSrcLabel(w.source),
-      headline: coeCatLabel(w.category),
-      detail: strField(w.text) || "Call ahead before you roll in.",
-    });
-  });
-  const severity = alerts.some((a) => a.severity === "danger") ? "danger" : alerts.length ? "warning" : "clear";
-  return { severity, alerts, verifiedClear: false, lastVerifiedAt: null, rulesVersion: null };
+function evaluateCoeSafety(p, rig) {
+  rig = rig || getRigSettings();
+  const raw = collectCategorizedWarnings(p, rig).map((a) => Object.assign({}, a, {
+    category: a.category || coeCatLabel(a.categoryKey),
+    source: a.source || (a.sourceKey ? coeSrcLabel(a.sourceKey) : ""),
+    headline: a.headline && a.headline !== warningCatLabel(a.categoryKey) ? a.headline : coeCatLabel(a.categoryKey),
+  }));
+  const personalized = personalizeAlerts(p, raw, rig);
+  return {
+    severity: personalized.severity, alerts: personalized.alerts, notes: personalized.notes, reviewed: personalized.reviewed,
+    verifiedClear: false, lastVerifiedAt: null, rulesVersion: null,
+  };
 }
 function coeStatusClass(st) {
   if (st === "open") return "open";
@@ -2045,7 +2355,7 @@ function showCoeTip(t, p) {
   t.append(
     el("div", { class: "tt", text: p.name }),
     el("div", { class: "small", text: [p.lake_or_project, p.state].filter(Boolean).join(" · ") }),
-    el("div", { class: "row", style: "gap:8px;margin:8px 0" }, badge, el("span", { class: "badge b-fit", text: "COE / USACE" })));
+    el("div", { class: "row", style: "gap:8px;margin:8px 0" }, badge, el("span", { class: "badge b-fit", text: "COE / USACE" }), rigSafetyBadge(p)));
   t.append(el("div", { class: "tsec", text: "Pad breakdown" }));
   const pads = el("div", { class: "coe-pads" });
   [["45+ ft sites", p.sites_45_plus], ["60+ ft sites", p.sites_60_plus], ["70+ ft sites", p.sites_70_plus],
@@ -2079,6 +2389,7 @@ function showCoeTip(t, p) {
     if (cv.interior_loop_note) box.append(el("div", { class: "small", text: cv.interior_loop_note }));
   }
   t.append(box);
+  const warnList = warningListBlock(p); if (warnList) t.append(el("div", { class: "tsec", text: "Rig warnings" }), warnList);
   if (hasLatLon(p)) t.append(el("div", { class: "tip-actions" }, ...mapLinks(p)));
 }
 function bindCoeControls() {
@@ -2663,6 +2974,7 @@ function pinCard(p, hoverView) {
   const pLine = personLine(p); if (pLine) body.append(pLine);
   const rigBadge = rigSafetyBadge(p); if (rigBadge) body.append(el("div", { class: "row", style: "gap:6px;margin:6px 0" }, rigBadge));
   const vLine = rigVerifiedLine(p); if (vLine) body.append(vLine);
+  const warnList = warningListBlock(p); if (warnList) body.append(warnList);
   const accessCard = accessGeometryCard(p); if (accessCard) body.append(accessCard);
   primaryBlock(p, body);
   alternatesBlock(p, body);
@@ -2967,6 +3279,7 @@ function showTip(g, p) {
     el("div", { text: "Site type: " + pinSiteTypes(p).map(siteTypeLabel).join(", ") }),
     el("div", { class: "thdt" }, ...hdtChips(p), rigSafetyBadge(p)));
   const vLine = rigVerifiedLine(p); if (vLine) t.append(vLine);
+  const warnList = warningListBlock(p); if (warnList) t.append(warnList);
   t.style.setProperty("--pc", colorHex(p.color));
   if (p.map_placement === "best guess") t.append(el("div", { class: "small", text: "Map spot is a best guess; check it against the wall map." }));
   const ua = unpoweredArea(p);
@@ -3104,7 +3417,7 @@ function initMap() {
   tip.addEventListener("pointerdown", (e) => { e.stopPropagation(); });
   tip.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (e.target.closest("a.dirlink, a.satlink, a.sa-watch, a.coe-call, a.coe-rec")) return;  // Directions, Satellite View, warning clips, COE call and Recreation.gov open as usual
+    if (e.target.closest("a.dirlink, a.satlink, a.sa-watch, a.coe-call, a.coe-rec, button.warn-ok, button.warn-undo")) return;  // Directions, Satellite View, warning clips, COE call, Recreation.gov, and warning ack buttons open as usual
     if (tipPin) lockDetail(tipPin);
   });
   tip.addEventListener("mouseleave", () => { if (detailLocked && !isTouchLike()) scheduleLockedCheck(); });
@@ -3131,7 +3444,17 @@ function fillRigAlert(p, ev) {
         a.category ? el("span", { class: "rig-cat-pill", text: a.category }) : null,
         a.source ? el("span", { class: "rig-src-pill", text: a.source }) : null) : null,
       el("div", { class: "rig-alert-num", text: a.headline }),
-      a.detail ? el("div", { class: "rig-alert-detail", text: a.detail }) : null));
+      a.detail ? el("div", { class: "rig-alert-detail", text: a.detail }) : null,
+      warningActionButtons(p, a)));
+  });
+  (ev.reviewed || []).forEach((a) => {
+    body.append(el("div", { class: "rig-alert-item sev-reviewed" },
+      (a.category || a.source) ? el("div", { class: "rig-alert-pills" },
+        a.category ? el("span", { class: "rig-cat-pill", text: a.category }) : null,
+        a.source ? el("span", { class: "rig-src-pill", text: a.source }) : null) : null,
+      el("div", { class: "rig-alert-num", text: a.headline }),
+      a.detail ? el("div", { class: "rig-alert-detail", text: a.detail }) : null,
+      warningActionButtons(p, a)));
   });
   const vLine = rigVerifiedLine(p); if (vLine) body.append(vLine);
 }
@@ -3155,7 +3478,7 @@ function closeRigAlert() {
 function presentRigSafety(p) {
   if (!p || isDraft(p) || isStayAwayPin(p)) { safetyPin = null; closeRigAlert(); return; }
   safetyPin = p;
-  const ev = isCoePark(p) ? evaluateCoeSafety(p) : evaluateRigSafety(p, getRigSettings());
+  const ev = evaluatePlaceSafety(p, getRigSettings());
   if (ev.severity === "clear") { closeRigAlert(); return; }
   openRigAlert(p, ev);
 }
@@ -3169,7 +3492,7 @@ function refreshRigSafety() {
   if (!safetyPin) return;
   if (isCoePark(safetyPin)) {
     const live = coeParks().find((q) => q.key === safetyPin.key) || safetyPin;
-    const ev = evaluateCoeSafety(live);
+    const ev = evaluateCoeSafety(live, getRigSettings());
     safetyPin = live;
     if (ev.severity === "clear") closeRigAlert();
     else if (rigAlertOpen) fillRigAlert(live, ev);
@@ -3219,9 +3542,45 @@ function syncSettingsForm() {
   syncRigForm();
   fillSettingsInfo();
 }
+function fillWarnCatControls() {
+  const box = $("setWarnCats");
+  if (!box) return;
+  if (!box.dataset.ready) {
+    WARNING_CATEGORIES.forEach(([key, label]) => {
+      const row = el("div", { class: "warn-cat-row" });
+      const lab = el("label", { for: "setWarnCat_" + key, text: label });
+      const sel = el("select", { id: "setWarnCat_" + key });
+      sel.append(el("option", { value: "alert", text: "Alert" }), el("option", { value: "caution", text: "Caution" }), el("option", { value: "mute", text: "Mute" }));
+      sel.addEventListener("change", () => {
+        const next = Object.assign({}, settings.warningPrefs || DEFAULT_WARNING_PREFS);
+        next[key] = sel.value;
+        updateSetting("warningPrefs", next);
+      });
+      row.append(lab, sel);
+      box.append(row);
+    });
+    box.dataset.ready = "1";
+  }
+  WARNING_CATEGORY_KEYS.forEach((key) => {
+    const sel = $("setWarnCat_" + key);
+    if (sel) sel.value = (settings.warningPrefs && settings.warningPrefs[key]) || "alert";
+  });
+}
+function syncAckClearUi() {
+  const n = acknowledgedCount();
+  const btn = $("setAckClear"), count = $("setAckCount");
+  if (btn) btn.textContent = n > 0 ? "Clear Acknowledged Warnings (" + n + ")" : "Clear Acknowledged Warnings";
+  if (count) {
+    count.classList.toggle("hidden", n <= 0);
+    count.textContent = n > 0 ? n + " acknowledged warning" + (n === 1 ? "" : "s") : "";
+  }
+}
 function syncRigForm() {
+  const tractor = $("setRigTractor"), trailer = $("setRigTrailer");
   const len = $("setRigLength"), ft = $("setRigHeightFt"), inch = $("setRigHeightIn");
   const kp = $("setRigKingpin"), gcw = $("setRigGcw"), axle = $("setRigAxle");
+  if (tractor && document.activeElement !== tractor) tractor.value = String(settings.tractorLengthFt);
+  if (trailer && document.activeElement !== trailer) trailer.value = String(settings.trailerLengthFt);
   if (document.activeElement !== len) len.value = String(settings.rigLengthFt);
   const h = splitRigHeight(settings.rigHeightInches);
   if (document.activeElement !== ft) ft.value = String(h.ft);
@@ -3230,6 +3589,9 @@ function syncRigForm() {
   if (document.activeElement !== gcw) gcw.value = settings.grossCombinedWeightLbs == null ? "" : String(settings.grossCombinedWeightLbs);
   if (document.activeElement !== axle) axle.value = settings.heaviestAxleWeightLbs == null ? "" : String(settings.heaviestAxleWeightLbs);
   $("setRigReadout").textContent = rigReadoutText(settings.rigHeightInches);
+  fillWarnCatControls();
+  if ($("setWarnSensitivity")) $("setWarnSensitivity").value = settings.warningSensitivity || "standard";
+  syncAckClearUi();
 }
 function liveRigHeightInches() {
   const ftRaw = $("setRigHeightFt").value.trim(), inRaw = $("setRigHeightIn").value.trim();
@@ -3245,6 +3607,11 @@ function commitRigLength() {
   const i = $("setRigLength"), n = Math.round(Number(i.value));
   if (i.value.trim() !== "" && Number.isFinite(n)) updateSetting("rigLengthFt", Math.min(200, Math.max(1, n)));
   i.value = String(settings.rigLengthFt);
+}
+function commitRigPart(id, key) {
+  const i = $(id), n = Math.round(Number(i.value));
+  if (i.value.trim() !== "" && Number.isFinite(n)) updateSetting(key, Math.min(80, Math.max(1, n)));
+  i.value = String(settings[key]);
 }
 function commitRigHeight() {
   const ftEl = $("setRigHeightFt"), inEl = $("setRigHeightIn");
@@ -3269,11 +3636,20 @@ function commitOptionalNumber(id, key) {
   i.value = settings[key] == null ? "" : String(settings[key]);
 }
 function resetRigSettings() {
+  settings.tractorLengthFt = DEFAULT_SETTINGS.tractorLengthFt;
+  settings.trailerLengthFt = DEFAULT_SETTINGS.trailerLengthFt;
   settings.rigLengthFt = DEFAULT_SETTINGS.rigLengthFt;
   settings.rigHeightInches = DEFAULT_SETTINGS.rigHeightInches;
   settings.kingpinToAxleCenterFt = DEFAULT_SETTINGS.kingpinToAxleCenterFt;
   settings.grossCombinedWeightLbs = DEFAULT_SETTINGS.grossCombinedWeightLbs;
   settings.heaviestAxleWeightLbs = DEFAULT_SETTINGS.heaviestAxleWeightLbs;
+  saveSettings();
+  syncRigForm();
+  refreshRigSafety();
+}
+function resetWarningPreferences() {
+  settings.warningPrefs = { ...DEFAULT_WARNING_PREFS };
+  settings.warningSensitivity = DEFAULT_SETTINGS.warningSensitivity;
   saveSettings();
   syncRigForm();
   refreshRigSafety();
@@ -3294,7 +3670,7 @@ function applySetting(key) {
   else if (key === "nearbyMi") { syncNearbySetting(); refreshNearby(); }
   else if (key === "showDrafts") { syncDraftToggle(); $("setShowDrafts").checked = settings.showDrafts; if (DATA) render(); }
   else if (key === "showStayAway") { $("setShowStayAway").checked = settings.showStayAway; if (DATA) render(); }
-  else if (key === "rigLengthFt" || key === "rigHeightInches" || key === "kingpinToAxleCenterFt" || key === "grossCombinedWeightLbs" || key === "heaviestAxleWeightLbs") refreshRigSafety();
+  else if (key === "tractorLengthFt" || key === "trailerLengthFt" || key === "rigLengthFt" || key === "rigHeightInches" || key === "kingpinToAxleCenterFt" || key === "grossCombinedWeightLbs" || key === "heaviestAxleWeightLbs" || key === "warningPrefs" || key === "warningSensitivity") refreshRigSafety();
 }
 function syncNearbySetting() {
   const box = $("setNearbyPresets");
@@ -3321,10 +3697,12 @@ function updateSetting(key, value) {
 }
 function resetSettings() {
   const before = settings;
-  settings = Object.assign({}, DEFAULT_SETTINGS);
+  settings = Object.assign({}, DEFAULT_SETTINGS, { warningPrefs: { ...DEFAULT_WARNING_PREFS } });
   saveSettings();
+  clearAcknowledgedWarnings();
   for (const key of Object.keys(DEFAULT_SETTINGS)) if (!sameSetting(before[key], settings[key])) applySetting(key);
   syncSettingsForm();
+  refreshRigSafety();
 }
 /* ---------- Settings info glyphs ---------- */
 // [element the glyph sits next to, setting name, plain-English explanation]
@@ -3343,13 +3721,19 @@ const SETTING_INFO = [
   ['label[for="setStartVideos"]', "Only pins with videos", "Start with only the pins that have at least one YouTube video."],
   ['label[for="setStartUnwatched"]', "Only unwatched videos", "Start with only the pins that still have videos you haven't ticked off as watched."],
   ["#infoFiltered", "Filtered pins", "How many pins pass the filters set right now on the main screen, out of all the pins in the data."],
-  ['label[for="setRigLength"]', "Rig Length", "Overall length of the HDT plus the RV it pulls, in feet. The default is 72 ft for a 70-foot-and-above HDT/big-rig."],
+  ['label[for="setRigTractor"]', "Tractor Length", "Length of the tractor from bumper to the rear-mounted pin, in feet. Default is 31 ft."],
+  ['label[for="setRigTrailer"]', "Trailer Length", "Trailer length from bumper to front cap, in feet. Default is 42 ft."],
+  ['label[for="setRigLength"]', "Combined Length Ceiling", "Overall length of the HDT plus the RV it pulls, in feet. The default is 72 ft for a 70-foot-and-above HDT/big-rig."],
   ["#setRigHeightLabel", "Rig Height", "Overall height of the loaded rig. Feet and inches are stored as total inches. Min overpass clearance is that height plus 1 inch, so a 13 ft 3 in rig needs 13 ft 4 in of posted clearance."],
-  ['label[for="setRigKingpin"]', "Kingpin to Axle Center", "Optional. Measure from the kingpin to the midpoint between two axles, or to the center axle on a 3-axle rig. Used later for turning radius and off-tracking."],
+  ['label[for="setRigKingpin"]', "Kingpin to Axle Center", "Measure from the kingpin to the midpoint between two axles, or to the center axle on a 3-axle rig. Default is 31 ft. Used for turning radius and off-tracking."],
   ['label[for="setRigGcw"]', "Gross Combined Weight", "Optional. Loaded tractor plus RV combined weight in pounds, for bridges with posted weight limits. Leave blank if you do not know it."],
   ['label[for="setRigAxle"]', "Heaviest Axle Weight", "Optional. Weight on the heaviest axle, in pounds, for bridges with posted axle limits. Leave blank if you do not know it."],
-  ["#setRigReset", "Reset rig defaults", "Puts only the My Rig fields back to 72 ft long, 13 ft 3 in tall, and blank kingpin, combined weight, and axle weight. Other Settings stay as they are."],
-  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts and Stay Away (back on), list and startup choices, and My Rig (72 ft, 13 ft 3 in, blank weights). Your pins, PIN and watched videos are not touched."],
+  ["#setRigReset", "Reset rig defaults", "Puts only the My Rig dimensions back to tractor 31 ft, trailer 42 ft, combined 72 ft, 13 ft 3 in tall, kingpin 31 ft, and blank weights. Warning preferences stay as they are."],
+  ["#setWarnCatsTitle", "Warning Categories", "Each warning category can Alert (full Red/Amber cab alerts), Caution (never louder than Amber), or Mute (no cab alert, still shown as a muted note on the pin)."],
+  ['label[for="setWarnSensitivity"]', "Sensitivity", "Maps 1–5 warning scores to the cab traffic light. Standard: 1–2 Green, 3 Amber, 4–5 Red. Conservative: 1 Green, 2–3 Amber, 4–5 Red. Relaxed: 1–3 Green, 4 Amber, 5 Red."],
+  ["#setWarnReset", "Reset Preferences", "Puts Warning Categories back to Alert and Sensitivity back to Standard. Rig dimensions and acknowledged warnings stay as they are."],
+  ["#setAckClear", "Clear Acknowledged Warnings", "Clears every warning you marked OK for my rig, so those Red and Amber cab alerts can show again."],
+  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts and Stay Away (back on), list and startup choices, My Rig dimensions, warning preferences, and acknowledged warnings. Your pins, PIN and watched videos are not touched."],
   ["#setCabPreview", "In-Truck Tablet Preview", "On a Windows desktop browser this frames the live app in a landscape cab-tablet viewport so you can check Sunlight, Night, Rig Safety Alerts, and turning-geometry overlays without grabbing the tablet. Escape or Exit Preview returns to the full window."],
 ];
 let infoOpenBtn = null;
@@ -3367,7 +3751,7 @@ function initSettingInfo() {
     b.setAttribute("aria-controls", "infoPop");
     b.addEventListener("click", (e) => { e.stopPropagation(); if (infoOpenBtn === b) closeInfo(); else openInfo(b, title, text); });
     if (target.tagName === "DT") { target.append(b); continue; }
-    const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" || target.id === "setRigReset" || target.id === "setCabPreview" ? " set-reset" : "") });
+    const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" || target.id === "setRigReset" || target.id === "setWarnReset" || target.id === "setAckClear" || target.id === "setCabPreview" ? " set-reset" : "") });
     target.classList.remove("set-label");
     target.replaceWith(w);
     w.append(target, b);
@@ -3449,6 +3833,10 @@ function initSettings() {
   $("setNearbyMi").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); setNearbyFromInput(); } });
   $("setNearbyLess").addEventListener("click", () => stepNearby(-1));
   $("setNearbyMore").addEventListener("click", () => stepNearby(1));
+  $("setRigTractor").addEventListener("input", () => { if ($("setRigTractor").value.trim() !== "") commitRigPart("setRigTractor", "tractorLengthFt"); });
+  $("setRigTractor").addEventListener("change", () => commitRigPart("setRigTractor", "tractorLengthFt"));
+  $("setRigTrailer").addEventListener("input", () => { if ($("setRigTrailer").value.trim() !== "") commitRigPart("setRigTrailer", "trailerLengthFt"); });
+  $("setRigTrailer").addEventListener("change", () => commitRigPart("setRigTrailer", "trailerLengthFt"));
   $("setRigLength").addEventListener("input", () => { if ($("setRigLength").value.trim() !== "") commitRigLength(); });
   $("setRigLength").addEventListener("change", commitRigLength);
   $("setRigLength").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); commitRigLength(); } });
@@ -3470,6 +3858,9 @@ function initSettings() {
   $("setRigAxle").addEventListener("input", () => persistOptionalNumber("setRigAxle", "heaviestAxleWeightLbs"));
   $("setRigAxle").addEventListener("change", () => commitOptionalNumber("setRigAxle", "heaviestAxleWeightLbs"));
   $("setRigReset").addEventListener("click", resetRigSettings);
+  $("setWarnSensitivity").addEventListener("change", () => updateSetting("warningSensitivity", $("setWarnSensitivity").value));
+  $("setWarnReset").addEventListener("click", resetWarningPreferences);
+  $("setAckClear").addEventListener("click", () => { clearAcknowledgedWarnings(); syncAckClearUi(); refreshRigSafety(); });
   $("settingsBtn").addEventListener("click", openSettings);
   $("dockSettings").addEventListener("click", openSettings);
   $("setClose").addEventListener("click", closeSettings);
