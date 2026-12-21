@@ -1,0 +1,194 @@
+const { test, expect } = require("@playwright/test");
+const {
+  mockApi,
+  unlock,
+  openSettings,
+  attachConsoleGuard,
+  assertNoHorizontalOverflow,
+  assertTouchTargets,
+} = require("./helpers");
+
+const DEFAULT_READOUT = `13' 3" (159 in) · Min overpass clearance: 13' 4" (160 in)`;
+const RIG_TARGETS = [
+  "#setRigLength",
+  "#setRigHeightFt",
+  "#setRigHeightIn",
+  "#setRigKingpin",
+  "#setRigGcw",
+  "#setRigAxle",
+  "#setRigReset",
+];
+
+async function boot(page) {
+  const errors = attachConsoleGuard(page);
+  await mockApi(page);
+  await unlock(page);
+  await openSettings(page);
+  return errors;
+}
+
+test.describe("My Rig (HDT) settings", () => {
+  test("shows default rig values, blank optional fields, and version v2026.12.21.2", async ({ page }) => {
+    const errors = await boot(page);
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.2");
+    await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
+    await expect(page.locator("#setRigLength")).toHaveValue("72");
+    await expect(page.locator("#setRigLength")).toHaveAttribute("inputmode", "numeric");
+    await expect(page.locator("#setRigHeightFt")).toHaveValue("13");
+    await expect(page.locator("#setRigHeightIn")).toHaveValue("3");
+    await expect(page.locator("#setRigReadout")).toHaveText(DEFAULT_READOUT);
+    await expect(page.locator("#setRigKingpin")).toHaveValue("");
+    await expect(page.locator("#setRigKingpin")).toHaveAttribute("inputmode", "decimal");
+    await expect(page.locator("#setRigGcw")).toHaveValue("");
+    await expect(page.locator("#setRigAxle")).toHaveValue("");
+    await expect(page.locator("#setRigGcw")).toHaveAttribute("inputmode", "numeric");
+    await expect(page.locator("#setRigAxle")).toHaveAttribute("inputmode", "numeric");
+    await expect(page.getByText("Loaded tractor + RV combined (for bridge weight limits)")).toBeVisible();
+    await expect(page.getByText("Optional — for bridges with posted axle limits")).toBeVisible();
+    await expect(page.getByText("For turning radius & off-tracking: measure kingpin to midpoint between 2 axles (or center axle on 3-axle rigs).")).toBeVisible();
+
+    const rig = await page.evaluate(() => getRigSettings());
+    expect(rig).toEqual({
+      rigLengthFt: 72,
+      rigHeightInches: 159,
+      minClearanceInches: 160,
+      kingpinToAxleCenterFt: null,
+      grossCombinedWeightLbs: null,
+      heaviestAxleWeightLbs: null,
+    });
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("edits every rig field, updates the live readout, and persists across reload", async ({ page }) => {
+    const errors = await boot(page);
+    await page.locator("#setRigLength").fill("68");
+    await page.locator("#setRigHeightFt").fill("12");
+    await page.locator("#setRigHeightIn").fill("6");
+    await expect(page.locator("#setRigReadout")).toHaveText(`12' 6" (150 in) · Min overpass clearance: 12' 7" (151 in)`);
+    await page.locator("#setRigKingpin").fill("18.5");
+    await page.locator("#setRigGcw").fill("42000");
+    await page.locator("#setRigAxle").fill("18000");
+    await page.locator("#setRigAxle").blur();
+
+    let stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapSettings")));
+    expect(stored.rigLengthFt).toBe(68);
+    expect(stored.rigHeightInches).toBe(150);
+    expect(stored.kingpinToAxleCenterFt).toBe(18.5);
+    expect(stored.grossCombinedWeightLbs).toBe(42000);
+    expect(stored.heaviestAxleWeightLbs).toBe(18000);
+
+    await page.reload();
+    await page.locator("#app").waitFor({ state: "visible" });
+    await openSettings(page);
+    await expect(page.locator("#setRigLength")).toHaveValue("68");
+    await expect(page.locator("#setRigHeightFt")).toHaveValue("12");
+    await expect(page.locator("#setRigHeightIn")).toHaveValue("6");
+    await expect(page.locator("#setRigReadout")).toHaveText(`12' 6" (150 in) · Min overpass clearance: 12' 7" (151 in)`);
+    await expect(page.locator("#setRigKingpin")).toHaveValue("18.5");
+    await expect(page.locator("#setRigGcw")).toHaveValue("42000");
+    await expect(page.locator("#setRigAxle")).toHaveValue("18000");
+    expect(await page.evaluate(() => getRigSettings().minClearanceInches)).toBe(151);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("clamps inches to 0–11 and Reset to Defaults restores rig fields only", async ({ page }) => {
+    const errors = await boot(page);
+    await page.locator("#setTheme").selectOption("night");
+    await page.locator("#setRigHeightIn").fill("15");
+    await expect(page.locator("#setRigHeightIn")).toHaveValue("11");
+    await expect(page.locator("#setRigReadout")).toHaveText(`13' 11" (167 in) · Min overpass clearance: 14' 0" (168 in)`);
+    await page.locator("#setRigHeightIn").fill("-2");
+    await expect(page.locator("#setRigHeightIn")).toHaveValue("0");
+    await expect(page.locator("#setRigReadout")).toHaveText(`13' 0" (156 in) · Min overpass clearance: 13' 1" (157 in)`);
+
+    await page.locator("#setRigLength").fill("80");
+    await page.locator("#setRigKingpin").fill("20");
+    await page.locator("#setRigGcw").fill("50000");
+    await page.locator("#setRigAxle").fill("20000");
+    await page.locator("#setRigReset").click();
+
+    await expect(page.locator("#setRigLength")).toHaveValue("72");
+    await expect(page.locator("#setRigHeightFt")).toHaveValue("13");
+    await expect(page.locator("#setRigHeightIn")).toHaveValue("3");
+    await expect(page.locator("#setRigReadout")).toHaveText(DEFAULT_READOUT);
+    await expect(page.locator("#setRigKingpin")).toHaveValue("");
+    await expect(page.locator("#setRigGcw")).toHaveValue("");
+    await expect(page.locator("#setRigAxle")).toHaveValue("");
+    await expect(page.locator("#setTheme")).toHaveValue("night");
+
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapSettings")));
+    expect(stored.rigLengthFt).toBe(72);
+    expect(stored.rigHeightInches).toBe(159);
+    expect(stored.kingpinToAxleCenterFt).toBeNull();
+    expect(stored.grossCombinedWeightLbs).toBeNull();
+    expect(stored.heaviestAxleWeightLbs).toBeNull();
+    expect(stored.theme).toBe("night");
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("falls back to safe defaults when saved rig settings are missing or corrupt", async ({ page }) => {
+    await mockApi(page);
+    await page.goto("/app.html");
+    await page.evaluate(() => localStorage.setItem("pinmapSettings", "{not json"));
+    await page.reload();
+    await page.locator("#pad button", { hasText: /^1$/ }).click();
+    await page.locator("#pad button", { hasText: /^2$/ }).click();
+    await page.locator("#pad button", { hasText: /^3$/ }).click();
+    await page.locator("#pad button", { hasText: /^4$/ }).click();
+    await page.locator("#app").waitFor({ state: "visible" });
+    await openSettings(page);
+    await expect(page.locator("#setRigLength")).toHaveValue("72");
+    await expect(page.locator("#setRigReadout")).toHaveText(DEFAULT_READOUT);
+
+    await page.evaluate(() => {
+      localStorage.setItem("pinmapSettings", JSON.stringify({
+        rigLengthFt: "wide",
+        rigHeightInches: -9,
+        kingpinToAxleCenterFt: "nope",
+        grossCombinedWeightLbs: "heavy",
+        heaviestAxleWeightLbs: 0,
+      }));
+    });
+    await page.reload();
+    await page.locator("#app").waitFor({ state: "visible" });
+    await openSettings(page);
+    await expect(page.locator("#setRigLength")).toHaveValue("72");
+    await expect(page.locator("#setRigHeightFt")).toHaveValue("13");
+    await expect(page.locator("#setRigHeightIn")).toHaveValue("3");
+    await expect(page.locator("#setRigKingpin")).toHaveValue("");
+    await expect(page.locator("#setRigGcw")).toHaveValue("");
+    await expect(page.locator("#setRigAxle")).toHaveValue("");
+  });
+});
+
+for (const viewport of [
+  { name: "tablet", width: 1366, height: 1024 },
+  { name: "iPhone", width: 390, height: 844 },
+]) {
+  for (const theme of [
+    { name: "Sunlight", value: "day" },
+    { name: "Night", value: "night" },
+  ]) {
+    test(`${viewport.name} ${theme.name}: rig controls are 44px+, readable, and do not overflow`, async ({ page }) => {
+      const errors = attachConsoleGuard(page);
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await mockApi(page);
+      await unlock(page);
+      await openSettings(page);
+      await page.locator("#setTheme").selectOption(theme.value);
+      await page.locator("#setRigGroup").scrollIntoViewIfNeeded();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
+      await expect(page.locator("#setRigReadout")).toBeVisible();
+      await expect(page.locator("#setRigReadout")).toHaveText(DEFAULT_READOUT);
+      await assertTouchTargets(page, RIG_TARGETS);
+      await assertNoHorizontalOverflow(page);
+      const colors = await page.locator("#setRigReadout").evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { color: s.color, background: s.backgroundColor, fontSize: parseFloat(s.fontSize) };
+      });
+      expect(colors.fontSize).toBeGreaterThanOrEqual(14);
+      expect(colors.color).not.toBe(colors.background);
+      expect(errors, errors.join("\n")).toEqual([]);
+    });
+  }
+}
