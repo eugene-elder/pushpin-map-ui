@@ -100,15 +100,19 @@ async function assertNoHorizontalOverflow(page) {
     const body = drawer && drawer.querySelector(".drawer-body");
     const alert = document.getElementById("rigAlert");
     const alertBody = alert && alert.querySelector(".rig-alert-body");
+    const edit = document.getElementById("editPinModal");
+    const editBody = edit && edit.querySelector(".edit-pin-body");
     return {
       page: doc.scrollWidth - doc.clientWidth,
       drawer: drawer ? drawer.scrollWidth - drawer.clientWidth : 0,
       body: body ? body.scrollWidth - body.clientWidth : 0,
       alert: alert && !alert.classList.contains("hidden") ? alert.scrollWidth - alert.clientWidth : 0,
       alertBody: alertBody ? alertBody.scrollWidth - alertBody.clientWidth : 0,
+      edit: edit && !edit.classList.contains("hidden") ? edit.scrollWidth - edit.clientWidth : 0,
+      editBody: editBody && edit && !edit.classList.contains("hidden") ? editBody.scrollWidth - editBody.clientWidth : 0,
     };
   });
-  if (overflow.page > 1 || overflow.drawer > 1 || overflow.body > 1 || overflow.alert > 1 || overflow.alertBody > 1) {
+  if (overflow.page > 1 || overflow.drawer > 1 || overflow.body > 1 || overflow.alert > 1 || overflow.alertBody > 1 || overflow.edit > 1 || overflow.editBody > 1) {
     throw new Error("Horizontal overflow: " + JSON.stringify(overflow));
   }
 }
