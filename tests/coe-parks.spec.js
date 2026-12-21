@@ -302,6 +302,45 @@ test.describe("COE Campgrounds layer", () => {
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
+
+  test("Has videos and Unwatched filters hide COE parks without matching videos", async ({ page }) => {
+    const errors = attachConsoleGuard(page);
+    const parks = COE.parks.map((p) => Object.assign({}, p));
+    parks[0] = Object.assign({}, parks[0], {
+      videos: [{ id: "coeunwatch1", title: "Open park walkthrough", url: "https://www.youtube.com/watch?v=coeunwatch1" }],
+    });
+    parks[3] = Object.assign({}, parks[3], {
+      videos: [{ id: "coewatched1", title: "Already watched loop", url: "https://www.youtube.com/watch?v=coewatched1" }],
+    });
+    const coe = Object.assign({}, COE, { parks, total_count: parks.length, plotted_count: parks.length });
+    const pins = Object.assign({}, PINS, {
+      watched: { coewatched1: { watched: true } },
+    });
+    await mockApi(page, pins, coe);
+    await unlock(page);
+
+    await expect(page.locator("#onlyVideos")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#onlyUnwatched")).toHaveAttribute("aria-pressed", "false");
+    await page.locator("#showCoe").click();
+    await expect.poll(() => coeCount(page)).toBe(5);
+
+    await page.locator("#onlyVideos").click();
+    await expect(page.locator("#onlyVideos")).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => coeCount(page)).toBe(2);
+
+    await page.locator("#onlyVideos").click();
+    await expect(page.locator("#onlyVideos")).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(() => coeCount(page)).toBe(5);
+
+    await page.locator("#onlyUnwatched").click();
+    await expect(page.locator("#onlyUnwatched")).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => coeCount(page)).toBe(1);
+
+    await page.locator("#onlyUnwatched").click();
+    await expect(page.locator("#onlyUnwatched")).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(() => coeCount(page)).toBe(5);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
 });
 
 for (const viewport of [
