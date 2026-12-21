@@ -164,7 +164,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const captured = await mockEditApi(page, opts);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.11");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.12");
   return { errors, captured };
 }
 
@@ -211,6 +211,11 @@ test.describe("Edit Mode", () => {
     await expect(edited.locator(".edit-pin-btn")).toBeVisible();
     const btbt = await openPinCard(page, 90);
     await expect(btbt.locator(".edit-pin-btn")).toBeVisible();
+    await openSettings(page);
+    await page.locator("#setShowStayAway").check();
+    await page.locator("#setClose").click();
+    await expect(page.locator("#settingsDrawer.open")).toHaveCount(0);
+    await expect(page.locator('#list details.pin[data-stayaway="s0"]')).toBeVisible();
     await expect(page.locator('#list details.pin[data-stayaway="s0"] .edit-pin-btn')).toHaveCount(0);
 
     await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");

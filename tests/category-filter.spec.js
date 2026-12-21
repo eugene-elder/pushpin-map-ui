@@ -167,8 +167,8 @@ test.describe("Category multi-select dropdown", () => {
 
   test("selecting one, multiple, and all categories updates pins and counts", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#count")).toContainText("6 of 6 pins");
-    await expect(page.locator("#count")).toContainText("1 stay away");
+    await expect(page.locator("#count")).toHaveText("6 of 6 pins");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
 
     await openCategory(page);
     await catBox(page, "Blue").check();
@@ -189,10 +189,47 @@ test.describe("Category multi-select dropdown", () => {
     await expect(page.locator("#list")).toContainText("Steep Lot");
 
     await page.locator("#catAll").click();
-    await expect(page.locator("#count")).toContainText("6 of 6 pins");
+    await expect(page.locator("#count")).toHaveText("6 of 6 pins");
     await expect(page.locator("#list")).toContainText("Family Camp");
     await expect(page.locator("#list")).toContainText("Friend Stop");
     await expect(page.locator("#list")).toContainText("Park Loop");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("Stay Away stays hidden on All until Category or Settings shows it", async ({ page }) => {
+    const errors = await boot(page);
+    await expect(page.locator("#catTriggerLabel")).toHaveText("Category: All");
+    await expect(page.locator("#count")).toHaveText("6 of 6 pins");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+
+    await openSettings(page);
+    await expect(page.locator("#setShowStayAway")).not.toBeChecked();
+    await page.locator("#setClose").click();
+    await expect(page.locator("#settingsDrawer.open")).toHaveCount(0);
+
+    await openCategory(page);
+    await catBox(page, "StayAway").check();
+    await expect(page.locator("#count")).toContainText("1 stay away");
+    await expect(page.locator("#list")).toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
+
+    await page.locator("#catAll").click();
+    await expect(page.locator("#catTriggerLabel")).toHaveText("Category: All");
+    await expect(page.locator("#count")).toHaveText("6 of 6 pins");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+
+    await openSettings(page);
+    await page.locator("#setShowStayAway").check();
+    await expect(page.locator("#setShowStayAway")).toBeChecked();
+    await page.locator("#setClose").click();
+    await expect(page.locator("#settingsDrawer.open")).toHaveCount(0);
+    await expect(page.locator("#count")).toContainText("6 of 6 pins");
+    await expect(page.locator("#count")).toContainText("1 stay away");
+    await expect(page.locator("#list")).toContainText("Steep Lot");
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 

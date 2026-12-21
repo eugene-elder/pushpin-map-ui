@@ -2,6 +2,7 @@ const { test, expect } = require("@playwright/test");
 const {
   mockApi,
   unlock,
+  openSettings,
   attachConsoleGuard,
 } = require("./helpers");
 
@@ -145,6 +146,11 @@ test.describe("Pushpin hover delay", () => {
 
   test("BTBT and Stay Away pins also wait for the hover delay", async ({ page }) => {
     const errors = await boot(page);
+    await openSettings(page);
+    await page.locator("#setShowStayAway").check();
+    await page.locator("#setClose").click();
+    await expect(page.locator("#settingsDrawer.open")).toHaveCount(0);
+    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
     const tip = page.locator("#mapTip");
 
     const btbt = await pinCenter(page, "b90");
