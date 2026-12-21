@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.21.13</title>
+<title>Pin Map · v2026.12.21.14</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.13"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.14"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -542,11 +542,28 @@
   .edit-mode-pill:active { transform: scale(.98); }
   html[data-theme=night] .edit-mode-pill { background: #ffc233; color: #2a1a00; border-color: #ffe08a; }
   @media (prefers-color-scheme: dark) { html[data-theme=auto] .edit-mode-pill { background: #ffc233; color: #2a1a00; border-color: #ffe08a; } }
-  .edit-pin-btn { min-height: 48px; min-width: 72px; padding: 8px 16px; font-weight: 900; background: #ffb000; color: #2a1a00; border: 2px solid #2a1a00; }
-  html[data-theme=night] .edit-pin-btn { background: #ffc233; color: #2a1a00; border-color: #ffe08a; }
-  @media (prefers-color-scheme: dark) { html[data-theme=auto] .edit-pin-btn { background: #ffc233; color: #2a1a00; border-color: #ffe08a; } }
-  .pinbody > .edit-pin-btn { width: 100%; margin: 8px 0 4px; }
-  .maptip .tip-actions .edit-pin-btn { grid-column: 1 / -1; margin: 0; }
+  .edit-pin-btn, .move-pin-btn { min-height: 48px; min-width: 72px; padding: 8px 16px; font-weight: 900; background: #ffb000; color: #2a1a00; border: 2px solid #2a1a00; }
+  html[data-theme=night] .edit-pin-btn, html[data-theme=night] .move-pin-btn { background: #ffc233; color: #2a1a00; border-color: #ffe08a; }
+  @media (prefers-color-scheme: dark) { html[data-theme=auto] .edit-pin-btn, html[data-theme=auto] .move-pin-btn { background: #ffc233; color: #2a1a00; border-color: #ffe08a; } }
+  .pinbody > .edit-pin-btn, .pinbody > .move-pin-btn { width: 100%; margin: 8px 0 4px; }
+  .maptip .tip-actions .edit-pin-btn, .maptip .tip-actions .move-pin-btn { grid-column: 1 / -1; margin: 0; }
+  #editMovePin { width: 100%; min-height: 52px; margin: 4px 0 8px; }
+  #movePinBar { position: fixed; z-index: 68; left: 50%; bottom: calc(var(--dock) + 12px); transform: translateX(-50%);
+    width: min(560px, calc(100vw - 16px)); background: var(--card); color: var(--ink); border: 3px solid #ffb000; border-radius: 18px;
+    box-shadow: var(--shadow-lg); padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
+  #movePinBar.hidden { display: none !important; }
+  #movePinTitle { margin: 0 0 4px; font-size: 1.2rem; font-weight: 900; }
+  #movePinHint { margin: 0 0 8px; font-weight: 700; color: var(--ink2); }
+  #movePinPreview { margin: 0 0 10px; font-weight: 900; font-size: 1.25rem; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  #movePinError { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--stop-bg); color: var(--stop); font-weight: 800; }
+  #movePinActions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #movePinSave { background: var(--act); color: var(--act-ink); border-color: var(--act-line); font-weight: 900; min-height: 52px; }
+  #movePinSave:disabled { opacity: .7; cursor: wait; }
+  #movePinCancel { min-height: 52px; font-weight: 800; }
+  html.move-pin-open #usmap { cursor: crosshair; }
+  html.move-pin-open #usmap .mpin.moving { cursor: grab; }
+  #usmap .mpin.moving circle.head { stroke: #ffb000; stroke-width: 4; }
+  #usmap .mpin.moving { filter: drop-shadow(0 0 6px rgba(255,176,0,.9)); }
   html.edit-open, html.edit-open body { overflow: hidden; }
   #editPinBackdrop { position: fixed; inset: 0; z-index: 70; background: rgba(5,10,20,.62); }
   #editPinModal { position: fixed; z-index: 71; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -712,6 +729,7 @@
   .park-map-title { flex: 1 1 160px; min-width: 0; font-weight: 800; font-size: 1.02rem; }
   .park-map-pills { display: flex; flex-wrap: wrap; gap: 8px; }
   .park-map-pills button { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; font-weight: 800; }
+  #parkMapClose { min-height: 48px; min-width: 72px; padding: 8px 16px; font-weight: 900; }
   .park-map-pills button[aria-pressed=true] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
   #parkLeaflet { width: 100%; height: 340px; border-radius: 12px; overflow: hidden; background: #1b2336; border: 1.5px solid var(--line); }
   @media (max-width: 600px) { #parkLeaflet { height: 260px; } }
@@ -750,7 +768,7 @@
   html.cab-preview, html.cab-preview body { overflow: hidden; height: 100%; background: #07090f; }
   html.cab-preview #lockBox, html.cab-preview #app, html.cab-preview #rigAlert,
   html.cab-preview #settingsBackdrop, html.cab-preview #settingsDrawer,
-  html.cab-preview #editPinBackdrop, html.cab-preview #editPinModal, html.cab-preview #editToast { display: none !important; }
+  html.cab-preview #editPinBackdrop, html.cab-preview #editPinModal, html.cab-preview #editToast, html.cab-preview #movePinBar { display: none !important; }
   #cabPreviewChrome { display: none; }
   html.cab-preview #cabPreviewChrome { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: #07090f; color: #fff; }
   .cab-preview-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px;
@@ -779,7 +797,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.13</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.14</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -795,7 +813,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.21.13</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.21.14</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -832,6 +850,7 @@
               <button type="button" id="parkStreetBtn" aria-pressed="false">Street</button>
               <button type="button" id="turningOverlayToggle" aria-pressed="true">Turning Overlays</button>
             </div>
+            <button type="button" id="parkMapClose" aria-label="Close satellite view" title="Close">Close</button>
           </div>
           <div id="parkLeaflet" role="application" aria-label="Satellite and street park map with turning overlays"></div>
           <div class="park-map-attr" id="parkMapAttr">Satellite imagery © Esri · Street map © OpenStreetMap</div>
@@ -912,7 +931,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.13</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.14</span></div>
     </section>
   </div>
 
@@ -1145,6 +1164,7 @@
         <option value="unknown">Unknown</option>
       </select></div>
     <div class="edit-field"><label for="editNotes">Notes</label><textarea id="editNotes" rows="4"></textarea></div>
+    <button type="button" id="editMovePin" class="move-pin-btn">Move Pin</button>
   </div>
   <div class="edit-pin-foot">
     <button type="button" id="editPinCancel">Cancel</button>
@@ -1152,6 +1172,16 @@
   </div>
 </div>
 <div class="hidden" id="editToast" role="status" aria-live="polite"></div>
+<div class="hidden" id="movePinBar" role="dialog" aria-modal="false" aria-labelledby="movePinTitle">
+  <h2 id="movePinTitle">Move Pin</h2>
+  <p id="movePinHint">Drag the pin or tap a new spot on the map. Pins stay locked until you tap Move Pin.</p>
+  <p id="movePinPreview" aria-live="polite">Lat 0.000000 · Lon 0.000000</p>
+  <p class="err hidden" id="movePinError" role="alert"></p>
+  <div id="movePinActions">
+    <button type="button" id="movePinCancel">Cancel</button>
+    <button type="button" id="movePinSave">Save / Confirm</button>
+  </div>
+</div>
 
 <div id="satLightbox" class="hidden" role="dialog" aria-modal="true" aria-labelledby="satLightboxCap">
   <button type="button" id="satLightboxClose" aria-label="Close satellite snapshot">×</button>
@@ -1179,7 +1209,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.21.13";
+const UI_VERSION = "v2026.12.21.14";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1243,6 +1273,7 @@ const NEARBY_PRESETS = [15, 25, 50, 100], NEARBY_MIN = 1, NEARBY_MAX = 500;
 /* ---------- state ---------- */
 let DATA = null, WATCH = {};
 let editModeOn = false, editPinTarget = null, editSaving = false, editToastTimer = null;
+let movePinState = null, movePinSaving = false, movePinDrag = null, mapPanMoved = false;
 let COE = null, coeOn = false, coeLoading = null, coeSel = null;
 const coeFilters = { openOnly: false, pullThrough: false, padFt: 0 };
 // siteTypes: checked site type keys; empty means no site type filter.
@@ -1746,7 +1777,9 @@ function warningActionButtons(p, item) {
     return wrap;
   }
   if (item.severity === "clear" || item.display === "clear") return wrap;
-  const ok = el("button", { type: "button", class: "warn-ok", text: "Mark OK for my rig" });
+  const ok = el("button", { type: "button", class: "warn-ok", text: "Dismiss warning" });
+  ok.setAttribute("aria-label", "Dismiss warning on this device");
+  ok.title = "Dismisses this warning on this device only. It does not mark the site clear for everyone.";
   ok.addEventListener("click", (e) => {
     e.stopPropagation();
     markWarningOk(item.pinKey || pinSafetyKey(p), item.fingerprint);
@@ -1888,6 +1921,7 @@ function showLock(msg, cls) {
   clearTimeout(lockTimer);
   closeSettings();
   closeEditPin();
+  cancelMovePin();
   setEditMode(false);
   clearSatelliteCache();
   DATA = null; WATCH = {};
@@ -3108,6 +3142,7 @@ function pinCard(p, hoverView) {
     requestAnimationFrame(() => { if (card.open) presentRigSafety(p); });
   });
   const editBtn = editPinButton(p); if (editBtn) body.append(editBtn);
+  const moveBtn = movePinButton(p); if (moveBtn) body.append(moveBtn);
   const pLine = personLine(p); if (pLine) body.append(pLine);
   const rigBadge = rigSafetyBadge(p); if (rigBadge) body.append(el("div", { class: "row", style: "gap:6px;margin:6px 0" }, rigBadge));
   const vLine = rigVerifiedLine(p); if (vLine) body.append(vLine);
@@ -3171,7 +3206,7 @@ function setEditMode(on) {
   const next = !!on;
   if (editModeOn === next) { syncEditModeUi(); return; }
   editModeOn = next;
-  if (!editModeOn) closeEditPin();
+  if (!editModeOn) { closeEditPin(); cancelMovePin(); }
   syncEditModeUi();
   if (DATA) render();
 }
@@ -3197,6 +3232,7 @@ function showEditPinError(text) {
 function openEditPin(p) {
   if (!canEditPin(p)) return;
   closeSettings();
+  cancelMovePin();
   editPinTarget = p;
   editSaving = false;
   $("editPinTitle").textContent = "Edit Pin " + (p.label || p.number);
@@ -3232,12 +3268,12 @@ function closeEditPin() {
   $("editPinSave").disabled = false;
   $("editPinSave").textContent = "Save Changes";
 }
-function showEditToast(text) {
+function showEditToast(text, ms) {
   const t = $("editToast");
   t.textContent = text;
   t.classList.remove("hidden");
   clearTimeout(editToastTimer);
-  editToastTimer = setTimeout(() => { t.classList.add("hidden"); t.textContent = ""; }, 2200);
+  editToastTimer = setTimeout(() => { t.classList.add("hidden"); t.textContent = ""; }, ms || 2200);
 }
 function readEditUpdates() {
   const color = $("editCategory").value;
@@ -3308,10 +3344,175 @@ function initEditPin() {
   $("editPinClose").addEventListener("click", closeEditPin);
   $("editPinBackdrop").addEventListener("click", closeEditPin);
   $("editPinSave").addEventListener("click", saveEditPin);
+  $("editMovePin").addEventListener("click", () => { if (editPinTarget) startMovePin(editPinTarget); });
   $("editPinModal").addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.preventDefault(); closeEditPin(); }
   });
   syncEditModeUi();
+}
+
+/* ---------- Move Pin: explicit Edit Mode action; pins never drag on the normal map ---------- */
+const COORD_DECIMALS = 6;
+function roundCoord(n) { return Math.round(Number(n) * 1e6) / 1e6; }
+function fmtMoveCoord(n) { return Number(n).toFixed(COORD_DECIMALS); }
+function unproject(x, y) {
+  const dx = (x - PROJ.tx) / PROJ.k;
+  const dy = (PROJ.ty - y) / PROJ.k;
+  const rho = Math.hypot(dx, PROJ.rho0 - dy);
+  if (!(rho > 0)) return null;
+  const th = Math.atan2(dx, PROJ.rho0 - dy);
+  const lon = PROJ.lon0 + (th / PROJ.n) * 180 / Math.PI;
+  const sinLat = (PROJ.C - rho * rho * PROJ.n * PROJ.n) / (2 * PROJ.n);
+  const lat = Math.asin(Math.max(-1, Math.min(1, sinLat))) * 180 / Math.PI;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return [lat, lon];
+}
+function clientToLatLon(clientX, clientY) {
+  const svg = $("usmap");
+  if (!svg) return null;
+  const r = svg.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  const x = mapView.x + (clientX - r.left) / r.width * mapView.w;
+  const y = mapView.y + (clientY - r.top) / r.height * mapView.h;
+  return unproject(x, y);
+}
+function movePinOpen() { const bar = $("movePinBar"); return !!(bar && !bar.classList.contains("hidden")); }
+function movingPinKey() {
+  if (!movePinState) return null;
+  return (movePinState.collection === "btbt_pins" ? "b" : "m") + movePinState.number;
+}
+function isMovingThisPin(p) { return !!(movePinState && p && pinKey(p) === movingPinKey()); }
+function canMovePin(p) { return canEditPin(p) && hasLatLon(p); }
+function movePinButton(p) {
+  if (!canMovePin(p)) return null;
+  const b = el("button", { type: "button", class: "move-pin-btn", text: "Move Pin" });
+  b.setAttribute("aria-label", "Move " + pinWhat(p));
+  b.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    startMovePin(p);
+  });
+  return b;
+}
+function showMovePinError(text) {
+  const err = $("movePinError");
+  if (!err) return;
+  err.textContent = text || "";
+  err.classList.toggle("hidden", !text);
+}
+function syncMovePinPreview() {
+  if (!movePinState) return;
+  $("movePinPreview").textContent = "Lat " + fmtMoveCoord(movePinState.lat) + " · Lon " + fmtMoveCoord(movePinState.lon);
+}
+function syncMovePinMarker() {
+  if (!movePinState) return;
+  const g = document.querySelector('#pinLayer .mpin[data-key="' + movingPinKey() + '"]');
+  if (!g) { renderMap(); return; }
+  const [x, y] = project(movePinState.lat, movePinState.lon);
+  g.dataset.x = x; g.dataset.y = y;
+  g.setAttribute("transform", "translate(" + x + " " + y + ") scale(" + pinScale() + ")");
+  g.classList.add("moving");
+}
+function setMovePinLatLon(lat, lon) {
+  if (!movePinState || movePinSaving) return;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
+  movePinState.lat = lat;
+  movePinState.lon = lon;
+  syncMovePinPreview();
+  syncMovePinMarker();
+}
+function placeMovingPinFromClient(clientX, clientY) {
+  const ll = clientToLatLon(clientX, clientY);
+  if (!ll) return;
+  setMovePinLatLon(ll[0], ll[1]);
+}
+function startMovePin(p) {
+  if (!canMovePin(p) || movePinSaving) return;
+  if (movePinState) cancelMovePin();
+  closeSettings();
+  closeEditPin();
+  hideTip();
+  closeDetail();
+  const lat = Number(p.lat), lon = Number(p.lon);
+  movePinState = {
+    pin: p,
+    collection: pinCollection(p),
+    number: p.number,
+    origLat: lat,
+    origLon: lon,
+    lat,
+    lon,
+  };
+  movePinDrag = null;
+  $("movePinTitle").textContent = "Move Pin " + (p.label || p.number);
+  $("movePinSave").disabled = false;
+  $("movePinSave").textContent = "Save / Confirm";
+  showMovePinError("");
+  syncMovePinPreview();
+  $("movePinBar").classList.remove("hidden");
+  document.documentElement.classList.add("move-pin-open");
+  renderMap();
+  const map = $("mapPanel") || $("usmap");
+  if (map && map.scrollIntoView) map.scrollIntoView({ block: "nearest" });
+}
+function cancelMovePin() {
+  const wasOpen = movePinOpen() || !!movePinState;
+  movePinState = null;
+  movePinSaving = false;
+  movePinDrag = null;
+  const bar = $("movePinBar");
+  if (bar) bar.classList.add("hidden");
+  document.documentElement.classList.remove("move-pin-open");
+  showMovePinError("");
+  const saveBtn = $("movePinSave");
+  if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Save / Confirm"; }
+  if (wasOpen && DATA) renderMap();
+}
+async function saveMovePin() {
+  if (!movePinState || movePinSaving) return;
+  const state = movePinState;
+  const lat = Number(roundCoord(state.lat)), lon = Number(roundCoord(state.lon));
+  const moved = roundCoord(state.origLat) !== lat || roundCoord(state.origLon) !== lon;
+  const updates = { lat, lon };
+  if (moved) updates.needs_reverification = true;
+  const saveBtn = $("movePinSave");
+  movePinSaving = true;
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Saving...";
+  showMovePinError("");
+  try {
+    const j = await api("/pin", { method: "POST", body: { collection: state.collection, number: state.number, updates } });
+    if (!j || j.ok !== true) throw new ApiError(502, j || { error: "bad_save" });
+    mergeUpdatedPin(state.collection, state.number, j.pin, updates);
+    if (j.updated_at) DATA.updated_at = j.updated_at;
+    movePinState = null;
+    movePinSaving = false;
+    $("movePinBar").classList.add("hidden");
+    document.documentElement.classList.remove("move-pin-open");
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save / Confirm";
+    refreshAfterPinEdit();
+    showEditToast(moved ? "Pin moved and flagged for re-verification" : "Pin position saved", 4200);
+  } catch (e) {
+    const status = e && e.status;
+    const body = e && e.body;
+    const msg = status === 0 ? "Can't reach the service. The pin was not moved."
+      : status === 401 ? "Your session expired. The pin was not moved."
+      : status === 403 ? "You do not have permission to move this pin. The pin was not moved."
+      : status === 400 && body && body.error === "bad_coordinates"
+        ? ((body.message ? String(body.message) + " " : "Those coordinates are not valid. ") + "The pin was not moved.")
+      : "Could not save (" + (status || "error") + "). The pin was not moved.";
+    showMovePinError(msg);
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save / Confirm";
+    movePinSaving = false;
+  }
+}
+function initMovePin() {
+  $("movePinCancel").addEventListener("click", cancelMovePin);
+  $("movePinSave").addEventListener("click", saveMovePin);
+  $("movePinBar").addEventListener("click", (e) => e.stopPropagation());
 }
 
 /* ---------- render ---------- */
@@ -3394,7 +3595,7 @@ function schedulePinHoverLeave() {
       hoverPin = null;
       renderList();
     }
-    hideParkMap();
+    if (!parkMapLocked) hideParkMap();
   }, PIN_HOVER_LEAVE_MS);
 }
 function pinStillHovered(g, p) {
@@ -3435,7 +3636,7 @@ function lockDetail(p) {
   detailLocked = true;
   showHoverCard(p);
   if (p && !isDraft(p) && !isStayAwayPin(p)) presentRigSafety(p);
-  if (p) showParkMap(p, false);
+  if (p) openLockedParkMap(p);
 }
 function endHover(p) {
   if (p && pinHoverPending === pinKey(p)) cancelPinHoverOpen();
@@ -3454,7 +3655,7 @@ function closeDetail() {
   safetyPin = null;
   closeRigAlert();
   if (was) renderList();
-  hideParkMap();
+  if (!parkMapLocked) hideParkMap();
 }
 function scheduleLockedCheck() {
   clearTimeout(lockedTimer);
@@ -3472,11 +3673,20 @@ function scheduleLockedCheck() {
 function pinPointerDown(e, p) {
   lastPointerType = e.pointerType || lastPointerType;
   cancelPinHoverOpen();
+  if (movePinState) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isMovingThisPin(p) || movePinSaving) return;
+    movePinDrag = { id: e.pointerId, moved: false, x: e.clientX, y: e.clientY };
+    try { $("usmap").setPointerCapture(e.pointerId); } catch (_) {}
+    return;
+  }
   pressPin = pinKey(p);
   pressBefore = { pin: hoverPin, locked: detailLocked };
 }
 function pinClick(g, p) {
   cancelPinHoverOpen();
+  if (movePinState) return;
   showTip(g, p);
   const before = (pressPin === pinKey(p) && pressBefore) ? pressBefore : { pin: hoverPin, locked: detailLocked };
   pressPin = null; pressBefore = null;
@@ -3795,11 +4005,10 @@ function showTip(g, p) {
   if (vids.length) { const ul = el("ul"); vids.slice(0, 3).forEach((v) => ul.append(el("li", { text: v.title || v.id }))); if (vids.length > 3) ul.append(el("li", { text: "+" + (vids.length - 3) + " more" })); t.append(ul); }
   const accessCard = accessGeometryCard(p); if (accessCard) t.append(accessCard);
   const go = moreButton(p, '#list details.pin[data-pin="' + p.number + '"]', () => { OPEN.add(p.number); saveOpen(); });
-  t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), editPinButton(p), go));
+  t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), editPinButton(p), movePinButton(p), go));
   t.classList.remove("hidden");
   t.scrollTop = 0;
   positionTip(g, t, true);
-  showParkMap(p, false);
 }
 function positionTip(g, t, scrollPinIntoView) {
   applyTipSize(t);
@@ -3842,9 +4051,11 @@ function renderMap() {
   // Stay-away octagons go on top of everything, drafts included.
   const placedStays = stayAwayPins().filter((p) => (stayAwayMatches(p) || p.key === mapForce) && hasLatLon(p));
   placed.concat(placedDrafts, placedStays).forEach((p) => {
-    const [x, y] = project(p.lat, p.lon), draft = isDraft(p), stay = isStayAwayPin(p);
+    const moving = isMovingThisPin(p);
+    const lat = moving ? movePinState.lat : p.lat, lon = moving ? movePinState.lon : p.lon;
+    const [x, y] = project(lat, lon), draft = isDraft(p), stay = isStayAwayPin(p);
     const label = draft ? "Draft " + p.draft_id + ", in progress: " + draftTitle(p) : stay ? "Stay away " + p.id + ": " + stayAwayTitle(p) + (p.warning_reason ? ". " + p.warning_reason : "") : "Pin " + (p.label || p.number) + ": " + (p.place || "");
-    const g = sv("g", { class: "mpin" + (draft ? " mdraft" : stay ? " mstay" : ""), tabindex: "0", role: "button", "aria-label": label, transform: "translate(" + x + " " + y + ") scale(" + s + ")" });
+    const g = sv("g", { class: "mpin" + (draft ? " mdraft" : stay ? " mstay" : "") + (moving ? " moving" : ""), tabindex: "0", role: "button", "aria-label": label, transform: "translate(" + x + " " + y + ") scale(" + s + ")" });
     g.dataset.x = x; g.dataset.y = y; g.dataset.key = pinKey(p);
     if (stay) {
       // Stop-sign octagon, never round or square; 44 px tap target.
@@ -3874,11 +4085,11 @@ function renderMap() {
     }
     g.addEventListener("pointerdown", (e) => pinPointerDown(e, p));
     // Touch taps go through click only: a synthetic hover would open the popup under the finger and can swallow the tap on iOS.
-    g.addEventListener("mouseenter", () => { if (isTouchLike()) return; cancelPinHoverLeave(); schedulePinHoverOpen(g, p); });
-    g.addEventListener("mouseleave", () => { if (!isTouchLike()) endHover(p); });
-    g.addEventListener("focus", () => showTip(g, p));
+    g.addEventListener("mouseenter", () => { if (movePinState || isTouchLike()) return; cancelPinHoverLeave(); schedulePinHoverOpen(g, p); });
+    g.addEventListener("mouseleave", () => { if (!movePinState && !isTouchLike()) endHover(p); });
+    g.addEventListener("focus", () => { if (!movePinState) showTip(g, p); });
     g.addEventListener("click", (e) => { e.stopPropagation(); pinClick(g, p); });
-    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTip(g, p); } else if (e.key === "Escape") hideTip(); });
+    g.addEventListener("keydown", (e) => { if (movePinState) { if (e.key === "Escape") { e.preventDefault(); cancelMovePin(); } return; } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTip(g, p); } else if (e.key === "Escape") hideTip(); });
     layer.append(g);
   });
   const guess = placed.filter((p) => p.map_placement === "best guess").length, missing = shown.length - placed.length;
@@ -3903,17 +4114,37 @@ function initMap() {
     zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, cx, cy);
   }, { passive: false });
   let drag = null;
-  svg.addEventListener("pointerdown", (e) => { if (mapZoom() <= 1.001 || e.target.closest(".mpin")) return; drag = { x: e.clientX, y: e.clientY, v: { ...mapView }, moved: false }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointerdown", (e) => { if (movePinDrag || movePinState && e.target.closest(".mpin")) return; if (mapZoom() <= 1.001 || e.target.closest(".mpin")) return; drag = { x: e.clientX, y: e.clientY, v: { ...mapView }, moved: false }; svg.setPointerCapture(e.pointerId); });
   svg.addEventListener("pointermove", (e) => {
+    if (movePinDrag) {
+      if (Math.abs(e.clientX - movePinDrag.x) + Math.abs(e.clientY - movePinDrag.y) > 3) movePinDrag.moved = true;
+      placeMovingPinFromClient(e.clientX, e.clientY);
+      return;
+    }
     if (!drag) return; const r = svg.getBoundingClientRect();
     const dx = (e.clientX - drag.x) / r.width * drag.v.w, dy = (e.clientY - drag.y) / r.height * drag.v.h;
     if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
     setView({ x: drag.v.x - dx, y: drag.v.y - dy, w: drag.v.w });
   });
-  svg.addEventListener("pointerup", () => { drag = null; });
+  svg.addEventListener("pointerup", (e) => {
+    if (movePinDrag) {
+      if (movePinDrag.moved) placeMovingPinFromClient(e.clientX, e.clientY);
+      movePinDrag = null;
+      return;
+    }
+    mapPanMoved = !!(drag && drag.moved);
+    drag = null;
+  });
+  svg.addEventListener("pointercancel", () => { movePinDrag = null; drag = null; });
   svg.addEventListener("click", (e) => {
     if (tipResizing || tipResizeDrag) { endTipResize(); return; }
     if (consumeTipResizeClickGuard()) return;
+    if (movePinState) {
+      if (mapPanMoved) { mapPanMoved = false; return; }
+      if (movePinDrag) return;
+      placeMovingPinFromClient(e.clientX, e.clientY);
+      return;
+    }
     if (e.target.closest(".mpin")) return;
     const park = hitCoePark(e.clientX, e.clientY);
     if (park) { e.stopPropagation(); pinClick(coeTipAnchor(park), park); return; }
@@ -3975,7 +4206,7 @@ function initMap() {
   document.addEventListener("click", (e) => {
     if ((tipResizing || tipResizeDrag) && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) { endTipResize(); return; }
     if (consumeTipResizeClickGuard() && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) return;
-    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest("#usmap") || e.target.closest("#mapTip") || e.target.closest("#list") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#settingsBtn") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#editModePill"))) return;
+    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest("#usmap") || e.target.closest("#mapTip") || e.target.closest("#list") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#settingsBtn") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar"))) return;
     if (detailLocked) { closeDetail(); hideTip(); }
   });
   let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { invalidateMapSize(); const t = $("mapTip"); if (t && !t.classList.contains("hidden")) { applyTipSize(t); clampTipInMap(t); } }, 150); });
@@ -4260,7 +4491,7 @@ function resetSettings() {
 /* ---------- Settings info glyphs ---------- */
 // [element the glyph sits next to, setting name, plain-English explanation]
 const SETTING_INFO = [
-  ['label[for="setEditMode"]', "Edit Mode", "Edit Mode stays off every time the app opens so a tap in the cab cannot change a pin. Turn it on to show Edit on regular pins and BTBT pins. COE Parks, Drafts, and Stay Away stay read-only. There is no Add Pin button yet."],
+  ['label[for="setEditMode"]', "Edit Mode", "Edit Mode stays off every time the app opens so a tap in the cab cannot change a pin. Turn it on to show Edit and Move Pin on regular pins and BTBT pins. Pins never drag on the normal map; tap Move Pin first, then drag the marker or tap a new spot. COE Parks, Drafts, and Stay Away stay read-only. There is no Add Pin button yet."],
   ['label[for="setTheme"]', "Theme", "Sunlight is a high-contrast light look that stays readable on a tablet in direct sun. Night is a dark look for after sundown. Match device follows your tablet or phone's own light or dark mode."],
   ['label[for="setSatZoom"]', "Satellite View zoom", "How close Google Maps starts when you tap Satellite View. 15 shows the whole area around a pin; 21 is close enough to see single sites and whether a 70+ ft rig can make the turn-in. A pin is always dropped on the exact spot."],
   ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
@@ -4285,7 +4516,7 @@ const SETTING_INFO = [
   ["#setWarnCatsTitle", "Warning Categories", "Each warning category can Alert (full Red/Amber cab alerts), Caution (never louder than Amber), or Mute (no cab alert, still shown as a muted note on the pin)."],
   ['label[for="setWarnSensitivity"]', "Sensitivity", "Maps 1–5 warning scores to the cab traffic light. Standard: 1–2 Green, 3 Amber, 4–5 Red. Conservative: 1 Green, 2–3 Amber, 4–5 Red. Relaxed: 1–3 Green, 4 Amber, 5 Red."],
   ["#setWarnReset", "Reset Preferences", "Puts Warning Categories back to Alert and Sensitivity back to Standard. Rig dimensions and acknowledged warnings stay as they are."],
-  ["#setAckClear", "Clear Acknowledged Warnings", "Clears every warning you marked OK for my rig, so those Red and Amber cab alerts can show again."],
+  ["#setAckClear", "Clear Acknowledged Warnings", "Clears every warning you dismissed on this device, so those Red and Amber cab alerts can show again. This is a personal local dismissal, not a public all-clear."],
   ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts (back on), list and startup choices, My Rig dimensions, warning preferences, and acknowledged warnings. Your pins, PIN and watched videos are not touched."],
   ["#setCabPreview", "In-Truck Tablet Preview", "On a Windows desktop browser this frames the live app in a landscape cab-tablet viewport so you can check Sunlight, Night, Rig Safety Alerts, and turning-geometry overlays without grabbing the tablet. Escape or Exit Preview returns to the full window."],
 ];
@@ -4423,11 +4654,13 @@ function initSettings() {
   $("editModePill").addEventListener("click", () => setEditMode(false));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (movePinOpen()) { cancelMovePin(); return; }
     if (editPinOpen()) { closeEditPin(); return; }
     if (catMenuOpen()) { closeCatMenu(); $("catTrigger").focus(); return; }
     if (satLightboxOpen()) closeSatLightbox();
     else if ($("settingsDrawer").classList.contains("open")) closeSettings();
     else if (rigAlertOpen) closeRigAlert();
+    else if (parkMapLocked) hideParkMap();
     else if (document.documentElement.classList.contains("cab-preview")) exitCabPreview();
   });
 }
@@ -4564,7 +4797,7 @@ function initCabPreview() {
 /* ---------- RV Park Turning-Geometry Visualization ---------- */
 const TURN_COLORS = { green: "#16a34a", amber: "#d97706", red: "#dc2626" };
 let parkLeaflet = null, parkStreetLayer = null, parkSatLayer = null, parkOverlayGroup = null;
-let parkBasemap = "satellite", turningOverlaysOn = true, parkMapPin = null, parkSampleForced = false;
+let parkBasemap = "satellite", turningOverlaysOn = true, parkMapPin = null, parkSampleForced = false, parkMapLocked = false;
 function pinAccess(p) {
   return p && p.access_geometry && typeof p.access_geometry === "object" && !Array.isArray(p.access_geometry) ? p.access_geometry : null;
 }
@@ -4858,6 +5091,11 @@ function parkMapShouldShow(p) {
   if (pinAccess(p) || parkSampleForced) return true;
   return mapZoom() >= 3;
 }
+function openLockedParkMap(p) {
+  parkMapLocked = true;
+  showParkMap(p, false);
+  if (!$("parkMapPanel") || $("parkMapPanel").classList.contains("hidden")) parkMapLocked = false;
+}
 function showParkMap(p, forceSample) {
   const panel = $("parkMapPanel");
   if (!panel) return;
@@ -4883,11 +5121,16 @@ function hideParkMap() {
   if (panel) panel.classList.add("hidden");
   parkMapPin = null;
   parkSampleForced = false;
+  parkMapLocked = false;
   clearParkOverlays();
 }
 function syncParkMapFromSelection() {
+  if (parkMapLocked && parkMapPin) {
+    if (parkMapShouldShow(parkMapPin)) showParkMap(parkMapPin, parkSampleForced);
+    return;
+  }
   const p = tipPin || parkMapPin;
-  if (p && parkMapShouldShow(p)) showParkMap(p, parkSampleForced);
+  if (p && parkMapShouldShow(p) && detailLocked) showParkMap(p, parkSampleForced);
   else if (!detailLocked) hideParkMap();
 }
 function showSampleTurningOverlay() {
@@ -4898,6 +5141,7 @@ function showSampleTurningOverlay() {
   turningOverlaysOn = true;
   parkBasemap = "satellite";
   selectPin(p);
+  parkMapLocked = true;
   showParkMap(p, true);
   const panel = $("parkMapPanel");
   if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -4911,6 +5155,12 @@ function initTurningGeometry() {
     toggle.setAttribute("aria-pressed", String(turningOverlaysOn));
     if (parkMapPin) drawParkOverlays(parkMapPin);
   });
+  const parkClose = $("parkMapClose");
+  if (parkClose) parkClose.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    hideParkMap();
+  });
   const close = $("satLightboxClose"), box = $("satLightbox");
   if (close) close.addEventListener("click", closeSatLightbox);
   if (box) box.addEventListener("click", (e) => { if (e.target === box) closeSatLightbox(); });
@@ -4923,6 +5173,7 @@ initMap();
 initSettings();
 initSettingInfo();
 initEditPin();
+initMovePin();
 initRigAlert();
 initCabPreview();
 initTurningGeometry();
