@@ -2,8 +2,8 @@
   "name": "pushpin-map-ui",
   "private": true,
   "scripts": {
-    "test": "node --test tests/satellite-worker.test.js && playwright test",
-    "test:worker": "node --test tests/satellite-worker.test.js",
+    "test": "node --test tests/satellite-worker.test.js tests/pin-worker.test.js && playwright test",
+    "test:worker": "node --test tests/satellite-worker.test.js tests/pin-worker.test.js",
     "test:ui": "playwright test"
   },
   "devDependencies": {

@@ -222,10 +222,12 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("Mark OK for my rig suppresses the alert, persists across reload, and can be undone", async ({ page }) => {
+  test("Dismiss warning suppresses the alert, persists across reload, and can be undone", async ({ page }) => {
     const errors = await boot(page);
     await tapPin(page, 3);
     await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
+    await expect(page.locator("#rigAlert .warn-ok")).toHaveText("Dismiss warning");
+    await expect(page.locator("#rigAlert").getByRole("button", { name: "Dismiss warning on this device" })).toBeVisible();
     await page.locator("#rigAlert .warn-ok").click();
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await expect(page.locator("#mapTip .rig-badge")).toHaveCount(0);

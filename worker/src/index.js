@@ -273,6 +273,16 @@ function applySiteTypeFlags(pin, siteType) {
   if (siteType && flags[siteType]) pin[flags[siteType]] = true;
 }
 
+function coordInRange(value, min, max) {
+  return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
+}
+
+function pinCoordChanged(previous, next) {
+  const a = Number(previous), b = Number(next);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return a !== b;
+  return a !== b;
+}
+
 async function handlePin(request, env) {
   const denied = await requireSession(request, env);
   if (denied) return denied;
@@ -283,15 +293,26 @@ async function handlePin(request, env) {
   const number = body && Number(body.number);
   const updates = body && body.updates && typeof body.updates === "object" ? body.updates : null;
   if (!Number.isFinite(number) || !updates) return json({ error: "bad_request" }, 400);
+  const hasLat = Object.prototype.hasOwnProperty.call(updates, "lat");
+  const hasLon = Object.prototype.hasOwnProperty.call(updates, "lon");
+  if (hasLat && !coordInRange(updates.lat, -90, 90)) {
+    return json({ error: "bad_coordinates", field: "lat", message: "lat must be a finite JSON number between -90 and 90" }, 400);
+  }
+  if (hasLon && !coordInRange(updates.lon, -180, 180)) {
+    return json({ error: "bad_coordinates", field: "lon", message: "lon must be a finite JSON number between -180 and 180" }, 400);
+  }
   try {
     const pins = await githubJsonFile(env, "pins.json");
     const list = Array.isArray(pins[collection]) ? pins[collection] : [];
     const i = list.findIndex((p) => p && Number(p.number) === number);
     if (i < 0) return json({ error: "not_found" }, 404);
+    const prevLat = list[i].lat, prevLon = list[i].lon;
     const next = Object.assign({}, list[i], updates);
     next.number = list[i].number;
     if (Object.prototype.hasOwnProperty.call(updates, "site_type")) applySiteTypeFlags(next, updates.site_type);
     if (updates.person == null) next.person = null;
+    const moved = (hasLat && pinCoordChanged(prevLat, next.lat)) || (hasLon && pinCoordChanged(prevLon, next.lon));
+    if (moved) next.needs_reverification = true;
     list[i] = next;
     pins[collection] = list;
     pins.updated_at = new Date().toISOString();
