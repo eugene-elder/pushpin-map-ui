@@ -1,0 +1,8 @@
+name = "pinmap-service"
+main = "src/index.js"
+compatibility_date = "2026-12-21"
+
+# Secrets (set with wrangler secret put):
+#   PIN              4-digit unlock PIN
+#   SESSION_SECRET   HMAC key for 12-hour session tokens
+#   GITHUB_TOKEN     token that can read (and, for Edit Mode, write) eugene-elder/pushpin-map-data

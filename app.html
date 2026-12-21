@@ -730,13 +730,18 @@
   .access-preview-btn { margin-top: 10px; width: 100%; min-height: 48px; font-weight: 800; }
   .sat-snap { margin: 10px 0; }
   .sat-snap-btn { display: block; width: 100%; padding: 0; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); min-height: 44px; text-align: left; }
-  .sat-snap-btn img { display: block; width: 100%; height: 180px; object-fit: cover; background: #1b2336; }
+  .sat-snap.hidden, .sat-snap[hidden] { display: none !important; }
+  .sat-snap-btn img { display: block; width: 100%; height: 180px; object-fit: cover; background: #1b2336; aspect-ratio: 16 / 10; }
+  .sat-snap-btn img:not([src]), .sat-snap-btn img[src=""] { display: none; }
+  .sat-snap-btn.loading img { opacity: .35; }
+  .sat-snap-status { display: block; padding: 18px 12px; font-size: .92rem; font-weight: 700; color: var(--muted); min-height: 44px; }
+  .sat-snap-status.hidden { display: none !important; }
   .sat-snap-cap { display: block; padding: 8px 12px 10px; font-size: .9rem; font-weight: 700; color: var(--ink); }
-  #satLightbox { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: rgba(7,9,15,.94); color: #fff; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+  #satLightbox { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: rgba(7,9,15,.94); color: #fff; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
   #satLightbox.hidden { display: none !important; }
   #satLightbox img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: contain; }
   #satLightboxCap { margin: 8px 0; font-weight: 700; }
-  #satLightboxClose { align-self: flex-end; min-width: 56px; min-height: 56px; font-size: 1.2rem; font-weight: 900; background: #fff; color: #0a0f1c; border-color: #fff; }
+  #satLightboxClose { align-self: flex-end; min-width: 56px; min-height: 56px; font-size: 1.8rem; line-height: 1; font-weight: 900; background: #fff; color: #0a0f1c; border-color: #fff; }
   #cabPreviewTurn { background: #16a34a; border-color: #86efac; color: #052e16; }
 
   /* ---------- In-Truck Tablet Preview: desktop frame of the landscape cab tablet ---------- */
@@ -1150,7 +1155,7 @@
 <div class="hidden" id="editToast" role="status" aria-live="polite"></div>
 
 <div id="satLightbox" class="hidden" role="dialog" aria-modal="true" aria-labelledby="satLightboxCap">
-  <button type="button" id="satLightboxClose" aria-label="Close satellite snapshot">Close</button>
+  <button type="button" id="satLightboxClose" aria-label="Close satellite snapshot">×</button>
   <img id="satLightboxImg" alt="Annotated satellite view"/>
   <div id="satLightboxCap"></div>
 </div>
@@ -1886,6 +1891,7 @@ function showLock(msg, cls) {
   closeSettings();
   closeEditPin();
   setEditMode(false);
+  clearSatelliteCache();
   DATA = null; WATCH = {};
   COE = null; coeOn = false; coeLoading = null; coeSel = null;
   coeFilters.openOnly = false; coeFilters.pullThrough = false; coeFilters.padFt = 0;
@@ -4552,9 +4558,66 @@ function safeImageUrl(u) {
   if (/^\/?[A-Za-z0-9._\/-]+\.(png|jpe?g|webp)$/i.test(s) && !s.includes("..")) return s;
   return null;
 }
-function pinSnapshotUrl(p) {
+const SATELLITE_FILE = /^satellite\/([a-zA-Z0-9._-]+\.(?:webp|png|jpg|jpeg))$/i;
+const satBlobCache = new Map();
+const satBlobMisses = new Set();
+const satBlobInflight = new Map();
+function pinSatelliteRef(p) {
   const access = pinAccess(p);
-  return safeImageUrl((access && access.snapshot_url) || (p && p.snapshot_url));
+  const raw = (access && (access.satellite_image || access.snapshot_url)) || (p && p.snapshot_url);
+  return typeof raw === "string" ? raw.trim() : "";
+}
+function pinSnapshotUrl(p) {
+  return safeImageUrl(pinSatelliteRef(p));
+}
+function satelliteFilename(ref) {
+  const m = SATELLITE_FILE.exec(String(ref || "").trim());
+  return m ? m[1] : null;
+}
+function clearSatelliteCache() {
+  satBlobCache.forEach((url) => { try { URL.revokeObjectURL(url); } catch (_) {} });
+  satBlobCache.clear();
+  satBlobMisses.clear();
+  satBlobInflight.clear();
+}
+async function fetchSatelliteBlobUrl(filename) {
+  if (satBlobCache.has(filename)) return satBlobCache.get(filename);
+  if (satBlobMisses.has(filename)) throw new Error("sat_missing");
+  if (satBlobInflight.has(filename)) return satBlobInflight.get(filename);
+  const pending = (async () => {
+    const s = getSession();
+    if (!s) throw new Error("no_session");
+    const r = await fetch(API + "/satellite/" + encodeURIComponent(filename), {
+      method: "GET",
+      headers: { Authorization: "Bearer " + s.token, Accept: "image/webp,image/png,image/jpeg,image/*" },
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+    if (!r.ok) {
+      satBlobMisses.add(filename);
+      throw new Error("sat_" + r.status);
+    }
+    const blob = await r.blob();
+    if (!blob || !blob.size) {
+      satBlobMisses.add(filename);
+      throw new Error("sat_empty");
+    }
+    const url = URL.createObjectURL(blob);
+    satBlobCache.set(filename, url);
+    return url;
+  })();
+  satBlobInflight.set(filename, pending);
+  try { return await pending; }
+  finally { satBlobInflight.delete(filename); }
+}
+async function resolveSatelliteSrc(ref) {
+  const value = String(ref || "").trim();
+  if (!value) return null;
+  if (/^https:\/\//i.test(value)) return value;
+  const filename = satelliteFilename(value);
+  if (filename) return fetchSatelliteBlobUrl(filename);
+  return safeImageUrl(value);
 }
 function latLonPair(c) {
   if (!Array.isArray(c) || c.length < 2) return null;
@@ -4605,34 +4668,63 @@ function padLabel(pad) {
   const kind = String((pad && pad.type) || "").toLowerCase() === "back_in" ? "BI" : "PT";
   return (ft != null ? ft + " ft " : "") + kind;
 }
-function snapshotCaption(p) {
-  const access = pinAccess(p) || {};
-  const bits = [];
-  const rig = finiteNum(access.max_rig_observed_ft) || finiteNum(access.largest_parked_rig_ft);
-  if (rig != null) bits.push("Largest observed rig: " + rig + " ft");
-  if (access.turning_radius_note) bits.push(String(access.turning_radius_note));
-  else if (access.summary) bits.push(String(access.summary));
-  else if (access.notes) bits.push(String(access.notes));
-  bits.push("Scale: park-level satellite");
-  return bits.join(" · ");
+function snapshotCaption() {
+  return "Satellite Fit View — Tap to expand";
+}
+function hideSatSnap(box) {
+  if (!box) return;
+  box.classList.add("hidden");
+  box.setAttribute("hidden", "");
+}
+function bindSatThumb(box, btn, img, status, p) {
+  const caption = snapshotCaption(p);
+  const open = (src) => {
+    if (!src) return;
+    openSatLightbox(src, caption);
+  };
+  btn.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    open(img.getAttribute("src"));
+  });
+  img.addEventListener("error", () => hideSatSnap(box));
+  const ref = pinSatelliteRef(p);
+  const filename = satelliteFilename(ref);
+  if (filename) {
+    btn.classList.add("loading");
+    btn.disabled = true;
+    status.classList.remove("hidden");
+    resolveSatelliteSrc(ref).then((src) => {
+      if (!src) { hideSatSnap(box); return; }
+      img.src = src;
+      btn.classList.remove("loading");
+      btn.disabled = false;
+      status.classList.add("hidden");
+    }).catch(() => hideSatSnap(box));
+    return;
+  }
+  status.classList.add("hidden");
+  resolveSatelliteSrc(ref).then((src) => {
+    if (!src) { hideSatSnap(box); return; }
+    img.src = src;
+  }).catch(() => hideSatSnap(box));
 }
 function accessGeometryCard(p) {
   const access = pinAccess(p);
-  if (!access && !pinSnapshotUrl(p)) return null;
+  const ref = pinSatelliteRef(p);
+  if (!access && !ref) return null;
   const wrap = el("div", { class: "access-block" });
-  const snap = pinSnapshotUrl(p);
-  if (snap) {
+  if (ref) {
     const box = el("div", { class: "sat-snap" });
     const btn = el("button", { type: "button", class: "sat-snap-btn" });
-    btn.setAttribute("aria-label", "Enlarge annotated satellite view for " + (p.place || "this pin"));
-    const img = el("img", { alt: "Annotated satellite view of " + (p.place || "this park"), src: snap });
-    img.addEventListener("error", () => { box.classList.add("hidden"); });
-    btn.append(img, el("span", { class: "sat-snap-cap", text: "Annotated Satellite View · " + snapshotCaption(p) }));
-    btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openSatLightbox(snap, snapshotCaption(p)); });
+    btn.setAttribute("aria-label", "Satellite Fit View — Tap to expand for " + (p.place || "this pin"));
+    const img = el("img", { alt: "Satellite fit view of " + (p.place || "this park") });
+    const status = el("span", { class: "sat-snap-status", text: "Loading satellite fit view…" });
+    btn.append(img, status, el("span", { class: "sat-snap-cap", text: snapshotCaption(p) }));
+    bindSatThumb(box, btn, img, status, p);
     box.append(btn);
     wrap.append(box);
   }
-  if (accessHasSummary(access) || accessHasOverlayData(access) || snap) {
+  if (accessHasSummary(access) || accessHasOverlayData(access) || ref) {
     const card = el("div", { class: "access-card" });
     card.append(el("h3", { text: "Access & Turning Geometry" }));
     if (access && access.status) {
@@ -4664,7 +4756,7 @@ function openSatLightbox(src, caption) {
   const box = $("satLightbox"), img = $("satLightboxImg"), cap = $("satLightboxCap");
   if (!box || !img) return;
   img.src = src;
-  cap.textContent = caption || "Annotated Satellite View";
+  cap.textContent = caption || "Satellite Fit View — Tap to expand";
   box.classList.remove("hidden");
   $("satLightboxClose").focus({ preventScroll: true });
 }
