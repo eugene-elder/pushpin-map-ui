@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.20.2</title>
+<title>Pin Map · v2026.12.21.1</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.20.2"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.1"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -228,6 +228,25 @@
   .b-site { background: var(--card2); color: var(--ink2); border-color: var(--line); }
   .badge.b-new { background: #0a7a3a; color: #fff; margin-left: 4px; letter-spacing: .04em; text-transform: uppercase; }
   .pinhead .badge.b-new { margin-left: 0; }
+  /* Family / Friend / Who person label: high-contrast pill for a tablet on the dash, Sunlight and Night */
+  .person-pill, .person-line, .maptip .person-row { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%;
+    padding: 6px 14px; border-radius: 12px; border: 2px solid; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+  .person-pill { margin-top: 6px; align-self: flex-start; }
+  .person-line { display: flex; width: 100%; margin: 8px 0 6px; font-size: 1.08rem; }
+  .maptip .person-row { display: flex; width: 100%; margin: 8px 0 6px; font-size: 1.02rem; }
+  .person-k { flex: none; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+  .person-v { min-width: 0; font-size: 1.05rem; }
+  .person-family { background: #0a7a3a; color: #fff; border-color: #065c2b; }
+  .person-friend { background: #c2410c; color: #fff; border-color: #9a3412; }
+  .person-who { background: #0a0f1c; color: #fff; border-color: #0a0f1c; }
+  html[data-theme=night] .person-family { background: #4ade80; color: #052e16; border-color: #86efac; }
+  html[data-theme=night] .person-friend { background: #fdba74; color: #431407; border-color: #fed7aa; }
+  html[data-theme=night] .person-who { background: #eef2f8; color: #0a0f1c; border-color: #eef2f8; }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme=auto] .person-family { background: #4ade80; color: #052e16; border-color: #86efac; }
+    html[data-theme=auto] .person-friend { background: #fdba74; color: #431407; border-color: #fed7aa; }
+    html[data-theme=auto] .person-who { background: #eef2f8; color: #0a0f1c; border-color: #eef2f8; }
+  }
   .alt .badge.b-new, .l2 .badge.b-new, .vid .t .badge.b-new { vertical-align: 1px; }
   .btbt-empty { padding: 16px; border-left: 7px solid var(--violet); }
   .alt { border-top: 1px solid var(--line2); padding: 10px 0; font-size: .95rem; overflow-wrap: anywhere; }
@@ -495,7 +514,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.20.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -510,7 +529,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.20.2</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.21.1</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -593,7 +612,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.20.2</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.1</span></div>
     </section>
   </div>
 
@@ -718,7 +737,7 @@
 
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.20.2";
+const UI_VERSION = "v2026.12.21.1";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -981,6 +1000,41 @@ function btbtPins() {
   return ((DATA && DATA.btbt_pins) || []).map((p) => Object.assign({ color: "Purple", layer: "btbt" }, p));
 }
 function pinVideos(p) { return (p.hdt_videos || []).concat(p.other_videos || []); }
+// Optional Family / Friend name on a pin. `person` wins; older data may still use `family_member`.
+function pinPerson(p) { return String((p && (p.person || p.family_member)) || "").trim(); }
+function pinPersonKind(p) {
+  const c = String((p && p.color) || "");
+  if (c === "Green") return "Family";
+  if (c === "Orange") return "Friend";
+  return "Who";
+}
+function personBits(p) {
+  const who = pinPerson(p);
+  if (!who) return null;
+  const kind = pinPersonKind(p);
+  return { who, kind, cls: "person-" + kind.toLowerCase(), label: kind + ": " + who };
+}
+function personPill(p) {
+  const b = personBits(p); if (!b) return null;
+  const pill = el("span", { class: "person-pill " + b.cls });
+  pill.append(el("span", { class: "person-k", text: b.kind }), el("span", { class: "person-v", text: b.who }));
+  pill.setAttribute("aria-label", b.label);
+  return pill;
+}
+function personLine(p) {
+  const b = personBits(p); if (!b) return null;
+  const line = el("div", { class: "person-line " + b.cls });
+  line.append(el("span", { class: "person-k", text: b.kind }), el("span", { class: "person-v", text: b.who }));
+  line.setAttribute("aria-label", b.label);
+  return line;
+}
+function personTipRow(p) {
+  const b = personBits(p); if (!b) return null;
+  const row = el("div", { class: "person-row " + b.cls });
+  row.append(el("span", { class: "person-k", text: b.kind }), el("span", { class: "person-v", text: b.who }));
+  row.setAttribute("aria-label", b.label);
+  return row;
+}
 function pinParks(p) { return (p.primary && p.primary.name ? [p.primary] : []).concat(p.alternates || []); }
 function latestVideo(p) { return pinVideos(p).reduce((m, v) => (v.published || "") > m ? v.published : m, ""); }
 function pinConfidence(p) {
@@ -1021,7 +1075,7 @@ function draftMatches(p) {
   // Stay Away Category shows only stay-away spots, so drafts stay hidden with the regular pins.
   if (filters.color === "StayAway") return false;
   if (filters.q) {
-    const hay = [p.draft_id, p.name, p.location, p.notes, "draft"].join(" ").toLowerCase();
+    const hay = [p.draft_id, p.name, p.location, p.notes, pinPerson(p), "draft"].join(" ").toLowerCase();
     if (!hay.includes(filters.q)) return false;
   }
   return true;
@@ -1052,8 +1106,10 @@ function draftCard(p) {
     el("span", { class: "htext" },
       el("span", { class: "hline" }, el("span", { class: "num", text: p.draft_id + "." }), el("span", { class: "htitle", text: draftTitle(p) })),
       el("span", { class: "hsub" }, el("span", { class: "meaning", text: sub })),
+      personPill(p),
       el("span", { class: "hhdt" }, draftChip())));
   const body = el("div", { class: "pinbody" });
+  const dPerson = personLine(p); if (dPerson) body.append(dPerson);
   if (hasLatLon(p)) body.append(el("div", { class: "draft-coords" }, el("b", { text: "Coordinates" }), fmtCoords(p)));
   else body.append(el("div", { class: "draft-coords muted", text: "No coordinates yet, so this draft is not on the map." }));
   if (p.notes) body.append(el("div", { class: "small vhead", text: "Notes" }), notesBlock(p.notes));
@@ -1252,7 +1308,7 @@ function pinMatches(p) {
   if (filters.videos && !vids.length) return false;
   if (filters.unwatched && !vids.some((v) => !isWatched(v))) return false;
   if (filters.q) {
-    const hay = [p.number, p.place, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" "), pinSiteTypes(p).map(siteTypeLabel).join(" ")].join(" ").toLowerCase();
+    const hay = [p.number, p.place, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" "), pinSiteTypes(p).map(siteTypeLabel).join(" "), pinPerson(p)].join(" ").toLowerCase();
     if (!hay.includes(filters.q)) return false;
   }
   return true;
@@ -1624,6 +1680,7 @@ function pinHead(p) {
       el("span", { class: "hsub" },
         el("span", { class: "meaning", text: p.color + " · " + p.meaning }),
         el("span", { class: "hbreak", text: plural(c.parks, "park") + " · " + plural(c.videos, "HDT video") })),
+      personPill(p),
       el("span", { class: "hhdt" }, ...hdtChips(p))),
     el("span", { class: "hbadges" },
       pinHasNew(p) ? newBadge() : null,
@@ -1754,6 +1811,7 @@ function pinCard(p, hoverView) {
     if (card.open) OPEN.add(p.number); else OPEN.delete(p.number);
     saveOpen();
   });
+  const pLine = personLine(p); if (pLine) body.append(pLine);
   primaryBlock(p, body);
   alternatesBlock(p, body);
   if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), notesBlock(p.notes)));
@@ -1985,6 +2043,7 @@ function showDraftTip(t, p) {
   t.append(draftBanner(),
     el("div", { class: "tt", text: p.draft_id + ". " + draftTitle(p) }),
     p.location && p.location !== draftTitle(p) ? el("div", { text: p.location }) : null,
+    personTipRow(p),
     el("div", { class: "thdt" }, draftChip()),
     el("div", { class: "draft-coords" }, el("b", { text: "Coordinates" }), fmtCoords(p)));
   if (p.notes) t.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
@@ -2017,6 +2076,7 @@ function showTip(g, p) {
   const vids = pinVideos(p);
   const st = p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : "";
   t.append(el("div", { class: "tt", text: (p.label || p.number) + ". " + (p.place || "") }),
+    personTipRow(p),
     el("div", null, el("span", { class: "dot", style: "background:" + colorHex(p.color) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
       el("span", { text: (p.color || "") + (lg ? " · " + lg.meaning : p.meaning ? " · " + p.meaning : "") })),
     el("div", { text: "Status: " + st }),
