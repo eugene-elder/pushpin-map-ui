@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.21.5</title>
+<title>Pin Map · v2026.12.21.6</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.5"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.6"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -167,6 +167,36 @@
   @media (prefers-color-scheme: dark) {
     html[data-theme=auto] .chip.chip-stayaway { color: #ffb4b4; border-color: #e24b5a; }
     html[data-theme=auto] .chip.chip-stayaway[aria-pressed=true] { background: #c8102e; color: #fff; border-color: #ff8a80; }
+  }
+  .catdd { position: relative; z-index: 8; }
+  .catdd.open { z-index: 45; }
+  .catdd-btn { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 14px; border-radius: 12px; background: var(--card); color: var(--ink); font-weight: 700; text-align: left; }
+  .catdd-btn[aria-expanded=true] { border-color: var(--act-line); box-shadow: var(--shadow); }
+  #catTriggerLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .catdd-chevron { flex: none; width: 12px; height: 12px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+    transform: rotate(45deg) translateY(-2px); }
+  .catdd-btn[aria-expanded=true] .catdd-chevron { transform: rotate(225deg) translateY(-1px); }
+  .catdd-menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 45; display: flex; flex-direction: column;
+    max-height: min(360px, 52vh); overflow: hidden; background: var(--card); color: var(--ink); border: 1.5px solid var(--line);
+    border-radius: 14px; box-shadow: var(--shadow-lg); }
+  .catdd-menu.drop-up { top: auto; bottom: calc(100% + 6px); }
+  .catdd-actions { display: flex; gap: 8px; padding: 8px; border-bottom: 1px solid var(--line2); background: var(--card2); flex: none; }
+  .catdd-actions button { flex: 1 1 0; min-height: 44px; min-width: 44px; padding: 6px 10px; border-radius: 10px; font-weight: 800; }
+  .catdd-opts { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 6px; }
+  .catdd-opt { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-radius: 10px;
+    font-weight: 700; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .catdd-opt:hover, .catdd-opt:focus-within { background: var(--card2); }
+  .catdd-opt input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--act); }
+  .catdd-opt .dot { margin: 0; }
+  .catdd-opt .sakey { width: 18px; height: 18px; margin: 0; }
+  .catdd-opt .catdd-name { flex: 1 1 auto; min-width: 0; }
+  .catdd-opt .catdd-count { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 800; }
+  .catdd-opt.stayaway { color: #8a0012; }
+  .catdd-opt.stayaway .catdd-count { color: #8a0012; }
+  html[data-theme=night] .catdd-opt.stayaway, html[data-theme=night] .catdd-opt.stayaway .catdd-count { color: #ffb4b4; }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme=auto] .catdd-opt.stayaway, html[data-theme=auto] .catdd-opt.stayaway .catdd-count { color: #ffb4b4; }
   }
   .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   @media (min-width: 1000px) and (max-width: 1199px) { .fgrid { grid-template-columns: 1fr; } }
@@ -631,7 +661,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.5</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.6</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -646,7 +676,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.21.5</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.21.6</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -683,8 +713,20 @@
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
           <input type="search" id="q" placeholder="Search place, park, state, video" aria-label="Search" autocomplete="off" enterkeyhint="search"/>
         </div>
-        <div class="fsec-title">Category</div>
-        <div class="chips" id="colorChips" aria-label="Filter by color"></div>
+        <div class="fsec-title" id="catTitle">Category</div>
+        <div class="catdd" id="catDropdown">
+          <button type="button" class="catdd-btn" id="catTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="catMenu" aria-labelledby="catTitle catTriggerLabel">
+            <span id="catTriggerLabel">Category: All</span>
+            <span class="catdd-chevron" aria-hidden="true"></span>
+          </button>
+          <div class="catdd-menu hidden" id="catMenu" role="listbox" aria-multiselectable="true" aria-labelledby="catTitle">
+            <div class="catdd-actions">
+              <button type="button" id="catAll">All</button>
+              <button type="button" id="catClear">Clear</button>
+            </div>
+            <div class="catdd-opts" id="catOptions"></div>
+          </div>
+        </div>
         <div class="fsec-title" title="Filters for the 70-foot-and-above HDT/big-rig category">70-foot-and-above HDT/big-rig filters</div>
         <div class="fgrid">
           <label class="ftile hdt"><span class="flabel">70+ ft HDT/big-rig fit</span>
@@ -738,7 +780,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.5</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.6</span></div>
     </section>
   </div>
 
@@ -926,7 +968,7 @@
 
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.21.5";
+const UI_VERSION = "v2026.12.21.6";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -956,7 +998,7 @@ const HDT_EXTRA_FIELDS = [
   ["HDT/big-rig routing", ["hdt_routing", "truck_route", "routing_notes"]],
 ];
 const siteTypeLabel = (k) => (SITE_TYPES.find(([v]) => v === k) || [k, "", titleCase(k)])[2];
-// Category buttons in Eugene's order; counts are filled at runtime by fillChips().
+// Category options in Eugene's order; counts are filled at runtime by fillChips().
 const CATEGORIES = [
   { color: "", label: "All" },
   { color: "Green", label: "Family" },
@@ -965,6 +1007,8 @@ const CATEGORIES = [
   { color: "Blue", label: "Locations" },
   { color: "Purple", label: "BTBT" },
 ];
+const CATEGORY_FILTERS = CATEGORIES.filter((c) => c.color).concat([{ color: "StayAway", label: "Stay Away" }]);
+const CATEGORY_KEYS = CATEGORY_FILTERS.map((c) => c.color);
 // BTBT / video-layer pins: purple, distinct from Family green, Friends orange, National Park pink, and Locations blue.
 const VIDEO_LAYER_COLORS = { Purple: "#6d28d9" };
 const CONF_RANK = { high: 3, medium: 2, low: 1 };
@@ -986,7 +1030,8 @@ let DATA = null, WATCH = {};
 let COE = null, coeOn = false, coeLoading = null, coeSel = null;
 const coeFilters = { openOnly: false, pullThrough: false, padFt: 0 };
 // siteTypes: checked site type keys; empty means no site type filter.
-const filters = { color: "", status: "", fit: "bigrig", q: "", videos: false, unwatched: false, siteTypes: [] };
+// colors: checked Category keys; empty means All (same as the old All chip).
+const filters = { colors: [], status: "", fit: "bigrig", q: "", videos: false, unwatched: false, siteTypes: [] };
 let sortMode = "newest";
 let lockTimer = null;
 
@@ -1466,8 +1511,8 @@ function draftPins() {
 }
 function draftMatches(p) {
   if (!settings.showDrafts) return false;
-  // Stay Away Category shows only stay-away spots, so drafts stay hidden with the regular pins.
-  if (filters.color === "StayAway") return false;
+  // Stay Away as the only Category shows only stay-away spots, so drafts stay hidden with the regular pins.
+  if (categoryStayAwayOnly()) return false;
   if (filters.q) {
     const hay = [p.draft_id, p.name, p.location, p.notes, pinPerson(p), "draft"].join(" ").toLowerCase();
     if (!hay.includes(filters.q)) return false;
@@ -1555,12 +1600,10 @@ function stayAwayPins() {
   }));
 }
 function stayAwayMatches(p) {
-  // Stay Away follows the Category chips: All (honors Settings), Stay Away (always, even if Settings is off),
-  // or any other Category (hidden). Search still filters Stay Away whenever it is visible.
-  if (filters.color !== "StayAway") {
-    if (filters.color) return false;
-    if (!settings.showStayAway) return false;
-  }
+  // Stay Away follows the Category filter: All (honors Settings), Stay Away checked (always, even if Settings is off),
+  // or any other Category without Stay Away (hidden). Search still filters Stay Away whenever it is visible.
+  if (!categoryIsAll() && !filters.colors.includes("StayAway")) return false;
+  if (categoryIsAll() && !settings.showStayAway) return false;
   if (filters.q) {
     const hay = [p.id, p.name, p.location, p.warning_reason, p.caption_excerpt, p.notes, p.source_channel, p.clips.map((c) => c.title + " " + c.channel).join(" "), "stay away"].join(" ").toLowerCase();
     if (!hay.includes(filters.q)) return false;
@@ -1569,7 +1612,7 @@ function stayAwayMatches(p) {
 }
 const stayAwayTitle = (p) => p.name || p.location || "Stay-away spot";
 const SA_OCT = (r) => Array.from({ length: 8 }, (_, i) => { const a = (22.5 + 45 * i) * Math.PI / 180; return (r * Math.cos(a)).toFixed(2) + "," + (r * Math.sin(a)).toFixed(2); }).join(" ");
-// The same red octagon as the map marker, for the legend, Category chip, banner and list card.
+// The same red octagon as the map marker, for the legend, Category dropdown, banner and list card.
 function stayAwayIcon() {
   const s = sv("svg", { viewBox: "-17 -17 34 34", "aria-hidden": "true", focusable: "false" });
   s.append(sv("polygon", { points: SA_OCT(16.5), fill: "#000" }), sv("polygon", { points: SA_OCT(14.5), fill: "#fff" }), sv("polygon", { points: SA_OCT(12), fill: "#d0021b" }),
@@ -1693,8 +1736,14 @@ function statusMatches(p, status) {
   if (status === "no verified fit") return p.fit_verified === false || p.status === "no verified fit";
   return p.status === status;
 }
+function categoryIsAll() { return !filters.colors.length; }
+function categoryStayAwayOnly() { return filters.colors.length === 1 && filters.colors[0] === "StayAway"; }
+function pinColorMatches(p) {
+  if (categoryIsAll()) return true;
+  return filters.colors.some((c) => c !== "StayAway" && p.color === c);
+}
 function pinMatches(p) {
-  if (filters.color && p.color !== filters.color) return false;
+  if (!pinColorMatches(p)) return false;
   if (filters.fit === "bigrig" && p.fit_verified !== true) return false;
   if (!pinHasSiteType(p, filters.siteTypes)) return false;
   if (!statusMatches(p, filters.status)) return false;
@@ -1996,35 +2045,102 @@ function initUi() {
   }
   fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts(); syncDraftToggle(); syncCoeUi();
 }
+function categoryLabel(color) {
+  const hit = CATEGORY_FILTERS.find((c) => c.color === color);
+  return hit ? hit.label : color;
+}
+function categorySummary() {
+  if (categoryIsAll()) return "Category: All";
+  if (filters.colors.length >= 3) return "Category: " + filters.colors.length + " selected";
+  return "Category: " + filters.colors.map(categoryLabel).join(", ");
+}
+function syncCategoryUi() {
+  $("catTriggerLabel").textContent = categorySummary();
+  $("catOptions").querySelectorAll("input[type=checkbox]").forEach((cb) => {
+    cb.checked = filters.colors.includes(cb.value);
+    const row = cb.closest(".catdd-opt");
+    if (row) row.setAttribute("aria-selected", String(cb.checked));
+  });
+}
+function setCategoryColors(next) {
+  const want = new Set(next);
+  filters.colors = CATEGORY_KEYS.filter((k) => want.has(k));
+  syncCategoryUi();
+  render();
+}
+function toggleCategory(color, on) {
+  const next = filters.colors.filter((c) => c !== color);
+  if (on) next.push(color);
+  setCategoryColors(next);
+}
+function catMenuOpen() { return !$("catMenu").classList.contains("hidden"); }
+function placeCatMenu() {
+  const menu = $("catMenu"), btn = $("catTrigger");
+  if (!catMenuOpen()) return;
+  menu.classList.remove("drop-up");
+  menu.style.maxHeight = "";
+  const r = btn.getBoundingClientRect();
+  const gap = 8;
+  const spaceBelow = window.innerHeight - r.bottom - gap;
+  const spaceAbove = r.top - gap;
+  const preferBelow = spaceBelow >= 200 || spaceBelow >= spaceAbove;
+  const room = Math.max(160, preferBelow ? spaceBelow : spaceAbove);
+  menu.style.maxHeight = Math.min(360, room) + "px";
+  if (!preferBelow) menu.classList.add("drop-up");
+  const mr = menu.getBoundingClientRect();
+  if (mr.bottom > window.innerHeight - 4) menu.style.maxHeight = Math.max(140, window.innerHeight - mr.top - 8) + "px";
+  if (mr.top < 4) menu.style.maxHeight = Math.max(140, mr.bottom - 8) + "px";
+}
+function openCatMenu() {
+  $("catMenu").classList.remove("hidden");
+  $("catDropdown").classList.add("open");
+  $("catTrigger").setAttribute("aria-expanded", "true");
+  placeCatMenu();
+}
+function closeCatMenu() {
+  if (!catMenuOpen()) return;
+  $("catMenu").classList.add("hidden");
+  $("catDropdown").classList.remove("open");
+  $("catTrigger").setAttribute("aria-expanded", "false");
+  $("catMenu").classList.remove("drop-up");
+}
 function buildChips() {
-  const chips = $("colorChips");
-  CATEGORIES.forEach(({ color: c, label }) => {
+  const box = $("catOptions");
+  box.textContent = "";
+  CATEGORY_FILTERS.forEach(({ color: c, label }) => {
     const lg = (DATA.legend || []).find((l) => l.color === c);
-    const b = el("button", { type: "button", class: "chip" });
-    b.dataset.color = c; b.dataset.label = label;
-    const dotHex = lg ? lg.hex : VIDEO_LAYER_COLORS[c];
-    if (dotHex) b.append(el("span", { class: "dot", style: "background:" + dotHex }));
-    b.append(el("span", { class: "chiplabel", text: label }));
-    b.setAttribute("aria-pressed", String(c === filters.color));
-    b.addEventListener("click", () => {
-      filters.color = c;
-      chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      render();
-    });
-    chips.append(b);
+    const row = el("label", { class: "catdd-opt" + (c === "StayAway" ? " stayaway" : "") });
+    row.setAttribute("role", "option");
+    const cb = el("input", { type: "checkbox", value: c });
+    cb.autocomplete = "off";
+    cb.setAttribute("aria-label", label);
+    row.append(cb);
+    if (c === "StayAway") row.append(stayAwayIcon());
+    else {
+      const dotHex = lg ? lg.hex : VIDEO_LAYER_COLORS[c];
+      if (dotHex) row.append(el("span", { class: "dot", style: "background:" + dotHex }));
+    }
+    row.append(el("span", { class: "catdd-name", text: label }), el("span", { class: "catdd-count", text: "" }));
+    cb.addEventListener("change", () => toggleCategory(c, cb.checked));
+    box.append(row);
   });
-  const sa = el("button", { type: "button", class: "chip chip-stayaway" });
-  sa.dataset.color = "StayAway"; sa.dataset.label = "Stay Away";
-  sa.append(stayAwayIcon(), el("span", { class: "chiplabel", text: "Stay Away" }));
-  sa.setAttribute("aria-pressed", String(filters.color === "StayAway"));
-  sa.setAttribute("aria-label", "Stay Away");
-  sa.title = "Show only Stay Away warning spots";
-  sa.addEventListener("click", () => {
-    filters.color = "StayAway";
-    chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === sa)));
-    render();
+  $("catTrigger").addEventListener("click", () => { if (catMenuOpen()) closeCatMenu(); else openCatMenu(); });
+  $("catAll").addEventListener("click", () => setCategoryColors([]));
+  $("catClear").addEventListener("click", () => setCategoryColors([]));
+  document.addEventListener("pointerdown", (e) => {
+    if (!catMenuOpen()) return;
+    if ($("catDropdown").contains(e.target)) return;
+    closeCatMenu();
   });
-  chips.append(sa);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !catMenuOpen()) return;
+    e.preventDefault();
+    closeCatMenu();
+    $("catTrigger").focus();
+  });
+  window.addEventListener("resize", placeCatMenu);
+  window.addEventListener("scroll", placeCatMenu, true);
+  syncCategoryUi();
 }
 function bindFilterControls() {
   $("statusSel").addEventListener("change", (e) => { filters.status = e.target.value; render(); });
@@ -2108,13 +2224,14 @@ function fillSiteTypeCounts() {
 }
 function fillChips() {
   const pins = allPins();
-  $("colorChips").querySelectorAll("button").forEach((b) => {
-    const c = b.dataset.color;
+  $("catOptions").querySelectorAll(".catdd-opt").forEach((row) => {
+    const cb = row.querySelector("input[type=checkbox]");
+    const c = cb.value;
     const n = c === "StayAway" ? stayAwayPins().length
-      : c ? pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length
-      : pins.length;
-    b.querySelector(".chiplabel").textContent = b.dataset.label + (c ? " (" + n + ")" : "");
+      : pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length;
+    row.querySelector(".catdd-count").textContent = "(" + n + ")";
   });
+  syncCategoryUi();
 }
 function fillLegend() {
   $("updated").textContent = "Last updated: " + fmtTime(DATA.updated_at);
@@ -2530,7 +2647,7 @@ function renderList() {
     nvid += r.nvid;
     list.append(r.card);
   });
-  if (filters.color === "Purple" && !shown) list.append(el("div", { class: "panel muted btbt-empty", text: ((DATA.btbt_pins || []).length ? "No BTBT pins match the other filters." : "No BTBT pins yet. Purple pins from the Big Truck Big Travels video sweep will appear here.") }));
+  if (!categoryIsAll() && filters.colors.includes("Purple") && !shown) list.append(el("div", { class: "panel muted btbt-empty", text: ((DATA.btbt_pins || []).length ? "No BTBT pins match the other filters." : "No BTBT pins yet. Purple pins from the Big Truck Big Travels video sweep will appear here.") }));
   $("count").textContent = hoverOnly !== null ? countBefore : shown + " of " + pins.length + " pins" + (nvid ? " · " + nvid + " videos shown" : "") + (drafts ? " · " + plural(drafts, "draft") : "") + (stays ? " · " + stays + " stay away" : "");
 }
 
@@ -3150,7 +3267,7 @@ const SETTING_INFO = [
   ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
   ['label[for="setMapZoom"]', "Default map zoom", "How far the map is zoomed in when the app opens. Whole map shows the US and southern Canada; bigger numbers start closer in. You can still zoom with + and − any time."],
   ['label[for="setShowDrafts"]', "Drafts (Draft-Pin Mode)", "A draft is a new spot you are still working out by voice or chat with Site Builder. It shows as an amber square with a thick black edge, labeled D1, so it never looks like a real pin. It is read-only here, is never counted or filtered as a 70+ ft HDT/big-rig fit or site type, and never appears in any pin's Nearby sites list. Turn this off to hide it from the map and list; the Drafts button by the filters does the same thing."],
-  ['label[for="setShowStayAway"]', "Stay Away", "A Stay Away spot is a place a YouTube video warned RVers not to stop, for example a parking lot so sloped you can't level the rig or open the slides. It shows as a red stop-sign octagon labeled SA1, and its popup and list card open with a red STAY AWAY banner, the reason, the video's own words, and a button to watch that moment of the clip. It is never counted as a 70+ ft HDT/big-rig fit or site type and never appears in any pin's Nearby sites list. When this is checked, Stay Away appears under the All Category. You can also show Stay Away on its own with the Stay Away Category chip. Uncheck this to hide Stay Away while All is selected."],
+  ['label[for="setShowStayAway"]', "Stay Away", "A Stay Away spot is a place a YouTube video warned RVers not to stop, for example a parking lot so sloped you can't level the rig or open the slides. It shows as a red stop-sign octagon labeled SA1, and its popup and list card open with a red STAY AWAY banner, the reason, the video's own words, and a button to watch that moment of the clip. It is never counted as a 70+ ft HDT/big-rig fit or site type and never appears in any pin's Nearby sites list. When this is checked, Stay Away appears under the All Category. You can also show Stay Away by checking Stay Away in the Category dropdown. Uncheck this to hide Stay Away while All is selected."],
   ['label[for="setDaysNew"]', "Days shown as New", "A pin, park or video added within this many days gets a green NEW badge, and the Status filter's New choice shows just those."],
   ['label[for="setCardState"]', "Pin cards on open", "Whether the pin cards in the list start opened or closed when the app opens. Remember last keeps each card the way you left it on this device."],
   ['label[for="setStartStatus"]', "Startup status filter", "Which pins the Status filter shows when the app opens. It only sets where the filter starts; you can change it any time on the main screen."],
@@ -3293,6 +3410,7 @@ function initSettings() {
   $("setReset").addEventListener("click", resetSettings);
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (catMenuOpen()) { closeCatMenu(); $("catTrigger").focus(); return; }
     if ($("settingsDrawer").classList.contains("open")) closeSettings();
     else if (rigAlertOpen) closeRigAlert();
     else if (document.documentElement.classList.contains("cab-preview")) exitCabPreview();
