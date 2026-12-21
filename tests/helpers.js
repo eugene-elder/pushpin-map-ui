@@ -22,7 +22,8 @@ const MOCK_DATA = {
   watched: {},
 };
 
-async function mockApi(page) {
+async function mockApi(page, data) {
+  const payload = data || MOCK_DATA;
   await page.route("https://eugene-elder.github.io/pushpin-map-ui/**", async (route) => {
     const url = route.request().url();
     if (url.includes("pin-map-icon")) {
@@ -46,7 +47,7 @@ async function mockApi(page) {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(MOCK_DATA),
+        body: JSON.stringify(payload),
       });
     }
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
@@ -87,13 +88,17 @@ async function assertNoHorizontalOverflow(page) {
     const doc = document.documentElement;
     const drawer = document.getElementById("settingsDrawer");
     const body = drawer && drawer.querySelector(".drawer-body");
+    const alert = document.getElementById("rigAlert");
+    const alertBody = alert && alert.querySelector(".rig-alert-body");
     return {
       page: doc.scrollWidth - doc.clientWidth,
       drawer: drawer ? drawer.scrollWidth - drawer.clientWidth : 0,
       body: body ? body.scrollWidth - body.clientWidth : 0,
+      alert: alert && !alert.classList.contains("hidden") ? alert.scrollWidth - alert.clientWidth : 0,
+      alertBody: alertBody ? alertBody.scrollWidth - alertBody.clientWidth : 0,
     };
   });
-  if (overflow.page > 1 || overflow.drawer > 1 || overflow.body > 1) {
+  if (overflow.page > 1 || overflow.drawer > 1 || overflow.body > 1 || overflow.alert > 1 || overflow.alertBody > 1) {
     throw new Error("Horizontal overflow: " + JSON.stringify(overflow));
   }
 }
