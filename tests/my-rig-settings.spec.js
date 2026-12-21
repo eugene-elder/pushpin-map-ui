@@ -10,6 +10,8 @@ const {
 
 const DEFAULT_READOUT = `13' 3" (159 in) · Min overpass clearance: 13' 4" (160 in)`;
 const RIG_TARGETS = [
+  "#setRigTractor",
+  "#setRigTrailer",
   "#setRigLength",
   "#setRigHeightFt",
   "#setRigHeightIn",
@@ -17,6 +19,9 @@ const RIG_TARGETS = [
   "#setRigGcw",
   "#setRigAxle",
   "#setRigReset",
+  "#setWarnSensitivity",
+  "#setWarnReset",
+  "#setAckClear",
 ];
 
 async function boot(page) {
@@ -28,16 +33,18 @@ async function boot(page) {
 }
 
 test.describe("My Rig (HDT) settings", () => {
-  test("shows default rig values, blank optional fields, and version v2026.12.21.7", async ({ page }) => {
+  test("shows default rig values, blank optional fields, and version v2026.12.21.8", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.7");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.8");
     await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
+    await expect(page.locator("#setRigTractor")).toHaveValue("31");
+    await expect(page.locator("#setRigTrailer")).toHaveValue("42");
     await expect(page.locator("#setRigLength")).toHaveValue("72");
     await expect(page.locator("#setRigLength")).toHaveAttribute("inputmode", "numeric");
     await expect(page.locator("#setRigHeightFt")).toHaveValue("13");
     await expect(page.locator("#setRigHeightIn")).toHaveValue("3");
     await expect(page.locator("#setRigReadout")).toHaveText(DEFAULT_READOUT);
-    await expect(page.locator("#setRigKingpin")).toHaveValue("");
+    await expect(page.locator("#setRigKingpin")).toHaveValue("31");
     await expect(page.locator("#setRigKingpin")).toHaveAttribute("inputmode", "decimal");
     await expect(page.locator("#setRigGcw")).toHaveValue("");
     await expect(page.locator("#setRigAxle")).toHaveValue("");
@@ -45,22 +52,40 @@ test.describe("My Rig (HDT) settings", () => {
     await expect(page.locator("#setRigAxle")).toHaveAttribute("inputmode", "numeric");
     await expect(page.getByText("Loaded tractor + RV combined (for bridge weight limits)")).toBeVisible();
     await expect(page.getByText("Optional — for bridges with posted axle limits")).toBeVisible();
-    await expect(page.getByText("For turning radius & off-tracking: measure kingpin to midpoint between 2 axles (or center axle on 3-axle rigs).")).toBeVisible();
+    await expect(page.getByText("For turning radius & off-tracking: measure kingpin to midpoint between 2 axles (or center axle on 3-axle rigs). Default 31 ft.")).toBeVisible();
+    await expect(page.locator("#setWarnCatsTitle")).toHaveText("Warning Categories");
+    await expect(page.locator("#setWarnSensitivity")).toHaveValue("standard");
+    await expect(page.locator("#setWarnCat_low_clearance")).toHaveValue("alert");
 
     const rig = await page.evaluate(() => getRigSettings());
     expect(rig).toEqual({
+      tractorLengthFt: 31,
+      trailerLengthFt: 42,
       rigLengthFt: 72,
       rigHeightInches: 159,
       minClearanceInches: 160,
-      kingpinToAxleCenterFt: null,
+      kingpinToAxleCenterFt: 31,
       grossCombinedWeightLbs: null,
       heaviestAxleWeightLbs: null,
+      warningPrefs: {
+        low_clearance: "alert",
+        weight_limit: "alert",
+        tight_turn: "alert",
+        approach_road: "alert",
+        gatehouse: "alert",
+        low_limbs: "alert",
+        flood_closure: "alert",
+        gravel_road: "alert",
+      },
+      warningSensitivity: "standard",
     });
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("edits every rig field, updates the live readout, and persists across reload", async ({ page }) => {
     const errors = await boot(page);
+    await page.locator("#setRigTractor").fill("30");
+    await page.locator("#setRigTrailer").fill("40");
     await page.locator("#setRigLength").fill("68");
     await page.locator("#setRigHeightFt").fill("12");
     await page.locator("#setRigHeightIn").fill("6");
@@ -71,6 +96,8 @@ test.describe("My Rig (HDT) settings", () => {
     await page.locator("#setRigAxle").blur();
 
     let stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapSettings")));
+    expect(stored.tractorLengthFt).toBe(30);
+    expect(stored.trailerLengthFt).toBe(40);
     expect(stored.rigLengthFt).toBe(68);
     expect(stored.rigHeightInches).toBe(150);
     expect(stored.kingpinToAxleCenterFt).toBe(18.5);
@@ -80,6 +107,8 @@ test.describe("My Rig (HDT) settings", () => {
     await page.reload();
     await page.locator("#app").waitFor({ state: "visible" });
     await openSettings(page);
+    await expect(page.locator("#setRigTractor")).toHaveValue("30");
+    await expect(page.locator("#setRigTrailer")).toHaveValue("40");
     await expect(page.locator("#setRigLength")).toHaveValue("68");
     await expect(page.locator("#setRigHeightFt")).toHaveValue("12");
     await expect(page.locator("#setRigHeightIn")).toHaveValue("6");
@@ -101,25 +130,31 @@ test.describe("My Rig (HDT) settings", () => {
     await expect(page.locator("#setRigHeightIn")).toHaveValue("0");
     await expect(page.locator("#setRigReadout")).toHaveText(`13' 0" (156 in) · Min overpass clearance: 13' 1" (157 in)`);
 
+    await page.locator("#setRigTractor").fill("28");
+    await page.locator("#setRigTrailer").fill("38");
     await page.locator("#setRigLength").fill("80");
     await page.locator("#setRigKingpin").fill("20");
     await page.locator("#setRigGcw").fill("50000");
     await page.locator("#setRigAxle").fill("20000");
     await page.locator("#setRigReset").click();
 
+    await expect(page.locator("#setRigTractor")).toHaveValue("31");
+    await expect(page.locator("#setRigTrailer")).toHaveValue("42");
     await expect(page.locator("#setRigLength")).toHaveValue("72");
     await expect(page.locator("#setRigHeightFt")).toHaveValue("13");
     await expect(page.locator("#setRigHeightIn")).toHaveValue("3");
     await expect(page.locator("#setRigReadout")).toHaveText(DEFAULT_READOUT);
-    await expect(page.locator("#setRigKingpin")).toHaveValue("");
+    await expect(page.locator("#setRigKingpin")).toHaveValue("31");
     await expect(page.locator("#setRigGcw")).toHaveValue("");
     await expect(page.locator("#setRigAxle")).toHaveValue("");
     await expect(page.locator("#setTheme")).toHaveValue("night");
 
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapSettings")));
+    expect(stored.tractorLengthFt).toBe(31);
+    expect(stored.trailerLengthFt).toBe(42);
     expect(stored.rigLengthFt).toBe(72);
     expect(stored.rigHeightInches).toBe(159);
-    expect(stored.kingpinToAxleCenterFt).toBeNull();
+    expect(stored.kingpinToAxleCenterFt).toBe(31);
     expect(stored.grossCombinedWeightLbs).toBeNull();
     expect(stored.heaviestAxleWeightLbs).toBeNull();
     expect(stored.theme).toBe("night");
@@ -155,7 +190,7 @@ test.describe("My Rig (HDT) settings", () => {
     await expect(page.locator("#setRigLength")).toHaveValue("72");
     await expect(page.locator("#setRigHeightFt")).toHaveValue("13");
     await expect(page.locator("#setRigHeightIn")).toHaveValue("3");
-    await expect(page.locator("#setRigKingpin")).toHaveValue("");
+    await expect(page.locator("#setRigKingpin")).toHaveValue("31");
     await expect(page.locator("#setRigGcw")).toHaveValue("");
     await expect(page.locator("#setRigAxle")).toHaveValue("");
   });
