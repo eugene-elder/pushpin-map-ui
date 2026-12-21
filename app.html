@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.21.12</title>
+<title>Pin Map · v2026.12.21.13</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.12"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.13"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -779,7 +779,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.12</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.13</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -795,7 +795,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.21.12</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.21.13</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -912,7 +912,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.12</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.13</span></div>
     </section>
   </div>
 
@@ -1046,7 +1046,6 @@
           <option value="4">4×</option>
         </select></div>
       <div class="set-row"><label for="setShowDrafts">Drafts (amber D1 square)</label><input type="checkbox" id="setShowDrafts"/></div>
-      <div class="set-row"><label for="setShowStayAway">Stay Away (red SA1 octagon)</label><input type="checkbox" id="setShowStayAway"/></div>
     </div>
     <div class="set-group">
       <h3>List</h3>
@@ -1180,7 +1179,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.21.12";
+const UI_VERSION = "v2026.12.21.13";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1247,8 +1246,8 @@ let editModeOn = false, editPinTarget = null, editSaving = false, editToastTimer
 let COE = null, coeOn = false, coeLoading = null, coeSel = null;
 const coeFilters = { openOnly: false, pullThrough: false, padFt: 0 };
 // siteTypes: checked site type keys; empty means no site type filter.
-// colors: checked Category keys; empty means All (same as the old All chip).
-const filters = { colors: [], status: "", fit: "bigrig", q: "", videos: false, unwatched: false, siteTypes: [] };
+// colors: checked Category keys; every key means All, empty means None.
+const filters = { colors: CATEGORY_KEYS.slice(), status: "", fit: "bigrig", q: "", videos: false, unwatched: false, siteTypes: [] };
 let sortMode = "newest";
 let lockTimer = null;
 
@@ -1290,7 +1289,7 @@ const ACK_KEY = "pinmapWarningAcks";
 const DEFAULT_SETTINGS = Object.freeze({
   satZoom: 19, mapZoom: 1, daysNew: 7, cardState: "remember", thumbSize: "medium",
   startStatus: "", startFit: "bigrig", startSiteTypes: Object.freeze([]), startVideos: false, startUnwatched: false,
-  theme: "auto", textSize: "normal", nearbyMi: 15, showDrafts: true, showStayAway: false,
+  theme: "auto", textSize: "normal", nearbyMi: 15, showDrafts: true,
   tractorLengthFt: 31, trailerLengthFt: 42, rigLengthFt: 72, rigHeightInches: 159, kingpinToAxleCenterFt: 31,
   grossCombinedWeightLbs: null, heaviestAxleWeightLbs: null,
   warningPrefs: DEFAULT_WARNING_PREFS, warningSensitivity: "standard",
@@ -1308,7 +1307,6 @@ const SETTING_CHOICES = {
   startVideos: [false, true],
   startUnwatched: [false, true],
   showDrafts: [false, true],
-  showStayAway: [false, true],
   warningSensitivity: ["standard", "conservative", "relaxed"],
 };
 // Valid site type keys from a list, deduplicated, in SITE_TYPES order; null if v is not a list.
@@ -2006,6 +2004,7 @@ function draftPins() {
 }
 function draftMatches(p) {
   if (!settings.showDrafts) return false;
+  if (categoryIsNone()) return false;
   // Stay Away as the only Category shows only stay-away spots, so drafts stay hidden with the regular pins.
   if (categoryStayAwayOnly()) return false;
   if (filters.q) {
@@ -2094,16 +2093,22 @@ function stayAwayPins() {
     source_channel: strField(d.source_channel), clips: stayAwayClips(d),
   }));
 }
+// Stay Away octagons stay off the whole-US view and appear once the map is zoomed in to a region.
+const STAY_AWAY_MIN_ZOOM = 3;
+function stayAwayCloseEnough() { return mapZoom() >= STAY_AWAY_MIN_ZOOM; }
+function stayAwaySearchMatch(p) {
+  if (!filters.q) return false;
+  const hay = [p.id, p.name, p.location, p.warning_reason, p.caption_excerpt, p.notes, p.source_channel, p.clips.map((c) => c.title + " " + c.channel).join(" "), "stay away"].join(" ").toLowerCase();
+  return hay.includes(filters.q);
+}
 function stayAwayMatches(p) {
-  // Stay Away follows the Category filter: All (honors Settings), Stay Away checked (always, even if Settings is off),
-  // or any other Category without Stay Away (hidden). Search still filters Stay Away whenever it is visible.
+  // Stay Away is a regular Category: All or Stay Away checked can show it; any other Category without Stay Away hides it.
+  // On the wide map it stays hidden unless Stay Away is the only Category, a search matches the spot, or the map is zoomed in close.
+  if (categoryIsNone()) return false;
   if (!categoryIsAll() && !filters.colors.includes("StayAway")) return false;
-  if (categoryIsAll() && !settings.showStayAway) return false;
-  if (filters.q) {
-    const hay = [p.id, p.name, p.location, p.warning_reason, p.caption_excerpt, p.notes, p.source_channel, p.clips.map((c) => c.title + " " + c.channel).join(" "), "stay away"].join(" ").toLowerCase();
-    if (!hay.includes(filters.q)) return false;
-  }
-  return true;
+  if (filters.q && !stayAwaySearchMatch(p)) return false;
+  if (categoryStayAwayOnly() || filters.q) return true;
+  return stayAwayCloseEnough();
 }
 const stayAwayTitle = (p) => p.name || p.location || "Stay-away spot";
 const SA_OCT = (r) => Array.from({ length: 8 }, (_, i) => { const a = (22.5 + 45 * i) * Math.PI / 180; return (r * Math.cos(a)).toFixed(2) + "," + (r * Math.sin(a)).toFixed(2); }).join(" ");
@@ -2231,9 +2236,11 @@ function statusMatches(p, status) {
   if (status === "no verified fit") return p.fit_verified === false || p.status === "no verified fit";
   return p.status === status;
 }
-function categoryIsAll() { return !filters.colors.length; }
+function categoryIsAll() { return filters.colors.length === CATEGORY_KEYS.length; }
+function categoryIsNone() { return !filters.colors.length; }
 function categoryStayAwayOnly() { return filters.colors.length === 1 && filters.colors[0] === "StayAway"; }
 function pinColorMatches(p) {
+  if (categoryIsNone()) return false;
   if (categoryIsAll()) return true;
   return filters.colors.some((c) => c !== "StayAway" && p.color === c);
 }
@@ -2546,6 +2553,7 @@ function categoryLabel(color) {
   return hit ? hit.label : color;
 }
 function categorySummary() {
+  if (categoryIsNone()) return "Category: None";
   if (categoryIsAll()) return "Category: All";
   if (filters.colors.length >= 3) return "Category: " + filters.colors.length + " selected";
   return "Category: " + filters.colors.map(categoryLabel).join(", ");
@@ -2621,7 +2629,7 @@ function buildChips() {
     box.append(row);
   });
   $("catTrigger").addEventListener("click", () => { if (catMenuOpen()) closeCatMenu(); else openCatMenu(); });
-  $("catAll").addEventListener("click", () => setCategoryColors([]));
+  $("catAll").addEventListener("click", () => setCategoryColors(CATEGORY_KEYS));
   $("catClear").addEventListener("click", () => setCategoryColors([]));
   document.addEventListener("pointerdown", (e) => {
     if (!catMenuOpen()) return;
@@ -3312,6 +3320,7 @@ function render() {
   cancelPinHoverOpen();
   hoverPin = null; detailLocked = false; mapForce = null;
   hideParkMap();
+  stayAwayCloseZoom = stayAwayCloseEnough();
   fillSiteTypeCounts();
   renderList();
   renderMap();
@@ -3495,6 +3504,16 @@ function invalidateMapSize() {
   } catch (_) {}
   if ($("usmap") && $("mapWrap")) setView(mapView);
 }
+let stayAwayCloseZoom = false;
+function syncStayAwayZoom() {
+  if (!DATA) return;
+  const close = stayAwayCloseEnough();
+  if (close === stayAwayCloseZoom) return;
+  stayAwayCloseZoom = close;
+  hoverPin = null; detailLocked = false;
+  renderList();
+  renderMap();
+}
 function setView(v) {
   const w = Math.min(PROJ.W, Math.max(PROJ.W / 8, v.w)), h = w * PROJ.H / PROJ.W;
   const x = Math.min(PROJ.W - w, Math.max(0, v.x)), y = Math.min(PROJ.H - h, Math.max(0, v.y));
@@ -3506,6 +3525,7 @@ function setView(v) {
   hideTip();
   drawCoeLayer();
   syncParkMapFromSelection();
+  syncStayAwayZoom();
 }
 function zoomBy(f, cx, cy) {
   if (cx === undefined) { cx = mapView.x + mapView.w / 2; cy = mapView.y + mapView.h / 2; }
@@ -4052,7 +4072,6 @@ const SETTING_INPUTS = [
   ["setSatZoom", "satZoom", Number],
   ["setMapZoom", "mapZoom", Number],
   ["setShowDrafts", "showDrafts", Boolean],
-  ["setShowStayAway", "showStayAway", Boolean],
   ["setDaysNew", "daysNew", Number],
   ["setCardState", "cardState", String],
   ["setThumbSize", "thumbSize", String],
@@ -4203,7 +4222,6 @@ function applySetting(key) {
   else if (key === "thumbSize") sizeThumbs(document.querySelectorAll("#list .vid"));
   else if (key === "nearbyMi") { syncNearbySetting(); refreshNearby(); }
   else if (key === "showDrafts") { syncDraftToggle(); $("setShowDrafts").checked = settings.showDrafts; if (DATA) render(); }
-  else if (key === "showStayAway") { $("setShowStayAway").checked = settings.showStayAway; if (DATA) render(); }
   else if (key === "tractorLengthFt" || key === "trailerLengthFt" || key === "rigLengthFt" || key === "rigHeightInches" || key === "kingpinToAxleCenterFt" || key === "grossCombinedWeightLbs" || key === "heaviestAxleWeightLbs" || key === "warningPrefs" || key === "warningSensitivity") refreshRigSafety();
 }
 function syncNearbySetting() {
@@ -4248,7 +4266,6 @@ const SETTING_INFO = [
   ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
   ['label[for="setMapZoom"]', "Default map zoom", "How far the map is zoomed in when the app opens. Whole map shows the US and southern Canada; bigger numbers start closer in. You can still zoom with + and − any time."],
   ['label[for="setShowDrafts"]', "Drafts (Draft-Pin Mode)", "A draft is a new spot you are still working out by voice or chat with Site Builder. It shows as an amber square with a thick black edge, labeled D1, so it never looks like a real pin. It is read-only here, is never counted or filtered as a 70+ ft HDT/big-rig fit or site type, and never appears in any pin's Nearby sites list. Turn this off to hide it from the map and list; the Drafts button by the filters does the same thing."],
-  ['label[for="setShowStayAway"]', "Stay Away", "A Stay Away spot is a place a YouTube video warned RVers not to stop, for example a parking lot so sloped you can't level the rig or open the slides. It shows as a red stop-sign octagon labeled SA1, and its popup and list card open with a red STAY AWAY banner, the reason, the video's own words, and a button to watch that moment of the clip. It is never counted as a 70+ ft HDT/big-rig fit or site type and never appears in any pin's Nearby sites list. When this is checked, Stay Away appears under the All Category. You can also show Stay Away by checking Stay Away in the Category dropdown. Uncheck this to hide Stay Away while All is selected."],
   ['label[for="setDaysNew"]', "Days shown as New", "A pin, park or video added within this many days gets a green NEW badge, and the Status filter's New choice shows just those."],
   ['label[for="setCardState"]', "Pin cards on open", "Whether the pin cards in the list start opened or closed when the app opens. Remember last keeps each card the way you left it on this device."],
   ['label[for="setStartStatus"]', "Startup status filter", "Which pins the Status filter shows when the app opens. It only sets where the filter starts; you can change it any time on the main screen."],
@@ -4269,7 +4286,7 @@ const SETTING_INFO = [
   ['label[for="setWarnSensitivity"]', "Sensitivity", "Maps 1–5 warning scores to the cab traffic light. Standard: 1–2 Green, 3 Amber, 4–5 Red. Conservative: 1 Green, 2–3 Amber, 4–5 Red. Relaxed: 1–3 Green, 4 Amber, 5 Red."],
   ["#setWarnReset", "Reset Preferences", "Puts Warning Categories back to Alert and Sensitivity back to Standard. Rig dimensions and acknowledged warnings stay as they are."],
   ["#setAckClear", "Clear Acknowledged Warnings", "Clears every warning you marked OK for my rig, so those Red and Amber cab alerts can show again."],
-  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts and Stay Away (back on), list and startup choices, My Rig dimensions, warning preferences, and acknowledged warnings. Your pins, PIN and watched videos are not touched."],
+  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts (back on), list and startup choices, My Rig dimensions, warning preferences, and acknowledged warnings. Your pins, PIN and watched videos are not touched."],
   ["#setCabPreview", "In-Truck Tablet Preview", "On a Windows desktop browser this frames the live app in a landscape cab-tablet viewport so you can check Sunlight, Night, Rig Safety Alerts, and turning-geometry overlays without grabbing the tablet. Escape or Exit Preview returns to the full window."],
 ];
 let infoOpenBtn = null;
