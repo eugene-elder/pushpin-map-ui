@@ -910,7 +910,7 @@
       <p class="set-hint">Bumper to front cap. Default 42 ft.</p>
       <div class="set-row"><label for="setRigLength">Combined Length Ceiling (ft)</label>
         <input type="number" id="setRigLength" inputmode="numeric" min="1" max="200" step="1" value="72"/></div>
-      <p class="set-hint">Tractor + trailer overall. Default 72 ft for a 70-foot-and-above HDT/big-rig.</p>
+      <p class="set-hint">Tractor + trailer overall, bumper to bumper. Default 72 ft for a 70-foot-and-above HDT/big-rig.</p>
       <div class="set-label" id="setRigHeightLabel">Rig Height</div>
       <div class="rig-height" role="group" aria-labelledby="setRigHeightLabel">
         <label class="rig-unit" for="setRigHeightFt"><span>Feet</span>
@@ -918,6 +918,7 @@
         <label class="rig-unit" for="setRigHeightIn"><span>Inches</span>
           <input type="number" id="setRigHeightIn" inputmode="numeric" min="0" max="11" step="1" value="3"/></label>
       </div>
+      <p class="set-hint">Maximum height of the tractor or trailer, whichever is taller.</p>
       <p class="rig-readout" id="setRigReadout" aria-live="polite">13' 3" (159 in) · Min overpass clearance: 13' 4" (160 in)</p>
       <div class="set-field">
         <label for="setRigKingpin">Kingpin to Axle Center (ft)</label>
@@ -3888,8 +3889,8 @@ const SETTING_INFO = [
   ["#infoFiltered", "Filtered pins", "How many pins pass the filters set right now on the main screen, out of all the pins in the data."],
   ['label[for="setRigTractor"]', "Tractor Length", "Length of the tractor from bumper to the rear-mounted pin, in feet. Default is 31 ft."],
   ['label[for="setRigTrailer"]', "Trailer Length", "Trailer length from bumper to front cap, in feet. Default is 42 ft."],
-  ['label[for="setRigLength"]', "Combined Length Ceiling", "Overall length of the HDT plus the RV it pulls, in feet. The default is 72 ft for a 70-foot-and-above HDT/big-rig."],
-  ["#setRigHeightLabel", "Rig Height", "Overall height of the loaded rig. Feet and inches are stored as total inches. Min overpass clearance is that height plus 1 inch, so a 13 ft 3 in rig needs 13 ft 4 in of posted clearance."],
+  ['label[for="setRigLength"]', "Combined Length Ceiling", "Overall combined length of tractor + trailer, bumper to bumper, in feet. Default 72 ft."],
+  ["#setRigHeightLabel", "Rig Height", "Maximum height of either the tractor or the trailer, whichever is taller. Feet and inches are stored as total inches. Min overpass clearance is that height plus 1 inch, so a 13 ft 3 in rig needs 13 ft 4 in of posted clearance."],
   ['label[for="setRigKingpin"]', "Kingpin to Axle Center", "Measure from the kingpin to the midpoint between two axles, or to the center axle on a 3-axle rig. Default is 31 ft. Used for turning radius and off-tracking."],
   ['label[for="setRigGcw"]', "Gross Combined Weight", "Optional. Loaded tractor plus RV combined weight in pounds, for bridges with posted weight limits. Leave blank if you do not know it."],
   ['label[for="setRigAxle"]', "Heaviest Axle Weight", "Optional. Weight on the heaviest axle, in pounds, for bridges with posted axle limits. Leave blank if you do not know it."],
