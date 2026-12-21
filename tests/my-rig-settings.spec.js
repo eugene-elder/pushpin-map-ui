@@ -28,9 +28,9 @@ async function boot(page) {
 }
 
 test.describe("My Rig (HDT) settings", () => {
-  test("shows default rig values, blank optional fields, and version v2026.12.21.6", async ({ page }) => {
+  test("shows default rig values, blank optional fields, and version v2026.12.21.7", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.6");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.7");
     await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
     await expect(page.locator("#setRigLength")).toHaveValue("72");
     await expect(page.locator("#setRigLength")).toHaveAttribute("inputmode", "numeric");
