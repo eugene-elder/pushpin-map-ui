@@ -194,9 +194,8 @@ test.describe("Desktop popup and details scrolling", () => {
 
       const listcol = page.locator(".listcol");
       const sat = page.locator('#list details.pin[data-pin="1"] .sat-snap-btn');
-      const preview = page.locator('#list details.pin[data-pin="1"] .access-preview-btn');
       await expect(sat).toHaveCount(1);
-      await expect(preview).toHaveCount(1);
+      await expect(page.locator(".access-preview-btn")).toHaveCount(0);
 
       const pane = await listcol.evaluate((el) => {
         const style = getComputedStyle(el);
@@ -222,26 +221,11 @@ test.describe("Desktop popup and details scrolling", () => {
       });
       expect(satClip).toBeTruthy();
 
-      await preview.scrollIntoViewIfNeeded();
-      const previewBox = await preview.boundingBox();
-      expect(previewBox).toBeTruthy();
-      expect(previewBox.y).toBeGreaterThanOrEqual(-1);
-      expect(previewBox.y + previewBox.height).toBeLessThanOrEqual(viewport.height + 1);
-
-      const clipped = await page.evaluate(() => {
-        const previewBtn = document.querySelector('#list details.pin[data-pin="1"] .access-preview-btn');
-        const paneEl = document.querySelector(".listcol");
+      const dockHidden = await page.evaluate(() => {
         const dock = document.querySelector(".dock");
-        const paneBox = paneEl.getBoundingClientRect();
-        const previewBoxNow = previewBtn.getBoundingClientRect();
-        const dockHidden = !dock || getComputedStyle(dock).display === "none";
-        return {
-          previewInsidePane: previewBoxNow.bottom <= paneBox.bottom + 1 && previewBoxNow.top >= paneBox.top - 1,
-          dockHidden,
-        };
+        return !dock || getComputedStyle(dock).display === "none";
       });
-      expect(clipped.previewInsidePane).toBeTruthy();
-      expect(clipped.dockHidden).toBeTruthy();
+      expect(dockHidden).toBeTruthy();
       await sat.scrollIntoViewIfNeeded();
       await sat.click();
       await expect(page.locator("#satLightbox")).toBeVisible();

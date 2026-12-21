@@ -138,12 +138,26 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "satellite");
     await expectOverlays(page);
+    const streetTiles = [];
+    const osmTiles = [];
+    page.on("request", (req) => {
+      const url = req.url();
+      if (url.includes("World_Street_Map")) streetTiles.push(url);
+      if (url.includes("tile.openstreetmap.org")) osmTiles.push(url);
+    });
     await page.locator("#parkStreetBtn").click();
     await expect(page.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "street");
     await expect(page.locator("#parkStreetBtn")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#parkMapAttr")).toHaveText("Esri World Street Map © Esri, HERE, Garmin, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom");
+    await expect.poll(() => streetTiles.length).toBeGreaterThan(0);
+    expect(streetTiles.every((url) => /\/World_Street_Map\/MapServer\/tile\/\d+\/\d+\/\d+/.test(url))).toBe(true);
+    expect(osmTiles).toEqual([]);
+    const streetUrl = await page.evaluate(() => parkStreetLayer && parkStreetLayer._url);
+    expect(streetUrl).toBe("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}");
     await expectOverlays(page);
     await page.locator("#parkSatBtn").click();
     await expect(page.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "satellite");
+    await expect(page.locator("#parkMapAttr")).toHaveText("Satellite imagery © Esri");
     await expectOverlays(page);
     await page.locator("#turningOverlayToggle").click();
     await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "false");
@@ -179,7 +193,7 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("summary-only access_geometry shows a clean card and Preview Sample Turning Overlay", async ({ page }) => {
+  test("pins without route_segments show No traced path yet and draw zero placeholder lines", async ({ page }) => {
     const errors = await boot(page, [SUMMARY_PIN]);
     await tapPin(page, 3);
     const card = page.locator('#list details.pin[data-pin="3"] .access-card');
@@ -187,13 +201,19 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     await expect(card.locator(".access-status")).toHaveText("Pass");
     await expect(card).toContainText("Largest observed rig: 70 ft");
     await expect(card).toContainText("Open apron, no pinch points observed.");
+    await expect(card).toContainText("No traced path yet");
+    await expect(card.locator(".access-preview-btn")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /preview sample/i })).toHaveCount(0);
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkLeaflet .turn-entry-marker")).toBeVisible();
-    await card.locator(".access-preview-btn").click();
-    await expect(page.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(2);
-    await expect(page.locator("#parkLeaflet path.turn-seg-amber")).toHaveCount(1);
-    await expect(page.locator("#parkLeaflet path.turn-seg-red")).toHaveCount(1);
-    await expect(page.locator("#parkLeaflet path.turn-pad")).toHaveCount(2);
+    await expect(page.locator("#parkTurnNote")).toHaveText("No traced path yet");
+    await expect(page.locator("#turningOverlayToggle")).toBeDisabled();
+    await expect(page.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(0);
+    await expect(page.locator("#parkLeaflet path.turn-seg-amber")).toHaveCount(0);
+    await expect(page.locator("#parkLeaflet path.turn-seg-red")).toHaveCount(0);
+    await expect(page.locator("#parkLeaflet path.turn-pad")).toHaveCount(0);
+    const removed = await page.evaluate(() => typeof sampleTurningGeometry === "undefined" && typeof showSampleTurningOverlay === "undefined");
+    expect(removed).toBe(true);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -210,7 +230,7 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("Test Turning Overlay inside In-Truck Tablet Preview draws sample roads and pads", async ({ page }) => {
+  test("In-Truck Tablet Preview has no sample turning overlay", async ({ page }) => {
     const errors = attachConsoleGuard(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockTiles(page);
@@ -219,18 +239,16 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     await openSettings(page);
     await page.locator("#setCabPreview").click();
     await expect(page.locator("html")).toHaveClass(/cab-preview/);
-    await expect(page.locator("#cabPreviewTurn")).toHaveText("Test Turning Overlay");
+    await expect(page.locator("#cabPreviewTurn")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /sample turning|test turning overlay/i })).toHaveCount(0);
     const frame = page.frameLocator("#cabPreviewFrame");
     await frame.locator("#app").waitFor({ state: "visible" });
-    await page.locator("#cabPreviewTurn").click();
-    await expect(frame.locator("#parkMapPanel")).toBeVisible();
-    await expect(frame.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "satellite");
-    await expect(frame.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(2);
-    await expect(frame.locator("#parkLeaflet path.turn-seg-amber")).toHaveCount(1);
-    await expect(frame.locator("#parkLeaflet path.turn-seg-red")).toHaveCount(1);
-    await expect(frame.locator("#parkLeaflet path.turn-pad")).toHaveCount(2);
-    await expect(frame.locator("#parkLeaflet .turn-pad-label", { hasText: "72 ft PT" })).toHaveCount(1);
-    await expect(frame.locator("#parkLeaflet .turn-pad-label", { hasText: "55 ft BI" })).toHaveCount(1);
+    const removed = await frame.locator("body").evaluate(() => typeof sampleTurningGeometry === "undefined" && typeof showSampleTurningOverlay === "undefined");
+    expect(removed).toBe(true);
+    await frame.locator('#pinLayer .mpin[data-key="m2"]').click();
+    await expect(frame.locator(".access-preview-btn")).toHaveCount(0);
+    await expect(frame.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(0);
+    await expect(frame.locator("#parkLeaflet path.turn-pad")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });

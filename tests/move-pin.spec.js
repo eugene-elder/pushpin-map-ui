@@ -89,7 +89,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const captured = await mockMoveApi(page, opts);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.14");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.15");
   return { errors, captured };
 }
 
@@ -236,11 +236,18 @@ test.describe("Tablet-safe Move Pin", () => {
     expect(captured.posts[0].headers.authorization).toBe("Bearer test-token");
     expect(captured.posts[0].body.collection).toBe("pins");
     expect(captured.posts[0].body.number).toBe(1);
-    expect(captured.posts[0].body.updates.needs_reverification).toBe(true);
+    expect(Object.keys(captured.posts[0].body.updates).sort()).toEqual(["lat", "lon"]);
     expect(typeof captured.posts[0].body.updates.lat).toBe("number");
     expect(typeof captured.posts[0].body.updates.lon).toBe("number");
     expect(captured.posts[0].body.updates.lat).toBeCloseTo(lat, 6);
     expect(captured.posts[0].body.updates.lon).toBeCloseTo(lon, 6);
+    const saved = await page.evaluate(() => {
+      const pin = DATA.pins.find((p) => p.number === 1);
+      return { lat: pin.lat, lon: pin.lon, needs: pin.needs_reverification };
+    });
+    expect(saved.needs).toBe(true);
+    expect(saved.lat).toBeCloseTo(lat, 6);
+    expect(saved.lon).toBeCloseTo(lon, 6);
 
     const after = await pinMapXY(page, "m1");
     const expected = project(captured.posts[0].body.updates.lat, captured.posts[0].body.updates.lon);

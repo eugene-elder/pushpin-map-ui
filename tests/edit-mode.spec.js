@@ -164,7 +164,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const captured = await mockEditApi(page, opts);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.14");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.15");
   return { errors, captured };
 }
 
