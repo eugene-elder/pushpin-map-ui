@@ -22,7 +22,7 @@ const MOCK_DATA = {
   watched: {},
 };
 
-async function mockApi(page, data) {
+async function mockApi(page, data, coe) {
   const payload = data || MOCK_DATA;
   await page.route("https://eugene-elder.github.io/pushpin-map-ui/**", async (route) => {
     const url = route.request().url();
@@ -48,6 +48,16 @@ async function mockApi(page, data) {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(payload),
+      });
+    }
+    if (url.endsWith("/coe_parks") || url.endsWith("/coe")) {
+      if (!coe) {
+        return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(coe),
       });
     }
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
