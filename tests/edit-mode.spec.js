@@ -164,7 +164,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const captured = await mockEditApi(page, opts);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.15");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.1");
   return { errors, captured };
 }
 
@@ -202,8 +202,8 @@ test.describe("Edit Mode", () => {
     const card = await openPinCard(page, 1);
     await expect(card.locator(".edit-pin-btn")).toHaveCount(0);
     await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
-    await expect(page.locator("#mapTip")).toBeVisible();
-    await expect(page.locator("#mapTip .edit-pin-btn")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
 
     await enableEditMode(page);
     await expect(page.locator("#editModePill")).toHaveText("Edit Mode ON");
@@ -217,17 +217,17 @@ test.describe("Edit Mode", () => {
     await page.locator("#q").fill("");
 
     await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
-    await expect(page.locator("#mapTip .edit-pin-btn")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toBeVisible();
     await page.locator('#pinLayer .mpin[data-key="b90"]').dispatchEvent("click");
-    await expect(page.locator("#mapTip .edit-pin-btn")).toBeVisible();
-    await page.locator("#usmap").click({ position: { x: 8, y: 8 } });
+    await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toBeVisible();
+    await page.locator("#pinDetailsClose").click();
     await expect(page.locator("#list .edit-pin-btn")).toHaveCount(3);
 
     await page.locator("#showCoe").click();
     await expect(page.locator("#coeLayer")).toBeVisible();
     await tapCoePark(page, COE.parks[0]);
-    await expect(page.locator("#mapTip")).toBeVisible();
-    await expect(page.locator("#mapTip .edit-pin-btn")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
 
     await page.locator("#editModePill").click();
     await expect(page.locator("#editModePill")).toBeHidden();
@@ -290,7 +290,7 @@ test.describe("Edit Mode", () => {
     await page.locator("#catTrigger").click();
 
     await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
-    await expect(page.locator("#mapTip .tt")).toHaveText("1. Updated Family Stop");
+    await expect(page.locator("#pinDetailsPanel .tt")).toHaveText("1. Updated Family Stop");
     await expect(page.locator("#count")).toContainText("3 of 3 pins");
     expect(errors, errors.join("\n")).toEqual([]);
   });

@@ -67,8 +67,9 @@ test.describe("Click-to-open locked satellite panel", () => {
     const errors = await boot(page);
     const center = await pinCenter(page, 1);
     await page.mouse.move(center.x, center.y);
-    await expect(page.locator("#mapTip")).toBeVisible({ timeout: 1000 });
-    await expect(page.locator("#mapTip")).toContainText("First Satellite Park");
+    await page.waitForTimeout(400);
+    await expect(page.locator("#mapTip")).toBeHidden();
+    await expect(page.locator("#pinDetailsPanel")).toBeHidden();
     await expect(page.locator("#parkMapPanel")).toBeHidden();
     expect(errors, errors.join("\n")).toEqual([]);
   });

@@ -48,20 +48,16 @@ test.describe("In-Truck Tablet Preview", () => {
     await expect(frame.locator("html")).toHaveAttribute("data-theme", "day");
 
     await page.locator("#cabPreviewAlert").click();
-    const panel = frame.locator("#rigAlert.open");
+    const panel = frame.locator("#pinDetailsPanel");
     await expect(panel).toBeVisible();
-    await expect(frame.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
+    await expect(panel.locator(".pin-warn-expand")).toBeVisible();
     await expect(panel).toContainText("LOW OVERPASS");
     await expect(panel).toContainText("13' 1\"");
     await expect(panel).toContainText("weight-posted bridge");
-    const banner = await frame.locator(".rig-alert-head").evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { background: s.backgroundColor, color: s.color };
-    });
-    expect(banner.background).not.toBe(banner.color);
+    await expect(frame.locator("#rigAlert.open")).toHaveCount(0);
     await page.waitForTimeout(320);
     const frameBox = await page.locator("#cabPreviewFrame").boundingBox();
-    const alertBox = await frame.locator("#rigAlert.open").boundingBox();
+    const alertBox = await frame.locator("#pinDetailsPanel").boundingBox();
     expect(frameBox).toBeTruthy();
     expect(alertBox).toBeTruthy();
     expect(alertBox.width).toBeGreaterThan(180);

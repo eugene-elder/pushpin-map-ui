@@ -220,8 +220,8 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
   test("pins without access_geometry behave as before with no park overlays or broken images", async ({ page }) => {
     const errors = await boot(page, [PLAIN_PIN]);
     await tapPin(page, 2);
-    await expect(page.locator("#mapTip")).toBeVisible();
-    await expect(page.locator("#mapTip")).toContainText("Plain Test Park");
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Plain Test Park");
     await expect(page.locator("#parkMapPanel")).toBeHidden();
     await expect(page.locator("#satLightbox")).toBeHidden();
     await expect(page.locator("#list details.pin[data-pin='2'] .access-card")).toHaveCount(0);

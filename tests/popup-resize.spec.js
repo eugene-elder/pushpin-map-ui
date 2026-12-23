@@ -29,8 +29,9 @@ const DATA = {
   watched: {},
 };
 
-async function boot(page) {
+async function boot(page, viewport) {
   const errors = attachConsoleGuard(page);
+  if (viewport) await page.setViewportSize(viewport);
   await mockApi(page, DATA);
   await unlock(page);
   await expect(page.locator('#pinLayer .mpin[data-key="m1"]')).toBeVisible();
@@ -46,8 +47,18 @@ async function openPopup(page) {
 }
 
 test.describe("Resizable map popup", () => {
-  test("popup is resizable from the bottom-right corner and stays usable", async ({ page }) => {
+  test("desktop click opens the dockable details panel instead of a resizable map popup", async ({ page }) => {
     const errors = await boot(page);
+    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#mapTip")).toBeHidden();
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Resizable Popup Park");
+    await assertNoHorizontalOverflow(page);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("narrow layout popup is resizable from the bottom-right corner and stays usable", async ({ page }) => {
+    const errors = await boot(page, { width: 800, height: 900 });
     const tip = await openPopup(page);
 
     const metrics = await tip.evaluate((el) => {
@@ -118,7 +129,7 @@ test.describe("Resizable map popup", () => {
   });
 
   test("resize grip stays visible in Night theme and iPhone layout does not overflow", async ({ page }) => {
-    const errors = await boot(page);
+    const errors = await boot(page, { width: 800, height: 900 });
     await openSettings(page);
     await page.locator("#setTheme").selectOption("night");
     await page.locator("#setClose").click();
