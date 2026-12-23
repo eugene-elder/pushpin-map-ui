@@ -22,8 +22,9 @@ const MOCK_DATA = {
   watched: {},
 };
 
-async function mockApi(page, data, coe) {
+async function mockApi(page, data, coe, opts) {
   const payload = data || MOCK_DATA;
+  const role = opts && opts.role;
   await page.route("https://eugene-elder.github.io/pushpin-map-ui/**", async (route) => {
     const url = route.request().url();
     if (url.includes("pin-map-icon")) {
@@ -37,10 +38,12 @@ async function mockApi(page, data, coe) {
   await page.route("https://pinmap-service.eugene-elder.workers.dev/**", async (route) => {
     const url = route.request().url();
     if (url.endsWith("/unlock")) {
+      const body = { token: "test-token", expires_at: Date.now() + 12 * 60 * 60 * 1000 };
+      if (role) body.role = role;
       return route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ token: "test-token", expires_at: Date.now() + 12 * 60 * 60 * 1000 }),
+        body: JSON.stringify(body),
       });
     }
     if (url.endsWith("/data")) {
@@ -64,13 +67,26 @@ async function mockApi(page, data, coe) {
   });
 }
 
-async function unlock(page) {
+async function enterPin(page, digits) {
+  for (const d of String(digits || "1234")) {
+    await page.locator("#pad button", { hasText: new RegExp("^" + d + "$") }).click();
+  }
+}
+
+async function dismissRigWizardIfOpen(page) {
+  const wiz = page.locator("#rigWizard");
+  if (await wiz.isVisible()) {
+    await page.locator("#wizSkip").click();
+    await wiz.waitFor({ state: "hidden" });
+  }
+}
+
+async function unlock(page, opts) {
+  opts = opts || {};
   await page.goto("/app.html");
-  await page.locator("#pad button", { hasText: /^1$/ }).click();
-  await page.locator("#pad button", { hasText: /^2$/ }).click();
-  await page.locator("#pad button", { hasText: /^3$/ }).click();
-  await page.locator("#pad button", { hasText: /^4$/ }).click();
+  await enterPin(page, opts.pin || "1234");
   await page.locator("#app").waitFor({ state: "visible" });
+  if (!opts.keepWizard) await dismissRigWizardIfOpen(page);
 }
 
 async function openSettings(page) {
@@ -147,6 +163,8 @@ async function assertTouchTargets(page, selectors) {
 module.exports = {
   mockApi,
   unlock,
+  enterPin,
+  dismissRigWizardIfOpen,
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
