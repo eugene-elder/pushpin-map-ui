@@ -2,6 +2,8 @@ const { test, expect } = require("@playwright/test");
 const {
   mockApi,
   unlock,
+  enterPin,
+  dismissRigWizardIfOpen,
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
@@ -33,9 +35,9 @@ async function boot(page) {
 }
 
 test.describe("My Rig (HDT) settings", () => {
-  test("shows default rig values, blank optional fields, and version v2026.12.23.1", async ({ page }) => {
+  test("shows default rig values, blank optional fields, and version v2026.12.23.2", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.1");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.2");
     await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
     await expect(page.locator("#setRigTractor")).toHaveValue("31");
     await expect(page.locator("#setRigTrailer")).toHaveValue("42");
@@ -174,11 +176,9 @@ test.describe("My Rig (HDT) settings", () => {
     await page.goto("/app.html");
     await page.evaluate(() => localStorage.setItem("pinmapSettings", "{not json"));
     await page.reload();
-    await page.locator("#pad button", { hasText: /^1$/ }).click();
-    await page.locator("#pad button", { hasText: /^2$/ }).click();
-    await page.locator("#pad button", { hasText: /^3$/ }).click();
-    await page.locator("#pad button", { hasText: /^4$/ }).click();
+    await enterPin(page, "1234");
     await page.locator("#app").waitFor({ state: "visible" });
+    await dismissRigWizardIfOpen(page);
     await openSettings(page);
     await expect(page.locator("#setRigLength")).toHaveValue("72");
     await expect(page.locator("#setRigReadout")).toHaveText(DEFAULT_READOUT);
