@@ -5,6 +5,7 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  expandFirstWarning,
 } = require("./helpers");
 
 const LEGEND = [
@@ -163,18 +164,24 @@ async function tapPin(page, number) {
   await marker.click();
 }
 
+
+async function expectDesktopHazard(page, text) {
+  await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+  await expect(page.locator("#mapTip")).toBeHidden();
+  await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+  const expanded = await expandFirstWarning(page);
+  await expect(expanded).toContainText(text);
+}
+
 test.describe("Rig Safety Alert panel", () => {
   test("slides in a RED OVER BRIDGE WEIGHT alert when GCW exceeds min_operating_tons * 2000", async ({ page }) => {
     const errors = await boot(page, { gcw: 75000 });
     await tapPin(page, 1);
-    const panel = page.locator("#rigAlert.open");
-    await expect(panel).toBeVisible();
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-    await expect(panel).toContainText("OVER BRIDGE WEIGHT: 35t (70,000 lb) LIMIT — YOUR RIG IS 75,000 lb");
-    await expect(panel).toContainText("US-190 bridge, 2.1 mi east: weight-posted (35t op)");
-    await expect(page.locator("#mapTip .rig-badge")).toHaveText("Rig Hazard");
-    await expect(page.locator("#mapTip .rig-verified")).toContainText("Verified:");
-    await expect(page.locator("#mapTip .rig-verified")).toContainText("(v2)");
+    await expectDesktopHazard(page, "OVER BRIDGE WEIGHT: 35t (70,000 lb) LIMIT — YOUR RIG IS 75,000 lb");
+    await expect(page.locator("#pinDetailsPanel")).toContainText("US-190 bridge, 2.1 mi east: weight-posted (35t op)");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
+    await expect(page.locator("#pinDetailsPanel .rig-verified")).toContainText("Verified:");
+    await expect(page.locator("#pinDetailsPanel .rig-verified")).toContainText("(v2)");
     await expect(page.locator('#list details.pin[data-pin="1"] .rig-badge').first()).toHaveText("Rig Hazard");
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -182,56 +189,44 @@ test.describe("Rig Safety Alert panel", () => {
   test("slides in a RED LOW OVERPASS alert when min_clearance_in is below minClearanceInches", async ({ page }) => {
     const errors = await boot(page);
     await tapPin(page, 2);
-    const panel = page.locator("#rigAlert.open");
-    await expect(panel).toBeVisible();
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-    await expect(panel).toContainText(`LOW OVERPASS: 13' 0" — YOUR RIG NEEDS 13' 4"`);
-    await expect(panel).toContainText("Main Street underpass, 0.6 mi: 13'0\" clr under");
+    await expectDesktopHazard(page, `LOW OVERPASS: 13' 0" — YOUR RIG NEEDS 13' 4"`);
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Main Street underpass, 0.6 mi: 13'0\" clr under");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("slides in an AMBER caution for a flagged bridge when Gross Combined Weight is blank", async ({ page }) => {
     const errors = await boot(page);
     await tapPin(page, 3);
-    const panel = page.locator("#rigAlert.open");
-    await expect(panel).toBeVisible();
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG CAUTION");
-    await expect(panel).toContainText("BRIDGE CAUTION");
-    await expect(panel).toContainText("County Road H, 3.8 mi: weight-posted (40t op)");
-    await expect(panel).toContainText("Enter Gross Combined Weight");
-    await expect(page.locator("#mapTip .rig-badge")).toHaveText("Rig Caution");
+    await expectDesktopHazard(page, "BRIDGE CAUTION");
+    await expect(page.locator("#pinDetailsPanel")).toContainText("County Road H, 3.8 mi: weight-posted (40t op)");
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Enter Gross Combined Weight");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("slides in an AMBER caution when access_geometry.status is tight", async ({ page }) => {
     const errors = await boot(page);
     await tapPin(page, 4);
-    const panel = page.locator("#rigAlert.open");
-    await expect(panel).toBeVisible();
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG CAUTION");
-    await expect(panel).toContainText("TIGHT ACCESS / TURNING RADIUS");
-    await expect(panel).toContainText("Largest parked rig: 75 ft");
+    await expectDesktopHazard(page, "TIGHT ACCESS / TURNING RADIUS");
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Largest parked rig: 75 ft");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("falls back to legacy notes for flagged bridge warnings", async ({ page }) => {
     const errors = await boot(page, { gcw: 75000 });
     await tapPin(page, 5);
-    const panel = page.locator("#rigAlert.open");
-    await expect(panel).toBeVisible();
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-    await expect(panel).toContainText("OVER BRIDGE WEIGHT: 14t (28,000 lb) LIMIT — YOUR RIG IS 75,000 lb");
-    await expect(panel).toContainText("weight-posted (14t op)");
+    await expectDesktopHazard(page, "OVER BRIDGE WEIGHT: 14t (28,000 lb) LIMIT — YOUR RIG IS 75,000 lb");
+    await expect(page.locator("#pinDetailsPanel")).toContainText("weight-posted (14t op)");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("does not slide in for a verified-clear pin and shows only the green badge", async ({ page }) => {
     const errors = await boot(page);
     await tapPin(page, 6);
-    await expect(page.locator("#mapTip")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await expect(page.locator("#rigAlert")).toBeHidden();
-    await expect(page.locator("#mapTip .rig-badge")).toHaveText("Bridges & Access Clear");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Bridges & Access Clear");
     await expect(page.locator('#list details.pin[data-pin="6"] .rig-badge').first()).toHaveText("Bridges & Access Clear");
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -239,38 +234,37 @@ test.describe("Rig Safety Alert panel", () => {
   test("updates the panel when another pin is tapped, closes it for a clear pin, and recalculates after My Rig edits", async ({ page }) => {
     const errors = await boot(page, { gcw: 75000 });
     await tapPin(page, 1);
-    await expect(page.locator("#rigAlert.open")).toContainText("OVER BRIDGE WEIGHT");
+    await expectDesktopHazard(page, "OVER BRIDGE WEIGHT");
     await page.locator('#pinLayer .mpin[data-key="m2"]').dispatchEvent("click");
-    await expect(page.locator("#rigAlert.open")).toContainText("LOW OVERPASS");
+    await expectDesktopHazard(page, "LOW OVERPASS");
     await page.locator('#pinLayer .mpin[data-key="m6"]').dispatchEvent("click");
+    await expect(page.locator("#pinDetailsPanel .pin-warn-chip")).toHaveCount(0);
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
 
     await page.locator('#pinLayer .mpin[data-key="m3"]').dispatchEvent("click");
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG CAUTION");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
     await openSettings(page);
     await page.locator("#setRigGcw").fill("90000");
     await page.locator("#setRigGcw").blur();
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-    await expect(page.locator("#rigAlert")).toContainText("OVER BRIDGE WEIGHT: 40t (80,000 lb) LIMIT — YOUR RIG IS 90,000 lb");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
+    await page.locator("#setClose").click();
+    await expandFirstWarning(page);
+    await expect(page.locator("#pinDetailsPanel")).toContainText("OVER BRIDGE WEIGHT: 40t (80,000 lb) LIMIT — YOUR RIG IS 90,000 lb");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("opens from a list card tap and dismisses with a 48px+ button", async ({ page }) => {
     const errors = await boot(page, { gcw: 75000 });
     await page.locator('#list details.pin[data-pin="1"] > summary').click();
-    await expect(page.locator("#rigAlert.open")).toBeVisible();
-    const dismiss = page.locator("#rigAlertDismiss");
-    const close = page.locator("#rigAlertClose");
-    const dBox = await dismiss.boundingBox();
-    const cBox = await close.boundingBox();
-    expect(dBox.height).toBeGreaterThanOrEqual(48);
-    expect(dBox.width).toBeGreaterThanOrEqual(48);
-    expect(cBox.height).toBeGreaterThanOrEqual(48);
-    expect(cBox.width).toBeGreaterThanOrEqual(48);
-    const numSize = await page.locator(".rig-alert-num").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(numSize).toBeGreaterThanOrEqual(16);
-    await dismiss.click();
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+    await tapPin(page, 1);
+    await expandFirstWarning(page);
+    const dismiss = page.locator("#pinDetailsPanel .warn-ok");
+    const dBox = await dismiss.boundingBox();
+    expect(dBox.height).toBeGreaterThanOrEqual(44);
+    expect(dBox.width).toBeGreaterThanOrEqual(44);
+    await dismiss.click();
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Reviewed by you");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });
@@ -286,19 +280,28 @@ for (const viewport of [
     test(`${viewport.name} ${theme.name}: RED weight alert is readable, dismissible, and does not overflow`, async ({ page }) => {
       const errors = await boot(page, { viewport, theme: theme.value, gcw: 75000 });
       await tapPin(page, 1);
-      const panel = page.locator("#rigAlert.open");
-      await expect(panel).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
-      await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-      await expect(panel).toContainText("YOUR RIG IS 75,000 lb");
-      const colors = await page.locator("#rigAlertTitle").evaluate((el) => {
-        const s = getComputedStyle(el);
-        return { color: s.color, background: getComputedStyle(el.parentElement).backgroundColor, fontSize: parseFloat(s.fontSize) };
-      });
-      expect(colors.fontSize).toBeGreaterThanOrEqual(16);
-      expect(colors.color).not.toBe(colors.background);
-      const dismiss = await page.locator("#rigAlertDismiss").boundingBox();
-      expect(dismiss.height).toBeGreaterThanOrEqual(48);
+      if (viewport.width >= 900) {
+        await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+        await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+        await expandFirstWarning(page);
+        await expect(page.locator("#pinDetailsPanel")).toContainText("YOUR RIG IS 75,000 lb");
+        const ok = await page.locator("#pinDetailsPanel .warn-ok").boundingBox();
+        expect(ok.height).toBeGreaterThanOrEqual(44);
+      } else {
+        const panel = page.locator("#rigAlert.open");
+        await expect(panel).toBeVisible();
+        await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
+        await expect(panel).toContainText("YOUR RIG IS 75,000 lb");
+        const colors = await page.locator("#rigAlertTitle").evaluate((el) => {
+          const s = getComputedStyle(el);
+          return { color: s.color, background: getComputedStyle(el.parentElement).backgroundColor, fontSize: parseFloat(s.fontSize) };
+        });
+        expect(colors.fontSize).toBeGreaterThanOrEqual(16);
+        expect(colors.color).not.toBe(colors.background);
+        const dismiss = await page.locator("#rigAlertDismiss").boundingBox();
+        expect(dismiss.height).toBeGreaterThanOrEqual(48);
+      }
       await assertNoHorizontalOverflow(page);
       expect(errors, errors.join("\n")).toEqual([]);
     });

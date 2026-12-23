@@ -263,7 +263,7 @@ test.describe("COE Campgrounds layer", () => {
     await page.locator("#showCoe").click();
     await expect.poll(() => coeCount(page)).toBe(5);
     await tapCoePark(page, COE.parks[0]);
-    const tip = page.locator("#mapTip");
+    const tip = page.locator("#pinDetailsPanel");
     await expect(tip).toBeVisible();
     await expect(tip).toContainText("Open Pull Through Park");
     await expect(tip).toContainText("Test Lake");
@@ -282,12 +282,14 @@ test.describe("COE Campgrounds layer", () => {
     await expect(tip.locator("a.coe-call")).toHaveAttribute("href", "tel:5125550140");
     await expect(tip.locator("a.coe-rec")).toHaveAttribute("href", /recreation\.gov/);
     await expect(tip).toContainText("Not yet call-verified");
-    const panel = page.locator("#rigAlert.open");
+    await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+    await expect(tip.locator(".pin-warn-chip").first()).toBeVisible();
+    await tip.locator(".pin-warn-chip").first().click();
+    const panel = tip.locator(".pin-warn-expand");
     await expect(panel).toBeVisible();
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
     await expect(panel.locator(".rig-cat-pill", { hasText: "Approach Road" })).toBeVisible();
     await expect(panel.locator(".rig-src-pill", { hasText: "RIDB directions" }).first()).toBeVisible();
-    await expect(panel.locator(".rig-cat-pill", { hasText: "Gatehouse" })).toBeVisible();
+    await expect(tip.locator(".pin-warn-chip", { hasText: /gatehouse/i })).toBeVisible();
     await expect(panel).toContainText("DO NOT FOLLOW GPS DIRECTIONS TO THIS PARK");
     await expect(panel).not.toContainText("Info only note");
     expect(errors, errors.join("\n")).toEqual([]);
@@ -298,7 +300,7 @@ test.describe("COE Campgrounds layer", () => {
     await page.locator("#showCoe").click();
     await expect.poll(() => coeCount(page)).toBe(5);
     await tapCoePark(page, COE.parks[4]);
-    await expect(page.locator("#mapTip")).toContainText("Info Only Park");
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Info Only Park");
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -357,10 +359,17 @@ for (const viewport of [
       await expect(page.locator("#showCoe")).toContainText("COE Parks (5)");
       await expect.poll(() => coeCount(page)).toBe(5);
       await tapCoePark(page, COE.parks[0]);
-      await expect(page.locator("#mapTip")).toBeVisible();
-      await expect(page.locator("#mapTip .coe-status.open")).toHaveText("Open");
-      await expect(page.locator("#rigAlert.open")).toBeVisible();
-      await expect(page.locator("#rigAlert .rig-cat-pill").first()).toBeVisible();
+      if (viewport.width >= 900) {
+        await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+        await expect(page.locator("#pinDetailsPanel .coe-status.open")).toHaveText("Open");
+        await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+        await expect(page.locator("#pinDetailsPanel .pin-warn-chip").first()).toBeVisible();
+      } else {
+        await expect(page.locator("#mapTip")).toBeVisible();
+        await expect(page.locator("#mapTip .coe-status.open")).toHaveText("Open");
+        await expect(page.locator("#rigAlert.open")).toBeVisible();
+        await expect(page.locator("#rigAlert .rig-cat-pill").first()).toBeVisible();
+      }
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
       const toggle = await page.locator("#showCoe").boundingBox();
       expect(toggle.height).toBeGreaterThanOrEqual(44);

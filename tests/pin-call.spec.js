@@ -125,11 +125,8 @@ async function boot(page) {
 }
 
 async function showFullList(page) {
-  // A synthetic click keeps the pointer where it is, so the locked detail is
-  // still locked when the outside-click handler runs and restores the list.
-  await page.evaluate(() => {
-    document.body.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-  });
+  await page.locator("#pinDetailsClose").click();
+  await expect(page.locator("#pinDetailsPanel")).toBeHidden();
   await expect(page.locator("#mapTip")).toBeHidden();
 }
 
@@ -168,24 +165,26 @@ test.describe("Clickable tel Call buttons", () => {
       let seen = false;
       const onCard = () => { seen = true; };
       card.addEventListener("click", onCard);
-      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      const ev = new MouseEvent("click", { bubbles: true, cancelable: true });
+      link.addEventListener("click", (e) => e.preventDefault(), { once: true });
+      link.dispatchEvent(ev);
       card.removeEventListener("click", onCard);
       return { seen, open: card.open };
     });
     expect(bubbled).toEqual({ seen: false, open: true });
 
     await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
-    await expect(page.locator("#mapTip")).toBeVisible();
-    await expectCall(page.locator("#mapTip"), "(435) 680-3101", "tel:4356803101");
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expectCall(page.locator("#pinDetailsPanel"), "(435) 680-3101", "tel:4356803101");
     await page.locator('#pinLayer .mpin[data-key="m2"]').dispatchEvent("click");
-    await expect(page.locator("#mapTip")).toContainText("No Phone Park");
-    await expect(page.locator("#mapTip a.coe-call")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel")).toContainText("No Phone Park");
+    await expect(page.locator("#pinDetailsPanel a.coe-call")).toHaveCount(0);
     await showFullList(page);
 
     const btbt = await openCard(page, '#list details.pin[data-pin="90"]');
     await expectCall(btbt, "(918) 555-0190", "tel:9185550190");
     await page.locator('#pinLayer .mpin[data-key="b90"]').dispatchEvent("click");
-    await expectCall(page.locator("#mapTip"), "(918) 555-0190", "tel:9185550190");
+    await expectCall(page.locator("#pinDetailsPanel"), "(918) 555-0190", "tel:9185550190");
     await showFullList(page);
 
     const draft = await openCard(page, '#list details.pin[data-draft="d0"]');
@@ -193,14 +192,14 @@ test.describe("Clickable tel Call buttons", () => {
     const silentDraft = await openCard(page, '#list details.pin[data-draft="d1"]');
     await expect(silentDraft.locator("a.coe-call")).toHaveCount(0);
     await page.locator('#pinLayer .mpin[data-key="d0"]').dispatchEvent("click");
-    await expectCall(page.locator("#mapTip"), "(405) 555-0177", "tel:4055550177");
+    await expectCall(page.locator("#pinDetailsPanel"), "(405) 555-0177", "tel:4055550177");
     await showFullList(page);
 
     await page.locator("#q").fill("Steep Lot");
     const stay = await openCard(page, '#list details.pin[data-stayaway="s0"]');
     await expectCall(stay, "(806) 555-0142", "tel:8065550142");
     await page.locator('#pinLayer .mpin.mstay').dispatchEvent("click");
-    await expectCall(page.locator("#mapTip"), "(806) 555-0142", "tel:8065550142");
+    await expectCall(page.locator("#pinDetailsPanel"), "(806) 555-0142", "tel:8065550142");
     await showFullList(page);
     await page.locator("#q").evaluate((el) => {
       el.value = "";
@@ -223,11 +222,11 @@ test.describe("Clickable tel Call buttons", () => {
       }, [lat, lon]);
     }
     await tapPark(31.4, -97.1);
-    await expectCall(page.locator("#mapTip"), "(512) 555-0140", "tel:5125550140");
+    await expectCall(page.locator("#pinDetailsPanel"), "(512) 555-0140", "tel:5125550140");
     await showFullList(page);
     await tapPark(42.0, -93.0);
-    await expect(page.locator("#mapTip")).toContainText("Quiet COE Park");
-    await expect(page.locator("#mapTip a.coe-call")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Quiet COE Park");
+    await expect(page.locator("#pinDetailsPanel a.coe-call")).toHaveCount(0);
 
     expect(errors, errors.join("\n")).toEqual([]);
   });

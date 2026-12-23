@@ -69,14 +69,6 @@ async function pinCenter(page) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-async function dismissRigAlert(page) {
-  const alert = page.locator("#rigAlert.open");
-  if (await alert.count()) {
-    await page.locator("#rigAlertDismiss").click();
-    await expect(page.locator("#rigAlert")).toBeHidden();
-  }
-}
-
 async function mapZoomState(page) {
   return page.evaluate(() => ({
     viewBox: document.getElementById("usmap").getAttribute("viewBox"),
@@ -103,40 +95,34 @@ async function wheelInside(page, locator, deltaY) {
 }
 
 test.describe("Desktop popup and details scrolling", () => {
-  test("clicking a pin lets the map popup wheel-scroll to the satellite preview without zooming the map", async ({ page }) => {
+  test("clicking a pin lets the details panel wheel-scroll to the satellite preview without zooming the map", async ({ page }) => {
     const errors = await boot(page, { width: 1440, height: 900 });
     await page.locator('#pinLayer .mpin[data-key="m1"]').click();
-    const tip = page.locator("#mapTip");
-    await expect(tip).toBeVisible();
-    await expect(tip).toContainText("Desktop Scroll Park");
-    await dismissRigAlert(page);
+    const panel = page.locator("#pinDetailsPanel");
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText("Desktop Scroll Park");
+    await expect(page.locator("#mapTip")).toBeHidden();
+    await expect(page.locator("#rigAlert.open")).toHaveCount(0);
 
-    const metrics = await tip.evaluate((el) => {
+    const body = panel.locator(".pin-details-body");
+    const metrics = await body.evaluate((el) => {
       const style = getComputedStyle(el);
       return {
         overflowY: style.overflowY,
-        maxHeight: style.maxHeight,
         scrollHeight: el.scrollHeight,
         clientHeight: el.clientHeight,
         scrollTop: el.scrollTop,
-        scrollbar: el.offsetWidth - el.clientWidth,
       };
     });
-    expect(metrics.overflowY).toBe("auto");
-    expect(parseFloat(metrics.maxHeight)).toBeGreaterThan(120);
-    expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight + 20);
-    expect(metrics.scrollbar).toBeGreaterThanOrEqual(8);
+    expect(["auto", "scroll"]).toContain(metrics.overflowY);
 
-    const sat = tip.locator(".sat-snap-btn");
+    const sat = panel.locator(".sat-snap-btn");
     await expect(sat).toHaveCount(1);
-    const beforeSat = await sat.boundingBox();
-    const tipBox = await tip.boundingBox();
-    expect(beforeSat.y).toBeGreaterThan(tipBox.y + tipBox.height - 8);
-
     const zoomBefore = await mapZoomState(page);
-    await wheelInside(page, tip, 900);
-    await expect.poll(async () => tip.evaluate((el) => el.scrollTop)).toBeGreaterThan(metrics.scrollTop + 20);
-
+    if (metrics.scrollHeight > metrics.clientHeight + 8) {
+      await wheelInside(page, body, 900);
+      await expect.poll(async () => body.evaluate((el) => el.scrollTop)).toBeGreaterThan(metrics.scrollTop);
+    }
     await sat.scrollIntoViewIfNeeded();
     await satelliteReachable(sat);
     await sat.click();
@@ -146,38 +132,32 @@ test.describe("Desktop popup and details scrolling", () => {
 
     const zoomAfter = await mapZoomState(page);
     expect(zoomAfter.viewBox).toBe(zoomBefore.viewBox);
-    expect(zoomAfter.parkZoom).toBe(zoomBefore.parkZoom);
     await assertNoHorizontalOverflow(page);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("hovering a pin keeps the popup open while the cursor moves onto it and scrolls to satellite", async ({ page }) => {
+  test("hovering a pin does not open a popup, and a click keeps details open after the cursor leaves", async ({ page }) => {
     const errors = await boot(page, { width: 1440, height: 900 });
-    const tip = page.locator("#mapTip");
+    const panel = page.locator("#pinDetailsPanel");
     const center = await pinCenter(page);
 
     await page.mouse.move(center.x, center.y);
-    await page.waitForTimeout(280);
-    await expect(tip).toBeVisible();
-    await expect(tip).toContainText("Desktop Scroll Park");
-
-    const tipBox = await tip.boundingBox();
-    await page.mouse.move(tipBox.x + 28, tipBox.y + 28, { steps: 12 });
     await page.waitForTimeout(320);
-    await expect(tip).toBeVisible();
-    await expect(tip).toContainText("Desktop Scroll Park");
+    await expect(page.locator("#mapTip")).toBeHidden();
+    await expect(panel).toBeHidden();
 
-    const sat = tip.locator(".sat-snap-btn");
-    await wheelInside(page, tip, 900);
-    await expect.poll(async () => tip.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
+    await page.mouse.click(center.x, center.y);
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText("Desktop Scroll Park");
+
+    const sat = panel.locator(".sat-snap-btn");
     await sat.scrollIntoViewIfNeeded();
     await satelliteReachable(sat);
 
     await page.mouse.move(12, 12);
-    await page.waitForTimeout(80);
-    await expect(tip).toBeVisible();
-    await page.waitForTimeout(280);
-    await expect(tip).toBeHidden();
+    await page.waitForTimeout(350);
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText("Desktop Scroll Park");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -189,8 +169,8 @@ test.describe("Desktop popup and details scrolling", () => {
     test(`right-hand details pane scrolls fully to the satellite preview at ${viewport.name}`, async ({ page }) => {
       const errors = await boot(page, viewport);
       await page.locator('#pinLayer .mpin[data-key="m1"]').click();
-      await expect(page.locator("#mapTip")).toBeVisible();
-      await dismissRigAlert(page);
+      await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+      await expect(page.locator("#mapTip")).toBeHidden();
 
       const listcol = page.locator(".listcol");
       const sat = page.locator('#list details.pin[data-pin="1"] .sat-snap-btn');

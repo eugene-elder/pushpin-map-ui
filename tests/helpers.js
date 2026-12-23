@@ -117,6 +117,23 @@ async function assertNoHorizontalOverflow(page) {
   }
 }
 
+function isDesktopViewport(page) {
+  const vp = page.viewportSize();
+  return !vp || vp.width >= 900;
+}
+
+function detailsRoot(page) {
+  return isDesktopViewport(page) ? page.locator("#pinDetailsPanel") : page.locator("#mapTip");
+}
+
+async function expandFirstWarning(page) {
+  if (!isDesktopViewport(page)) return page.locator("#rigAlert");
+  const chip = page.locator("#pinDetailsPanel .pin-warn-chip").first();
+  await chip.waitFor({ state: "visible" });
+  if ((await chip.getAttribute("aria-pressed")) !== "true") await chip.click();
+  return page.locator("#pinDetailsPanel .pin-warn-expand");
+}
+
 async function assertTouchTargets(page, selectors) {
   for (const sel of selectors) {
     const box = await page.locator(sel).boundingBox();
@@ -134,4 +151,7 @@ module.exports = {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   assertTouchTargets,
+  isDesktopViewport,
+  detailsRoot,
+  expandFirstWarning,
 };

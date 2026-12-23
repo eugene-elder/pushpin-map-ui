@@ -66,8 +66,9 @@ const DATA = {
   watched: {},
 };
 
-async function boot(page) {
+async function boot(page, viewport) {
   const errors = attachConsoleGuard(page);
+  if (viewport) await page.setViewportSize(viewport);
   await mockApi(page, DATA);
   await unlock(page);
   await expect(page.locator('#pinLayer .mpin[data-key="m1"]')).toBeVisible();
@@ -92,59 +93,54 @@ async function tipHidden(page) {
 }
 
 test.describe("Pushpin hover delay", () => {
-  test("a brief hover under 200ms does not open the popup", async ({ page }) => {
+  test("desktop hover never opens a popup or details panel", async ({ page }) => {
     const errors = await boot(page);
+    const center = await pinCenter(page, "m1");
+    await page.mouse.move(center.x, center.y);
+    await page.waitForTimeout(400);
+    expect(await tipHidden(page)).toBe(true);
+    await expect(page.locator("#pinDetailsPanel")).toBeHidden();
+    await expect(page.locator('#list details.pin[data-pin="1"]')).toBeVisible();
+    await expect(page.locator('#list details.pin[data-pin="2"]')).toBeVisible();
+    await moveAwayFromPins(page);
+    await page.waitForTimeout(300);
+    await expect(page.locator("#mapTip")).toBeHidden();
+    await expect(page.locator("#pinDetailsPanel")).toBeHidden();
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("desktop click opens the dockable details panel immediately", async ({ page }) => {
+    const errors = await boot(page);
+    const center = await pinCenter(page, "m1");
+    await page.mouse.move(center.x, center.y);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Hover Delay Park");
+    await expect(page.locator("#mapTip")).toBeHidden();
+    await moveAwayFromPins(page);
+    await page.waitForTimeout(350);
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Hover Delay Park");
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("narrow layout still waits for the hover delay before opening the popup", async ({ page }) => {
+    const errors = await boot(page, { width: 800, height: 900 });
     const tip = page.locator("#mapTip");
     const center = await pinCenter(page, "m1");
 
     await page.mouse.move(center.x, center.y);
     await page.waitForTimeout(150);
     expect(await tipHidden(page)).toBe(true);
-    await expect(page.locator('#list details.pin[data-pin="1"]')).toBeVisible();
-    await expect(page.locator('#list details.pin[data-pin="2"]')).toBeVisible();
-
-    await moveAwayFromPins(page);
-    await page.waitForTimeout(300);
-    await expect(tip).toBeHidden();
-    await expect(page.locator('#list details.pin[data-pin="1"]')).toBeVisible();
-    await expect(page.locator('#list details.pin[data-pin="2"]')).toBeVisible();
-    expect(errors, errors.join("\n")).toEqual([]);
-  });
-
-  test("resting the mouse on a pushpin for at least 250ms opens the popup", async ({ page }) => {
-    const errors = await boot(page);
-    const tip = page.locator("#mapTip");
-    const center = await pinCenter(page, "m1");
-
-    await page.mouse.move(center.x, center.y);
-    await page.waitForTimeout(180);
-    expect(await tipHidden(page)).toBe(true);
 
     await expect(tip).toBeVisible({ timeout: 1000 });
     await expect(tip).toContainText("Hover Delay Park");
-    await expect(page.locator('#list details.pin[data-pin="1"]')).toBeVisible();
-    await expect(page.locator('#list details.pin[data-pin="2"]')).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("clicking a pushpin opens the popup immediately without waiting 250ms", async ({ page }) => {
-    const errors = await boot(page);
-    const tip = page.locator("#mapTip");
-    const center = await pinCenter(page, "m1");
-
-    await page.mouse.move(center.x, center.y);
-    await page.mouse.down();
-    await page.mouse.up();
-    expect(await tipHidden(page)).toBe(false);
-    await expect(tip).toContainText("Hover Delay Park");
-    await page.waitForTimeout(300);
-    await expect(tip).toBeVisible();
-    await expect(tip).toContainText("Hover Delay Park");
-    expect(errors, errors.join("\n")).toEqual([]);
-  });
-
-  test("BTBT and Stay Away pins also wait for the hover delay", async ({ page }) => {
-    const errors = await boot(page);
+  test("narrow BTBT and Stay Away pins also wait for the hover delay", async ({ page }) => {
+    const errors = await boot(page, { width: 800, height: 900 });
     const tip = page.locator("#mapTip");
 
     const btbt = await pinCenter(page, "b90");

@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.21.15</title>
+<title>Pin Map · v2026.12.23.1</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.21.15"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.1"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -766,7 +766,7 @@
   #setCabPreview { width: 100%; min-height: 52px; font-size: 1.05rem; font-weight: 800; }
   #setCabPreview:disabled { opacity: .62; cursor: not-allowed; }
   html.cab-preview, html.cab-preview body { overflow: hidden; height: 100%; background: #07090f; }
-  html.cab-preview #lockBox, html.cab-preview #app, html.cab-preview #rigAlert,
+  html.cab-preview #lockBox, html.cab-preview #app, html.cab-preview #rigAlert, html.cab-preview #pinDetailsPanel,
   html.cab-preview #settingsBackdrop, html.cab-preview #settingsDrawer,
   html.cab-preview #editPinBackdrop, html.cab-preview #editPinModal, html.cab-preview #editToast, html.cab-preview #movePinBar { display: none !important; }
   #cabPreviewChrome { display: none; }
@@ -785,6 +785,96 @@
     box-shadow: 0 0 0 3px #4b5568, 0 18px 50px rgba(0,0,0,.55), inset 0 0 0 2px #0b0e16; }
   .cab-tablet-bezel iframe { display: block; width: 1280px; height: 800px; border: 0; border-radius: 18px; background: #000; }
   html.cab-preview-frame, html.cab-preview-frame body { overflow-x: hidden; }
+
+  /* ---------- Desktop dockable pin details (>= 900px). Phone / narrow layout stays on the map popup. ---------- */
+  #pinDetailsPanel { display: none; }
+  @media (min-width: 900px) {
+    html.desktop-details #mapTip { display: none !important; }
+    html.desktop-details #rigAlert { display: none !important; }
+    html.desktop-details #parkMapPanel.in-map-park { display: none !important; }
+    #pinDetailsPanel {
+      display: flex; flex-direction: column; position: fixed; z-index: 44;
+      background: var(--card); color: var(--ink); border: 1.5px solid var(--line);
+      box-shadow: var(--shadow-lg); overflow: hidden; min-width: 280px; min-height: 180px;
+    }
+    #pinDetailsPanel.hidden { display: none !important; }
+    #pinDetailsPanel[data-dock="bottom"] {
+      left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; height: min(42vh, 420px);
+      border-radius: 18px 18px 14px 14px;
+    }
+    #pinDetailsPanel[data-dock="left"] {
+      left: 12px; top: calc(var(--hdr) + 12px); bottom: 12px; right: auto;
+      width: min(420px, 38vw); height: auto; border-radius: 16px;
+    }
+    #pinDetailsPanel[data-dock="right"] {
+      right: 12px; top: calc(var(--hdr) + 12px); bottom: 12px; left: auto;
+      width: min(420px, 38vw); height: auto; border-radius: 16px;
+    }
+    #pinDetailsPanel[data-dock="float"] {
+      width: min(460px, calc(100vw - 24px)); height: min(62vh, 560px);
+      border-radius: 16px;
+    }
+    .pin-details-head {
+      display: flex; align-items: center; gap: 8px; flex: none;
+      padding: 8px 10px; border-bottom: 1px solid var(--line2); background: var(--card2);
+    }
+    .pin-details-drag {
+      min-width: 44px; min-height: 44px; width: 44px; padding: 0; border-radius: 10px;
+      font-size: 1.15rem; letter-spacing: -0.12em; font-weight: 900; cursor: grab;
+      background: var(--card); color: var(--ink);
+    }
+    .pin-details-drag:active { cursor: grabbing; }
+    .pin-details-docks { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+    .pin-details-docks button {
+      min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800;
+    }
+    .pin-details-docks button[aria-pressed="true"] {
+      background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on);
+    }
+    #pinDetailsClose { min-width: 44px; width: 44px; height: 44px; border-radius: 12px; font-size: 1.5rem; line-height: 1; }
+    .pin-details-body {
+      flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain; padding: 12px 14px 16px;
+    }
+    .pin-details-title { font-weight: 900; font-size: 1.2rem; letter-spacing: -.01em; margin: 0 0 2px; }
+    .pin-details-loc { font-weight: 700; color: var(--ink2); margin: 0 0 8px; }
+    .pin-details-fit { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+    .pin-warn-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+    .pin-warn-chip {
+      min-height: 36px; padding: 4px 12px; border-radius: 999px; font-size: .82rem; font-weight: 800;
+      border: 1.5px solid var(--line); background: var(--card2); color: var(--ink);
+    }
+    .pin-warn-chip.sev-danger, .pin-warn-chip.sev-warning { border-color: var(--stop); background: var(--stop-bg); color: var(--stop); }
+    .pin-warn-chip.sev-warning { border-color: #c47b00; background: var(--warn-bg); color: var(--warn); }
+    .pin-warn-chip.sev-reviewed, .pin-warn-chip.sev-muted, .pin-warn-chip.sev-clear {
+      border-color: var(--line); background: var(--card2); color: var(--ink2);
+    }
+    .pin-warn-chip[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--focus); }
+    .pin-warn-expand { margin: 0 0 10px; }
+    .pin-details-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+    .pin-details-actions a.dirlink, .pin-details-actions a.coe-call, .pin-details-actions button {
+      min-height: 48px; margin: 0;
+    }
+    .pin-details-cols { display: grid; gap: 12px; }
+    #pinDetailsPanel[data-dock="bottom"] .pin-details-cols {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr);
+    }
+    #pinDetailsPanel[data-dock="left"] .pin-details-cols,
+    #pinDetailsPanel[data-dock="right"] .pin-details-cols,
+    #pinDetailsPanel[data-dock="float"] .pin-details-cols { grid-template-columns: 1fr; }
+    .pin-details-col { min-width: 0; background: var(--card2); border: 1px solid var(--line2); border-radius: 14px; padding: 10px 12px; }
+    .pin-details-col h3 { margin: 0 0 8px; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    #pinDetailsPanel #parkMapPanel { margin: 8px 0 0; }
+    #pinDetailsPanel #parkLeaflet { height: 220px; }
+    #pinDetailsPanel[data-dock="bottom"] #parkLeaflet { height: 200px; }
+    html.desktop-details .layout { padding-bottom: 12px; }
+    html.desktop-details.details-dock-bottom .layout { padding-bottom: min(46vh, 460px); }
+    html.desktop-details.details-dock-bottom .mapcol,
+    html.desktop-details.details-dock-bottom .listcol { max-height: calc(100dvh - var(--hdr) - min(46vh, 460px) - 16px); }
+    html.desktop-details.details-dock-left .layout { padding-left: min(440px, 40vw); }
+    html.desktop-details.details-dock-right .layout { padding-right: min(440px, 40vw); }
+  }
+
 </style>
 </head>
 <body>
@@ -797,7 +887,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.21.15</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -813,7 +903,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.21.15</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.23.1</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -931,7 +1021,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.21.15</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.1</span></div>
     </section>
   </div>
 
@@ -955,6 +1045,21 @@
   <div class="rig-alert-foot">
     <button type="button" id="rigAlertDismiss">Dismiss</button>
   </div>
+</aside>
+
+
+<aside id="pinDetailsPanel" class="pin-details hidden" data-dock="bottom" hidden aria-hidden="true" aria-label="Pin details">
+  <div class="pin-details-head">
+    <button type="button" class="pin-details-drag" id="pinDetailsDrag" aria-label="Drag details panel" title="Drag details panel">⋮⋮</button>
+    <div class="pin-details-docks" role="group" aria-label="Dock details panel">
+      <button type="button" data-dock="float" aria-pressed="false">Float</button>
+      <button type="button" data-dock="left" aria-pressed="false">Left</button>
+      <button type="button" data-dock="right" aria-pressed="false">Right</button>
+      <button type="button" data-dock="bottom" aria-pressed="true">Bottom</button>
+    </div>
+    <button type="button" class="iconbtn" id="pinDetailsClose" aria-label="Close pin details" title="Close">×</button>
+  </div>
+  <div class="pin-details-body" id="pinDetailsBody"></div>
 </aside>
 
 <div class="drawer-backdrop hidden" id="settingsBackdrop"></div>
@@ -1208,7 +1313,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.21.15";
+const UI_VERSION = "v2026.12.23.1";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -3527,7 +3632,7 @@ function startMovePin(p) {
   closeSettings();
   closeEditPin();
   hideTip();
-  closeDetail();
+  if (!isDesktopDetails()) closeDetail();
   const ident = pinMoveIdentity(p);
   if (!ident) return;
   const lat = Number(p.lat), lon = Number(p.lon);
@@ -3614,8 +3719,9 @@ function initMovePin() {
 function render() {
   if (!DATA) return;
   cancelPinHoverOpen();
-  hoverPin = null; detailLocked = false; mapForce = null;
-  hideParkMap();
+  if (!(isDesktopDetails() && detailsOpen)) { hoverPin = null; detailLocked = false; }
+  mapForce = null;
+  if (!(isDesktopDetails() && detailsOpen)) hideParkMap();
   stayAwayCloseZoom = stayAwayCloseEnough();
   fillSiteTypeCounts();
   renderList();
@@ -3626,7 +3732,8 @@ function render() {
 function renderList() {
   if (!DATA) return;
   const list = $("list"); list.textContent = "";
-  const hoverOnly = hoverPin && String(hoverPin).charAt(0) !== "c" ? hoverPin : null;
+  const hoverOnly = (!isDesktopDetails() && hoverPin && String(hoverPin).charAt(0) !== "c") ? hoverPin : null;
+  const selectedKey = (isDesktopDetails() && detailsOpen && hoverPin && String(hoverPin).charAt(0) !== "c") ? hoverPin : null;
   const countBefore = $("count").textContent;
   let shown = 0, nvid = 0, drafts = 0, stays = 0;
   stayAwayPins().forEach((p) => {
@@ -3643,7 +3750,7 @@ function renderList() {
   pins.forEach((p) => {
     if (hoverOnly !== null ? pinKey(p) !== hoverOnly : !pinMatches(p)) return;
     shown++;
-    const r = pinCard(p, hoverOnly !== null);
+    const r = pinCard(p, hoverOnly !== null || (selectedKey !== null && pinKey(p) === selectedKey));
     nvid += r.nvid;
     list.append(r.card);
   });
@@ -3728,6 +3835,7 @@ function showHoverCard(p) {
   renderList();
 }
 function lockDetail(p) {
+  if (isDesktopDetails()) { openPinDetails(p); return; }
   detailLocked = true;
   showHoverCard(p);
   if (p && !isDraft(p) && !isStayAwayPin(p)) presentRigSafety(p);
@@ -3744,6 +3852,7 @@ function endHover(p) {
 function closeDetail() {
   cancelPinHoverOpen();
   cancelPinHoverLeave();
+  if (isDesktopDetails()) { closePinDetails(); return; }
   const was = hoverPin !== null;
   detailLocked = false;
   hoverPin = null;
@@ -3782,6 +3891,7 @@ function pinPointerDown(e, p) {
 function pinClick(g, p) {
   cancelPinHoverOpen();
   if (movePinState) return;
+  if (isDesktopDetails()) { openPinDetails(p); return; }
   showTip(g, p);
   const before = (pressPin === pinKey(p) && pressBefore) ? pressBefore : { pin: hoverPin, locked: detailLocked };
   pressPin = null; pressBefore = null;
@@ -3924,12 +4034,13 @@ function selectPin(q) {
   if (!g) return;
   const x = Number(g.dataset.x), y = Number(g.dataset.y), v = mapView, pad = v.w * 0.08;
   if (x < v.x + pad || x > v.x + v.w - pad || y < v.y + pad || y > v.y + v.h - pad) setView({ x: x - v.w / 2, y: y - v.h / 2, w: v.w });
+  if (isDesktopDetails()) { openPinDetails(q); return; }
   showTip(g, q);
   lockDetail(q);
   const t = $("mapTip");
   if (t.contains(document.activeElement) || document.activeElement === document.body) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
 }
-function hideTip() { cancelPinHoverLeave(); const t = $("mapTip"); t.classList.add("hidden"); t.classList.remove("tip-draft", "tip-stayaway", "tip-coe"); t.textContent = ""; t.style.width = ""; t.style.height = ""; if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } coeSel = null; drawCoeLayer(); }
+function hideTip() { cancelPinHoverLeave(); const t = $("mapTip"); if (t) { t.classList.add("hidden"); t.classList.remove("tip-draft", "tip-stayaway", "tip-coe"); t.textContent = ""; t.style.width = ""; t.style.height = ""; } if (isDesktopDetails() && detailsOpen) { highlightDetailsPin(detailsPin); return; } if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } coeSel = null; drawCoeLayer(); }
 function armTipScroll(tip) {
   if (!tip || tip._tipScrollArmed) return;
   tip._tipScrollArmed = true;
@@ -4186,11 +4297,11 @@ function renderMap() {
     }
     g.addEventListener("pointerdown", (e) => pinPointerDown(e, p));
     // Touch taps go through click only: a synthetic hover would open the popup under the finger and can swallow the tap on iOS.
-    g.addEventListener("mouseenter", () => { if (movePinState || isTouchLike()) return; cancelPinHoverLeave(); schedulePinHoverOpen(g, p); });
-    g.addEventListener("mouseleave", () => { if (!movePinState && !isTouchLike()) endHover(p); });
-    g.addEventListener("focus", () => { if (!movePinState) showTip(g, p); });
+    g.addEventListener("mouseenter", () => { if (movePinState || isTouchLike() || isDesktopDetails()) return; cancelPinHoverLeave(); schedulePinHoverOpen(g, p); });
+    g.addEventListener("mouseleave", () => { if (!movePinState && !isTouchLike() && !isDesktopDetails()) endHover(p); });
+    g.addEventListener("focus", () => { if (movePinState) return; if (isDesktopDetails()) openPinDetails(p); else showTip(g, p); });
     g.addEventListener("click", (e) => { e.stopPropagation(); pinClick(g, p); });
-    g.addEventListener("keydown", (e) => { if (movePinState) { if (e.key === "Escape") { e.preventDefault(); cancelMovePin(); } return; } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showTip(g, p); } else if (e.key === "Escape") hideTip(); });
+    g.addEventListener("keydown", (e) => { if (movePinState) { if (e.key === "Escape") { e.preventDefault(); cancelMovePin(); } return; } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (isDesktopDetails()) openPinDetails(p); else showTip(g, p); } else if (e.key === "Escape") { if (isDesktopDetails()) closePinDetails(); else hideTip(); } });
     layer.append(g);
   });
   const guess = placed.filter((p) => p.map_placement === "best guess").length, missing = shown.length - placed.length;
@@ -4201,6 +4312,7 @@ function renderMap() {
     (coeOn ? " · teal badge = COE park (" + visibleCoeParks().length + ")" : "") +
     " · Southern Canada is shown, so pins there sit at their real spots.";
   drawCoeLayer();
+  if (isDesktopDetails() && detailsOpen && detailsPin) highlightDetailsPin(detailsPin);
 }
 function initMap() {
   $("zoomIn").addEventListener("click", () => zoomBy(1.6));
@@ -4249,11 +4361,12 @@ function initMap() {
     if (e.target.closest(".mpin")) return;
     const park = hitCoePark(e.clientX, e.clientY);
     if (park) { e.stopPropagation(); pinClick(coeTipAnchor(park), park); return; }
+    if (isDesktopDetails()) return;
     hideTip(); closeDetail();
   });
   svg.addEventListener("mousemove", (e) => {
     lastPointer = { x: e.clientX, y: e.clientY };
-    if (isTouchLike() || detailLocked || !coeOn || e.target.closest(".mpin")) {
+    if (isDesktopDetails() || isTouchLike() || detailLocked || !coeOn || e.target.closest(".mpin")) {
       if (coeHoverKey && pinHoverPending === coeHoverKey) cancelPinHoverOpen();
       coeHoverKey = null;
       return;
@@ -4271,7 +4384,7 @@ function initMap() {
   svg.addEventListener("mouseleave", () => {
     if (coeHoverKey && pinHoverPending === coeHoverKey) cancelPinHoverOpen();
     coeHoverKey = null;
-    if (!detailLocked && !isTouchLike()) schedulePinHoverLeave();
+    if (!detailLocked && !isTouchLike() && !isDesktopDetails()) schedulePinHoverLeave();
   });
   const tip = $("mapTip");
   armTipScroll(tip);
@@ -4307,7 +4420,8 @@ function initMap() {
   document.addEventListener("click", (e) => {
     if ((tipResizing || tipResizeDrag) && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) { endTipResize(); return; }
     if (consumeTipResizeClickGuard() && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) return;
-    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest("#usmap") || e.target.closest("#mapTip") || e.target.closest("#list") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#settingsBtn") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar"))) return;
+    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest("#usmap") || e.target.closest("#mapTip") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#settingsBtn") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar"))) return;
+    if (isDesktopDetails()) return;
     if (detailLocked) { closeDetail(); hideTip(); }
   });
   let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { invalidateMapSize(); const t = $("mapTip"); if (t && !t.classList.contains("hidden")) { applyTipSize(t); clampTipInMap(t); } }, 150); });
@@ -4362,6 +4476,11 @@ function closeRigAlert() {
 function presentRigSafety(p) {
   if (!p || isDraft(p) || isStayAwayPin(p)) { safetyPin = null; closeRigAlert(); return; }
   safetyPin = p;
+  if (isDesktopDetails()) {
+    closeRigAlert();
+    if (detailsOpen) refreshOpenPinDetails();
+    return;
+  }
   const ev = evaluatePlaceSafety(p, getRigSettings());
   if (ev.severity === "clear") { closeRigAlert(); return; }
   openRigAlert(p, ev);
@@ -4369,6 +4488,11 @@ function presentRigSafety(p) {
 function refreshRigSafety() {
   if (!DATA) return;
   renderList();
+  if (isDesktopDetails()) {
+    closeRigAlert();
+    refreshOpenPinDetails();
+    return;
+  }
   if (tipPin && mapSel && !isDraft(tipPin) && !isStayAwayPin(tipPin)) {
     const g = mapSel, p = tipPin;
     showTip(g, p);
@@ -4760,6 +4884,7 @@ function initSettings() {
     if (catMenuOpen()) { closeCatMenu(); $("catTrigger").focus(); return; }
     if (satLightboxOpen()) closeSatLightbox();
     else if ($("settingsDrawer").classList.contains("open")) closeSettings();
+    else if (isDesktopDetails() && pinDetailsOpen()) closePinDetails();
     else if (rigAlertOpen) closeRigAlert();
     else if (parkMapLocked) hideParkMap();
     else if (document.documentElement.classList.contains("cab-preview")) exitCabPreview();
@@ -4852,6 +4977,12 @@ function openCabPreviewHazard() {
   const p = sampleCabHazardPin();
   const ev = evaluateRigSafety(p, getRigSettings());
   safetyPin = p;
+  if (isDesktopDetails()) {
+    openPinDetails(p);
+    detailsWarnActive = 0;
+    fillPinDetails(p);
+    return;
+  }
   if (ev.alerts.length) openRigAlert(p, ev);
 }
 function toggleCabPreviewTheme() {
@@ -5187,6 +5318,7 @@ function showParkMap(p) {
   if (!panel) return;
   if (!parkMapShouldShow(p)) { hideParkMap(); return; }
   parkMapPin = p;
+  placeParkMapForViewport();
   panel.classList.remove("hidden");
   $("parkMapTitle").textContent = (p.place || "Park") + " · turning geometry";
   syncTurningOverlayControl(accessRouteSegments(pinAccess(p)).length > 0);
@@ -5230,6 +5362,405 @@ function initTurningGeometry() {
   if (box) box.addEventListener("click", (e) => { if (e.target === box) closeSatLightbox(); });
 }
 
+
+/* ---------- Desktop dockable pin details (>= 900px) ---------- */
+const DETAILS_DOCK_KEY = "pinmapDetailsDock";
+const DETAILS_FLOAT_KEY = "pinmapDetailsFloat";
+const desktopDetailsMQ = typeof matchMedia === "function" ? matchMedia("(min-width: 900px)") : null;
+let detailsPin = null, detailsOpen = false, detailsWarnActive = null, detailsDrag = null;
+function isDesktopDetails() { return !!(desktopDetailsMQ && desktopDetailsMQ.matches); }
+function pinDetailsOpen() {
+  const panel = $("pinDetailsPanel");
+  return !!(panel && detailsOpen && !panel.classList.contains("hidden"));
+}
+function loadDetailsDock() {
+  try {
+    const v = localStorage.getItem(DETAILS_DOCK_KEY);
+    if (v === "float" || v === "left" || v === "right" || v === "bottom") return v;
+  } catch (_) {}
+  return "bottom";
+}
+function saveDetailsDock(mode) {
+  try { localStorage.setItem(DETAILS_DOCK_KEY, mode); } catch (_) {}
+}
+function loadDetailsFloat() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DETAILS_FLOAT_KEY) || "null");
+    if (!saved || typeof saved !== "object") return null;
+    const x = Number(saved.x), y = Number(saved.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return { x, y };
+  } catch (_) { return null; }
+}
+function saveDetailsFloat(x, y) {
+  try { localStorage.setItem(DETAILS_FLOAT_KEY, JSON.stringify({ x: Math.round(x), y: Math.round(y) })); } catch (_) {}
+}
+function parkMapHome() {
+  return $("mapPanel");
+}
+function placeParkMapForViewport() {
+  const park = $("parkMapPanel"), panel = $("pinDetailsPanel"), home = parkMapHome();
+  if (!park || !home) return;
+  if (isDesktopDetails() && panel) {
+    park.classList.remove("in-map-park");
+    const slot = $("pinDetailsParkSlot");
+    if (slot) slot.append(park);
+    else holdParkMap();
+  } else {
+    park.classList.add("in-map-park");
+    const note = $("mapNote");
+    if (park.parentElement !== home) {
+      if (note && note.parentElement === home) note.after(park);
+      else home.append(park);
+    }
+  }
+}
+function syncDesktopDetailsChrome() {
+  const desktop = isDesktopDetails();
+  document.documentElement.classList.toggle("desktop-details", desktop);
+  const panel = $("pinDetailsPanel");
+  if (!panel) return;
+  if (!desktop) {
+    panel.classList.add("hidden");
+    panel.setAttribute("hidden", "");
+    panel.setAttribute("aria-hidden", "true");
+    document.documentElement.classList.remove("details-dock-bottom", "details-dock-left", "details-dock-right", "details-dock-float");
+    placeParkMapForViewport();
+    return;
+  }
+  placeParkMapForViewport();
+  applyDetailsDock(loadDetailsDock(), false);
+  if (detailsOpen && detailsPin) {
+    panel.classList.remove("hidden");
+    panel.removeAttribute("hidden");
+    panel.setAttribute("aria-hidden", "false");
+  }
+}
+function applyDetailsDock(mode, persist) {
+  const panel = $("pinDetailsPanel");
+  if (!panel) return;
+  const dock = (mode === "float" || mode === "left" || mode === "right" || mode === "bottom") ? mode : "bottom";
+  panel.dataset.dock = dock;
+  panel.querySelectorAll(".pin-details-docks button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dock === dock)));
+  document.documentElement.classList.remove("details-dock-bottom", "details-dock-left", "details-dock-right", "details-dock-float");
+  if (detailsOpen) document.documentElement.classList.add("details-dock-" + dock);
+  if (dock === "float") {
+    const saved = loadDetailsFloat();
+    const w = panel.offsetWidth || 420, h = panel.offsetHeight || 360;
+    const x = saved ? saved.x : Math.max(12, window.innerWidth - w - 24);
+    const y = saved ? saved.y : Math.max(80, window.innerHeight - h - 24);
+    panel.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x)) + "px";
+    panel.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, y)) + "px";
+    panel.style.right = "auto";
+    panel.style.bottom = "auto";
+  } else {
+    panel.style.left = panel.style.top = panel.style.right = panel.style.bottom = "";
+  }
+  if (persist) saveDetailsDock(dock);
+  if (parkLeaflet) requestAnimationFrame(() => { try { parkLeaflet.invalidateSize(); } catch (_) {} });
+}
+function pinDetailsTitle(p) {
+  if (!p) return "Pin details";
+  if (isCoePark(p)) return p.name || "COE park";
+  if (isDraft(p)) return (p.draft_id || "Draft") + ". " + draftTitle(p);
+  if (isStayAwayPin(p)) return (p.id || "SA") + ". " + stayAwayTitle(p);
+  return (p.label || p.number) + ". " + (p.place || "");
+}
+function pinDetailsLocation(p) {
+  if (!p) return "";
+  if (isCoePark(p)) return [p.lake_or_project, p.state].filter(Boolean).join(" · ");
+  if (isDraft(p) || isStayAwayPin(p)) return p.location || "";
+  return [p.place, p.region].filter(Boolean).join(" · ");
+}
+function warningChipLabel(item) {
+  if (!item) return "Warning";
+  if (item.category) return String(item.category).replace(/_/g, " ");
+  const head = String(item.headline || "Warning");
+  return head.length > 28 ? head.slice(0, 26) + "…" : head;
+}
+function detailsWarningItems(p) {
+  if (!p || isDraft(p) || isStayAwayPin(p)) return [];
+  const ev = evaluatePlaceSafety(p);
+  return [].concat(ev.alerts || [], ev.reviewed || [], ev.notes || []);
+}
+function renderDetailsWarnings(p, host) {
+  const items = detailsWarningItems(p);
+  if (!items.length) return;
+  const chips = el("div", { class: "pin-warn-chips", role: "group" });
+  chips.setAttribute("aria-label", "Rig warnings");
+  items.forEach((item, i) => {
+    const chip = el("button", { type: "button", class: "pin-warn-chip sev-" + (item.display || item.severity || "warning"), text: warningChipLabel(item) });
+    chip.dataset.warnIndex = String(i);
+    chip.setAttribute("aria-pressed", String(detailsWarnActive === i));
+    chip.addEventListener("click", (e) => {
+      e.stopPropagation();
+      detailsWarnActive = detailsWarnActive === i ? null : i;
+      fillPinDetails(detailsPin || p);
+    });
+    chips.append(chip);
+  });
+  host.append(chips);
+  if (detailsWarnActive != null && items[detailsWarnActive]) {
+    const item = items[detailsWarnActive];
+    const card = el("div", { class: "pin-warn-expand warn-item sev-" + (item.display || item.severity) });
+    if (item.category || item.source) {
+      card.append(el("div", { class: "rig-alert-pills" },
+        item.category ? el("span", { class: "rig-cat-pill", text: item.category }) : null,
+        item.source ? el("span", { class: "rig-src-pill", text: item.source }) : null));
+    }
+    card.append(el("div", { class: "warn-head", text: item.headline }));
+    if (item.detail) card.append(el("div", { class: "warn-detail", text: item.detail }));
+    card.append(warningActionButtons(p, item));
+    host.append(card);
+  }
+}
+function detailsParkInfo(p) {
+  const col = el("div", { class: "pin-details-col pin-details-park" });
+  col.append(el("h3", { text: "Park Info" }));
+  if (isCoePark(p)) {
+    col.append(el("div", { class: "row", style: "gap:8px;margin:0 0 8px" },
+      el("span", { class: "coe-status " + coeStatusClass(p.status), text: p.status_label || titleCase(p.status) }),
+      el("span", { class: "badge b-fit", text: "COE / USACE" })));
+    const pads = el("div", { class: "coe-pads" });
+    [["45+ ft sites", p.sites_45_plus], ["60+ ft sites", p.sites_60_plus], ["70+ ft sites", p.sites_70_plus],
+      ["Max pad length", p.max_site_length_ft != null ? p.max_site_length_ft + " ft" : "—"],
+      ["Pull-through", p.pull_through_count]].forEach(([k, v]) => {
+      pads.append(el("div", { class: "hdtt" }, el("div", { class: "k", text: k }), el("div", { class: "v", text: v == null || v === "" ? "—" : String(v) })));
+    });
+    col.append(pads);
+    col.append(el("div", { class: "tsec", text: "Hookups" }), el("div", { text: hookupsText(p.hookups) || "Hookups not listed" }));
+    col.append(el("div", { class: "small", text: p.wooded_shaded ? "Wooded / shaded sites" : "Not listed as wooded / shaded" }));
+    if (p.recreation_gov_url) col.append(el("a", { class: "coe-rec", href: p.recreation_gov_url, target: "_blank", rel: "noopener noreferrer", text: "Recreation.gov" }));
+    const cv = p.call_verification || {};
+    const box = el("div", { class: "coe-verify" });
+    if (!cv.verified_at) box.append(el("div", { text: "Call-Ahead Status: Not yet call-verified" }));
+    else {
+      box.append(el("div", { text: "Call-Ahead Status: Verified " + (fmtDate(cv.verified_at) || cv.verified_at) }));
+      if (cv.gatehouse_clearance_in != null) box.append(el("div", { class: "small", text: "Gatehouse clearance: " + cv.gatehouse_clearance_in + " in" }));
+      if (cv.low_tree_limbs_note) box.append(el("div", { class: "small", text: cv.low_tree_limbs_note }));
+      if (cv.tractor_overflow_allowed != null) box.append(el("div", { class: "small", text: "Tractor overflow: " + (cv.tractor_overflow_allowed ? "allowed" : "not allowed") }));
+      if (cv.tractor_overflow_note) box.append(el("div", { class: "small", text: cv.tractor_overflow_note }));
+      if (cv.interior_loop_note) box.append(el("div", { class: "small", text: cv.interior_loop_note }));
+    }
+    col.append(box);
+    return col;
+  }
+  if (isDraft(p)) {
+    col.append(draftBanner(), el("div", { class: "draft-coords" }, el("b", { text: "Coordinates" }), fmtCoords(p)));
+    if (p.notes) col.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
+    return col;
+  }
+  if (isStayAwayPin(p)) {
+    col.append(stayAwayBanner(p), stayAwayQuote(p), ...p.clips.map((c, i) => stayAwayWatch(c, i === 0)));
+    if (hasLatLon(p)) col.append(el("div", { class: "draft-coords" }, el("b", { text: "Coordinates" }), fmtCoords(p)));
+    if (p.notes) col.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
+    return col;
+  }
+  const lg = (DATA.legend || []).find((l) => l.color === p.color);
+  const st = p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : "";
+  col.append(
+    el("div", null, el("span", { class: "dot", style: "background:" + colorHex(p.color) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
+      el("span", { text: (p.color || "") + (lg ? " · " + lg.meaning : p.meaning ? " · " + p.meaning : "") })),
+    el("div", { text: "Status: " + st }),
+    el("div", { text: "Site type: " + pinSiteTypes(p).map(siteTypeLabel).join(", ") }));
+  const who = personTipRow(p); if (who) col.append(who);
+  const parks = pinParks(p).map((x) => x.name).filter(Boolean);
+  col.append(el("div", { class: "tsec", text: parks.length ? plural(parks.length, "park") : "No parks listed" }));
+  if (parks.length) {
+    const ul = el("ul");
+    parks.slice(0, 6).forEach((n, i) => ul.append(el("li", { text: n + (i === 0 ? " (primary)" : "") })));
+    col.append(ul);
+  }
+  const vids = pinVideos(p);
+  col.append(el("div", { class: "tsec", text: vids.length ? plural(vids.length, "video") + " (" + vids.filter((v) => !isWatched(v)).length + " unwatched)" : "No videos yet" }));
+  if (vids.length) {
+    const ul = el("ul");
+    vids.slice(0, 4).forEach((v) => ul.append(el("li", { text: v.title || v.id })));
+    col.append(ul);
+  }
+  if (p.notes) col.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
+  if (!isDraft(p) && !isStayAwayPin(p) && !isCoePark(p)) col.append(nearbyBlock(p));
+  return col;
+}
+function detailsAccessCol(p) {
+  const col = el("div", { class: "pin-details-col pin-details-access" });
+  col.append(el("h3", { text: "Access & Fit" }));
+  if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p)) {
+    col.append(el("div", { class: "thdt" }, ...hdtChips(p), rigSafetyBadge(p)));
+    const vLine = rigVerifiedLine(p); if (vLine) col.append(vLine);
+    col.append(hdtBlock(p));
+  } else {
+    const badge = rigSafetyBadge(p); if (badge) col.append(badge);
+  }
+  const accessCard = accessGeometryCard(p);
+  if (accessCard) {
+    const sat = accessCard.querySelector(".sat-snap");
+    if (sat) sat.remove();
+    col.append(accessCard);
+  }
+  return col;
+}
+function detailsSatCol(p) {
+  const col = el("div", { class: "pin-details-col pin-details-sat" });
+  col.append(el("h3", { text: "Annotated Satellite Preview" }));
+  const accessCard = accessGeometryCard(p);
+  if (accessCard) {
+    const sat = accessCard.querySelector(".sat-snap");
+    if (sat) col.append(sat);
+  }
+  const slot = el("div", { id: "pinDetailsParkSlot" });
+  col.append(slot);
+  return col;
+}
+function holdParkMap() {
+  const park = $("parkMapPanel");
+  if (!park) return;
+  let hold = $("parkMapHold");
+  if (!hold) {
+    hold = document.createElement("div");
+    hold.id = "parkMapHold";
+    hold.hidden = true;
+    document.body.append(hold);
+  }
+  if (park.parentElement !== hold) hold.append(park);
+}
+function fillPinDetails(p) {
+  const body = $("pinDetailsBody");
+  if (!body || !p) return;
+  holdParkMap();
+  body.textContent = "";
+  body.append(el("div", { class: "pin-details-title tt", text: pinDetailsTitle(p) }));
+  const loc = pinDetailsLocation(p);
+  if (loc) body.append(el("div", { class: "pin-details-loc", text: loc }));
+  const fit = el("div", { class: "pin-details-fit" });
+  if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p)) {
+    for (const node of hdtChips(p).concat(rigSafetyBadge(p))) if (node) fit.append(node);
+  }
+  else {
+    const badge = rigSafetyBadge(p); if (badge) fit.append(badge);
+    if (isDraft(p)) fit.append(draftChip());
+  }
+  if (fit.childNodes.length) body.append(fit);
+  renderDetailsWarnings(p, body);
+  const actions = el("div", { class: "pin-details-actions tip-actions" });
+  const call = callButton(p); if (call) actions.append(call);
+  if (hasLatLon(p) || (!isDraft(p) && !isStayAwayPin(p))) actions.append(...mapLinks(p));
+  const editBtn = editPinButton(p); if (editBtn) actions.append(editBtn);
+  const moveBtn = movePinButton(p); if (moveBtn) actions.append(moveBtn);
+  if (actions.childNodes.length) body.append(actions);
+  const cols = el("div", { class: "pin-details-cols" });
+  cols.append(detailsAccessCol(p), detailsParkInfo(p), detailsSatCol(p));
+  body.append(cols);
+  placeParkMapForViewport();
+}
+function highlightDetailsPin(p) {
+  if (mapSel) mapSel.classList.remove("sel");
+  mapSel = null;
+  coeSel = isCoePark(p) ? p : null;
+  if (!p) { drawCoeLayer(); return; }
+  if (isCoePark(p)) { drawCoeLayer(); return; }
+  const g = document.querySelector('#pinLayer .mpin[data-key="' + pinKey(p) + '"]');
+  if (g) { g.classList.add("sel"); mapSel = g; }
+}
+function openPinDetails(p) {
+  if (!isDesktopDetails() || !p) return;
+  detailsPin = p;
+  detailsOpen = true;
+  tipPin = p;
+  detailsWarnActive = null;
+  safetyPin = (!isDraft(p) && !isStayAwayPin(p)) ? p : null;
+  hoverPin = pinKey(p);
+  detailLocked = true;
+  const panel = $("pinDetailsPanel");
+  fillPinDetails(p);
+  applyDetailsDock(loadDetailsDock(), false);
+  panel.classList.remove("hidden");
+  panel.removeAttribute("hidden");
+  panel.setAttribute("aria-hidden", "false");
+  highlightDetailsPin(p);
+  renderList();
+  closeRigAlert();
+  if (parkMapShouldShow(p)) openLockedParkMap(p);
+  else hideParkMap();
+  hideTip();
+}
+function closePinDetails() {
+  detailsOpen = false;
+  detailsPin = null;
+  detailsWarnActive = null;
+  hoverPin = null;
+  detailLocked = false;
+  tipPin = null;
+  safetyPin = null;
+  const panel = $("pinDetailsPanel");
+  if (panel) {
+    panel.classList.add("hidden");
+    panel.setAttribute("hidden", "");
+    panel.setAttribute("aria-hidden", "true");
+  }
+  document.documentElement.classList.remove("details-dock-bottom", "details-dock-left", "details-dock-right", "details-dock-float");
+  hideParkMap();
+  highlightDetailsPin(null);
+  if (DATA) renderList();
+}
+function refreshOpenPinDetails() {
+  if (!isDesktopDetails() || !detailsOpen || !detailsPin) return;
+  const live = isCoePark(detailsPin)
+    ? (coeParks().find((q) => q.key === detailsPin.key) || detailsPin)
+    : isDraft(detailsPin)
+      ? (draftPins().find((q) => q.key === detailsPin.key) || detailsPin)
+      : isStayAwayPin(detailsPin)
+        ? (stayAwayPins().find((q) => q.key === detailsPin.key) || detailsPin)
+        : (allPins().find((q) => pinKey(q) === pinKey(detailsPin)) || detailsPin);
+  detailsPin = live;
+  fillPinDetails(live);
+  if (parkMapShouldShow(live)) showParkMap(live);
+}
+function initPinDetails() {
+  const panel = $("pinDetailsPanel");
+  if (!panel) return;
+  panel.querySelectorAll(".pin-details-docks button").forEach((b) => {
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyDetailsDock(b.dataset.dock, true);
+    });
+  });
+  $("pinDetailsClose").addEventListener("click", (e) => { e.stopPropagation(); closePinDetails(); });
+  panel.addEventListener("click", (e) => e.stopPropagation());
+  panel.addEventListener("pointerdown", (e) => e.stopPropagation());
+  const handle = $("pinDetailsDrag");
+  handle.addEventListener("pointerdown", (e) => {
+    if (!isDesktopDetails()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (panel.dataset.dock !== "float") applyDetailsDock("float", true);
+    const box = panel.getBoundingClientRect();
+    detailsDrag = { id: e.pointerId, dx: e.clientX - box.left, dy: e.clientY - box.top };
+    try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  handle.addEventListener("pointermove", (e) => {
+    if (!detailsDrag || detailsDrag.id !== e.pointerId) return;
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    const x = Math.max(8, Math.min(window.innerWidth - w - 8, e.clientX - detailsDrag.dx));
+    const y = Math.max(8, Math.min(window.innerHeight - h - 8, e.clientY - detailsDrag.dy));
+    panel.style.left = x + "px";
+    panel.style.top = y + "px";
+    panel.style.right = "auto";
+    panel.style.bottom = "auto";
+  });
+  const endDrag = (e) => {
+    if (!detailsDrag) return;
+    const box = panel.getBoundingClientRect();
+    saveDetailsFloat(box.left, box.top);
+    detailsDrag = null;
+  };
+  handle.addEventListener("pointerup", endDrag);
+  handle.addEventListener("pointercancel", endDrag);
+  window.addEventListener("resize", () => { syncDesktopDetailsChrome(); });
+  if (desktopDetailsMQ && desktopDetailsMQ.addEventListener) desktopDetailsMQ.addEventListener("change", syncDesktopDetailsChrome);
+  syncDesktopDetailsChrome();
+}
+
 /* ---------- boot ---------- */
 function hardReload() { location.replace(location.pathname + "?v=" + Date.now()); }
 document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
@@ -5239,6 +5770,7 @@ initSettingInfo();
 initEditPin();
 initMovePin();
 initRigAlert();
+initPinDetails();
 initCabPreview();
 initTurningGeometry();
 $("expandAll").addEventListener("click", () => setAllOpen(true));

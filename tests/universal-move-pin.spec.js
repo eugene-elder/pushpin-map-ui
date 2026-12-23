@@ -135,7 +135,7 @@ async function boot(page) {
   const errors = attachConsoleGuard(page);
   const captured = await mockMoveApi(page);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.21.15");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.1");
   return { errors, captured };
 }
 
@@ -199,7 +199,7 @@ test.describe("Universal Move Pin", () => {
       editDraft: canEditPin(draftPins()[0]),
     }));
     expect(before).toEqual({ pins: false, btbt: false, stay: false, draft: false, coe: false, editStay: false, editDraft: false });
-    await expect(page.locator("#list .move-pin-btn, #mapTip .move-pin-btn")).toHaveCount(0);
+    await expect(page.locator("#list .move-pin-btn, #mapTip .move-pin-btn, #pinDetailsPanel .move-pin-btn")).toHaveCount(0);
     await page.locator("#showCoe").click();
     await expect(page.locator("#coeLayer")).toBeVisible();
     const coeOff = await page.evaluate(() => canMovePin(coeParks()[0]) || canEditPin(coeParks()[0]));
@@ -298,7 +298,7 @@ test.describe("Universal Move Pin", () => {
     expect(coeId).toEqual({ collection: "coe", number: "COE-1" });
     const coePt = await mapPointFor(page, 31.4, -97.1);
     await page.mouse.click(coePt.x, coePt.y);
-    const tip = page.locator("#mapTip");
+    const tip = page.locator("#pinDetailsPanel");
     await expect(tip).toBeVisible();
     await expect(tip.locator(".edit-pin-btn")).toHaveCount(0);
     await expect(tip.locator(".move-pin-btn")).toBeVisible();

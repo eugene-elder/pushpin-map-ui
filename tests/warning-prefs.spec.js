@@ -5,6 +5,7 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  expandFirstWarning,
 } = require("./helpers");
 
 const LEGEND = [
@@ -124,10 +125,12 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
   test("changing My Rig height flips a 13'0\" clearance warning between Red and Green", async ({ page }) => {
     const errors = await boot(page);
     await tapPin(page, 1);
-    await expect(page.locator("#rigAlert.open")).toBeVisible();
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-    await expect(page.locator("#rigAlert")).toContainText("LOW CLEARANCE: 13' 0\"");
-    await expect(page.locator("#mapTip .rig-badge")).toHaveText("Rig Hazard");
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+    await expandFirstWarning(page);
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
+    await expect(page.locator("#pinDetailsPanel")).toContainText("LOW CLEARANCE: 13' 0\"");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
 
     await openSettings(page);
     await page.locator("#setRigHeightFt").fill("12");
@@ -135,7 +138,7 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await page.locator("#setRigHeightIn").blur();
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await closeSettings(page);
-    await expect(page.locator("#mapTip .rig-badge")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
     await expect(page.locator('#list details.pin[data-pin="1"] .warn-item.sev-clear')).toContainText("clearance is OK");
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -148,41 +151,46 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await closeSettings(page);
 
     await tapPin(page, 2);
-    await expect(page.locator("#rigAlert.open")).toBeVisible();
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-    await expect(page.locator("#rigAlert")).toContainText("OVER WEIGHT: 35t");
-    await expect(page.locator("#mapTip .rig-badge")).toHaveText("Rig Hazard");
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+    await expandFirstWarning(page);
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
+    await expect(page.locator("#pinDetailsPanel")).toContainText("OVER WEIGHT: 35t");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
 
     await openSettings(page);
     await page.locator("#setRigGcw").fill("60000");
     await page.locator("#setRigGcw").blur();
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await closeSettings(page);
-    await expect(page.locator("#mapTip .rig-badge")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("Alert -> Caution -> Mute updates the Rig Safety panel and pin badge", async ({ page }) => {
     const errors = await boot(page);
     await tapPin(page, 3);
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-    await expect(page.locator("#mapTip .rig-badge")).toHaveText("Rig Hazard");
-    await expect(page.locator("#rigAlert")).toContainText("DO NOT FOLLOW GPS DIRECTIONS TO THIS PARK");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
+    await expandFirstWarning(page);
+    await expect(page.locator("#pinDetailsPanel")).toContainText("DO NOT FOLLOW GPS DIRECTIONS TO THIS PARK");
 
     await openSettings(page);
     await page.locator("#setWarnCat_approach_road").selectOption("caution");
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG CAUTION");
-    await expect(page.locator("#rigAlert.open")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+    await expandFirstWarning(page);
     await closeSettings(page);
-    await expect(page.locator("#mapTip .rig-badge")).toHaveText("Rig Caution");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
 
     await openSettings(page);
     await page.locator("#setWarnCat_approach_road").selectOption("mute");
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await closeSettings(page);
-    await expect(page.locator("#mapTip .rig-badge")).toHaveCount(0);
-    await expect(page.locator("#mapTip .warn-item.sev-muted")).toContainText("Muted");
-    await expect(page.locator("#mapTip")).toContainText("DO NOT FOLLOW GPS DIRECTIONS TO THIS PARK");
+    await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
+    await expandFirstWarning(page);
+    await expect(page.locator("#pinDetailsPanel .warn-item.sev-muted")).toContainText("Muted");
+    await expect(page.locator("#pinDetailsPanel")).toContainText("DO NOT FOLLOW GPS DIRECTIONS TO THIS PARK");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -190,25 +198,25 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     const errors = await boot(page);
 
     await tapPin(page, 4);
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG CAUTION");
-    await expect(page.locator("#mapTip .rig-badge")).toHaveText("Rig Caution");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
 
     await tapPin(page, 5);
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
 
     await tapPin(page, 6);
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
-    await expect(page.locator("#mapTip .rig-badge")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
 
     await openSettings(page);
     await page.locator("#setWarnSensitivity").selectOption("conservative");
     await closeSettings(page);
     await tapPin(page, 6);
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG CAUTION");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
     await tapPin(page, 4);
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG CAUTION");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
     await tapPin(page, 5);
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
 
     await openSettings(page);
     await page.locator("#setWarnSensitivity").selectOption("relaxed");
@@ -218,21 +226,22 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await tapPin(page, 6);
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await tapPin(page, 5);
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG CAUTION");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("Dismiss warning suppresses the alert, persists across reload, and can be undone", async ({ page }) => {
     const errors = await boot(page);
     await tapPin(page, 3);
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-    await expect(page.locator("#rigAlert .warn-ok")).toHaveText("Dismiss warning");
-    await expect(page.locator("#rigAlert").getByRole("button", { name: "Dismiss warning on this device" })).toBeVisible();
-    await page.locator("#rigAlert .warn-ok").click();
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
+    await expandFirstWarning(page);
+    await expect(page.locator("#pinDetailsPanel .warn-ok")).toHaveText("Dismiss warning");
+    await expect(page.locator("#pinDetailsPanel").getByRole("button", { name: "Dismiss warning on this device" })).toBeVisible();
+    await page.locator("#pinDetailsPanel .warn-ok").click();
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
-    await expect(page.locator("#mapTip .rig-badge")).toHaveCount(0);
-    await expect(page.locator("#mapTip")).toContainText("Reviewed by you");
-    await expect(page.locator("#mapTip .warn-undo")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Reviewed by you");
+    await expect(page.locator("#pinDetailsPanel .warn-undo")).toBeVisible();
 
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapWarningAcks") || "{}"));
     expect(Object.keys(stored).length).toBe(1);
@@ -242,14 +251,17 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await page.locator("#app").waitFor({ state: "visible" });
     await tapPin(page, 3);
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
-    await expect(page.locator("#mapTip")).toContainText("Reviewed by you");
+    await expandFirstWarning(page);
+    await expect(page.locator("#pinDetailsPanel")).toContainText("Reviewed by you");
 
-    await page.locator("#mapTip .warn-undo").click();
-    await expect(page.locator("#rigAlert.open")).toBeVisible();
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-    await expect(page.locator("#mapTip .rig-badge")).toHaveText("Rig Hazard");
+    await page.locator("#pinDetailsPanel .warn-undo").click();
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+    await expandFirstWarning(page);
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
 
-    await page.locator("#rigAlert .warn-ok").click();
+    await page.locator("#pinDetailsPanel .warn-ok").click();
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await openSettings(page);
     await expect(page.locator("#setAckClear")).toHaveText("Clear Acknowledged Warnings (1)");
@@ -258,7 +270,7 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await expect(page.locator("#setAckClear")).toHaveText("Clear Acknowledged Warnings");
     await closeSettings(page);
     await tapPin(page, 3);
-    await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
+    await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -303,10 +315,19 @@ for (const viewport of [
       await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
 
       await tapPin(page, 3);
-      await expect(page.locator("#rigAlert.open")).toBeVisible();
-      await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-      const ok = await page.locator("#rigAlert .warn-ok").boundingBox();
-      expect(ok.height).toBeGreaterThanOrEqual(44);
+      if (viewport.width >= 900) {
+        await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+        await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+        await expandFirstWarning(page);
+        await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
+        const ok = await page.locator("#pinDetailsPanel .warn-ok").boundingBox();
+        expect(ok.height).toBeGreaterThanOrEqual(44);
+      } else {
+        await expect(page.locator("#rigAlert.open")).toBeVisible();
+        await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
+        const ok = await page.locator("#rigAlert .warn-ok").boundingBox();
+        expect(ok.height).toBeGreaterThanOrEqual(44);
+      }
       await assertNoHorizontalOverflow(page);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
       expect(errors, errors.join("\n")).toEqual([]);
