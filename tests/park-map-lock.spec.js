@@ -86,9 +86,10 @@ test.describe("Click-to-open locked satellite panel", () => {
     await expect(page.locator("#parkMapPanel").getByRole("button", { name: "Close" })).toHaveCount(0);
     await expect(page.locator("#parkSatBtn")).toHaveText("Satellite");
     await expect(page.locator("#parkStreetBtn")).toHaveText("Street");
-    await expect(page.locator("#turningOverlayToggle")).toHaveText("Turning Overlays");
-    await expect(page.locator("#parkMapPanel .park-map-pills button")).toHaveCount(3);
-    await assertTouchTargets(page, ["#parkSatBtn", "#parkStreetBtn", "#turningOverlayToggle"]);
+    await expect(page.locator("#turningOverlayToggle")).toHaveText("Approach Routes");
+    await expect(page.locator("#parkMapFullscreenBtn")).toHaveText("Full Screen");
+    await expect(page.locator("#parkMapPanel .park-map-pills button")).toHaveCount(4);
+    await assertTouchTargets(page, ["#parkSatBtn", "#parkStreetBtn", "#turningOverlayToggle", "#parkMapFullscreenBtn"]);
     await page.mouse.move(12, 12);
     await page.waitForTimeout(400);
     await expect(page.locator("#parkMapPanel")).toBeVisible();

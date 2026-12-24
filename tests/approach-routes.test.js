@@ -1,0 +1,55 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
+const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+
+test("app.html and index.html ship Approach Routes UI at v2026.12.24.3", () => {
+  assert.equal(html, indexHtml);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.24\.3"/);
+  assert.match(html, /id="turningOverlayToggle"[^>]*>Approach Routes</);
+  assert.match(html, /id="mainTurningToggle"[^>]*>Approach Routes</);
+  assert.match(html, /id="parkMapFullscreenBtn"[^>]*>Full Screen</);
+  assert.match(html, /id="parkMapExitFullscreen"[^>]*>Exit Full Screen</);
+  assert.doesNotMatch(html, />Turning Overlays</);
+});
+
+test("route overlay drawing keeps only kind approach segments and skips legacy interior loops", () => {
+  assert.match(html, /function isApproachSegment\(seg\)/);
+  assert.match(html, /String\(seg\.kind \|\| ""\)\.toLowerCase\(\) === "approach"/);
+  assert.match(html, /function accessApproachSegments\(access\)/);
+  assert.match(html, /function accessRouteSegments\(access\) \{\s*return accessApproachSegments\(access\);/);
+  const drawPark = html.slice(html.indexOf("function drawParkOverlays(p)"), html.indexOf("function parkMapShouldShow(p)"));
+  assert.match(drawPark, /accessRouteSegments\(access\)/);
+  assert.doesNotMatch(drawPark, /turn-seg/);
+  const drawMain = html.slice(html.indexOf("function renderMainLeafletOverlays()"), html.indexOf("const APPROACH_LABEL"));
+  assert.match(drawMain, /accessRouteSegments\(access\)/);
+  assert.doesNotMatch(drawMain, /turn-seg/);
+});
+
+test("recommended_approach is a fallback only when no kind approach segments exist", () => {
+  const draw = html.slice(html.indexOf("function drawRecommendedApproach(p)"), html.indexOf("function renderMainLeafletCoe()"));
+  assert.match(draw, /if \(pinHasApproachRoutes\(p\)\) return;/);
+  assert.match(html, /function pinApproachFallbackCoords\(p\) \{\s*if \(pinHasApproachRoutes\(p\)\) return \[\];/);
+});
+
+test("embedded park map Full Screen uses a CSS overlay instead of the native Fullscreen API", () => {
+  assert.match(html, /#parkMapPanel\.park-map-fullscreen,/);
+  assert.match(html, /position: fixed !important; inset: 0 !important; z-index: 1900 !important;/);
+  assert.match(html, /env\(safe-area-inset-top\)/);
+  assert.match(html, /env\(safe-area-inset-bottom\)/);
+  assert.match(html, /html\.park-map-fs, html\.park-map-fs body \{ overflow: hidden !important;/);
+  assert.match(html, /function enterParkMapFullscreen\(\)/);
+  assert.match(html, /function exitParkMapFullscreen\(\)/);
+  assert.match(html, /invalidateParkLeafletSize\(\)/);
+  const enter = html.slice(html.indexOf("function enterParkMapFullscreen()"), html.indexOf("function exitParkMapFullscreen()"));
+  const exit = html.slice(html.indexOf("function exitParkMapFullscreen()"), html.indexOf("function placeParkMapForViewport()"));
+  assert.match(enter, /invalidateParkLeafletSize\(\)/);
+  assert.match(exit, /invalidateParkLeafletSize\(\)/);
+  assert.doesNotMatch(enter, /requestFullscreen|webkitRequestFullscreen/);
+  assert.doesNotMatch(exit, /requestFullscreen|webkitRequestFullscreen/);
+  assert.doesNotMatch(html, /parkLeaflet\.getContainer\(\)\.requestFullscreen|parkMapPanel\.requestFullscreen/);
+});

@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.24.2</title>
+<title>Pin Map · v2026.12.24.3</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.24.2"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.24.3"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -290,6 +290,13 @@
   @media (prefers-color-scheme: dark) { html[data-theme=auto] .list-head { background: #1d4ed8; } }
   .approach-label { background: #0f172a; color: #fff; border: 2px solid #f59e0b; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 800; white-space: nowrap; }
   .approach-arrow { background: transparent !important; border: 0 !important; }
+  .approach-route-label { background: #0f172a; color: #fff; border: 2px solid #fff; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 800; white-space: nowrap; max-width: min(240px, 70vw); overflow: hidden; text-overflow: ellipsis; }
+  .approach-route-label.dir-a { border-color: #2563eb; }
+  .approach-route-label.dir-b { border-color: #ea580c; }
+  .tight-turn-marker { background: #7f1d1d; color: #fff; border: 2px solid #fff; border-radius: 999px; font-weight: 900; font-size: 10px; padding: 2px 6px; white-space: nowrap; text-align: center; line-height: 14px; box-sizing: border-box; }
+  .approach-pop { max-width: 260px; font-weight: 700; line-height: 1.35; }
+  .approach-pop strong { display: block; margin-bottom: 4px; }
+  .approach-pop .approach-pop-mi { color: #1d4ed8; font-weight: 900; }
   .hook-filters { display: grid; gap: 8px; margin-top: 10px; }
   .hook-filters .sitetypes { flex-wrap: wrap; }
   .pinhead .badge.b-new { margin-left: 0; }
@@ -850,7 +857,7 @@
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-  /* ---------- RV park turning geometry: Leaflet park view, overlays, snapshot card ---------- */
+  /* ---------- RV park approach routes: Leaflet park view, overlays, snapshot card ---------- */
   #parkMapPanel { margin-top: 10px; }
   #parkMapPanel.hidden { display: none !important; }
   .park-map-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -861,10 +868,29 @@
   .park-map-pills button:disabled { opacity: .55; cursor: not-allowed; }
   #fitHazardsBtn { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; font-weight: 800; }
   #fitHazardsBtn[aria-pressed=true] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+  #parkMapFullscreenBtn { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; font-weight: 800; }
+  #parkMapExitFullscreen { display: none; min-height: 52px; min-width: 52px; padding: 10px 18px; border-radius: 14px; font-weight: 900; font-size: 1.05rem;
+    background: #fff; color: #0a0f1c; border: 3px solid #0a0f1c; box-shadow: 0 2px 10px rgba(0,0,0,.28); }
   .park-turn-note { margin: 0 0 8px; font-weight: 800; color: var(--muted); }
   .park-turn-note.hidden { display: none !important; }
   #parkLeaflet { width: 100%; height: 340px; border-radius: 12px; overflow: hidden; background: #1b2336; border: 1.5px solid var(--line); }
   @media (max-width: 600px) { #parkLeaflet { height: 260px; } }
+  html.park-map-fs, html.park-map-fs body { overflow: hidden !important; height: 100%; }
+  #parkMapPanel.park-map-fullscreen,
+  #parkMapPanel.in-map-park.park-map-fullscreen {
+    display: flex !important; flex-direction: column; position: fixed !important; inset: 0 !important; z-index: 1900 !important;
+    left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important;
+    width: 100vw; height: 100vh; height: 100dvh; max-height: none !important; margin: 0; overflow: hidden;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    background: var(--card); color: var(--ink); border: 0; border-radius: 0; box-shadow: none;
+  }
+  #parkMapPanel.park-map-fullscreen .park-map-head { flex: none; }
+  #parkMapPanel.park-map-fullscreen #parkMapFullscreenBtn { display: none; }
+  #parkMapPanel.park-map-fullscreen #parkMapExitFullscreen { display: inline-flex; align-items: center; justify-content: center; }
+  #parkMapPanel.park-map-fullscreen #parkLeaflet {
+    flex: 1 1 auto; width: 100%; height: auto !important; min-height: 0; border-radius: 0;
+  }
+  #parkMapPanel.park-map-fullscreen .park-map-attr { flex: none; }
   .park-map-attr { margin: 6px 2px 0; font-size: .72rem; color: var(--muted); }
   .leaflet-container { font: inherit; background: #1b2336; }
   .turn-pad-label { background: #0a0f1c; color: #fff; border: 2px solid #fff; border-radius: 8px; font-weight: 900; font-size: 12px; padding: 2px 6px; box-shadow: 0 1px 4px rgba(0,0,0,.45); text-align: center; line-height: 16px; }
@@ -1097,7 +1123,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.24.2) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.24.3) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1128,12 +1154,13 @@
   .maptip { z-index: 48; }
   #parkMapPanel.in-map-park {
     display: block; position: absolute; left: 8px; right: 8px; bottom: calc(var(--dock) + 8px);
-    z-index: 47; max-height: min(42vh, 360px); overflow: auto; margin: 0; padding: 8px 10px 10px;
+    z-index: 49; max-height: min(42vh, 360px); overflow: auto; margin: 0; padding: 8px 10px 10px;
     background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px;
     box-shadow: var(--shadow-lg);
   }
   #parkMapPanel.in-map-park.hidden { display: none !important; }
   #parkMapPanel.in-map-park #parkLeaflet { height: min(28vh, 240px); }
+  #parkMapPanel.in-map-park.park-map-fullscreen #parkLeaflet { height: auto !important; min-height: 0; }
 
   .pins-drawer-toggle { position: absolute; left: 10px; top: 10px; z-index: 51; min-height: 48px; padding: 8px 16px;
     border-radius: 999px; font-weight: 900; background: var(--card); color: var(--ink); border: 1.5px solid var(--line);
@@ -1227,7 +1254,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.24.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.24.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1244,7 +1271,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.24.2</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.24.3</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg id="settingsBtnGear" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><img id="settingsBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
@@ -1281,7 +1308,7 @@
             <button type="button" id="locateBtn" aria-label="Locate" title="Locate">Locate</button>
             <button type="button" id="mapBridgeBtn" aria-pressed="false" aria-label="Bridge Hazards" title="Bridge Hazards">Bridge Hazards</button>
             <span id="bridgeZoomHint" class="bridge-zoom-hint hidden" role="status">Zoom in for bridges</span>
-            <button type="button" id="mainTurningToggle" aria-pressed="true" aria-label="Turning Overlays" title="Turning Overlays">Turning Overlays</button>
+            <button type="button" id="mainTurningToggle" aria-pressed="true" aria-label="Approach Routes" title="Highway Approaches">Approach Routes</button>
           </div>
           <div class="mapctl">
             <button type="button" class="iconish" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
@@ -1294,18 +1321,20 @@
         </div>
         <div class="muted" id="mapNote"></div>
 
-        <div id="parkMapPanel" class="hidden" aria-label="Park turning geometry map">
+        <div id="parkMapPanel" class="hidden" aria-label="Park highway approach routes map">
           <div class="park-map-head">
             <div class="park-map-title" id="parkMapTitle">Park view</div>
             <div class="park-map-pills" role="group" aria-label="Park map layers">
               <button type="button" id="parkSatBtn" aria-pressed="true">Satellite</button>
               <button type="button" id="parkStreetBtn" aria-pressed="false">Street</button>
-              <button type="button" id="turningOverlayToggle" aria-pressed="true">Turning Overlays</button>
+              <button type="button" id="turningOverlayToggle" aria-pressed="true">Approach Routes</button>
+              <button type="button" id="parkMapFullscreenBtn" aria-pressed="false">Full Screen</button>
             </div>
             <button type="button" id="fitHazardsBtn" class="hidden" aria-pressed="false">Fit Hazards</button>
+            <button type="button" id="parkMapExitFullscreen" class="hidden" hidden>Exit Full Screen</button>
           </div>
-          <p id="parkTurnNote" class="park-turn-note hidden">No traced path yet</p>
-          <div id="parkLeaflet" role="application" aria-label="Satellite and street park map with turning overlays"></div>
+          <p id="parkTurnNote" class="park-turn-note hidden">No approach route yet</p>
+          <div id="parkLeaflet" role="application" aria-label="Satellite and street park map with highway approach routes"></div>
           <div class="park-map-attr" id="parkMapAttr">Satellite imagery © Esri</div>
         </div>
       </div>
@@ -1444,7 +1473,7 @@
       <div class="list-head" id="listHead">Matching Pins (0)</div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.24.2</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.24.3</span></div>
     </section>
   </div>
 
@@ -1877,7 +1906,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.24.2";
+const UI_VERSION = "v2026.12.24.3";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -6699,6 +6728,7 @@ function initSettings() {
     if (editPinOpen()) { closeEditPin(); return; }
     if (catMenuOpen()) { closeCatMenu(); $("catTrigger").focus(); return; }
     if (satLightboxOpen()) closeSatLightbox();
+    else if (parkMapFullscreenOpen()) exitParkMapFullscreen();
     else if ($("settingsDrawer").classList.contains("open")) closeSettings();
     else if (isDesktopDetails() && pinDetailsOpen()) closePinDetails();
     else if (rigAlertOpen) closeRigAlert();
@@ -6842,10 +6872,13 @@ function initCabPreview() {
 }
 
 
-/* ---------- RV Park Turning-Geometry Visualization ---------- */
+/* ---------- RV Park Highway Approach Routes ---------- */
 const TURN_COLORS = { green: "#16a34a", amber: "#d97706", red: "#dc2626" };
+const APPROACH_DIR_COLORS = ["#2563eb", "#ea580c"];
+const LEGACY_ROUTE_KINDS = { entry: 1, interior: 1, drive_through: 1, exit: 1 };
 let parkLeaflet = null, parkStreetLayer = null, parkSatLayer = null, parkOverlayGroup = null, parkBridgeGroup = null;
 let parkBasemap = "satellite", turningOverlaysOn = true, parkMapPin = null, parkMapLocked = false;
+let parkMapFullscreen = false, parkMapFsHome = null, parkMapFsScrollY = 0;
 const PARK_SAT_ATTR = "Satellite imagery © Esri";
 const PARK_STREET_ATTR = "Esri World Street Map © Esri, HERE, Garmin, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom";
 function pinAccess(p) {
@@ -6927,19 +6960,82 @@ function latLonPair(c) {
 function cleanCoords(list) {
   return (Array.isArray(list) ? list : []).map(latLonPair).filter(Boolean);
 }
+function isApproachSegment(seg) {
+  return !!(seg && String(seg.kind || "").toLowerCase() === "approach" && cleanCoords(seg.coords).length >= 2);
+}
+function accessApproachSegments(access) {
+  const segs = access && Array.isArray(access.route_segments) ? access.route_segments : [];
+  return segs.filter(isApproachSegment);
+}
+function pinHasApproachRoutes(p) {
+  return accessApproachSegments(pinAccess(p)).length > 0;
+}
 function accessHasOverlayData(access) {
   if (!access) return false;
-  const segs = Array.isArray(access.route_segments) ? access.route_segments : [];
   const pads = Array.isArray(access.pads) ? access.pads : [];
-  return segs.some((s) => s && cleanCoords(s.coords).length >= 2) || pads.some((p) => p && cleanCoords(p.coords).length >= 3);
+  return accessApproachSegments(access).length > 0 || pads.some((p) => p && cleanCoords(p.coords).length >= 3);
 }
 function accessHasSummary(access) {
   if (!access) return false;
   return !!(access.status || access.notes || access.summary || access.turning_radius_note || finiteNum(access.max_rig_observed_ft) != null || finiteNum(access.largest_parked_rig_ft) != null || finiteNum(access.entrance_lat) != null);
 }
 function accessRouteSegments(access) {
-  const segs = access && Array.isArray(access.route_segments) ? access.route_segments : [];
-  return segs.filter((s) => s && cleanCoords(s.coords).length >= 2);
+  return accessApproachSegments(access);
+}
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function approachDirIndex(seg, index) {
+  const d = String((seg && seg.direction) || "").toLowerCase();
+  if (d === "westbound" || d === "southbound") return 0;
+  if (d === "eastbound" || d === "northbound") return 1;
+  return index % 2;
+}
+function approachDistanceText(seg) {
+  const mi = finiteNum(seg && seg.distance_mi);
+  if (mi == null) return "";
+  return (Math.round(mi * 100) / 100) + " mi";
+}
+function approachTooltipText(seg) {
+  return [seg && seg.label, approachDistanceText(seg), seg && seg.note].filter(Boolean).join(" · ");
+}
+function approachPopupNode(seg) {
+  const wrap = document.createElement("div");
+  wrap.className = "approach-pop";
+  const title = document.createElement("strong");
+  title.textContent = (seg && seg.label) || "Highway approach";
+  wrap.append(title);
+  const dist = approachDistanceText(seg);
+  if (dist) {
+    const mi = document.createElement("div");
+    mi.className = "approach-pop-mi";
+    mi.textContent = dist;
+    wrap.append(mi);
+  }
+  if (seg && seg.note) {
+    const note = document.createElement("div");
+    note.textContent = String(seg.note);
+    wrap.append(note);
+  }
+  return wrap;
+}
+function approachLineStyle(seg, index) {
+  const dir = approachDirIndex(seg, index);
+  const sev = String((seg && seg.severity) || "green").toLowerCase();
+  return {
+    dir,
+    color: APPROACH_DIR_COLORS[dir],
+    dashArray: sev === "amber" ? "12 8" : sev === "red" ? "5 7" : null,
+    className: "approach-route approach-route-" + (dir === 0 ? "a" : "b") + (TURN_COLORS[sev] ? " approach-sev-" + sev : ""),
+  };
+}
+function tightTurnItems(access) {
+  const swept = access && access.swept_path && typeof access.swept_path === "object" ? access.swept_path : null;
+  return swept && Array.isArray(swept.tight_turns) ? swept.tight_turns : [];
+}
+function pinApproachFallbackCoords(p) {
+  if (pinHasApproachRoutes(p)) return [];
+  return approachCoords(p);
 }
 function padLabel(pad) {
   const ft = finiteNum(pad && pad.length_ft);
@@ -7004,7 +7100,7 @@ function accessGeometryCard(p) {
   }
   if (accessHasSummary(access) || accessHasOverlayData(access) || ref) {
     const card = el("div", { class: "access-card" });
-    card.append(el("h3", { text: "Access & Turning Geometry" }));
+    card.append(el("h3", { text: "Access & Approach Routes" }));
     if (access && access.status) {
       const badge = el("span", { class: "access-status " + String(access.status), text: titleCase(access.status) });
       card.append(badge);
@@ -7016,7 +7112,7 @@ function accessGeometryCard(p) {
     else if (access && access.notes) meta.push(String(access.notes));
     else if (access && access.summary) meta.push(String(access.summary));
     if (meta.length) card.append(el("div", { class: "access-meta", text: meta.join(" · ") }));
-    if (access && !accessRouteSegments(access).length) card.append(el("div", { class: "access-meta", text: "No traced path yet" }));
+    if (access && !accessRouteSegments(access).length && pinApproachFallbackCoords(p).length < 2) card.append(el("div", { class: "access-meta", text: "No approach route yet" }));
     wrap.append(card);
   }
   return wrap.childNodes.length ? wrap : null;
@@ -7076,6 +7172,9 @@ function clearParkOverlays() {
     pane.querySelectorAll(".turn-pad-label, .turn-entry-marker").forEach((n) => n.remove());
   });
 }
+function parkMapHasApproachOverlay(p) {
+  return accessRouteSegments(pinAccess(p)).length > 0 || pinApproachFallbackCoords(p).length >= 2;
+}
 function syncTurningOverlayControl(hasRoutes) {
   const toggle = $("turningOverlayToggle");
   const note = $("parkTurnNote");
@@ -7084,35 +7183,57 @@ function syncTurningOverlayControl(hasRoutes) {
     toggle.disabled = !hasRoutes;
     toggle.setAttribute("aria-disabled", String(!hasRoutes));
     toggle.setAttribute("aria-pressed", String(hasRoutes && !!turningOverlaysOn));
-    toggle.title = hasRoutes ? "Show or hide traced turning paths" : "No traced path yet";
+    toggle.title = hasRoutes ? "Show or hide highway-to-entrance approach routes" : "No approach route yet";
   }
   if (note) {
-    note.textContent = hasRoutes ? "" : "No traced path yet";
+    note.textContent = hasRoutes ? "" : "No approach route yet";
     note.classList.toggle("hidden", !!hasRoutes);
   }
 }
-function drawParkOverlays(p) {
-  clearParkOverlays();
-  if (!parkLeaflet || !parkOverlayGroup || !p) return;
-  const access = pinAccess(p) || {};
-  const segments = accessRouteSegments(access);
-  const hasRoutes = segments.length > 0;
-  syncTurningOverlayControl(hasRoutes);
-  const entranceLat = finiteNum(access.entrance_lat), entranceLon = finiteNum(access.entrance_lon);
-  if (entranceLat != null && entranceLon != null) {
-    const icon = L.divIcon({ className: "turn-entry-marker", html: "Entrance", iconSize: [72, 22], iconAnchor: [36, 11] });
-    parkOverlayGroup.addLayer(L.marker([entranceLat, entranceLon], { icon, keyboard: false, title: "Park entrance" }));
-  }
-  drawParkBridgeHazards(p);
-  if (!hasRoutes || !turningOverlaysOn) return;
-  segments.forEach((seg) => {
-    const coords = cleanCoords(seg && seg.coords);
-    if (coords.length < 2) return;
-    const sev = TURN_COLORS[seg.severity] ? seg.severity : "green";
-    const line = L.polyline(coords, { color: TURN_COLORS[sev], weight: 7, opacity: 0.95, className: "turn-seg turn-seg-" + sev, lineCap: "round", lineJoin: "round" });
-    if (seg.label || seg.note) line.bindTooltip([seg.label, seg.note].filter(Boolean).join(" · "), { sticky: true });
-    parkOverlayGroup.addLayer(line);
+function drawApproachArrowsOnMap(map, group, coords, color, pane, title) {
+  if (!map || !group || !coords || coords.length < 2) return;
+  approachArrowPlacements(coords, map).forEach((arrow) => {
+    const icon = L.divIcon({ className: "approach-arrow", html: '<span style="display:inline-block;transform:rotate(' + arrow.ang + 'deg);color:' + color + ';font-size:16px;font-weight:900;text-shadow:0 0 2px #0f172a">➤</span>', iconSize: [18, 18], iconAnchor: [9, 9] });
+    const opts = { icon, keyboard: false, interactive: false, title: title || "Approach direction" };
+    if (pane) opts.pane = pane;
+    group.addLayer(L.marker(arrow.latlng, opts));
   });
+}
+function drawTightTurnMarkers(group, access, pane) {
+  tightTurnItems(access).forEach((turn) => {
+    const lat = finiteNum(turn && turn.lat), lon = finiteNum(turn && turn.lon);
+    if (lat == null || lon == null) return;
+    const icon = L.divIcon({ className: "tight-turn-marker", html: "Tight turn", iconSize: [72, 20], iconAnchor: [36, 10] });
+    const opts = { icon, keyboard: false, title: turn.reason || turn.approach_label || "Tight turn" };
+    if (pane) opts.pane = pane;
+    const marker = L.marker([lat, lon], opts);
+    const tip = [turn.approach_label, turn.reason].filter(Boolean).join(" · ");
+    if (tip) marker.bindTooltip(tip, { sticky: true });
+    group.addLayer(marker);
+  });
+}
+function drawApproachSegmentOnGroup(group, map, seg, index, pane) {
+  const coords = cleanCoords(seg && seg.coords);
+  if (coords.length < 2) return;
+  const style = approachLineStyle(seg, index);
+  const lineOpts = { color: style.color, weight: 7, opacity: 0.95, className: style.className, lineCap: "round", lineJoin: "round" };
+  if (style.dashArray) lineOpts.dashArray = style.dashArray;
+  if (pane) lineOpts.pane = pane;
+  const line = L.polyline(coords, lineOpts);
+  const tip = approachTooltipText(seg);
+  if (tip) line.bindTooltip(tip, { sticky: true });
+  line.bindPopup(approachPopupNode(seg), { className: "approach-popup" });
+  group.addLayer(line);
+  const showArrows = !pane || (map && map.getZoom && map.getZoom() >= LEAFLET_APPROACH_ARROW_MIN_ZOOM);
+  if (showArrows) drawApproachArrowsOnMap(map, group, coords, style.color, pane, seg.label || "Approach direction");
+  const mid = coords[Math.floor(coords.length / 2)];
+  const label = (seg.label || "Approach") + (approachDistanceText(seg) ? " · " + approachDistanceText(seg) : "");
+  const labelIcon = L.divIcon({ className: "approach-route-label dir-" + (style.dir === 0 ? "a" : "b"), html: escapeHtml(label), iconSize: [220, 22], iconAnchor: [110, 28] });
+  const labelOpts = { icon: labelIcon, keyboard: false, interactive: false, title: label };
+  if (pane) labelOpts.pane = pane;
+  group.addLayer(L.marker(mid, labelOpts));
+}
+function drawParkPads(access) {
   (Array.isArray(access.pads) ? access.pads : []).forEach((pad) => {
     const coords = cleanCoords(pad && pad.coords);
     if (coords.length < 3) return;
@@ -7123,6 +7244,32 @@ function drawParkOverlays(p) {
     const icon = L.divIcon({ className: "turn-pad-label", html: label, iconSize: [78, 22], iconAnchor: [39, 11] });
     parkOverlayGroup.addLayer(L.marker(center, { icon, keyboard: false, interactive: false, title: label }));
   });
+}
+function drawParkOverlays(p) {
+  clearParkOverlays();
+  if (!parkLeaflet || !parkOverlayGroup || !p) return;
+  const access = pinAccess(p) || {};
+  const segments = accessRouteSegments(access);
+  const fallback = pinApproachFallbackCoords(p);
+  const hasRoutes = segments.length > 0 || fallback.length >= 2;
+  syncTurningOverlayControl(hasRoutes);
+  const entranceLat = finiteNum(access.entrance_lat), entranceLon = finiteNum(access.entrance_lon);
+  if (entranceLat != null && entranceLon != null) {
+    const icon = L.divIcon({ className: "turn-entry-marker", html: "Entrance", iconSize: [72, 22], iconAnchor: [36, 11] });
+    parkOverlayGroup.addLayer(L.marker([entranceLat, entranceLon], { icon, keyboard: false, title: "Park entrance" }));
+  }
+  drawParkPads(access);
+  drawParkBridgeHazards(p);
+  if (!hasRoutes || !turningOverlaysOn) return;
+  if (segments.length) {
+    segments.forEach((seg, index) => drawApproachSegmentOnGroup(parkOverlayGroup, parkLeaflet, seg, index));
+  } else if (fallback.length >= 2) {
+    const line = L.polyline(fallback, { color: "#f59e0b", weight: 6, opacity: 0.95, dashArray: "10 8", className: "approach-line", lineCap: "round", lineJoin: "round" });
+    line.bindTooltip(APPROACH_LABEL, { sticky: true, className: "approach-label", direction: "top" });
+    parkOverlayGroup.addLayer(line);
+    drawApproachArrowsOnMap(parkLeaflet, parkOverlayGroup, fallback, "#f59e0b", null, APPROACH_LABEL);
+  }
+  drawTightTurnMarkers(parkOverlayGroup, access);
 }
 function parkMapShouldShow(p) {
   if (!p || !hasLatLon(p) || isDraft(p) || isStayAwayPin(p) || isCoePark(p)) return false;
@@ -7139,21 +7286,23 @@ function showParkMap(p) {
   const panel = $("parkMapPanel");
   if (!panel) return;
   if (!parkMapShouldShow(p)) { hideParkMap(); return; }
+  if (parkMapPin && pinKey(parkMapPin) !== pinKey(p) && parkMapFullscreen) exitParkMapFullscreen();
   parkMapPin = p;
   placeParkMapForViewport();
   panel.classList.remove("hidden");
-  $("parkMapTitle").textContent = (p.place || "Park") + " · turning geometry";
-  syncTurningOverlayControl(accessRouteSegments(pinAccess(p)).length > 0);
+  $("parkMapTitle").textContent = (p.place || "Park") + " · approach routes";
+  syncTurningOverlayControl(parkMapHasApproachOverlay(p));
   ensureParkLeaflet();
   if (!parkLeaflet) return;
   setParkBasemap(parkBasemap);
-  parkLeaflet.setView([p.lat, p.lon], 19);
+  fitParkMapView(p);
   drawParkOverlays(p);
   syncFitHazardsBtn(p);
   keepParkLeafletGestures();
   requestAnimationFrame(() => { try { parkLeaflet.invalidateSize(); } catch (_) {} });
 }
 function hideParkMap() {
+  if (parkMapFullscreen) exitParkMapFullscreen();
   const panel = $("parkMapPanel");
   if (panel) panel.classList.add("hidden");
   parkMapPin = null;
@@ -7178,11 +7327,16 @@ function initTurningGeometry() {
   if (sat) sat.addEventListener("click", () => setParkBasemap("satellite"));
   if (street) street.addEventListener("click", () => setParkBasemap("street"));
   if (toggle) toggle.addEventListener("click", () => {
-    if (toggle.disabled || !parkMapPin || !accessRouteSegments(pinAccess(parkMapPin)).length) return;
+    if (toggle.disabled || !parkMapPin || !parkMapHasApproachOverlay(parkMapPin)) return;
     turningOverlaysOn = !turningOverlaysOn;
     toggle.setAttribute("aria-pressed", String(turningOverlaysOn));
     drawParkOverlays(parkMapPin);
   });
+  const fsBtn = $("parkMapFullscreenBtn"), fsExit = $("parkMapExitFullscreen");
+  if (fsBtn) fsBtn.addEventListener("click", () => enterParkMapFullscreen());
+  if (fsExit) fsExit.addEventListener("click", () => exitParkMapFullscreen());
+  window.addEventListener("resize", () => { if (parkMapFullscreen) invalidateParkLeafletSize(); });
+  window.addEventListener("orientationchange", () => { if (parkMapFullscreen) invalidateParkLeafletSize(); });
   const fitHazards = $("fitHazardsBtn");
   if (fitHazards) fitHazards.addEventListener("click", () => fitParkHazards());
   const close = $("satLightboxClose"), box = $("satLightbox");
@@ -7329,13 +7483,32 @@ function clearDetailsFloatStyles(panel) {
   panel.style.width = "";
   panel.style.height = "";
 }
+function sizeParkLeafletForMode() {
+  const mapEl = $("parkLeaflet");
+  const panel = $("parkMapPanel");
+  if (!mapEl || !panel) return;
+  if (!parkMapFullscreen) {
+    mapEl.style.height = "";
+    return;
+  }
+  const head = panel.querySelector(".park-map-head");
+  const attr = $("parkMapAttr");
+  const note = $("parkTurnNote");
+  let used = 20;
+  if (head) used += head.offsetHeight + 8;
+  if (attr) used += attr.offsetHeight + 6;
+  if (note && !note.classList.contains("hidden")) used += note.offsetHeight + 8;
+  mapEl.style.height = Math.max(220, panel.clientHeight - used) + "px";
+}
 function invalidateParkLeafletSize() {
   if (!parkLeaflet) return;
+  sizeParkLeafletForMode();
   const run = () => { try { parkLeaflet.invalidateSize(); } catch (_) {} };
   run();
   requestAnimationFrame(() => {
+    sizeParkLeafletForMode();
     run();
-    requestAnimationFrame(run);
+    requestAnimationFrame(() => { sizeParkLeafletForMode(); run(); });
   });
 }
 function persistDetailsFloat(panel) {
@@ -7347,9 +7520,68 @@ function persistDetailsFloat(panel) {
 function parkMapHome() {
   return $("mapPanel");
 }
+function parkMapFullscreenOpen() {
+  return !!parkMapFullscreen;
+}
+function fitParkMapView(p) {
+  if (!parkLeaflet || !p) return;
+  const pts = parkFitPoints(p);
+  if (pts.length >= 2 && parkMapHasApproachOverlay(p)) {
+    try { parkLeaflet.fitBounds(pts, { padding: [28, 28], maxZoom: 16 }); return; } catch (_) {}
+  }
+  parkLeaflet.setView([p.lat, p.lon], 19);
+}
+function syncParkMapFullscreenUi() {
+  const panel = $("parkMapPanel");
+  const enter = $("parkMapFullscreenBtn");
+  const exit = $("parkMapExitFullscreen");
+  if (panel) panel.classList.toggle("park-map-fullscreen", parkMapFullscreen);
+  document.documentElement.classList.toggle("park-map-fs", parkMapFullscreen);
+  if (enter) {
+    enter.setAttribute("aria-pressed", String(parkMapFullscreen));
+    enter.classList.toggle("hidden", parkMapFullscreen);
+  }
+  if (exit) {
+    exit.classList.toggle("hidden", !parkMapFullscreen);
+    if (parkMapFullscreen) exit.removeAttribute("hidden");
+    else exit.setAttribute("hidden", "");
+  }
+}
+function enterParkMapFullscreen() {
+  const panel = $("parkMapPanel");
+  if (!panel || panel.classList.contains("hidden") || parkMapFullscreen) return;
+  parkMapFsHome = { parent: panel.parentElement, next: panel.nextSibling };
+  parkMapFsScrollY = window.scrollY || window.pageYOffset || 0;
+  document.body.append(panel);
+  parkMapFullscreen = true;
+  syncParkMapFullscreenUi();
+  document.body.style.overflow = "hidden";
+  invalidateParkLeafletSize();
+  if (parkMapPin) fitParkMapView(parkMapPin);
+  keepParkLeafletGestures();
+  if ($("parkMapExitFullscreen")) $("parkMapExitFullscreen").focus({ preventScroll: true });
+}
+function exitParkMapFullscreen() {
+  const panel = $("parkMapPanel");
+  if (!parkMapFullscreen) return;
+  parkMapFullscreen = false;
+  syncParkMapFullscreenUi();
+  document.body.style.overflow = "";
+  if (panel && parkMapFsHome && parkMapFsHome.parent) {
+    if (parkMapFsHome.next && parkMapFsHome.next.parentElement === parkMapFsHome.parent) parkMapFsHome.parent.insertBefore(panel, parkMapFsHome.next);
+    else parkMapFsHome.parent.append(panel);
+  }
+  parkMapFsHome = null;
+  placeParkMapForViewport();
+  try { window.scrollTo(0, parkMapFsScrollY); } catch (_) {}
+  invalidateParkLeafletSize();
+  if (parkMapPin) fitParkMapView(parkMapPin);
+  keepParkLeafletGestures();
+}
 function placeParkMapForViewport() {
   const park = $("parkMapPanel"), panel = $("pinDetailsPanel"), home = parkMapHome();
   if (!park || !home) return;
+  if (parkMapFullscreen) return;
   if (isDesktopDetails() && panel) {
     park.classList.remove("in-map-park");
     const slot = $("pinDetailsParkSlot");
@@ -7662,6 +7894,7 @@ function detailsSatCol(p) {
 function holdParkMap() {
   const park = $("parkMapPanel");
   if (!park) return;
+  if (parkMapFullscreen) exitParkMapFullscreen();
   let hold = $("parkMapHold");
   if (!hold) {
     hold = document.createElement("div");
@@ -8869,12 +9102,10 @@ function renderMainLeafletOverlays() {
         const icon = mainEntranceIcon();
         mainOverlayGroup.addLayer(L.marker([entranceLat, entranceLon], { icon, keyboard: false, pane: "mainOverlayPane", title: "Park entrance" }));
       }
-      accessRouteSegments(access).forEach((seg) => {
-        const coords = cleanCoords(seg && seg.coords);
-        if (coords.length < 2) return;
-        const sev = TURN_COLORS[seg.severity] ? seg.severity : "green";
-        mainOverlayGroup.addLayer(L.polyline(coords, { color: TURN_COLORS[sev], weight: 7, opacity: 0.95, className: "turn-seg turn-seg-" + sev, pane: "mainOverlayPane", lineCap: "round", lineJoin: "round" }));
+      accessRouteSegments(access).forEach((seg, index) => {
+        drawApproachSegmentOnGroup(mainOverlayGroup, mainLeaflet, seg, index, "mainOverlayPane");
       });
+      drawTightTurnMarkers(mainOverlayGroup, access, "mainOverlayPane");
       (Array.isArray(access.pads) ? access.pads : []).forEach((pad) => {
         const coords = cleanCoords(pad && pad.coords);
         if (coords.length < 3) return;
@@ -8891,7 +9122,7 @@ function renderMainLeafletOverlays() {
     const meters = Number(settings.nearbyMi) * 1609.344;
     mainNearbyCircle = L.circle([selected.lat, selected.lon], { radius: meters, color: "#38bdf8", weight: 2, fillColor: "#38bdf8", fillOpacity: 0.08, pane: "mainOverlayPane", className: "nearby-radius" }).addTo(mainLeaflet);
   }
-  drawRecommendedApproach(selected);
+  if (mainTurningOn) drawRecommendedApproach(selected);
 }
 const APPROACH_LABEL = "Suggested Last-Mile Approach — verify posted signs";
 function approachCoords(p) {
@@ -8905,8 +9136,10 @@ function approachCoords(p) {
   }).filter((pt) => pt && Number.isFinite(pt[0]) && Number.isFinite(pt[1]));
 }
 const LEAFLET_APPROACH_ARROW_MIN_ZOOM = 13;
-function approachArrowPlacements(coords) {
-  const pts = coords.map((c) => mainLeaflet.latLngToLayerPoint(c));
+function approachArrowPlacements(coords, map) {
+  const leaflet = map || mainLeaflet;
+  if (!leaflet) return [];
+  const pts = coords.map((c) => leaflet.latLngToLayerPoint(c));
   const segs = [];
   let total = 0;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -8934,6 +9167,7 @@ function approachArrowPlacements(coords) {
 }
 function drawRecommendedApproach(p) {
   if (!mainLeaflet || !mainOverlayGroup || !p) return;
+  if (pinHasApproachRoutes(p)) return;
   const coords = approachCoords(p);
   if (coords.length < 2) return;
   const line = L.polyline(coords, { color: "#f59e0b", weight: 6, opacity: 0.95, dashArray: "10 8", className: "approach-line", pane: "mainOverlayPane", lineCap: "round", lineJoin: "round" });
@@ -9000,7 +9234,8 @@ function parkFitPoints(p) {
   add(finiteNum(access.entrance_lat), finiteNum(access.entrance_lon));
   accessRouteSegments(access).forEach((seg) => cleanCoords(seg.coords).forEach((c) => add(c[0], c[1])));
   (Array.isArray(access.pads) ? access.pads : []).forEach((pad) => cleanCoords(pad && pad.coords).forEach((c) => add(c[0], c[1])));
-  approachCoords(p).forEach((c) => add(c[0], c[1]));
+  tightTurnItems(access).forEach((turn) => add(finiteNum(turn && turn.lat), finiteNum(turn && turn.lon)));
+  pinApproachFallbackCoords(p).forEach((c) => add(c[0], c[1]));
   return pts;
 }
 function overlappingMapPad(mapRect, el) {
@@ -9043,7 +9278,7 @@ function zoomMainToPark(p) {
   if (!mainLeaflet) return;
   try { mainLeaflet.invalidateSize(); } catch (_) {}
   const access = pinAccess(p) || {};
-  const hasGeom = accessRouteSegments(access).length > 0 || approachCoords(p).length >= 2;
+  const hasGeom = accessRouteSegments(access).length > 0 || pinApproachFallbackCoords(p).length >= 2;
   const pts = parkFitPoints(p);
   if (!hasGeom || pts.length < 2) { flyToMainPin(p, 17); return; }
   const pad = mainMapVisiblePadding();
