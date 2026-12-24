@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.24.3</title>
+<title>Pin Map · v2026.12.24.4</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.24.3"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.24.4"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -592,21 +592,28 @@
   .pinbody > .edit-pin-btn, .pinbody > .move-pin-btn { width: 100%; margin: 8px 0 4px; }
   .maptip .tip-actions .edit-pin-btn, .maptip .tip-actions .move-pin-btn { grid-column: 1 / -1; margin: 0; }
   #editMovePin { width: 100%; min-height: 52px; margin: 4px 0 8px; }
-  #movePinBar { position: fixed; z-index: 68; left: 50%; bottom: calc(var(--dock) + 12px); transform: translateX(-50%);
-    width: min(560px, calc(100vw - 16px)); background: var(--card); color: var(--ink); border: 3px solid #ffb000; border-radius: 18px;
-    box-shadow: var(--shadow-lg); padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
+  #movePinBar { position: fixed; z-index: 68; left: 50%; bottom: calc(var(--dock) + 8px); transform: translateX(-50%);
+    width: min(560px, calc(100vw - 16px)); max-height: min(42vh, 280px); overflow: auto; background: var(--card); color: var(--ink); border: 3px solid #ffb000; border-radius: 18px;
+    box-shadow: var(--shadow-lg); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
   #movePinBar.hidden { display: none !important; }
-  #movePinTitle { margin: 0 0 4px; font-size: 1.2rem; font-weight: 900; }
-  #movePinHint { margin: 0 0 8px; font-weight: 700; color: var(--ink2); }
-  #movePinPreview { margin: 0 0 10px; font-weight: 900; font-size: 1.25rem; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
-  #movePinError { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--stop-bg); color: var(--stop); font-weight: 800; }
+  #movePinTitle { margin: 0 0 4px; font-size: 1.15rem; font-weight: 900; }
+  #movePinHint { margin: 0 0 6px; font-weight: 800; color: var(--ink); line-height: 1.25; }
+  @media (max-width: 600px) {
+    #movePinHint { font-size: .8rem; white-space: nowrap; letter-spacing: -.015em; }
+  }
+  #movePinPreview { margin: 0 0 8px; font-weight: 900; font-size: 1.2rem; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  #movePinError { margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--stop-bg); color: var(--stop); font-weight: 800; }
   #movePinActions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   #movePinSave { background: var(--act); color: var(--act-ink); border-color: var(--act-line); font-weight: 900; min-height: 52px; }
   #movePinSave:disabled { opacity: .7; cursor: wait; }
   #movePinCancel { min-height: 52px; font-weight: 800; }
   html.move-pin-open #usmap { cursor: crosshair; }
   html.move-pin-open #usmap .mpin.moving { cursor: grab; }
-  html.move-pin-open .mapwrap, html.move-pin-open #usmap, html.move-pin-open #parkLeaflet { touch-action: none; }
+  html.move-pin-dragging #usmap .mpin.moving { cursor: grabbing; }
+  html.move-pin-open .mapwrap, html.move-pin-open #usmap, html.move-pin-open #mainLeaflet, html.move-pin-open #parkLeaflet { touch-action: none; }
+  html.move-pin-open #parkMapPanel, html.move-pin-open #mapTip, html.move-pin-open #pinDetailsPanel { display: none !important; }
+  html.move-pin-open #usmap .mpin.moving { filter: drop-shadow(0 0 8px rgba(255,176,0,.95)); }
+  html.move-pin-open #usmap .mpin.moving .hit { fill: rgba(255,176,0,.18); }
   .sat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
   .sat-tab { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); }
   .sat-tab[aria-selected="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
@@ -620,6 +627,7 @@
   .pin-details-sat .sat-snap { margin: 0; }
   #usmap .mpin.moving circle.head { stroke: #ffb000; stroke-width: 4; }
   #usmap .mpin.moving { filter: drop-shadow(0 0 6px rgba(255,176,0,.9)); }
+  #usmap .mpin circle.move-halo { fill: none; stroke: #ffb000; stroke-width: 3; }
   html.edit-open, html.edit-open body { overflow: hidden; }
   #editPinBackdrop { position: fixed; inset: 0; z-index: 70; background: rgba(5,10,20,.62); }
   #editPinModal { position: fixed; z-index: 71; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -1123,7 +1131,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.24.3) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.24.4) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1152,6 +1160,13 @@
   .mapctl button.iconish { width: 48px; padding: 0; font-size: 1.5rem; }
   #mapNote { display: none; }
   .maptip { z-index: 48; }
+  html.park-map-open .maptip { max-height: calc(100% - min(42vh, 360px) - 28px); }
+  @media (max-width: 600px) {
+    html.park-map-open .maptip {
+      bottom: calc(var(--dock) + min(42vh, 360px) + 16px);
+      max-height: min(38dvh, calc(100dvh - var(--dock) - min(42vh, 360px) - 88px)) !important;
+    }
+  }
   #parkMapPanel.in-map-park {
     display: block; position: absolute; left: 8px; right: 8px; bottom: calc(var(--dock) + 8px);
     z-index: 49; max-height: min(42vh, 360px); overflow: auto; margin: 0; padding: 8px 10px 10px;
@@ -1220,18 +1235,29 @@
   @media (min-width: 1000px) { html.pins-drawer-open .pins-drawer-backdrop { display: none; } }
 
   .leaflet-pin-icon { background: transparent !important; border: 0 !important; }
-  .leaflet-pin { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .leaflet-pin { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
   .leaflet-pin .head { width: 22px; height: 22px; border-radius: 50%; border: 2.2px solid #fff; color: #fff; font-size: 10px; font-weight: 800;
     display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.45); }
   .leaflet-pin.sel .head, .leaflet-pin:hover .head { outline: 3px solid #ffb000; }
   .leaflet-pin.mdraft .head { border-radius: 0; background: #ffb000; color: #000; border: 3px solid #000; width: 24px; height: 24px; }
   .leaflet-pin.mstay .head { border-radius: 0; background: #d0021b; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); width: 26px; height: 26px; }
-  .leaflet-pin.moving .head { outline: 3px solid #ffb000; }
+  .leaflet-pin.moving { width: 64px; height: 64px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .leaflet-pin.moving .head { width: 30px; height: 30px; font-size: 12px; outline: 3px solid #ffb000; box-shadow: 0 0 0 4px rgba(255,176,0,.35), 0 4px 12px rgba(0,0,0,.45); }
+  .leaflet-pin .move-halo { position: absolute; inset: 2px; border-radius: 50%; border: 3px solid #ffb000; box-shadow: 0 0 0 6px rgba(255,176,0,.28); pointer-events: none;
+    animation: move-pin-pulse 1.15s ease-in-out infinite; }
+  .leaflet-pin .move-cross { position: absolute; inset: 0; pointer-events: none; }
+  .leaflet-pin .move-cross::before, .leaflet-pin .move-cross::after { content: ""; position: absolute; background: #ffb000; }
+  .leaflet-pin .move-cross::before { left: 50%; top: 4px; bottom: 4px; width: 2px; transform: translateX(-50%); }
+  .leaflet-pin .move-cross::after { top: 50%; left: 4px; right: 4px; height: 2px; transform: translateY(-50%); }
+  @keyframes move-pin-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: .72; } }
+  html.move-pin-dragging .leaflet-pin.moving, html.move-pin-dragging .leaflet-marker-draggable { cursor: grabbing; }
+  .leaflet-marker-icon.leaflet-move-pin { z-index: 1200 !important; }
   .leaflet-pin .ring { position: absolute; width: 28px; height: 28px; border-radius: 50%; border: 1.6px dashed #fff; }
   #mainLeaflet .bridge-hazard { cursor: pointer; }
   .zoom-park-btn { min-height: 48px; font-weight: 800; }
   html.move-pin-open #mainLeaflet { cursor: crosshair; }
-  html.move-pin-open .mapcol { bottom: calc(var(--dock, 0px) + 248px); height: auto; }
+  html.move-pin-open .mapcol { bottom: calc(var(--dock, 0px) + var(--move-bar-space, 188px)); height: auto; }
+  html.move-pin-open .maplegend, html.move-pin-open .map-quick, html.move-pin-open .map-float-search { pointer-events: none; opacity: .55; }
   html.desktop-details.details-dock-bottom .layout,
   html.desktop-details.details-dock-left .layout,
   html.desktop-details.details-dock-right .layout { padding: 0; }
@@ -1254,7 +1280,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.24.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.24.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1271,7 +1297,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.24.3</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.24.4</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg id="settingsBtnGear" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><img id="settingsBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
@@ -1473,7 +1499,7 @@
       <div class="list-head" id="listHead">Matching Pins (0)</div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.24.3</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.24.4</span></div>
     </section>
   </div>
 
@@ -1857,7 +1883,7 @@
 <div class="hidden" id="editToast" role="status" aria-live="polite"></div>
 <div class="hidden" id="movePinBar" role="dialog" aria-modal="false" aria-labelledby="movePinTitle">
   <h2 id="movePinTitle">Move Pin</h2>
-  <p id="movePinHint">Drag the pin or tap a new spot on the map. Pins stay locked until you tap Move Pin.</p>
+  <p id="movePinHint">Drag the pin to move it, or tap anywhere on the map</p>
   <p id="movePinPreview" aria-live="polite">Lat 0.000000 · Lon 0.000000</p>
   <p class="err hidden" id="movePinError" role="alert"></p>
   <div id="movePinActions">
@@ -1906,7 +1932,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.24.3";
+const UI_VERSION = "v2026.12.24.4";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -5111,13 +5137,25 @@ function movedPinPatch(serverPin, updates, moved) {
   if (serverPin && Object.prototype.hasOwnProperty.call(serverPin, "needs_reverification")) needs = serverPin.needs_reverification === true;
   return { lat, lon, needs_reverification: needs };
 }
+function entranceTracksPin(rec, lat, lon) {
+  const access = rec && rec.access_geometry && typeof rec.access_geometry === "object" && !Array.isArray(rec.access_geometry) ? rec.access_geometry : null;
+  if (!access) return false;
+  const eLat = Number(access.entrance_lat), eLon = Number(access.entrance_lon);
+  if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) return false;
+  return Math.abs(eLat - Number(lat)) < 0.00005 && Math.abs(eLon - Number(lon)) < 0.00005;
+}
+function withMovedEntrance(rec, origLat, origLon, lat, lon) {
+  if (!entranceTracksPin(rec, origLat, origLon)) return rec;
+  const access = Object.assign({}, rec.access_geometry, { entrance_lat: lat, entrance_lon: lon });
+  return Object.assign({}, rec, { access_geometry: access });
+}
 function storeMovedPin(collection, number, serverPin, updates, moved) {
   const patch = movedPinPatch(serverPin, updates, moved);
   if (collection === "coe") {
     if (!COE || !Array.isArray(COE.parks)) return null;
     const i = COE.parks.findIndex((p) => sameMoveId(p.id, number) || sameMoveId(p.facility_id, number));
     if (i < 0) return null;
-    COE.parks[i] = Object.assign({}, COE.parks[i], patch);
+    COE.parks[i] = withMovedEntrance(Object.assign({}, COE.parks[i], patch), COE.parks[i].lat, COE.parks[i].lon, patch.lat, patch.lon);
     return COE.parks[i];
   }
   const key = collection === "btbt_pins" || collection === "stay_away" || collection === "draft_pins" ? collection : "pins";
@@ -5131,7 +5169,7 @@ function storeMovedPin(collection, number, serverPin, updates, moved) {
     return rec.number === number || sameMoveId(rec.number, number);
   });
   if (i < 0) return null;
-  const next = Object.assign({}, list[i], patch);
+  const next = withMovedEntrance(Object.assign({}, list[i], patch), list[i].lat, list[i].lon, patch.lat, patch.lon);
   if ((key === "pins" || key === "btbt_pins") && list[i].number != null) next.number = list[i].number;
   list[i] = next;
   DATA[key] = list;
@@ -5158,10 +5196,17 @@ function syncMovePinPreview() {
   if (!movePinState) return;
   $("movePinPreview").textContent = "Lat " + fmtMoveCoord(movePinState.lat) + " · Lon " + fmtMoveCoord(movePinState.lon);
 }
+function movingLeafletMarker() {
+  const key = movingPinKey();
+  if (!key) return null;
+  if (mainPinMarkers && mainPinMarkers.has(key)) return mainPinMarkers.get(key);
+  if (typeof mainCoeMarkers !== "undefined" && mainCoeMarkers && mainCoeMarkers.has(key)) return mainCoeMarkers.get(key);
+  return null;
+}
 function syncMovePinMarker() {
   if (!movePinState) return;
   if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet()) {
-    const marker = mainPinMarkers.get(movingPinKey());
+    const marker = movingLeafletMarker();
     if (marker) { marker.setLatLng([movePinState.lat, movePinState.lon]); return; }
     renderMap();
     return;
@@ -5173,6 +5218,75 @@ function syncMovePinMarker() {
   g.dataset.x = x; g.dataset.y = y;
   g.setAttribute("transform", "translate(" + x + " " + y + ") scale(" + pinScale() + ")");
   g.classList.add("moving");
+}
+function pauseMainMapDrag() {
+  if (typeof mainLeaflet === "undefined" || !mainLeaflet) return;
+  try { if (mainLeaflet.dragging) mainLeaflet.dragging.disable(); } catch (_) {}
+}
+function resumeMainMapDrag() {
+  if (typeof mainLeaflet === "undefined" || !mainLeaflet) return;
+  try { if (mainLeaflet.dragging) mainLeaflet.dragging.enable(); } catch (_) {}
+}
+function syncMovePinMapSpace() {
+  const bar = $("movePinBar");
+  if (!bar || bar.classList.contains("hidden")) {
+    document.documentElement.style.removeProperty("--move-bar-space");
+    return;
+  }
+  const h = Math.ceil(bar.getBoundingClientRect().height) + 18;
+  document.documentElement.style.setProperty("--move-bar-space", h + "px");
+}
+function placeMovingPinFromDrag(clientX, clientY) {
+  const dx = movePinDrag && Number.isFinite(movePinDrag.dx) ? movePinDrag.dx : 0;
+  const dy = movePinDrag && Number.isFinite(movePinDrag.dy) ? movePinDrag.dy : 0;
+  placeMovingPinFromClient(clientX - dx, clientY - dy);
+}
+function beginMovingPinPointer(e, handle) {
+  if (!movePinState || movePinSaving) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const box = handle && handle.getBoundingClientRect ? handle.getBoundingClientRect() : null;
+  movePinDrag = {
+    id: e.pointerId,
+    moved: false,
+    x: e.clientX,
+    y: e.clientY,
+    dx: box ? e.clientX - (box.left + box.width / 2) : 0,
+    dy: box ? e.clientY - (box.top + box.height / 2) : 0,
+  };
+  try { if (handle && handle.setPointerCapture) handle.setPointerCapture(e.pointerId); } catch (_) {}
+  movePinDrag.handle = handle || null;
+  document.documentElement.classList.add("move-pin-dragging");
+  pauseMainMapDrag();
+}
+function moveMovingPinPointer(e) {
+  if (!movePinDrag || movePinDrag.id !== e.pointerId || movePinDrag.suppressClick) return;
+  if (Math.abs(e.clientX - movePinDrag.x) + Math.abs(e.clientY - movePinDrag.y) > 3) movePinDrag.moved = true;
+  if (movePinDrag.moved) placeMovingPinFromDrag(e.clientX, e.clientY);
+}
+function endMovingPinPointer(e) {
+  if (!movePinDrag || (e && e.pointerId != null && movePinDrag.id !== e.pointerId) || movePinDrag.suppressClick) return;
+  if (movePinDrag.moved && e) placeMovingPinFromDrag(e.clientX, e.clientY);
+  const moved = !!movePinDrag.moved;
+  const handle = movePinDrag.handle;
+  const pointerId = movePinDrag.id;
+  try { if (handle && handle.releasePointerCapture && pointerId != null) handle.releasePointerCapture(pointerId); } catch (_) {}
+  movePinDrag = moved ? { suppressClick: true } : null;
+  document.documentElement.classList.remove("move-pin-dragging");
+  resumeMainMapDrag();
+}
+function bindMovingPinHandle(handle, p) {
+  if (!handle || handle.dataset.moveBound === "1") return;
+  handle.dataset.moveBound = "1";
+  handle.style.touchAction = "none";
+  handle.addEventListener("pointerdown", (e) => {
+    if (!movePinState || !isMovingThisPin(p)) return;
+    beginMovingPinPointer(e, handle);
+  });
+  handle.addEventListener("pointermove", moveMovingPinPointer);
+  handle.addEventListener("pointerup", endMovingPinPointer);
+  handle.addEventListener("pointercancel", endMovingPinPointer);
 }
 function setMovePinLatLon(lat, lon) {
   if (!movePinState || movePinSaving) return;
@@ -5273,13 +5387,28 @@ function consumeMovePinDoubleTap() {
   movePinTapGuard = null;
   return true;
 }
+function focusMovePinOnMap(p) {
+  if (!p || !hasLatLon(p)) return;
+  if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet()) {
+    if (typeof ensureMainLeaflet === "function") ensureMainLeaflet();
+    if (typeof mainLeaflet === "undefined" || !mainLeaflet) return;
+    try { mainLeaflet.invalidateSize(); } catch (_) {}
+    const zoom = Math.max(mainLeaflet.getZoom() || 0, 16);
+    mainLeaflet.setView([movePinState ? movePinState.lat : p.lat, movePinState ? movePinState.lon : p.lon], zoom, { animate: false });
+    return;
+  }
+  if (typeof panMainPinIfOffscreen === "function") panMainPinIfOffscreen(p);
+}
 function startMovePin(p) {
   if (!canMovePin(p) || movePinSaving) return;
   if (movePinState) cancelMovePin();
   closeSettings();
   closeEditPin();
   hideTip();
-  if (!isDesktopDetails()) closeDetail();
+  hideParkMap();
+  if (isDesktopDetails()) closePinDetails();
+  else closeDetail();
+  hideParkMap();
   const ident = pinMoveIdentity(p);
   if (!ident) return;
   const lat = Number(p.lat), lon = Number(p.lon);
@@ -5296,17 +5425,29 @@ function startMovePin(p) {
   resetMapGestureState();
   keepParkLeafletGestures();
   $("movePinTitle").textContent = movePinHeading(p);
+  $("movePinHint").textContent = "Drag the pin to move it, or tap anywhere on the map";
   $("movePinSave").disabled = false;
   $("movePinSave").textContent = "Save / Confirm";
   showMovePinError("");
   syncMovePinPreview();
   $("movePinBar").classList.remove("hidden");
   document.documentElement.classList.add("move-pin-open");
-  if (typeof mainLeaflet !== "undefined" && mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
+  document.documentElement.classList.remove("move-pin-dragging");
+  syncMovePinMapSpace();
+  if (typeof mainLeaflet !== "undefined" && mainLeaflet) {
+    try { mainLeaflet.invalidateSize(); } catch (_) {}
+  }
   renderMap();
-  if (typeof flyToMainPin === "function" && typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet()) flyToMainPin(p, 16);
-  const map = $("mapPanel") || $("usmap");
-  if (map && map.scrollIntoView) map.scrollIntoView({ block: "nearest" });
+  focusMovePinOnMap(p);
+  requestAnimationFrame(() => {
+    syncMovePinMapSpace();
+    if (typeof mainLeaflet !== "undefined" && mainLeaflet) {
+      try { mainLeaflet.invalidateSize(); } catch (_) {}
+    }
+    focusMovePinOnMap(p);
+    if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && !movingLeafletMarker()) renderMap();
+    else syncMovePinMarker();
+  });
 }
 function cancelMovePin() {
   const wasOpen = movePinOpen() || !!movePinState;
@@ -5314,9 +5455,11 @@ function cancelMovePin() {
   movePinSaving = false;
   movePinDrag = null;
   resetMapGestureState();
+  resumeMainMapDrag();
   const bar = $("movePinBar");
   if (bar) bar.classList.add("hidden");
-  document.documentElement.classList.remove("move-pin-open");
+  document.documentElement.classList.remove("move-pin-open", "move-pin-dragging");
+  syncMovePinMapSpace();
   if (typeof mainLeaflet !== "undefined" && mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
   showMovePinError("");
   const saveBtn = $("movePinSave");
@@ -5342,8 +5485,10 @@ async function saveMovePin() {
     movePinState = null;
     movePinSaving = false;
     resetMapGestureState();
+    resumeMainMapDrag();
     $("movePinBar").classList.add("hidden");
-    document.documentElement.classList.remove("move-pin-open");
+    document.documentElement.classList.remove("move-pin-open", "move-pin-dragging");
+    syncMovePinMapSpace();
     saveBtn.disabled = false;
     saveBtn.textContent = "Save / Confirm";
     refreshAfterPinEdit();
@@ -5363,10 +5508,33 @@ async function saveMovePin() {
     movePinSaving = false;
   }
 }
+function bindMovePinAction(btn, fn) {
+  if (!btn) return;
+  let lastTouch = 0;
+  btn.addEventListener("pointerup", (e) => {
+    if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+    lastTouch = Date.now();
+    e.preventDefault();
+    fn();
+  });
+  btn.addEventListener("click", (e) => {
+    if (Date.now() - lastTouch < 700) { e.preventDefault(); return; }
+    fn();
+  });
+}
 function initMovePin() {
-  $("movePinCancel").addEventListener("click", cancelMovePin);
-  $("movePinSave").addEventListener("click", saveMovePin);
+  bindMovePinAction($("movePinCancel"), cancelMovePin);
+  bindMovePinAction($("movePinSave"), saveMovePin);
   $("movePinBar").addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("pointermove", (e) => {
+    if (movePinDrag && !movePinDrag.suppressClick) moveMovingPinPointer(e);
+  });
+  document.addEventListener("pointerup", (e) => {
+    if (movePinDrag && !movePinDrag.suppressClick) endMovingPinPointer(e);
+  });
+  document.addEventListener("pointercancel", (e) => {
+    if (movePinDrag && !movePinDrag.suppressClick) endMovingPinPointer(e);
+  });
 }
 
 /* ---------- render ---------- */
@@ -5552,7 +5720,7 @@ function pinPointerDown(e, p) {
     e.preventDefault();
     e.stopPropagation();
     if (!isMovingThisPin(p) || movePinSaving) return;
-    movePinDrag = { id: e.pointerId, moved: false, x: e.clientX, y: e.clientY };
+    beginMovingPinPointer(e, e.currentTarget || $("usmap"));
     try { $("usmap").setPointerCapture(e.pointerId); } catch (_) {}
     return;
   }
@@ -6019,9 +6187,10 @@ function renderMap() {
     const label = draft ? "Draft " + p.draft_id + ", in progress: " + draftTitle(p) : stay ? "Stay away " + p.id + ": " + stayAwayTitle(p) + (p.warning_reason ? ". " + p.warning_reason : "") : "Pin " + (p.label || p.number) + ": " + (p.place || "");
     const g = sv("g", { class: "mpin" + (draft ? " mdraft" : stay ? " mstay" : "") + (moving ? " moving" : ""), tabindex: "0", role: "button", "aria-label": label, transform: "translate(" + x + " " + y + ") scale(" + s + ")" });
     g.dataset.x = x; g.dataset.y = y; g.dataset.key = pinKey(p);
+    if (moving) g.append(sv("circle", { class: "move-halo", r: "22" }));
     if (stay) {
       // Stop-sign octagon, never round or square; 44 px tap target.
-      g.append(sv("rect", { class: "hit", x: "-22", y: "-22", width: "44", height: "44" }),
+      g.append(sv("rect", { class: "hit", x: moving ? "-28" : "-22", y: moving ? "-28" : "-22", width: moving ? "56" : "44", height: moving ? "56" : "44" }),
         sv("polygon", { class: "halo halo-out", points: SA_OCT(22) }),
         sv("polygon", { class: "halo halo-in", points: SA_OCT(19.5) }),
         sv("polygon", { class: "edge", points: SA_OCT(16.5) }),
@@ -6032,7 +6201,7 @@ function renderMap() {
       g.append(tx);
     } else if (draft) {
       // Square, never round, never a dashed ring; 44 px tap target.
-      g.append(sv("rect", { class: "hit", x: "-22", y: "-22", width: "44", height: "44" }),
+      g.append(sv("rect", { class: "hit", x: moving ? "-28" : "-22", y: moving ? "-28" : "-22", width: moving ? "56" : "44", height: moving ? "56" : "44" }),
         sv("rect", { class: "halo halo-out", x: "-19", y: "-19", width: "38", height: "38" }),
         sv("rect", { class: "halo halo-in", x: "-16", y: "-16", width: "32", height: "32" }),
         sv("rect", { class: "head", x: "-12", y: "-12", width: "24", height: "24" }));
@@ -6040,7 +6209,7 @@ function renderMap() {
       if (p.draft_id.length > 2) tx.setAttribute("style", "font-size:" + Math.max(6, 21 / p.draft_id.length) + "px");
       g.append(tx);
     } else {
-      g.append(sv("circle", { class: "hit", r: "16" }));
+      g.append(sv("circle", { class: "hit", r: moving ? "24" : "16" }));
       if (p.map_placement === "best guess") g.append(sv("circle", { class: "ring", r: "13.5" }));
       g.append(sv("circle", { class: "head", r: "10", fill: colorHex(p.color) }));
       const tx = sv("text", { y: "0.5" }); tx.textContent = String(p.label || p.number); g.append(tx);
@@ -6111,9 +6280,8 @@ function initMap() {
       drag = null;
       return;
     }
-    if (movePinDrag) {
-      if (Math.abs(e.clientX - movePinDrag.x) + Math.abs(e.clientY - movePinDrag.y) > 3) movePinDrag.moved = true;
-      placeMovingPinFromClient(e.clientX, e.clientY);
+    if (movePinDrag && !movePinDrag.suppressClick) {
+      moveMovingPinPointer(e);
       return;
     }
     if (!drag) return; const r = svg.getBoundingClientRect();
@@ -6134,9 +6302,8 @@ function initMap() {
       drag = null;
       return;
     }
-    if (movePinDrag) {
-      if (movePinDrag.moved) placeMovingPinFromClient(e.clientX, e.clientY);
-      movePinDrag = null;
+    if (movePinDrag && !movePinDrag.suppressClick) {
+      endMovingPinPointer(e);
       return;
     }
     mapPanMoved = !!(drag && drag.moved);
@@ -6155,6 +6322,7 @@ function initMap() {
     if (movePinState) {
       if (mapGesturePinch) { mapGesturePinch = false; mapPanMoved = false; return; }
       if (mapPanMoved) { mapPanMoved = false; return; }
+      if (movePinDrag && movePinDrag.suppressClick) { movePinDrag = null; return; }
       if (movePinDrag) return;
       if (consumeMovePinDoubleTap()) return;
       movePinTapGuard = { at: Date.now(), lat: movePinState.lat, lon: movePinState.lon };
@@ -6545,7 +6713,7 @@ function resetSettings() {
 /* ---------- Settings info glyphs ---------- */
 // [element the glyph sits next to, setting name, plain-English explanation]
 const SETTING_INFO = [
-  ['label[for="setEditMode"]', "Edit Mode", "Edit Mode stays off every time the app opens so a tap in the cab cannot change a pin. Turn it on to show Edit and Move Pin on regular pins and BTBT pins. Pins never drag on the normal map; tap Move Pin first, then drag the marker or tap a new spot. COE Parks, Drafts, and Stay Away stay read-only. There is no Add Pin button yet."],
+  ['label[for="setEditMode"]', "Edit Mode", "Edit Mode stays off every time the app opens so a tap in the cab cannot change a pin. Turn it on to show Edit and Move Pin. Pins never drag on the normal map. Tap Move Pin, then press and drag the highlighted pin, or tap a new spot on the map. There is no Add Pin button yet."],
   ['label[for="setTheme"]', "Theme", "Sunlight is a high-contrast light look that stays readable on a tablet in direct sun. Night is a dark look for after sundown. Match device follows your tablet or phone's own light or dark mode."],
   ['label[for="setSatZoom"]', "Satellite View zoom", "How close Google Maps starts when you tap Satellite View. 15 shows the whole area around a pin; 21 is close enough to see single sites and whether a 70+ ft rig can make the turn-in. A pin is always dropped on the exact spot."],
   ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
@@ -7290,6 +7458,7 @@ function showParkMap(p) {
   parkMapPin = p;
   placeParkMapForViewport();
   panel.classList.remove("hidden");
+  document.documentElement.classList.add("park-map-open");
   $("parkMapTitle").textContent = (p.place || "Park") + " · approach routes";
   syncTurningOverlayControl(parkMapHasApproachOverlay(p));
   ensureParkLeaflet();
@@ -7305,6 +7474,7 @@ function hideParkMap() {
   if (parkMapFullscreen) exitParkMapFullscreen();
   const panel = $("parkMapPanel");
   if (panel) panel.classList.add("hidden");
+  document.documentElement.classList.remove("park-map-open");
   parkMapPin = null;
   parkMapLocked = false;
   const note = $("parkTurnNote");
@@ -8648,6 +8818,7 @@ let mainPinGroup = null, mainBridgeGroup = null, mainOverlayGroup = null, mainCo
 let mainLayerPref = "satellite", mainLayer = "satellite", mainTileFails = 0, mainFellBack = false;
 let pinsDrawerOpen = false, mainTurningOn = true, mainLeafletReady = false;
 const mainPinMarkers = new Map();
+const mainCoeMarkers = new Map();
 
 function mainMapIsLeaflet() { return mainLayer === "satellite" || mainLayer === "street"; }
 function loadMainLayerPref() {
@@ -8755,6 +8926,8 @@ function ensureMainLeaflet() {
   });
   mainLeaflet.on("click", (e) => {
     if (movePinState) {
+      if (movePinDrag && movePinDrag.suppressClick) { movePinDrag = null; return; }
+      if (movePinDrag) return;
       if (e && e.originalEvent) {
         setMovePinLatLon(e.latlng.lat, e.latlng.lng);
       }
@@ -8820,13 +8993,18 @@ function leafletPinIcon(p, moving) {
   const hex = draft ? "#ffb000" : stay ? "#d0021b" : colorHex(p.color);
   const cls = "mpin leaflet-pin" + (draft ? " mdraft" : stay ? " mstay" : "") + (moving ? " moving" : "") + (mapSel && mapSel.dataset && mapSel.dataset.key === key ? " sel" : "");
   const ring = (!draft && !stay && p.map_placement === "best guess") ? '<i class="ring" aria-hidden="true"></i>' : "";
-  const html = '<div class="' + cls + '" data-key="' + key + '" role="button" tabindex="0">' + ring + '<span class="head" style="background:' + hex + '">' + label + "</span></div>";
-  return L.divIcon({ className: "leaflet-pin-icon", html, iconSize: [44, 44], iconAnchor: [22, 22] });
+  const moveMarks = moving ? '<i class="move-halo" aria-hidden="true"></i><i class="move-cross" aria-hidden="true"></i>' : "";
+  const html = '<div class="' + cls + '" data-key="' + key + '" role="button" tabindex="0">' + moveMarks + ring + '<span class="head" style="background:' + hex + '">' + label + "</span></div>";
+  const size = moving ? 64 : 44;
+  return L.divIcon({ className: "leaflet-pin-icon" + (moving ? " leaflet-move-pin" : ""), html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
 }
 function bindLeafletPin(marker, p) {
   marker.on("click", (e) => {
     if (e && e.originalEvent) e.originalEvent.stopPropagation();
-    if (movePinState) return;
+    if (movePinState) {
+      if (movePinDrag && movePinDrag.suppressClick) movePinDrag = null;
+      return;
+    }
     const node = marker.getElement() && marker.getElement().querySelector(".mpin");
     pinClick(node || marker.getElement(), p);
   });
@@ -8837,12 +9015,16 @@ function bindLeafletPin(marker, p) {
   });
   marker.on("mouseout", () => { if (!movePinState && !isTouchLike() && !isDesktopDetails()) endHover(p); });
   if (movePinState && isMovingThisPin(p)) {
-    marker.dragging && marker.dragging.enable();
-    marker.on("drag", () => {
-      const ll = marker.getLatLng();
-      setMovePinLatLon(ll.lat, ll.lng);
-    });
+    try { if (marker.dragging) marker.dragging.disable(); } catch (_) {}
   }
+}
+function bindMovingLeafletMarker(marker, p) {
+  if (!marker || !movePinState || !isMovingThisPin(p)) return;
+  try { if (marker.dragging) marker.dragging.disable(); } catch (_) {}
+  const icon = marker.getElement();
+  const handle = (icon && icon.querySelector(".mpin")) || icon;
+  bindMovingPinHandle(handle, p);
+  if (icon && icon !== handle) bindMovingPinHandle(icon, p);
 }
 function pinHasEntrancePill(p) {
   if (!p || !mainTurningOn) return false;
@@ -8850,6 +9032,7 @@ function pinHasEntrancePill(p) {
   return finiteNum(access.entrance_lat) != null && finiteNum(access.entrance_lon) != null;
 }
 function selectedPinHidesMarker() {
+  if (movePinState) return false;
   const selected = typeof selectedMainPin === "function" ? selectedMainPin() : null;
   return !!(selected && pinHasEntrancePill(selected) && mainMapIsLeaflet());
 }
@@ -8874,15 +9057,16 @@ function renderMainLeafletPins() {
     const marker = L.marker([lat, lon], {
       icon: leafletPinIcon(p, moving),
       keyboard: true,
-      draggable: !!(moving && canMovePin(p)),
+      draggable: false,
       pane: "mainPinPane",
       riseOnHover: true,
       title: p.place || p.name || "",
-      zIndexOffset: 800,
+      zIndexOffset: moving ? 1600 : 800,
     });
     bindLeafletPin(marker, p);
     mainPinGroup.addLayer(marker);
     mainPinMarkers.set(pinKey(p), marker);
+    bindMovingLeafletMarker(marker, p);
     const node = marker.getElement() && marker.getElement().querySelector(".mpin");
     if (node) node.dataset.key = pinKey(p);
   });
@@ -9084,6 +9268,7 @@ function renderMainLeafletOverlays() {
   if (!mainLeaflet || !mainOverlayGroup) return;
   mainOverlayGroup.clearLayers();
   if (mainNearbyCircle) { try { mainLeaflet.removeLayer(mainNearbyCircle); } catch (_) {} mainNearbyCircle = null; }
+  if (movePinState) return;
   const selected = selectedMainPin();
   const zoom = mainLeaflet.getZoom();
   const pins = [];
@@ -9186,18 +9371,27 @@ function drawRecommendedApproach(p) {
 function renderMainLeafletCoe() {
   if (!mainCoeGroup) return;
   mainCoeGroup.clearLayers();
+  mainCoeMarkers.clear();
   if (!coeOn) return;
   visibleCoeParks().forEach((p) => {
     if (!hasLatLon(p)) return;
     const moving = isMovingThisPin(p);
     const lat = moving ? movePinState.lat : p.lat, lon = moving ? movePinState.lon : p.lon;
-    const icon = L.divIcon({ className: "leaflet-pin-icon", html: '<div class="mpin leaflet-pin" data-key="' + p.key + '"><span class="head" style="background:#0f766e">C</span></div>', iconSize: [44, 44], iconAnchor: [22, 22] });
-    const marker = L.marker([lat, lon], { icon, pane: "mainPinPane", keyboard: true, title: p.name || "COE park" });
+    const size = moving ? 64 : 44;
+    const marks = moving ? '<i class="move-halo" aria-hidden="true"></i><i class="move-cross" aria-hidden="true"></i>' : "";
+    const icon = L.divIcon({ className: "leaflet-pin-icon" + (moving ? " leaflet-move-pin" : ""), html: '<div class="mpin leaflet-pin' + (moving ? " moving" : "") + '" data-key="' + p.key + '">' + marks + '<span class="head" style="background:#0f766e">C</span></div>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+    const marker = L.marker([lat, lon], { icon, pane: "mainPinPane", keyboard: true, draggable: false, title: p.name || "COE park", zIndexOffset: moving ? 1600 : 800 });
     marker.on("click", (e) => {
       if (e && e.originalEvent) e.originalEvent.stopPropagation();
+      if (movePinState) {
+        if (movePinDrag && movePinDrag.suppressClick) movePinDrag = null;
+        return;
+      }
       pinClick(marker.getElement(), p);
     });
     mainCoeGroup.addLayer(marker);
+    mainCoeMarkers.set(p.key, marker);
+    if (moving) bindMovingLeafletMarker(marker, p);
   });
 }
 function renderMainLeaflet() {
