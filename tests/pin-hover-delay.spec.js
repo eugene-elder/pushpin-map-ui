@@ -126,7 +126,7 @@ test.describe("Pushpin hover delay", () => {
   });
 
   test("narrow layout still waits for the hover delay before opening the popup", async ({ page }) => {
-    const errors = await boot(page, { width: 800, height: 900 });
+    const errors = await boot(page, { width: 700, height: 900 });
     const tip = page.locator("#mapTip");
     const center = await pinCenter(page, "m1");
 
@@ -140,7 +140,7 @@ test.describe("Pushpin hover delay", () => {
   });
 
   test("narrow BTBT and Stay Away pins also wait for the hover delay", async ({ page }) => {
-    const errors = await boot(page, { width: 800, height: 900 });
+    const errors = await boot(page, { width: 700, height: 900 });
     const tip = page.locator("#mapTip");
 
     const btbt = await pinCenter(page, "b90");

@@ -35,19 +35,20 @@ async function boot(page) {
 }
 
 test.describe("My Rig (HDT) settings", () => {
-  test("shows default rig values, blank optional fields, and version v2026.12.23.6", async ({ page }) => {
+  test("shows default rig values, blank optional fields, and version v2026.12.23.7", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.6");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.7");
     await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
     await expect(page.locator("#setRigTractor")).toHaveValue("31");
     await expect(page.locator("#setRigTrailer")).toHaveValue("42");
-    await expect(page.locator('label[for="setRigLength"]')).toHaveText("Combined Length Ceiling (ft)");
+    await expect(page.locator('label[for="setRigLength"]')).toHaveText("Combined Length (ft)");
     await expect(page.locator("#setRigLength")).toHaveValue("72");
     await expect(page.locator("#setRigLength")).toHaveAttribute("inputmode", "numeric");
-    await expect(page.getByText("Tractor + trailer overall, bumper to bumper. Default 72 ft for a 70-foot-and-above HDT/big-rig.")).toBeVisible();
+    await expect(page.getByText("Tractor + trailer overall, bumper to bumper. Default 72 ft for a 70-foot-and-above HDT/big-rig.")).toHaveCount(0);
+    await expect(page.getByText("Rear-mounted pin. Default 31 ft.")).toHaveCount(0);
     await expect(page.locator("#setRigHeightLabel")).toHaveText("Rig Height");
     await expect(page.getByText("Maximum height of the tractor or trailer, whichever is taller.")).toBeVisible();
-    await page.locator('button[aria-label="About Combined Length Ceiling"]').click();
+    await page.locator('button[aria-label="About Combined Length"]').click();
     await expect(page.locator("#infoPop")).toContainText("Overall combined length of tractor + trailer, bumper to bumper, in feet. Default 72 ft.");
     await page.locator('button[aria-label="About Rig Height"]').click();
     await expect(page.locator("#infoPop")).toContainText("Maximum height of either the tractor or the trailer, whichever is taller.");

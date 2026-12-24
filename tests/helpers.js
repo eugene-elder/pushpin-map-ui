@@ -135,7 +135,7 @@ async function assertNoHorizontalOverflow(page) {
 
 function isDesktopViewport(page) {
   const vp = page.viewportSize();
-  return !vp || vp.width >= 900;
+  return !vp || vp.width >= 768;
 }
 
 function detailsRoot(page) {
