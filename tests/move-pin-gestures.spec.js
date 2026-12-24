@@ -53,7 +53,7 @@ async function boot(page, viewport) {
   });
   await mockApi(page, DATA);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.6");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.7");
   return errors;
 }
 

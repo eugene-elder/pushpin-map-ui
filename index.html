@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.23.6</title>
+<title>Pin Map · v2026.12.23.7</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.6"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.7"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -880,9 +880,9 @@
   .cab-tablet-bezel iframe { display: block; width: 1280px; height: 800px; border: 0; border-radius: 18px; background: #000; }
   html.cab-preview-frame, html.cab-preview-frame body { overflow-x: hidden; }
 
-  /* ---------- Desktop dockable pin details (>= 900px). Phone / narrow layout stays on the map popup. ---------- */
+  /* ---------- Dockable pin details (>= 768px tablet/desktop). Phone layout stays on the map popup. ---------- */
   #pinDetailsPanel { display: none; }
-  @media (min-width: 900px) {
+  @media (min-width: 768px) {
     html.desktop-details #mapTip { display: none !important; }
     html.desktop-details #rigAlert { display: none !important; }
     html.desktop-details #parkMapPanel.in-map-park { display: none !important; }
@@ -911,13 +911,14 @@
       border-radius: 16px;
     }
     .pin-details-head {
-      display: flex; align-items: center; gap: 8px; flex: none;
-      padding: 8px 10px; border-bottom: 1px solid var(--line2); background: var(--card2);
+      display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: nowrap;
+      padding: 4px 8px; min-height: 38px; max-height: 40px;
+      border-bottom: 1px solid var(--line2); background: var(--card2);
     }
     .pin-details-drag {
-      min-width: 44px; min-height: 44px; width: 44px; padding: 0; border-radius: 10px;
-      font-size: 1.15rem; letter-spacing: -0.12em; font-weight: 900; cursor: grab;
-      background: var(--card); color: var(--ink);
+      min-width: 30px; min-height: 30px; width: 30px; height: 30px; padding: 0; border-radius: 8px;
+      font-size: .85rem; letter-spacing: -0.12em; font-weight: 900; cursor: grab; line-height: 1;
+      background: var(--card); color: var(--ink); flex: none;
       touch-action: none; user-select: none; -webkit-user-select: none;
     }
     .pin-details-drag:active { cursor: grabbing; }
@@ -939,14 +940,33 @@
       user-select: none !important; -webkit-user-select: none !important;
     }
     html.details-float-resizing, html.details-float-resizing * { cursor: nwse-resize !important; }
-    .pin-details-docks { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
+    .pin-details-docks {
+      display: flex; flex-wrap: nowrap; gap: 4px; flex: 1 1 auto; min-width: 0;
+      padding: 2px; border-radius: 999px; background: var(--card); border: 1px solid var(--line2);
+    }
     .pin-details-docks button {
-      min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800;
+      min-height: 28px; height: 30px; min-width: 0; padding: 4px 8px; border-radius: 999px;
+      font-weight: 800; font-size: .75rem; white-space: nowrap; line-height: 1;
     }
     .pin-details-docks button[aria-pressed="true"] {
       background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on);
     }
-    #pinDetailsClose { min-width: 44px; width: 44px; height: 44px; border-radius: 12px; font-size: 1.5rem; line-height: 1; }
+    #pinDetailsClose {
+      min-width: 30px; width: 30px; height: 30px; min-height: 30px; padding: 0;
+      border-radius: 8px; font-size: 1.15rem; line-height: 1; flex: none;
+    }
+    .pin-details-width {
+      display: none; position: absolute; top: 40px; bottom: 0; z-index: 4;
+      width: 14px; min-width: 14px; padding: 0; border: 0; background: transparent;
+      cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .pin-details-width::before {
+      content: ""; position: absolute; top: 50%; left: 5px; width: 4px; height: 42px;
+      margin-top: -21px; border-radius: 999px; background: var(--muted); opacity: .7;
+    }
+    #pinDetailsPanel[data-dock="left"] .pin-details-width { display: block; right: 0; left: auto; }
+    #pinDetailsPanel[data-dock="right"] .pin-details-width { display: block; left: 0; right: auto; }
+    html.details-width-resizing, html.details-width-resizing * { cursor: ew-resize !important; }
     .pin-details-body {
       flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
       overscroll-behavior: contain; padding: 12px 14px 16px;
@@ -954,6 +974,18 @@
     .pin-details-title { font-weight: 900; font-size: 1.2rem; letter-spacing: -.01em; margin: 0 0 2px; }
     .pin-details-loc { font-weight: 700; color: var(--ink2); margin: 0 0 8px; }
     .pin-details-fit { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+    .pin-warn-block { margin: 0 0 8px; }
+    .pin-warn-toggle {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      min-height: 32px; padding: 4px 8px; margin: 0 0 6px; border-radius: 10px;
+      font-weight: 800; font-size: .82rem; text-align: left;
+      background: var(--card2); color: var(--ink); border: 1.5px solid var(--line);
+    }
+    .pin-warn-toggle-label { flex: 1 1 auto; }
+    .pin-warn-count {
+      flex: none; min-width: 22px; padding: 1px 7px; border-radius: 999px;
+      background: var(--chip-on); color: var(--chip-on-ink); font-size: .75rem; text-align: center;
+    }
     .pin-warn-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
     .pin-warn-chip {
       min-height: 36px; padding: 4px 12px; border-radius: 999px; font-size: .82rem; font-weight: 800;
@@ -986,11 +1018,20 @@
     html.desktop-details.details-dock-bottom .layout { padding-bottom: min(46vh, 460px); }
     html.desktop-details.details-dock-bottom .mapcol,
     html.desktop-details.details-dock-bottom .listcol { max-height: calc(100dvh - var(--hdr) - min(46vh, 460px) - 16px); }
-    html.desktop-details.details-dock-left .layout { padding-left: min(440px, 40vw); }
-    html.desktop-details.details-dock-right .layout { padding-right: min(440px, 40vw); }
+    html.desktop-details.details-dock-left .layout { padding-left: var(--details-dock-pad, min(440px, 40vw)); }
+    html.desktop-details.details-dock-right .layout { padding-right: var(--details-dock-pad, min(440px, 40vw)); }
   }
-  @media (max-width: 899px) {
-    .pin-details-resize { display: none !important; }
+  @media (min-width: 768px) and (max-width: 1024px) {
+    #pinDetailsPanel[data-dock="left"],
+    #pinDetailsPanel[data-dock="right"] {
+      width: var(--details-tablet-width, min(420px, 58vw));
+    }
+  }
+  @media (min-width: 1025px) {
+    .pin-details-width { display: none !important; }
+  }
+  @media (max-width: 767px) {
+    .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
 </style>
@@ -1000,12 +1041,12 @@
   <div class="lock-card">
     <div class="lock-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#ffb000" stroke="none"/></svg></div>
     <h1 class="lock-title">Pin Map</h1>
-    <div class="lock-sub" title="70-foot-and-above HDT/big-rig">70+ ft HDT/big-rig</div>
+    <div class="lock-sub" id="lockHdt" title="70-foot-and-above HDT/big-rig">70+ ft HDT/big-rig</div>
     <div class="lock-prompt"><strong>Enter PIN</strong></div>
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.6</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.7</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1015,14 +1056,14 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#ffb000" stroke="none"/></svg></div>
         <div class="brand-text">
-          <h1 class="brand-name">Pin Map <span class="hdt-tag" title="70-foot-and-above HDT/big-rig">70+ ft HDT/big-rig</span></h1>
+          <h1 class="brand-name">Pin Map <span class="hdt-tag" id="hdtTag" title="Verified pins were checked to the 70+ ft HDT standard">70+ ft HDT/big-rig</span></h1>
           <div id="updated" role="status"></div>
           <span id="guestBadge" class="guest-badge hidden" title="You unlocked with the guest PIN. Pins stay read-only, and watched checkmarks stay on this device.">Guest (read-only)</span>
           <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="true" aria-label="Edit Mode is on. Tap to turn off.">Edit Mode ON</button>
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.23.6</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.23.7</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg id="settingsBtnGear" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><img id="settingsBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
@@ -1090,12 +1131,13 @@
             <div class="catdd-opts" id="catOptions"></div>
           </div>
         </div>
-        <div class="fsec-title" title="Filters for the 70-foot-and-above HDT/big-rig category">70-foot-and-above HDT/big-rig filters</div>
+        <div class="fsec-title" id="hdtFilterTitle" title="Filters for the 70-foot-and-above HDT/big-rig category">70+ ft HDT/big-rig filters</div>
         <div class="fgrid">
-          <label class="ftile hdt"><span class="flabel" id="fitFilterLabel">72+ ft HDT/big-rig fit</span>
-            <select id="fitSel" aria-label="Filter by big rig fit" title="Show only pins with a verified fit for your combined rig length" autocomplete="off">
+          <label class="ftile hdt"><span class="flabel" id="fitFilterLabel">70+ ft HDT/big-rig fit</span>
+            <select id="fitSel" aria-label="Filter by big rig fit" title="Verified pins were checked to the 70+ ft HDT standard. Show All, Verified, or Unverified." autocomplete="off">
               <option value="">All</option>
-              <option value="bigrig" selected>72+ ft HDT/big-rig verified</option>
+              <option value="bigrig" selected>70+ ft HDT/big-rig verified</option>
+              <option value="unverified">Unverified</option>
             </select></label>
           <label class="ftile"><span class="flabel">Status</span>
             <select id="statusSel" aria-label="Filter by status or new">
@@ -1144,7 +1186,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.6</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.7</span></div>
     </section>
   </div>
 
@@ -1184,6 +1226,7 @@
   </div>
   <div class="pin-details-body" id="pinDetailsBody"></div>
   <button type="button" class="pin-details-resize" id="pinDetailsResize" aria-label="Resize details panel" title="Resize details panel"></button>
+  <button type="button" class="pin-details-width" id="pinDetailsWidth" aria-label="Resize details panel width" title="Resize details panel width"></button>
 </aside>
 
 <div class="drawer-backdrop hidden" id="settingsBackdrop"></div>
@@ -1241,13 +1284,11 @@
       <button type="button" id="setRigWizard">Run Rig Setup Wizard</button>
       <div class="set-row"><label for="setRigTractor">Tractor Length (ft)</label>
         <input type="number" id="setRigTractor" inputmode="numeric" min="1" max="80" step="1" value="31"/></div>
-      <p class="set-hint">Rear-mounted pin. Default 31 ft.</p>
       <div class="set-row"><label for="setRigTrailer">Trailer Length (ft)</label>
         <input type="number" id="setRigTrailer" inputmode="numeric" min="1" max="80" step="1" value="42"/></div>
       <p class="set-hint">Bumper to front cap. Default 42 ft.</p>
-      <div class="set-row"><label for="setRigLength">Combined Length Ceiling (ft)</label>
+      <div class="set-row"><label for="setRigLength">Combined Length (ft)</label>
         <input type="number" id="setRigLength" inputmode="numeric" min="1" max="200" step="1" value="72"/></div>
-      <p class="set-hint">Tractor + trailer overall, bumper to bumper. Default 72 ft for a 70-foot-and-above HDT/big-rig.</p>
       <div class="set-label" id="setRigHeightLabel">Rig Height</div>
       <div class="rig-height" role="group" aria-labelledby="setRigHeightLabel">
         <label class="rig-unit" for="setRigHeightFt"><span>Feet</span>
@@ -1293,7 +1334,7 @@
       <h3>Map</h3>
       <label for="setSatZoom" class="set-label">Satellite View zoom</label>
       <div class="set-range"><input type="range" id="setSatZoom" min="15" max="21" step="1"/><output id="setSatZoomVal" for="setSatZoom"></output></div>
-      <p class="set-hint">Used by every Satellite View button. 15 shows the area, 21 is closest (good for checking a 70-foot-and-above HDT/big-rig turn-in).</p>
+      <p class="set-hint" id="setSatZoomHint">Used by every Satellite View button. 15 shows the area, 21 is closest (good for checking a 70+ ft HDT/big-rig turn-in).</p>
       <div class="set-label" id="setNearbyLabel">Nearby sites radius (miles)</div>
       <div class="nb-radius set-nearby" id="setNearbyPresets" role="group" aria-labelledby="setNearbyLabel"></div>
       <div class="set-stepper">
@@ -1345,10 +1386,11 @@
           <option value="no verified fit">No confirmed 70+ ft HDT/big-rig fit</option>
           <option value="new">New in the last seven days</option>
         </select></div>
-      <div class="set-row"><label for="setStartFit" id="setStartFitLabel">72+ ft HDT/big-rig fit</label>
+      <div class="set-row"><label for="setStartFit" id="setStartFitLabel">70+ ft HDT/big-rig fit</label>
         <select id="setStartFit">
           <option value="">All</option>
-          <option value="bigrig">72+ ft HDT/big-rig verified</option>
+          <option value="bigrig">70+ ft HDT/big-rig verified</option>
+          <option value="unverified">Unverified</option>
         </select></div>
       <div class="set-sub" id="setStartSiteTypes" role="group" aria-labelledby="setStartSiteTypesTitle">
         <div class="set-sub-title" id="setStartSiteTypesTitle">Overnight site type</div>
@@ -1365,7 +1407,7 @@
       <h3>About</h3>
       <dl class="set-info">
         <dt>UI version</dt><dd id="infoVersion"></dd>
-        <dt>Rig category</dt><dd>70-foot-and-above HDT/big-rig</dd>
+        <dt>Rig category</dt><dd id="infoRigCategory">70+ ft HDT/big-rig</dd>
         <dt>Data updated</dt><dd id="infoUpdated"></dd>
         <dt>Total pins</dt><dd id="infoTotal"></dd>
         <dt>Filtered pins</dt><dd id="infoFiltered"></dd>
@@ -1402,8 +1444,8 @@
     </div>
     <div class="wiz-step hidden" data-step="2">
       <div class="wiz-field">
-        <div class="wiz-label"><label for="wizCombined">Combined length ceiling (ft)</label>
-          <button type="button" class="info-i wiz-info" data-tip="Overall combined length of tractor + trailer, bumper to bumper, in feet. Suggested from tractor + trailer; you can edit it. Default 72 ft." aria-label="About combined length ceiling"><span>i</span></button></div>
+        <div class="wiz-label"><label for="wizCombined">Combined length (ft)</label>
+          <button type="button" class="info-i wiz-info" data-tip="Overall combined length of tractor + trailer, bumper to bumper, in feet. Suggested from tractor + trailer; you can edit it. Default 72 ft." aria-label="About combined length"><span>i</span></button></div>
         <input type="number" id="wizCombined" inputmode="numeric" min="1" max="200" step="1" value="72"/>
         <p class="wiz-tip hidden" data-for="wizCombined"></p>
       </div>
@@ -1480,7 +1522,7 @@
         <option value="best guess">best guess</option>
         <option value="no verified fit">no verified fit</option>
       </select></div>
-    <label class="edit-check" for="editFitVerified"><input type="checkbox" id="editFitVerified"/> 70+ ft HDT/big-rig verified</label>
+    <label class="edit-check" for="editFitVerified"><input type="checkbox" id="editFitVerified"/> <span id="editFitVerifiedLabel">70+ ft HDT/big-rig verified</span></label>
     <div class="edit-field"><label for="editSiteType">Overnight site type</label>
       <select id="editSiteType">
         <option value="">Not set</option>
@@ -1534,7 +1576,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.23.6";
+const UI_VERSION = "v2026.12.23.7";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1591,7 +1633,7 @@ const CONF_RANK = { high: 3, medium: 2, low: 1 };
 const AREA_TYPE_LABELS = { tractor_overflow: "Tractor overflow", nearby_alternate: "Nearby alternate", on_site_lot: "On-site lot" };
 const UNPOWERED_FIELDS = [
   ["area_type", "Type"],
-  ["hdt_72ft_capacity", "70-foot-and-above HDT/big-rig capacity"],
+  ["hdt_72ft_capacity", "HDT/big-rig capacity"],
   ["surface", "Surface"],
   ["fee", "Fee"],
   ["time_limit", "Time limit"],
@@ -1667,7 +1709,7 @@ const SETTING_CHOICES = {
   cardState: ["remember", "collapsed", "expanded"],
   thumbSize: ["small", "medium", "large"],
   startStatus: STATUS_OPTIONS.map(([v]) => v),
-  startFit: ["", "bigrig"],
+  startFit: ["", "bigrig", "unverified"],
   startVideos: [false, true],
   startUnwatched: [false, true],
   showDrafts: [false, true],
@@ -1683,7 +1725,11 @@ function normSiteTypeList(v) {
 function normSetting(key, v) {
   if (key === "nearbyMi") { const n = Number(v); return Number.isInteger(n) && n >= NEARBY_MIN && n <= NEARBY_MAX ? n : undefined; }
   if (key === "startSiteTypes") { const a = normSiteTypeList(v); return a ? Object.freeze(a) : undefined; }
-  if (key === "rigLengthFt") { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 200 ? n : undefined; }
+  if (key === "rigLengthFt") {
+    if (v === null || v === "") return null;
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 1 && n <= 200 ? n : undefined;
+  }
   if (key === "tractorLengthFt" || key === "trailerLengthFt") { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 80 ? n : undefined; }
   if (key === "rigHeightInches") { const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= 300 ? n : undefined; }
   if (key === "kingpinToAxleCenterFt") {
@@ -1878,31 +1924,96 @@ function bindProfilePhotoControls() {
   });
   applyProfilePhotoUi();
 }
-function rigFitFt() {
+function savedRigLengthFt() {
   const n = Number(settings && settings.rigLengthFt);
-  return Number.isInteger(n) && n >= 1 ? n : 72;
+  return Number.isInteger(n) && n >= 1 ? n : null;
 }
-function fitVerifiedLabel() { return rigFitFt() + "+ ft HDT/big-rig verified"; }
-function fitFilterLabel() { return rigFitFt() + "+ ft HDT/big-rig fit"; }
+function rigFitFt() {
+  return savedRigLengthFt() || 70;
+}
+function hdtPlusLabel() { return rigFitFt() + "+ ft"; }
+function fitVerifiedLabel() { return hdtPlusLabel() + " HDT/big-rig verified"; }
+function fitFilterLabel() { return hdtPlusLabel() + " HDT/big-rig fit"; }
+function hdtBadgeLabel() { return hdtPlusLabel() + " HDT/big-rig"; }
+function hdtFilterHeading() { return hdtPlusLabel() + " HDT/big-rig filters"; }
+function hdtLongLabel() { return rigFitFt() + "-foot-and-above HDT/big-rig"; }
+function liveSettingInfo(title, text) {
+  const plus = hdtPlusLabel();
+  const badge = hdtBadgeLabel();
+  const long = hdtLongLabel();
+  const liveTitle = String(title || "")
+    .replace("Startup 70+ ft HDT/big-rig fit", "Startup " + badge + " fit");
+  let liveText = String(text || "");
+  if (title === "Satellite View zoom") {
+    liveText = liveText.replace("whether a 70+ ft rig can make the turn-in", "whether a " + plus + " rig can make the turn-in");
+  } else if (title === "Drafts (Draft-Pin Mode)") {
+    liveText = liveText.replace("as a 70+ ft HDT/big-rig fit", "as a " + badge + " fit");
+  } else if (title === "Startup 70+ ft HDT/big-rig fit") {
+    liveText = liveText.replace("fit a 70-foot-and-above HDT/big-rig", "fit a " + long);
+  }
+  return { title: liveTitle, text: liveText };
+}
+function statusFitLabels() {
+  const n = rigFitFt();
+  return {
+    confirmed: "Confirmed · " + n + "+ ft HDT/big-rig fits",
+    nofit: "No confirmed " + n + "+ ft HDT/big-rig fit",
+  };
+}
+function applyStatusFitLabels(sel) {
+  if (!sel) return;
+  const labels = statusFitLabels();
+  const confirmed = sel.querySelector('option[value="confirmed"]');
+  const nofit = sel.querySelector('option[value="no verified fit"]');
+  if (confirmed) confirmed.textContent = labels.confirmed;
+  if (nofit) nofit.textContent = labels.nofit;
+}
 function syncFitLabels() {
   const verified = fitVerifiedLabel();
   const filter = fitFilterLabel();
+  const badge = hdtBadgeLabel();
+  const heading = hdtFilterHeading();
+  const tip = "Verified pins were checked to the 70+ ft HDT standard";
+  const tag = $("hdtTag") || document.querySelector(".hdt-tag");
+  if (tag) { tag.textContent = badge; tag.title = tip; }
+  const lock = $("lockHdt") || document.querySelector(".lock-sub");
+  if (lock) { lock.textContent = badge; lock.title = hdtLongLabel(); }
+  const satHint = $("setSatZoomHint");
+  if (satHint) satHint.textContent = "Used by every Satellite View button. 15 shows the area, 21 is closest (good for checking a " + badge + " turn-in).";
+  const rigCat = $("infoRigCategory");
+  if (rigCat) rigCat.textContent = badge;
+  const head = $("hdtFilterTitle");
+  if (head) { head.textContent = heading; head.title = heading; }
   const flabel = $("fitFilterLabel");
   if (flabel) flabel.textContent = filter;
   const startLab = $("setStartFitLabel");
   if (startLab) startLab.textContent = filter;
+  const editLab = $("editFitVerifiedLabel");
+  if (editLab) editLab.textContent = verified;
+  applyStatusFitLabels($("statusSel"));
+  applyStatusFitLabels($("setStartStatus"));
   const startSel = $("setStartFit");
   if (startSel) {
     const opt = startSel.querySelector('option[value="bigrig"]');
     if (opt) opt.textContent = verified;
+    const unver = startSel.querySelector('option[value="unverified"]');
+    if (unver) unver.textContent = "Unverified";
   }
-  if (DATA) fillFitCounts();
-  else {
-    const fitSel = $("fitSel");
-    if (fitSel) {
-      const opt = fitSel.querySelector('option[value="bigrig"]');
-      if (opt) opt.textContent = verified;
-    }
+  const fitSel = $("fitSel");
+  if (fitSel) fitSel.title = tip + ". Show All, Verified, or Unverified.";
+  document.querySelectorAll("#settingsDrawer .info-i").forEach((btn) => {
+    const title = btn.getAttribute("data-info-title");
+    if (!title) return;
+    btn.setAttribute("aria-label", "About " + liveSettingInfo(title, "").title);
+  });
+  if (DATA) {
+    fillFitCounts();
+    fillStatusCounts();
+  } else if (fitSel) {
+    const opt = fitSel.querySelector('option[value="bigrig"]');
+    if (opt) opt.textContent = verified;
+    const unver = fitSel.querySelector('option[value="unverified"]');
+    if (unver) unver.textContent = "Unverified";
   }
 }
 function getRigSettings() {
@@ -1910,7 +2021,7 @@ function getRigSettings() {
   return {
     tractorLengthFt: settings.tractorLengthFt,
     trailerLengthFt: settings.trailerLengthFt,
-    rigLengthFt: settings.rigLengthFt,
+    rigLengthFt: savedRigLengthFt() || DEFAULT_SETTINGS.rigLengthFt,
     rigHeightInches,
     minClearanceInches: rigHeightInches + 1,
     kingpinToAxleCenterFt: settings.kingpinToAxleCenterFt,
@@ -2159,7 +2270,7 @@ function collectBridgeAccessAlerts(p, rig) {
       severity: severe ? "danger" : "warning", kind: "access", categoryKey: "tight_turn",
       category: "Tight Turn",
       headline: "TIGHT ACCESS / TURNING RADIUS",
-      detail: [access.summary, extra.join(" · ")].filter(Boolean).join(" — ") || "Turn-in geometry is tight for a 70-foot-and-above HDT/big-rig.",
+      detail: [access.summary, extra.join(" · ")].filter(Boolean).join(" — ") || ("Turn-in geometry is tight for a " + hdtLongLabel() + "."),
     });
   } else if (access && access.status === "needs_visual_review") {
     alerts.push({
@@ -2602,7 +2713,7 @@ function draftBanner() {
 }
 function draftChip() {
   const b = el("span", { class: "badge b-draft", text: "Draft: not classified" });
-  b.title = "A draft is never counted, filtered or verified for 70-foot-and-above HDT/big-rig fit.";
+  b.title = "A draft is never counted, filtered or verified for " + hdtBadgeLabel() + " fit.";
   return b;
 }
 const fmtCoords = (p) => p.lat.toFixed(5) + ", " + p.lon.toFixed(5);
@@ -2793,7 +2904,8 @@ function unpoweredBlock(u) {
     const v = u[key];
     if (v == null || v === "") continue;
     const text = fmtFieldValue(key, v);
-    if (text) dl.append(el("dt", { text: label }), el("dd", { text }));
+    const liveLabel = key === "hdt_72ft_capacity" ? hdtPlusLabel() + " HDT/big-rig capacity" : label;
+    if (text) dl.append(el("dt", { text: liveLabel }), el("dd", { text }));
   }
   return el("div", { class: "dry" }, el("div", { class: "dry-title", text: "Unpowered / dry-camp area" }), dl.childElementCount ? dl : null);
 }
@@ -2832,6 +2944,7 @@ function pinColorMatches(p) {
 function pinMatches(p) {
   if (!pinColorMatches(p)) return false;
   if (filters.fit === "bigrig" && p.fit_verified !== true) return false;
+  if (filters.fit === "unverified" && p.fit_verified === true) return false;
   if (!pinHasSiteType(p, filters.siteTypes)) return false;
   if (!statusMatches(p, filters.status)) return false;
   const vids = pinVideos(p);
@@ -3301,20 +3414,40 @@ function applyStartupPrefs() {
   }
 }
 // Status counts cover all pins (BTBT included); each count matches what that option shows.
+function withFilterOverride(patch, fn) {
+  const saved = {
+    colors: filters.colors.slice(),
+    fit: filters.fit,
+    siteTypes: filters.siteTypes.slice(),
+    status: filters.status,
+    videos: filters.videos,
+    unwatched: filters.unwatched,
+    q: filters.q,
+  };
+  Object.assign(filters, patch);
+  try { return fn(); }
+  finally { Object.assign(filters, saved); }
+}
 function fillStatusCounts() {
   const pins = allPins();
+  const labels = statusFitLabels();
   $("statusSel").querySelectorAll("option").forEach((o) => {
     const opt = STATUS_OPTIONS.find(([v]) => v === o.value);
     if (!opt) return;
-    const label = opt[1] || newStatusLabel();
+    let label = opt[1] || newStatusLabel();
+    if (o.value === "confirmed") label = labels.confirmed;
+    if (o.value === "no verified fit") label = labels.nofit;
     o.textContent = label + " (" + pins.filter((p) => statusMatches(p, o.value)).length + ")";
   });
 }
 function fillFitCounts() {
-  const pins = allPins();
+  const pins = withFilterOverride({ fit: "" }, () => allPins().filter(pinMatches));
+  const verified = pins.filter((p) => p.fit_verified === true).length;
+  const unverified = pins.length - verified;
   $("fitSel").querySelectorAll("option").forEach((o) => {
     if (o.value === "") o.textContent = "All (" + pins.length + ")";
-    else if (o.value === "bigrig") o.textContent = fitVerifiedLabel() + " (" + pins.filter((p) => p.fit_verified === true).length + ")";
+    else if (o.value === "bigrig") o.textContent = fitVerifiedLabel() + " (" + verified + ")";
+    else if (o.value === "unverified") o.textContent = "Unverified (" + unverified + ")";
   });
 }
 // Site type counts follow the other active filters, not the site type choice itself.
@@ -3336,13 +3469,15 @@ function fillSiteTypeCounts() {
   siteTypeBoxes().forEach((cb) => { cb.nextElementSibling.textContent = siteTypeLabel(cb.value) + " (" + counts[cb.value] + ")"; });
 }
 function fillChips() {
-  const pins = allPins();
-  $("catOptions").querySelectorAll(".catdd-opt").forEach((row) => {
-    const cb = row.querySelector("input[type=checkbox]");
-    const c = cb.value;
-    const n = c === "StayAway" ? stayAwayPins().length
-      : pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length;
-    row.querySelector(".catdd-count").textContent = "(" + n + ")";
+  withFilterOverride({ colors: CATEGORY_KEYS.slice() }, () => {
+    const pins = allPins().filter(pinMatches);
+    $("catOptions").querySelectorAll(".catdd-opt").forEach((row) => {
+      const cb = row.querySelector("input[type=checkbox]");
+      const c = cb.value;
+      const n = c === "StayAway" ? stayAwayPins().filter((p) => !filters.q || stayAwaySearchMatch(p)).length
+        : pins.filter((p) => p.color === c || (c === "Blue" && /blue/i.test(p.color || ""))).length;
+      row.querySelector(".catdd-count").textContent = "(" + n + ")";
+    });
   });
   syncCategoryUi();
 }
@@ -3523,9 +3658,10 @@ function setAllOpen(open) {
 
 /* ---------- 70-foot-and-above HDT/big-rig facts ---------- */
 function hdtFit(p) {
-  if (p.fit_verified === true) return { cls: "go", text: "70+ ft HDT/big-rig: fits", short: "Verified" };
-  if (p.fit_verified === false) return { cls: "stop", text: "70+ ft HDT/big-rig: no verified fit", short: "No verified fit" };
-  return { cls: "warn", text: "70+ ft HDT/big-rig: unchecked", short: "Unchecked" };
+  const badge = hdtBadgeLabel();
+  if (p.fit_verified === true) return { cls: "go", text: badge + ": fits", short: "Verified" };
+  if (p.fit_verified === false) return { cls: "stop", text: badge + ": no verified fit", short: "No verified fit" };
+  return { cls: "warn", text: badge + ": unchecked", short: "Unchecked" };
 }
 function hdtValue(p, keys) {
   for (const src of [p.hdt, p.primary, p]) {
@@ -3543,7 +3679,7 @@ function bigRigCapacity(ua) { return ua && ua.hdt_72ft_capacity != null && ua.hd
 function hdtChips(p) {
   const f = hdtFit(p), pr = p.primary || {}, ua = unpoweredArea(p);
   const fit = el("span", { class: "badge b-" + f.cls, text: f.text });
-  fit.title = "70-foot-and-above HDT/big-rig fit: " + f.short.toLowerCase();
+  fit.title = hdtLongLabel() + " fit: " + f.short.toLowerCase();
   return [fit,
     pr.max_ft ? el("span", { class: "badge b-len", text: (/^\d/.test(String(pr.max_ft)) ? "Max " : "Length: ") + pr.max_ft }) : null,
     ua ? el("span", { class: "badge b-dry", text: "Dry-camp area" }) : null];
@@ -3556,11 +3692,11 @@ function hdtBlock(p) {
   const pr = p.primary || {}, ua = unpoweredArea(p), f = hdtFit(p), cap = bigRigCapacity(ua);
   const head = el("div", { class: "hdtcheck-h" });
   head.innerHTML = TRUCK_ICON;
-  head.append("70-foot-and-above HDT/big-rig check");
+  head.append(hdtPlusLabel() + " HDT/big-rig check");
   const grid = el("div", { class: "hdtgrid" },
     hdtTile("Rig fit", f.short, pr.fit_type || null, f.cls),
     hdtTile("Max length", pr.max_ft || "Not listed", pr.type || null, pr.max_ft ? "" : "warn"),
-    ua ? hdtTile("Dry-camp / overflow", ua.area_type ? areaTypeLabel(ua.area_type) : "Yes", cap ? "70+ ft HDT/big-rig capacity: " + cap : null, "dryt") : null);
+    ua ? hdtTile("Dry-camp / overflow", ua.area_type ? areaTypeLabel(ua.area_type) : "Yes", cap ? hdtPlusLabel() + " HDT/big-rig capacity: " + cap : null, "dryt") : null);
   const missing = [];
   for (const [label, keys] of HDT_EXTRA_FIELDS) {
     const v = hdtValue(p, keys);
@@ -4259,6 +4395,9 @@ function render() {
   mapForce = null;
   if (!(isDesktopDetails() && detailsOpen)) hideParkMap();
   stayAwayCloseZoom = stayAwayCloseEnough();
+  fillChips();
+  fillFitCounts();
+  fillStatusCounts();
   fillSiteTypeCounts();
   renderList();
   renderMap();
@@ -4544,7 +4683,7 @@ function nearbyBlock(p) {
   const ul = el("ul", { class: "nb-list" });
   hits.forEach(({ p: q, d }) => {
     const f = hdtFit(q);
-    const fit = el("span", { class: "badge b-" + f.cls, text: "70+ ft: " + f.short.toLowerCase() });
+    const fit = el("span", { class: "badge b-" + f.cls, text: hdtPlusLabel() + ": " + f.short.toLowerCase() });
     fit.title = f.text;
     const row = el("button", { type: "button", class: "nb-row" },
       el("span", { class: "dot", style: "background:" + colorHex(q.color) }),
@@ -4750,7 +4889,7 @@ function showTip(g, p) {
   t.style.setProperty("--pc", colorHex(p.color));
   if (p.map_placement === "best guess") t.append(el("div", { class: "small", text: "Map spot is a best guess; check it against the wall map." }));
   const ua = unpoweredArea(p);
-  if (ua) t.append(el("div", { class: "tdry", text: "Unpowered / dry-camp area" + (ua.area_type ? ": " + areaTypeLabel(ua.area_type) : "") + (bigRigCapacity(ua) ? " · 70+ ft HDT/big-rig capacity " + bigRigCapacity(ua) : "") }));
+  if (ua) t.append(el("div", { class: "tdry", text: "Unpowered / dry-camp area" + (ua.area_type ? ": " + areaTypeLabel(ua.area_type) : "") + (bigRigCapacity(ua) ? " · " + hdtPlusLabel() + " HDT/big-rig capacity " + bigRigCapacity(ua) : "") }));
   t.append(nearbyBlock(p), el("div", { class: "tsec", text: parks.length ? plural(parks.length, "park") : "No parks listed" }));
   if (parks.length) { const ul = el("ul"); parks.slice(0, 4).forEach((n, i) => ul.append(el("li", { text: n + (i === 0 ? " (primary)" : "") }))); if (parks.length > 4) ul.append(el("li", { text: "+" + (parks.length - 4) + " more" })); t.append(ul); }
   t.append(el("div", { class: "tsec", text: vids.length ? plural(vids.length, "video") + " (" + vids.filter((v) => !isWatched(v)).length + " unwatched)" : "No videos yet" }));
@@ -5189,7 +5328,7 @@ function syncRigForm() {
   const kp = $("setRigKingpin"), gcw = $("setRigGcw"), axle = $("setRigAxle");
   if (tractor && document.activeElement !== tractor) tractor.value = String(settings.tractorLengthFt);
   if (trailer && document.activeElement !== trailer) trailer.value = String(settings.trailerLengthFt);
-  if (document.activeElement !== len) len.value = String(settings.rigLengthFt);
+  if (document.activeElement !== len) len.value = savedRigLengthFt() == null ? "" : String(settings.rigLengthFt);
   const h = splitRigHeight(settings.rigHeightInches);
   if (document.activeElement !== ft) ft.value = String(h.ft);
   if (document.activeElement !== inch) inch.value = String(h.inches);
@@ -5213,8 +5352,9 @@ function updateRigReadoutLive() {
 }
 function commitRigLength() {
   const i = $("setRigLength"), n = Math.round(Number(i.value));
-  if (i.value.trim() !== "" && Number.isFinite(n)) updateSetting("rigLengthFt", Math.min(200, Math.max(1, n)));
-  i.value = String(settings.rigLengthFt);
+  if (i.value.trim() === "") updateSetting("rigLengthFt", null);
+  else if (Number.isFinite(n)) updateSetting("rigLengthFt", Math.min(200, Math.max(1, n)));
+  i.value = savedRigLengthFt() == null ? "" : String(settings.rigLengthFt);
 }
 function commitRigPart(id, key) {
   const i = $(id), n = Math.round(Number(i.value));
@@ -5332,14 +5472,14 @@ const SETTING_INFO = [
   ["#infoFiltered", "Filtered pins", "How many pins pass the filters set right now on the main screen, out of all the pins in the data."],
   ['label[for="setRigTractor"]', "Tractor Length", "Length of the tractor from bumper to the rear-mounted pin, in feet. Default is 31 ft."],
   ['label[for="setRigTrailer"]', "Trailer Length", "Trailer length from bumper to front cap, in feet. Default is 42 ft."],
-  ['label[for="setRigLength"]', "Combined Length Ceiling", "Overall combined length of tractor + trailer, bumper to bumper, in feet. Default 72 ft."],
+  ['label[for="setRigLength"]', "Combined Length", "Overall combined length of tractor + trailer, bumper to bumper, in feet. Default 72 ft. Clear this field to fall back to 70+ ft labels. Verified pins were checked to the 70+ ft HDT standard."],
   ["#setRigHeightLabel", "Rig Height", "Maximum height of either the tractor or the trailer, whichever is taller. Feet and inches are stored as total inches. Min overpass clearance is that height plus 1 inch, so a 13 ft 3 in rig needs 13 ft 4 in of posted clearance."],
   ['label[for="setRigKingpin"]', "Kingpin to Axle Center", "Measure from the kingpin to the midpoint between two axles, or to the center axle on a 3-axle rig. Default is 31 ft. Used for turning radius and off-tracking."],
   ['label[for="setRigGcw"]', "Gross Combined Weight", "Optional. Loaded tractor plus RV combined weight in pounds, for bridges with posted weight limits. Leave blank if you do not know it."],
   ['label[for="setRigAxle"]', "Heaviest Axle Weight", "Optional. Weight on the heaviest axle, in pounds, for bridges with posted axle limits. Leave blank if you do not know it."],
   ["#setRigReset", "Reset rig defaults", "Puts only the My Rig dimensions back to tractor 31 ft, trailer 42 ft, combined 72 ft, 13 ft 3 in tall, kingpin 31 ft, and blank weights. Warning preferences stay as they are."],
   ["#setWarnCatsTitle", "Warning Categories", "Each warning category can Alert (full Red/Amber cab alerts), Caution (never louder than Amber), or Mute (no cab alert, still shown as a muted note on the pin)."],
-  ['label[for="setWarnSensitivity"]', "Sensitivity", "Maps 1–5 warning scores to the cab traffic light. Standard: 1–2 Green, 3 Amber, 4–5 Red. Conservative: 1 Green, 2–3 Amber, 4–5 Red. Relaxed: 1–3 Green, 4 Amber, 5 Red."],
+  ['label[for="setWarnSensitivity"]', "Sensitivity", "Controls how strict your safety warnings are on this device. Standard is balanced for most drivers. Conservative warns earlier — good if you're new to big rigs. Relaxed alerts only on serious hazards — for experienced drivers who want fewer warnings. Warning colors appear on each park's safety badge, warning cards, and the slide-in alert banner."],
   ["#setWarnReset", "Reset Preferences", "Puts Warning Categories back to Alert and Sensitivity back to Standard. Rig dimensions and acknowledged warnings stay as they are."],
   ["#setAckClear", "Clear Acknowledged Warnings", "Clears every warning you dismissed on this device, so those Red and Amber cab alerts can show again. This is a personal local dismissal, not a public all-clear."],
   ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts (back on), list and startup choices, My Rig dimensions, warning preferences, and acknowledged warnings. Your pins, PIN and watched videos are not touched."],
@@ -5355,10 +5495,18 @@ function initSettingInfo() {
     if (!target) continue;
     if (target.tagName === "DD") target = target.previousElementSibling;
     const b = el("button", { type: "button", class: "info-i" }, el("span", { text: "i" }));
-    b.setAttribute("aria-label", "About " + title);
+    b.setAttribute("data-info-title", title);
+    b.setAttribute("aria-label", "About " + liveSettingInfo(title, text).title);
     b.setAttribute("aria-expanded", "false");
     b.setAttribute("aria-controls", "infoPop");
-    b.addEventListener("click", (e) => { e.stopPropagation(); if (infoOpenBtn === b) closeInfo(); else openInfo(b, title, text); });
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (infoOpenBtn === b) closeInfo();
+      else {
+        const live = liveSettingInfo(title, text);
+        openInfo(b, live.title, live.text);
+      }
+    });
     if (target.tagName === "DT") { target.append(b); continue; }
     const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" || target.id === "setRigReset" || target.id === "setWarnReset" || target.id === "setAckClear" || target.id === "setCabPreview" ? " set-reset" : "") });
     target.classList.remove("set-label");
@@ -5582,6 +5730,7 @@ function openCabPreviewHazard() {
   safetyPin = p;
   if (isDesktopDetails()) {
     openPinDetails(p);
+    detailsWarnSectionOpen = true;
     detailsWarnActive = 0;
     fillPinDetails(p);
     return;
@@ -5975,15 +6124,58 @@ function initTurningGeometry() {
 }
 
 
-/* ---------- Desktop dockable pin details (>= 900px) ---------- */
+/* ---------- Dockable pin details (>= 768px tablet/desktop) ---------- */
 const DETAILS_DOCK_KEY = "pinmapDetailsDock";
 const DETAILS_FLOAT_KEY = "pinmapDetailsFloat";
+const DETAILS_TABLET_WIDTH_KEY = "pinmapDetailsTabletWidth";
 const DETAILS_FLOAT_MIN_W = 300;
 const DETAILS_FLOAT_MIN_H = 200;
 const DETAILS_FLOAT_MARGIN = 8;
-const desktopDetailsMQ = typeof matchMedia === "function" ? matchMedia("(min-width: 900px)") : null;
-let detailsPin = null, detailsOpen = false, detailsWarnActive = null, detailsDrag = null, detailsResize = null, detailsFloatPref = null;
+const DETAILS_TABLET_MIN_W = 280;
+const DETAILS_MAP_MIN_W = 320;
+const desktopDetailsMQ = typeof matchMedia === "function" ? matchMedia("(min-width: 768px)") : null;
+const tabletDetailsMQ = typeof matchMedia === "function" ? matchMedia("(min-width: 768px) and (max-width: 1024px)") : null;
+let detailsPin = null, detailsOpen = false, detailsWarnActive = null, detailsWarnSectionOpen = false, detailsDrag = null, detailsResize = null, detailsWidthDrag = null, detailsFloatPref = null, detailsTabletWidth = null;
 function isDesktopDetails() { return !!(desktopDetailsMQ && desktopDetailsMQ.matches); }
+function isTabletDetails() { return !!(tabletDetailsMQ && tabletDetailsMQ.matches); }
+function detailsTabletMaxWidth() {
+  const vw = window.innerWidth;
+  return Math.max(DETAILS_TABLET_MIN_W, Math.min(Math.floor(vw * 0.58), vw - DETAILS_MAP_MIN_W));
+}
+function clampDetailsTabletWidth(width) {
+  const maxW = detailsTabletMaxWidth();
+  const minW = Math.min(DETAILS_TABLET_MIN_W, maxW);
+  const n = Number(width);
+  return Math.min(maxW, Math.max(minW, Number.isFinite(n) && n > 0 ? n : Math.min(420, maxW)));
+}
+function loadDetailsTabletWidth() {
+  try {
+    const n = Number(localStorage.getItem(DETAILS_TABLET_WIDTH_KEY));
+    if (Number.isFinite(n) && n > 0) return clampDetailsTabletWidth(n);
+  } catch (_) {}
+  return null;
+}
+function saveDetailsTabletWidth(width) {
+  const next = clampDetailsTabletWidth(width);
+  detailsTabletWidth = next;
+  try { localStorage.setItem(DETAILS_TABLET_WIDTH_KEY, String(Math.round(next))); } catch (_) {}
+  return next;
+}
+function applyDetailsTabletWidth(panel) {
+  if (!panel) return;
+  const dock = panel.dataset.dock;
+  if (!isTabletDetails() || (dock !== "left" && dock !== "right")) {
+    panel.style.width = dock === "float" ? panel.style.width : "";
+    document.documentElement.style.removeProperty("--details-tablet-width");
+    document.documentElement.style.removeProperty("--details-dock-pad");
+    return;
+  }
+  const width = clampDetailsTabletWidth(detailsTabletWidth || loadDetailsTabletWidth() || panel.getBoundingClientRect().width || 420);
+  detailsTabletWidth = width;
+  panel.style.width = Math.round(width) + "px";
+  document.documentElement.style.setProperty("--details-tablet-width", Math.round(width) + "px");
+  document.documentElement.style.setProperty("--details-dock-pad", Math.round(width + 24) + "px");
+}
 function pinDetailsOpen() {
   const panel = $("pinDetailsPanel");
   return !!(panel && detailsOpen && !panel.classList.contains("hidden"));
@@ -6026,12 +6218,13 @@ function saveDetailsFloat(rect) {
 function detailsFloatLimits() {
   const margin = DETAILS_FLOAT_MARGIN;
   const topMin = DETAILS_FLOAT_MARGIN;
-  const maxW = Math.max(1, window.innerWidth - margin * 2);
+  let maxW = Math.max(1, window.innerWidth - margin * 2);
+  if (isTabletDetails()) maxW = Math.min(maxW, detailsTabletMaxWidth());
   const maxH = Math.max(1, window.innerHeight - topMin - margin);
   return {
     margin,
     topMin,
-    minW: Math.min(DETAILS_FLOAT_MIN_W, maxW),
+    minW: Math.min(isTabletDetails() ? DETAILS_TABLET_MIN_W : DETAILS_FLOAT_MIN_W, maxW),
     minH: Math.min(DETAILS_FLOAT_MIN_H, maxH),
     maxW,
     maxH,
@@ -6080,7 +6273,9 @@ function invalidateParkLeafletSize() {
 }
 function persistDetailsFloat(panel) {
   if (!panel || panel.dataset.dock !== "float") return;
-  saveDetailsFloat(clampDetailsFloat(readDetailsFloatRect(panel)));
+  const rect = clampDetailsFloat(readDetailsFloatRect(panel));
+  saveDetailsFloat(rect);
+  if (isTabletDetails()) saveDetailsTabletWidth(rect.width);
 }
 function parkMapHome() {
   return $("mapPanel");
@@ -6148,6 +6343,7 @@ function applyDetailsDock(mode, persist) {
     }
   } else {
     clearDetailsFloatStyles(panel);
+    applyDetailsTabletWidth(panel);
   }
   if (persist) saveDetailsDock(dock);
   invalidateParkLeafletSize();
@@ -6179,21 +6375,42 @@ function detailsWarningItems(p) {
 function renderDetailsWarnings(p, host) {
   const items = detailsWarningItems(p);
   if (!items.length) return;
+  const block = el("div", { class: "pin-warn-block" + (detailsWarnSectionOpen ? " open" : "") });
+  const toggle = el("button", { type: "button", class: "pin-warn-toggle" });
+  toggle.setAttribute("aria-expanded", String(detailsWarnSectionOpen));
+  toggle.setAttribute("aria-controls", "pinWarnSection");
+  toggle.append(
+    el("span", { class: "pin-warn-toggle-label", text: detailsWarnSectionOpen ? "Hide warnings" : "Warnings" }),
+    el("span", { class: "pin-warn-count", text: String(items.length) })
+  );
+  toggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    detailsWarnSectionOpen = !detailsWarnSectionOpen;
+    if (!detailsWarnSectionOpen) detailsWarnActive = null;
+    fillPinDetails(detailsPin || p);
+  });
+  block.append(toggle);
+  const section = el("div", { id: "pinWarnSection" });
   const chips = el("div", { class: "pin-warn-chips", role: "group" });
   chips.setAttribute("aria-label", "Rig warnings");
   items.forEach((item, i) => {
     const chip = el("button", { type: "button", class: "pin-warn-chip sev-" + (item.display || item.severity || "warning"), text: warningChipLabel(item) });
     chip.dataset.warnIndex = String(i);
-    chip.setAttribute("aria-pressed", String(detailsWarnActive === i));
+    chip.setAttribute("aria-pressed", String(detailsWarnSectionOpen && detailsWarnActive === i));
     chip.addEventListener("click", (e) => {
       e.stopPropagation();
-      detailsWarnActive = detailsWarnActive === i ? null : i;
+      if (detailsWarnSectionOpen && detailsWarnActive === i) {
+        detailsWarnActive = null;
+      } else {
+        detailsWarnSectionOpen = true;
+        detailsWarnActive = i;
+      }
       fillPinDetails(detailsPin || p);
     });
     chips.append(chip);
   });
-  host.append(chips);
-  if (detailsWarnActive != null && items[detailsWarnActive]) {
+  section.append(chips);
+  if (detailsWarnSectionOpen && detailsWarnActive != null && items[detailsWarnActive]) {
     const item = items[detailsWarnActive];
     const card = el("div", { class: "pin-warn-expand warn-item sev-" + (item.display || item.severity) });
     if (item.category || item.source) {
@@ -6204,8 +6421,10 @@ function renderDetailsWarnings(p, host) {
     card.append(el("div", { class: "warn-head", text: item.headline }));
     if (item.detail) card.append(el("div", { class: "warn-detail", text: item.detail }));
     card.append(warningActionButtons(p, item));
-    host.append(card);
+    section.append(card);
   }
+  block.append(section);
+  host.append(block);
 }
 function detailsParkInfo(p) {
   const col = el("div", { class: "pin-details-col pin-details-park" });
@@ -6422,6 +6641,7 @@ function openPinDetails(p) {
   detailsOpen = true;
   tipPin = p;
   detailsWarnActive = null;
+  detailsWarnSectionOpen = false;
   safetyPin = (!isDraft(p) && !isStayAwayPin(p)) ? p : null;
   hoverPin = pinKey(p);
   detailLocked = true;
@@ -6444,6 +6664,7 @@ function closePinDetails() {
   detailsOpen = false;
   detailsPin = null;
   detailsWarnActive = null;
+  detailsWarnSectionOpen = false;
   hoverPin = null;
   detailLocked = false;
   tipPin = null;
@@ -6489,8 +6710,9 @@ function initPinDetails() {
   panel.addEventListener("pointerdown", (e) => e.stopPropagation());
   const handle = $("pinDetailsDrag");
   const resizeHandle = $("pinDetailsResize");
+  const widthHandle = $("pinDetailsWidth");
   const stopFloatInteract = () => {
-    document.documentElement.classList.remove("details-float-interacting", "details-float-resizing");
+    document.documentElement.classList.remove("details-float-interacting", "details-float-resizing", "details-width-resizing");
   };
   handle.addEventListener("pointerdown", (e) => {
     if (!isDesktopDetails()) return;
@@ -6558,6 +6780,38 @@ function initPinDetails() {
     window.addEventListener("pointerup", endResize);
     window.addEventListener("pointercancel", endResize);
   }
+  if (widthHandle) {
+    widthHandle.addEventListener("pointerdown", (e) => {
+      if (!isTabletDetails() || (panel.dataset.dock !== "left" && panel.dataset.dock !== "right")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const box = panel.getBoundingClientRect();
+      detailsWidthDrag = { id: e.pointerId, x: e.clientX, width: box.width, dock: panel.dataset.dock };
+      document.documentElement.classList.add("details-width-resizing");
+      try { widthHandle.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    const moveWidth = (e) => {
+      if (!detailsWidthDrag || detailsWidthDrag.id !== e.pointerId) return;
+      const dx = e.clientX - detailsWidthDrag.x;
+      const next = detailsWidthDrag.dock === "left" ? detailsWidthDrag.width + dx : detailsWidthDrag.width - dx;
+      detailsTabletWidth = clampDetailsTabletWidth(next);
+      applyDetailsTabletWidth(panel);
+      invalidateParkLeafletSize();
+    };
+    widthHandle.addEventListener("pointermove", moveWidth);
+    window.addEventListener("pointermove", moveWidth);
+    const endWidth = (e) => {
+      if (!detailsWidthDrag || (e && e.pointerId != null && detailsWidthDrag.id !== e.pointerId)) return;
+      saveDetailsTabletWidth(panel.getBoundingClientRect().width);
+      detailsWidthDrag = null;
+      stopFloatInteract();
+      invalidateParkLeafletSize();
+    };
+    widthHandle.addEventListener("pointerup", endWidth);
+    widthHandle.addEventListener("pointercancel", endWidth);
+    window.addEventListener("pointerup", endWidth);
+    window.addEventListener("pointercancel", endWidth);
+  }
   window.addEventListener("resize", () => {
     syncDesktopDetailsChrome();
     const floated = $("pinDetailsPanel");
@@ -6565,10 +6819,14 @@ function initPinDetails() {
       const pref = detailsFloatPref || loadDetailsFloat() || readDetailsFloatRect(floated);
       applyDetailsFloatRect(floated, pref);
       invalidateParkLeafletSize();
+    } else if (floated && isTabletDetails()) {
+      applyDetailsTabletWidth(floated);
     }
   });
   if (desktopDetailsMQ && desktopDetailsMQ.addEventListener) desktopDetailsMQ.addEventListener("change", syncDesktopDetailsChrome);
+  if (tabletDetailsMQ && tabletDetailsMQ.addEventListener) tabletDetailsMQ.addEventListener("change", syncDesktopDetailsChrome);
   detailsFloatPref = loadDetailsFloat();
+  detailsTabletWidth = loadDetailsTabletWidth();
   syncDesktopDetailsChrome();
 }
 
@@ -6584,7 +6842,7 @@ function wizError(text) {
 function fillRigWizardForm() {
   $("wizTractor").value = String(settings.tractorLengthFt);
   $("wizTrailer").value = String(settings.trailerLengthFt);
-  $("wizCombined").value = String(settings.rigLengthFt);
+  $("wizCombined").value = savedRigLengthFt() == null ? "" : String(settings.rigLengthFt);
   const h = splitRigHeight(settings.rigHeightInches);
   $("wizHeightFt").value = String(h.ft);
   $("wizHeightIn").value = String(h.inches);
@@ -6597,7 +6855,7 @@ function fillRigWizardForm() {
 }
 function suggestedCombinedLength() {
   const t = Math.round(Number($("wizTractor").value)), r = Math.round(Number($("wizTrailer").value));
-  if (!Number.isInteger(t) || !Number.isInteger(r) || t < 1 || r < 1) return settings.rigLengthFt;
+  if (!Number.isInteger(t) || !Number.isInteger(r) || t < 1 || r < 1) return savedRigLengthFt() || DEFAULT_SETTINGS.rigLengthFt;
   return Math.min(200, Math.max(1, t + r));
 }
 function maybeSuggestCombined() {
@@ -6610,7 +6868,7 @@ function showRigWizardStep(step) {
   $("rigWizardStep").textContent = "Step " + rigWizardStep + " of 4";
   const leads = [
     "Enter the tractor and trailer lengths Pin Map uses for fit and turning checks. Saved on this device.",
-    "Set the combined length ceiling and rig height used for fit labels and bridge clearance. Saved on this device.",
+    "Set the combined length and rig height used for fit labels and bridge clearance. Saved on this device.",
     "Enter pin-to-rear distance for swept-path turning checks. Saved on this device.",
     "Add a photo of you or your rig (optional). Saved locally on this device.",
   ];

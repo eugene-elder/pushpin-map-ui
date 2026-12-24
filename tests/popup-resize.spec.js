@@ -58,7 +58,7 @@ test.describe("Resizable map popup", () => {
   });
 
   test("narrow layout popup is resizable from the bottom-right corner and stays usable", async ({ page }) => {
-    const errors = await boot(page, { width: 800, height: 900 });
+    const errors = await boot(page, { width: 700, height: 900 });
     const tip = await openPopup(page);
 
     const metrics = await tip.evaluate((el) => {
@@ -129,7 +129,7 @@ test.describe("Resizable map popup", () => {
   });
 
   test("resize grip stays visible in Night theme and iPhone layout does not overflow", async ({ page }) => {
-    const errors = await boot(page, { width: 800, height: 900 });
+    const errors = await boot(page, { width: 700, height: 900 });
     await openSettings(page);
     await page.locator("#setTheme").selectOption("night");
     await page.locator("#setClose").click();
