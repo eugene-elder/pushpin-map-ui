@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.23.2</title>
+<title>Pin Map · v2026.12.23.3</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.2"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.3"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -87,6 +87,16 @@
   .ver-footer { text-align: right; font-size: .85rem; font-weight: 600; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 16px 4px 8px; }
   .iconbtn { min-width: 48px; width: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
   .iconbtn svg { width: 24px; height: 24px; display: block; }
+  #settingsBtn.has-photo { overflow: hidden; border-radius: 50%; padding: 0; }
+  #settingsBtnPhoto { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; background: rgba(255,255,255,.18); }
+  .profile-photo-box { display: flex; align-items: center; gap: 14px; margin: 8px 0 6px; }
+  .profile-avatar { flex: none; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: var(--card2); border: 2px solid var(--line); color: var(--ink2); }
+  .profile-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .profile-avatar svg { width: 32px; height: 32px; display: block; }
+  .profile-photo-actions { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1 1 auto; }
+  .profile-photo-actions button { width: 100%; min-height: 48px; font-weight: 800; }
+  .wiz-photo-lead { margin: 0 0 8px; font-weight: 700; color: var(--ink2); }
   .scroll-target, details.pin { scroll-margin-top: calc(var(--hdr) + env(safe-area-inset-top) + 10px); }
 
   /* ---------- PIN screen ---------- */
@@ -917,7 +927,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -934,10 +944,10 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.23.2</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.23.3</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
-        <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg id="settingsBtnGear" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><img id="settingsBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
       </div>
     </div>
   </header>
@@ -1052,7 +1062,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.2</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.3</span></div>
     </section>
   </div>
 
@@ -1129,6 +1139,22 @@
     <div class="set-group" id="setRigGroup">
       <h3>My Rig (HDT)</h3>
       <p class="set-hint" id="setRigLocalNote">Saved on this device. Other drivers keep their own rig numbers.</p>
+      <div class="set-field" id="setProfilePhoto">
+        <div class="set-name" id="setProfilePhotoLabel">Profile Photo</div>
+        <div class="profile-photo-box">
+          <div class="profile-avatar" id="setProfileAvatar" aria-hidden="true">
+            <svg class="profile-avatar-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <img class="profile-avatar-img hidden" alt=""/>
+          </div>
+          <div class="profile-photo-actions">
+            <button type="button" id="setProfileChoose">Choose / Change Photo</button>
+            <button type="button" id="setProfileRemove" class="hidden">Remove Photo</button>
+          </div>
+        </div>
+        <input type="file" id="setProfileFile" accept="image/*" class="hidden"/>
+        <p class="set-hint">Optional. Saved locally on this device and shown in the top-right Settings button. Other drivers keep their own photo.</p>
+        <p class="err hidden" id="setProfileError" role="alert"></p>
+      </div>
       <button type="button" id="setRigWizard">Run Rig Setup Wizard</button>
       <div class="set-row"><label for="setRigTractor">Tractor Length (ft)</label>
         <input type="number" id="setRigTractor" inputmode="numeric" min="1" max="80" step="1" value="31"/></div>
@@ -1274,7 +1300,7 @@
     <button type="button" class="iconbtn" id="rigWizardClose" aria-label="Skip rig setup for now" title="Skip for now"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="rig-wizard-body">
-    <p class="rig-wizard-step" id="rigWizardStep">Step 1 of 3</p>
+    <p class="rig-wizard-step" id="rigWizardStep">Step 1 of 4</p>
     <p class="rig-wizard-lead" id="rigWizardLead">Enter the tractor and trailer lengths Pin Map uses for fit and turning checks. Saved on this device.</p>
     <p class="err hidden" id="wizError" role="alert"></p>
     <div class="wiz-step" data-step="1">
@@ -1316,6 +1342,25 @@
           <button type="button" class="info-i wiz-info" data-tip="Measure from the kingpin to the rear axle center, or the center axle on a 3-axle rig. Used for swept-path turning checks. Default 31 ft." aria-label="About pin-to-rear distance"><span>i</span></button></div>
         <input type="number" id="wizPinRear" inputmode="decimal" min="0.1" max="80" step="0.1" value="31"/>
         <p class="wiz-tip hidden" data-for="wizPinRear"></p>
+      </div>
+    </div>
+    <div class="wiz-step hidden" data-step="4">
+      <div class="wiz-field" id="wizPhotoField">
+        <div class="wiz-label"><span id="wizPhotoLabel">Profile Photo</span></div>
+        <p class="wiz-photo-lead">Add a photo of you or your rig (optional). This replaces the top-right gear icon.</p>
+        <div class="profile-photo-box">
+          <div class="profile-avatar" id="wizPhotoPreview" aria-hidden="true">
+            <svg class="profile-avatar-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <img class="profile-avatar-img hidden" alt=""/>
+          </div>
+          <div class="profile-photo-actions">
+            <button type="button" id="wizPhotoChoose">Choose Photo</button>
+            <button type="button" id="wizPhotoRemove" class="hidden">Remove</button>
+          </div>
+        </div>
+        <input type="file" id="wizPhotoFile" accept="image/*" class="hidden"/>
+        <p class="set-hint">Saved locally on this device. Other drivers keep their own photo.</p>
+        <p class="err hidden" id="wizPhotoError" role="alert"></p>
       </div>
     </div>
   </div>
@@ -1406,7 +1451,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.23.2";
+const UI_VERSION = "v2026.12.23.3";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1414,6 +1459,9 @@ const SETTINGS_KEY = "pinmapSettings";
 const OPEN_KEY = "pinmapOpenPins";
 const GUEST_WATCH_KEY = "pinmapGuestWatched";
 const RIG_WIZARD_KEY = "pinmapRigWizard";
+const PROFILE_PHOTO_KEY = "pinmapProfilePhoto";
+const PROFILE_PHOTO_SIZE = 160;
+const PROFILE_PHOTO_MAX_CHARS = 42000;
 const RIG_PROFILE_KEYS = ["tractorLengthFt", "trailerLengthFt", "rigLengthFt", "rigHeightInches", "kingpinToAxleCenterFt"];
 const TIP_SIZE_KEY = "pinmapTipSize";
 const PIN_HOVER_DELAY_MS = 250;
@@ -1619,6 +1667,131 @@ function markRigWizard(status) {
 function shouldAutoOpenRigWizard() {
   if (inCabPreviewFrame()) return false;
   return !hasSavedRigProfile() && !rigWizardSettled();
+}
+function isProfilePhotoDataUrl(v) {
+  return typeof v === "string" && /^data:image\/(jpeg|jpg|webp|png);base64,/i.test(v) && v.length > 32 && v.length <= PROFILE_PHOTO_MAX_CHARS;
+}
+function loadProfilePhoto() {
+  try {
+    const v = localStorage.getItem(PROFILE_PHOTO_KEY);
+    return isProfilePhotoDataUrl(v) ? v : "";
+  } catch (_) { return ""; }
+}
+function saveProfilePhoto(dataUrl) {
+  try {
+    if (dataUrl) localStorage.setItem(PROFILE_PHOTO_KEY, dataUrl);
+    else localStorage.removeItem(PROFILE_PHOTO_KEY);
+    return true;
+  } catch (_) { return false; }
+}
+function paintProfileAvatar(root, photo) {
+  if (!root) return;
+  const img = root.querySelector(".profile-avatar-img");
+  const gear = root.querySelector(".profile-avatar-gear");
+  if (photo) {
+    if (img) { img.src = photo; img.classList.remove("hidden"); }
+    if (gear) gear.classList.add("hidden");
+  } else {
+    if (img) { img.removeAttribute("src"); img.classList.add("hidden"); }
+    if (gear) gear.classList.remove("hidden");
+  }
+}
+function applyProfilePhotoUi() {
+  const photo = loadProfilePhoto();
+  const btn = $("settingsBtn"), img = $("settingsBtnPhoto"), gear = $("settingsBtnGear");
+  if (btn) btn.classList.toggle("has-photo", !!photo);
+  if (img) {
+    if (photo) { img.src = photo; img.classList.remove("hidden"); }
+    else { img.removeAttribute("src"); img.classList.add("hidden"); }
+  }
+  if (gear) gear.classList.toggle("hidden", !!photo);
+  paintProfileAvatar($("setProfileAvatar"), photo);
+  paintProfileAvatar($("wizPhotoPreview"), photo);
+  const setRemove = $("setProfileRemove"), wizRemove = $("wizPhotoRemove");
+  if (setRemove) setRemove.classList.toggle("hidden", !photo);
+  if (wizRemove) wizRemove.classList.toggle("hidden", !photo);
+}
+function profilePhotoError(id, text) {
+  const err = $(id);
+  if (!err) return;
+  err.textContent = text || "";
+  err.classList.toggle("hidden", !text);
+}
+function compressProfilePhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//i.test(file.type || "") && !/\.(jpe?g|png|gif|webp|bmp|heic|heif)$/i.test(file.name || "")) {
+      reject(new Error("Choose an image file."));
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      try {
+        const w = image.naturalWidth || image.width, h = image.naturalHeight || image.height;
+        if (!w || !h) { reject(new Error("Could not read that image.")); return; }
+        const canvas = document.createElement("canvas");
+        canvas.width = PROFILE_PHOTO_SIZE;
+        canvas.height = PROFILE_PHOTO_SIZE;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) { reject(new Error("Could not process that photo.")); return; }
+        const side = Math.min(w, h);
+        ctx.drawImage(image, (w - side) / 2, (h - side) / 2, side, side, 0, 0, PROFILE_PHOTO_SIZE, PROFILE_PHOTO_SIZE);
+        let quality = 0.82;
+        let dataUrl = canvas.toDataURL("image/jpeg", quality);
+        while (dataUrl.length > PROFILE_PHOTO_MAX_CHARS && quality > 0.42) {
+          quality = Math.round((quality - 0.1) * 100) / 100;
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+        try {
+          const webp = canvas.toDataURL("image/webp", quality);
+          if (/^data:image\/webp/i.test(webp) && webp.length < dataUrl.length) dataUrl = webp;
+        } catch (_) {}
+        if (!isProfilePhotoDataUrl(dataUrl)) { reject(new Error("That photo is too large to save on this device.")); return; }
+        resolve(dataUrl);
+      } catch (_) { reject(new Error("Could not process that photo.")); }
+    };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read that image.")); };
+    image.src = url;
+  });
+}
+let profilePhotoBusy = Promise.resolve();
+function pickProfilePhoto(file, errorId) {
+  profilePhotoBusy = (async () => {
+    profilePhotoError(errorId, "");
+    try {
+      const dataUrl = await compressProfilePhoto(file);
+      if (!saveProfilePhoto(dataUrl)) throw new Error("Could not save that photo on this device.");
+      applyProfilePhotoUi();
+    } catch (e) {
+      profilePhotoError(errorId, (e && e.message) || "Could not use that photo.");
+    }
+  })();
+  return profilePhotoBusy;
+}
+function clearProfilePhoto() {
+  saveProfilePhoto("");
+  profilePhotoError("setProfileError", "");
+  profilePhotoError("wizPhotoError", "");
+  applyProfilePhotoUi();
+}
+function bindProfilePhotoControls() {
+  const choose = (fileId) => { const input = $(fileId); if (input) input.click(); };
+  $("setProfileChoose").addEventListener("click", () => choose("setProfileFile"));
+  $("wizPhotoChoose").addEventListener("click", () => choose("wizPhotoFile"));
+  $("setProfileRemove").addEventListener("click", clearProfilePhoto);
+  $("wizPhotoRemove").addEventListener("click", clearProfilePhoto);
+  $("setProfileFile").addEventListener("change", () => {
+    const file = $("setProfileFile").files && $("setProfileFile").files[0];
+    $("setProfileFile").value = "";
+    if (file) pickProfilePhoto(file, "setProfileError");
+  });
+  $("wizPhotoFile").addEventListener("change", () => {
+    const file = $("wizPhotoFile").files && $("wizPhotoFile").files[0];
+    $("wizPhotoFile").value = "";
+    if (file) pickProfilePhoto(file, "wizPhotoError");
+  });
+  applyProfilePhotoUi();
 }
 function rigFitFt() {
   const n = Number(settings && settings.rigLengthFt);
@@ -4740,6 +4913,7 @@ function syncSettingsForm() {
   syncEditModeUi();
   syncGuestUi();
   syncFitLabels();
+  applyProfilePhotoUi();
 }
 function fillWarnCatControls() {
   const box = $("setWarnCats");
@@ -5142,6 +5316,7 @@ function exitCabPreview() {
   frame.removeAttribute("src");
   settings = loadSettings();
   applyDisplay();
+  applyProfilePhotoUi();
   syncSettingsForm();
   invalidateMapSize();
   requestAnimationFrame(() => { invalidateMapSize(); setTimeout(invalidateMapSize, 180); });
@@ -5974,6 +6149,8 @@ function fillRigWizardForm() {
   rigWizardCombinedTouched = false;
   document.querySelectorAll("#rigWizard .wiz-tip").forEach((n) => { n.classList.add("hidden"); n.textContent = ""; });
   wizError("");
+  profilePhotoError("wizPhotoError", "");
+  applyProfilePhotoUi();
 }
 function suggestedCombinedLength() {
   const t = Math.round(Number($("wizTractor").value)), r = Math.round(Number($("wizTrailer").value));
@@ -5985,19 +6162,21 @@ function maybeSuggestCombined() {
   $("wizCombined").value = String(suggestedCombinedLength());
 }
 function showRigWizardStep(step) {
-  rigWizardStep = Math.min(3, Math.max(1, step));
+  rigWizardStep = Math.min(4, Math.max(1, step));
   document.querySelectorAll("#rigWizard .wiz-step").forEach((n) => n.classList.toggle("hidden", Number(n.dataset.step) !== rigWizardStep));
-  $("rigWizardStep").textContent = "Step " + rigWizardStep + " of 3";
+  $("rigWizardStep").textContent = "Step " + rigWizardStep + " of 4";
   const leads = [
     "Enter the tractor and trailer lengths Pin Map uses for fit and turning checks. Saved on this device.",
     "Set the combined length ceiling and rig height used for fit labels and bridge clearance. Saved on this device.",
     "Enter pin-to-rear distance for swept-path turning checks. Saved on this device.",
+    "Add a photo of you or your rig (optional). Saved locally on this device.",
   ];
   $("rigWizardLead").textContent = leads[rigWizardStep - 1];
   $("wizBack").disabled = rigWizardStep === 1;
-  $("wizNext").classList.toggle("hidden", rigWizardStep === 3);
-  $("wizSave").classList.toggle("hidden", rigWizardStep !== 3);
+  $("wizNext").classList.toggle("hidden", rigWizardStep === 4);
+  $("wizSave").classList.toggle("hidden", rigWizardStep !== 4);
   wizError("");
+  if (rigWizardStep === 4) applyProfilePhotoUi();
 }
 function readWizardInt(id, min, max) {
   const n = Math.round(Number($(id).value));
@@ -6042,7 +6221,8 @@ function skipRigWizard() { closeRigWizard(true); }
 function maybeOpenRigWizard() {
   if (shouldAutoOpenRigWizard()) openRigWizard({ reopen: false });
 }
-function saveRigWizard() {
+async function saveRigWizard() {
+  await profilePhotoBusy;
   for (const step of [1, 2, 3]) {
     const err = validateRigWizardStep(step);
     if (err) { showRigWizardStep(step); wizError(err); return; }
@@ -6104,6 +6284,7 @@ function hardReload() { location.replace(location.pathname + "?v=" + Date.now())
 document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
 initMap();
 initSettings();
+bindProfilePhotoControls();
 initSettingInfo();
 initEditPin();
 initMovePin();

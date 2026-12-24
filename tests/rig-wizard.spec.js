@@ -44,36 +44,41 @@ async function fillWizard(page, values) {
   await page.locator("#wizTractor").fill(String(values.tractor));
   await page.locator("#wizTrailer").fill(String(values.trailer));
   await page.locator("#wizNext").click();
-  await expect(page.locator("#rigWizardStep")).toHaveText("Step 2 of 3");
+  await expect(page.locator("#rigWizardStep")).toHaveText("Step 2 of 4");
   await page.locator("#wizCombined").fill(String(values.combined));
   await page.locator("#wizHeightFt").fill(String(values.heightFt));
   await page.locator("#wizHeightIn").fill(String(values.heightIn));
   await page.locator("#wizNext").click();
-  await expect(page.locator("#rigWizardStep")).toHaveText("Step 3 of 3");
+  await expect(page.locator("#rigWizardStep")).toHaveText("Step 3 of 4");
   await page.locator("#wizPinRear").fill(String(values.pinRear));
+  await page.locator("#wizNext").click();
+  await expect(page.locator("#rigWizardStep")).toHaveText("Step 4 of 4");
 }
 
 test.describe("First-Run Rig Setup Wizard", () => {
   test("auto-opens on a fresh device, supports Back/Next, and Skip for now does not reopen", async ({ page }) => {
     const errors = await bootWizard(page);
     await expect(page.locator("#rigWizardTitle")).toHaveText("Rig Setup");
-    await expect(page.locator("#rigWizardStep")).toHaveText("Step 1 of 3");
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 1 of 4");
     await expect(page.locator("#wizTractor")).toHaveValue("31");
     await expect(page.locator("#wizTrailer")).toHaveValue("42");
     await expect(page.locator("#wizSkip")).toHaveText("Skip for now");
     await expect(page.locator("#wizBack")).toBeDisabled();
 
     await page.locator("#wizNext").click();
-    await expect(page.locator("#rigWizardStep")).toHaveText("Step 2 of 3");
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 2 of 4");
     await expect(page.locator("#wizCombined")).toHaveValue("72");
     await expect(page.locator("#wizHeightFt")).toHaveValue("13");
     await expect(page.locator("#wizHeightIn")).toHaveValue("3");
     await page.locator("#wizBack").click();
-    await expect(page.locator("#rigWizardStep")).toHaveText("Step 1 of 3");
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 1 of 4");
     await page.locator("#wizNext").click();
     await page.locator("#wizNext").click();
-    await expect(page.locator("#rigWizardStep")).toHaveText("Step 3 of 3");
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 3 of 4");
     await expect(page.locator("#wizPinRear")).toHaveValue("31");
+    await page.locator("#wizNext").click();
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 4 of 4");
+    await expect(page.locator("#wizPhotoChoose")).toBeVisible();
     await expect(page.locator("#wizSave")).toHaveText("Save & Apply");
 
     await page.locator("#wizSkip").click();
@@ -136,6 +141,8 @@ test.describe("First-Run Rig Setup Wizard", () => {
     await expect(page.locator("#wizHeightIn")).toHaveValue("6");
     await page.locator("#wizNext").click();
     await expect(page.locator("#wizPinRear")).toHaveValue("28.5");
+    await page.locator("#wizNext").click();
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 4 of 4");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
