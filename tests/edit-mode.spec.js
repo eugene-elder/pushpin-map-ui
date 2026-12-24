@@ -169,7 +169,7 @@ async function boot(page, opts) {
   const captured = await mockEditApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.1");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.2");
   return { errors, captured };
 }
 
