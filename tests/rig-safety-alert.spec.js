@@ -183,8 +183,8 @@ test.describe("Rig Safety Alert panel", () => {
     await expectDesktopHazard(page, "OVER BRIDGE WEIGHT: 35t (70,000 lb) LIMIT — YOUR RIG IS 75,000 lb");
     await expect(page.locator("#pinDetailsPanel")).toContainText("US-190 bridge, 2.1 mi east: weight-posted (35t op)");
     await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
-    await expect(page.locator("#pinDetailsPanel .rig-verified")).toContainText("Verified:");
-    await expect(page.locator("#pinDetailsPanel .rig-verified")).toContainText("(v2)");
+    await expect(page.locator("#pinDetailsPanel .rig-verified")).toContainText("Last verified:");
+    await expect(page.locator("#pinDetailsPanel .rig-verified")).not.toContainText("(v2)");
     await openPinsDrawer(page);
     await expect(page.locator('#list details.pin[data-pin="1"] .rig-badge').first()).toHaveText("Rig Hazard");
     expect(errors, errors.join("\n")).toEqual([]);

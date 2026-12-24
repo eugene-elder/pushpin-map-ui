@@ -35,9 +35,9 @@ async function boot(page) {
 }
 
 test.describe("My Rig (HDT) settings", () => {
-  test("shows default rig values, blank optional fields, and version v2026.12.23.9", async ({ page }) => {
+  test("shows default rig values, blank optional fields, and version v2026.12.23.10", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.10");
     await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
     await expect(page.locator("#setRigTractor")).toHaveValue("31");
     await expect(page.locator("#setRigTrailer")).toHaveValue("42");
@@ -73,6 +73,7 @@ test.describe("My Rig (HDT) settings", () => {
       tractorLengthFt: 31,
       trailerLengthFt: 42,
       rigLengthFt: 72,
+      rigWidthFt: 8.5,
       rigHeightInches: 159,
       minClearanceInches: 160,
       kingpinToAxleCenterFt: 31,

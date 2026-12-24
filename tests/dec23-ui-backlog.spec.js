@@ -178,9 +178,9 @@ async function dragBy(page, locator, dx, dy) {
 }
 
 test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
-  test("version is v2026.12.23.9", async ({ page }) => {
+  test("version is v2026.12.23.10", async ({ page }) => {
     const errors = await boot(page, VIEWPORTS[0]);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.10");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -191,9 +191,8 @@ test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
     await expect(page.locator("#fitSel option[value='unverified']")).toHaveText("Unverified (2)");
 
     await openCategory(page);
-    await expect(catCount(page, "Green")).toHaveText("(2)");
-    await expect(catCount(page, "Orange")).toHaveText("(1)");
-    await expect(catCount(page, "Blue")).toHaveText("(2)");
+    await expect(catCount(page, "friend")).toHaveText("(3)");
+    await expect(catCount(page, "commercial_rv_park")).toHaveText("(2)");
 
     await page.locator("#fitSel").selectOption("bigrig");
     await expect(page.locator("#count")).toContainText("3 of 5 pins");
@@ -201,24 +200,22 @@ test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
     await expect(page.locator("#fitSel option[value='bigrig']")).toContainText("(3)");
     await expect(page.locator("#fitSel option[value='unverified']")).toHaveText("Unverified (2)");
     await openCategory(page);
-    await expect(catCount(page, "Green")).toHaveText("(1)");
-    await expect(catCount(page, "Orange")).toHaveText("(1)");
-    await expect(catCount(page, "Blue")).toHaveText("(1)");
+    await expect(catCount(page, "friend")).toHaveText("(2)");
+    await expect(catCount(page, "commercial_rv_park")).toHaveText("(1)");
 
     await page.locator("#fitSel").selectOption("unverified");
     await expect(page.locator("#count")).toContainText("2 of 5 pins");
     await openCategory(page);
-    await expect(catCount(page, "Green")).toHaveText("(1)");
-    await expect(catCount(page, "Orange")).toHaveText("(0)");
-    await expect(catCount(page, "Blue")).toHaveText("(1)");
+    await expect(catCount(page, "friend")).toHaveText("(1)");
+    await expect(catCount(page, "commercial_rv_park")).toHaveText("(1)");
 
     await page.locator("#fitSel").selectOption("");
     await openCategory(page);
     await page.locator("#catClear").click();
-    await page.locator('#catOptions input[type=checkbox][value="Green"]').check();
-    await expect(page.locator("#count")).toContainText("2 of 5 pins");
-    await expect(page.locator("#fitSel option[value='']")).toContainText("All (2)");
-    await expect(page.locator("#fitSel option[value='bigrig']")).toContainText("(1)");
+    await page.locator('#catOptions input[type=checkbox][value="friend"]').check();
+    await expect(page.locator("#count")).toContainText("3 of 5 pins");
+    await expect(page.locator("#fitSel option[value='']")).toContainText("All (3)");
+    await expect(page.locator("#fitSel option[value='bigrig']")).toContainText("(2)");
     await expect(page.locator("#fitSel option[value='unverified']")).toHaveText("Unverified (1)");
     const all = parseCount(await page.locator("#fitSel option[value='']").textContent());
     const verified = parseCount(await page.locator("#fitSel option[value='bigrig']").textContent());
@@ -362,7 +359,7 @@ for (const viewport of VIEWPORTS) {
       const errors = await boot(page, viewport);
       await setTheme(page, theme.value);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.10");
       await expect(page.locator(".hdt-tag")).toHaveText("72+ ft HDT/big-rig");
       await expect(page.locator("#fitSel option[value='unverified']")).toContainText("Unverified");
       await expect(page.locator("#hdtFilterTitle")).toHaveText("72+ ft HDT/big-rig filters");

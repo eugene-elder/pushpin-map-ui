@@ -311,6 +311,7 @@ async function handlePin(request, env) {
     next.number = list[i].number;
     if (Object.prototype.hasOwnProperty.call(updates, "site_type")) applySiteTypeFlags(next, updates.site_type);
     if (updates.person == null) next.person = null;
+    if (String(next.location_type || "") === "dispersed_public_land") next.visibility = "public";
     const moved = (hasLat && pinCoordChanged(prevLat, next.lat)) || (hasLon && pinCoordChanged(prevLon, next.lon));
     if (moved) next.needs_reverification = true;
     list[i] = next;

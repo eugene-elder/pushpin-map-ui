@@ -1,7 +1,7 @@
 {
   "name": "Pin Map",
   "short_name": "Pin Map",
-  "start_url": "/pushpin-map-ui/app.html?v=2026.12.23.9",
+  "start_url": "/pushpin-map-ui/app.html?v=2026.12.23.10",
   "display": "standalone",
   "background_color": "#1a5fb4",
   "theme_color": "#1a5fb4",
