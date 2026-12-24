@@ -30,7 +30,7 @@ const ROUTED_PIN = {
     entrance_lat: 31.0,
     entrance_lon: -99.0,
     route_segments: [
-      { label: "Clear entry", kind: "entry", severity: "green", coords: [[30.99955, -99.00062], [30.99978, -99.00028]] },
+      { label: "From I-24 Westbound (Exit 11)", kind: "approach", direction: "westbound", highway: "I-24", distance_mi: 1.23, severity: "green", coords: [[30.99955, -99.00062], [30.99978, -99.00028], [31.0, -99.0]], note: "Take Exit 11 to the park entrance." },
     ],
   },
 };
@@ -99,7 +99,7 @@ async function boot(page, pins, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.2");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.3");
   return errors;
 }
 
@@ -124,7 +124,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
     await expect(panel.getByRole("tab", { name: "Annotated Snapshot" })).toBeVisible();
     await expect(panel.locator("#satTabLive")).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("#parkLeaflet")).toBeVisible();
-    await expect(page.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(1);
+    await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(1);
     await expect(panel.locator("#pinDetailsSnapPane")).toBeHidden();
 
     await panel.getByRole("tab", { name: "Annotated Snapshot" }).click();
@@ -139,7 +139,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
     expect(live.width).toBeGreaterThan(80);
     expect(live.height).toBeGreaterThan(80);
     await expect.poll(async () => (await leafletBox(page)).tiles).toBeGreaterThan(0);
-    await expect(page.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(1);
+    await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(1);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -155,7 +155,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
 
     await panel.getByRole("tab", { name: "Live Map" }).click();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
-    await expect(page.locator("#parkTurnNote")).toHaveText("No traced path yet");
+    await expect(page.locator("#parkTurnNote")).toHaveText("No approach route yet");
     const live = await leafletBox(page);
     expect(live.width).toBeGreaterThan(80);
     expect(live.height).toBeGreaterThan(80);
@@ -170,7 +170,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
     const panel = page.locator("#pinDetailsPanel");
     await expect(panel.locator(".sat-tabs")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet")).toBeVisible();
-    await expect(page.locator("#parkTurnNote")).toHaveText("No traced path yet");
+    await expect(page.locator("#parkTurnNote")).toHaveText("No approach route yet");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 

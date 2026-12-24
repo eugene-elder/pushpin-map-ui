@@ -16,7 +16,7 @@ const TINY_PNG = Buffer.from(
 
 const GEOM_PIN = {
   number: 1,
-  place: "Turning Geometry Park",
+  place: "Approach Geometry Park",
   region: "TX",
   color: "Blue",
   status: "confirmed",
@@ -25,25 +25,37 @@ const GEOM_PIN = {
   lon: -99.0,
   is_rv_park: true,
   snapshot_url: "/tests/fixtures/turning-snapshot.png",
+  recommended_approach: {
+    label: "Suggested Last-Mile Approach — verify posted signs",
+    coords: [[30.992, -99.012], [30.996, -99.006], [31.0, -99.0]],
+  },
   access_geometry: {
     status: "tight",
-    notes: "Wide entry, tight interior corner, pinch-point exit swing.",
-    summary: "72 ft pull-through fits if the pinch-point turn is taken wide.",
+    notes: "Highway approaches from both directions.",
+    summary: "72 ft pull-through after the westbound or eastbound last-mile approach.",
     entrance_lat: 30.99962,
     entrance_lon: -99.00055,
     max_rig_observed_ft: 72,
-    turning_radius_note: "Keep the tractor wide through the red pinch-point.",
+    turning_radius_note: "Keep the tractor wide at the entrance turn.",
     snapshot_url: "/tests/fixtures/turning-snapshot.png",
     route_segments: [
-      { label: "Clear entry", kind: "entry", severity: "green", coords: [[30.99955, -99.00062], [30.99978, -99.00028]], note: "Clear entry apron" },
-      { label: "Tight corner", kind: "interior", severity: "amber", coords: [[30.99978, -99.00028], [31.00002, -99.00004]], note: "Caution corner" },
-      { label: "Pinch-point turn", kind: "interior", severity: "red", coords: [[31.00002, -99.00004], [31.00022,  -98.99978]], note: "Hard-stop pinch point" },
-      { label: "Clear exit", kind: "exit", severity: "green", coords: [[31.00022, -98.99978], [31.00048, -98.99942]], note: "Clear exit" },
+      { label: "From I-24 Westbound (Exit 11)", kind: "approach", direction: "westbound", highway: "I-24", distance_mi: 1.23, severity: "green", coords: [[30.9924, -99.0122], [30.9961, -99.0064], [30.99962, -99.00055]], note: "From I-24 Westbound, take Exit 11 to the entrance." },
+      { label: "From I-24 Eastbound (Exit 11)", kind: "approach", direction: "eastbound", highway: "I-24", distance_mi: 1.04, severity: "amber", coords: [[31.0068, -98.9912], [31.0031, -98.9958], [30.99962, -99.00055]], note: "From I-24 Eastbound, take Exit 11 to the entrance." },
+      { label: "Clear entry", kind: "entry", severity: "green", coords: [[30.99955, -99.00062], [30.99978, -99.00028]], note: "Legacy interior loop" },
+      { label: "Tight corner", kind: "interior", severity: "amber", coords: [[30.99978, -99.00028], [31.00002, -99.00004]], note: "Legacy interior loop" },
+      { label: "Drive through", kind: "drive_through", severity: "green", coords: [[31.00002, -99.00004], [31.00022, -98.99978]], note: "Legacy interior loop" },
+      { label: "Clear exit", kind: "exit", severity: "green", coords: [[31.00022, -98.99978], [31.00048, -98.99942]], note: "Legacy interior loop" },
     ],
     pads: [
       { label: "Site 12", length_ft: 72, type: "pull_through", coords: [[31.00008, -98.99992], [31.00008, -98.99962], [30.99988, -98.99962], [30.99988, -98.99992]] },
       { label: "Site 8", length_ft: 55, type: "back_in", coords: [[30.99992, -99.00022], [30.99992, -99.00002], [30.99976, -99.00002], [30.99976, -99.00022]] },
     ],
+    swept_path: {
+      status: "tight",
+      tight_turns: [
+        { lat: 30.9997, lon: -99.0004, severity: "tight", reason: "Entrance turn radius ~47 ft", approach_label: "From I-24 Westbound (Exit 11)" },
+      ],
+    },
   },
 };
 
@@ -126,18 +138,26 @@ async function expectOverlays(page) {
   const map = page.locator("#parkLeaflet");
   await expect(page.locator("#parkMapPanel")).toBeVisible();
   await expect(map).toBeVisible();
-  await expect(map.locator("path.turn-seg-green")).toHaveCount(2);
-  await expect(map.locator("path.turn-seg-amber")).toHaveCount(1);
-  await expect(map.locator("path.turn-seg-red")).toHaveCount(1);
+  await expect(map.locator("path.approach-route")).toHaveCount(2);
+  await expect(map.locator("path.approach-route-a")).toHaveCount(1);
+  await expect(map.locator("path.approach-route-b")).toHaveCount(1);
+  await expect(map.locator("path.approach-line")).toHaveCount(0);
+  await expect(map.locator("path.turn-seg-green")).toHaveCount(0);
+  await expect(map.locator("path.turn-seg-amber")).toHaveCount(0);
+  await expect(map.locator("path.turn-seg-red")).toHaveCount(0);
+  await expect(map.locator(".approach-arrow")).toHaveCount(4);
+  await expect(map.locator(".tight-turn-marker")).toHaveCount(1);
   await expect(map.locator("path.turn-pad")).toHaveCount(2);
   await expect(map.locator(".turn-pad-label", { hasText: "72 ft PT" })).toHaveCount(1);
   await expect(map.locator(".turn-pad-label", { hasText: "55 ft BI" })).toHaveCount(1);
+  await expect(map.locator(".turn-entry-marker")).toHaveText("Entrance");
 }
 
-test.describe("RV Park Turning-Geometry Visualization", () => {
-  test("selecting a pin with route segments, pads, and snapshot draws overlays on Satellite and Street", async ({ page }) => {
+test.describe("RV Park Highway Approach Routes Visualization", () => {
+  test("selecting a pin with approach routes, pads, and snapshot draws overlays on Satellite and Street", async ({ page }) => {
     const errors = await boot(page, [GEOM_PIN, PLAIN_PIN]);
     await tapPin(page, 1);
+    await expect(page.locator("#turningOverlayToggle")).toHaveText("Approach Routes");
     await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "satellite");
     await expectOverlays(page);
@@ -164,8 +184,9 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     await expectOverlays(page);
     await page.locator("#turningOverlayToggle").click();
     await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(0);
-    await expect(page.locator("#parkLeaflet path.turn-pad")).toHaveCount(0);
+    await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(0);
+    await expect(page.locator("#parkLeaflet path.turn-pad")).toHaveCount(2);
+    await expect(page.locator("#parkLeaflet .turn-entry-marker")).toHaveText("Entrance");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -177,7 +198,7 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     const card = page.locator('#list details.pin[data-pin="1"]');
     await expect(card).toBeVisible();
     await expect(card.locator(".sat-snap-cap")).toContainText("Satellite Fit View — Tap to expand");
-    await expect(card.locator(".access-card")).toContainText("Access & Turning Geometry");
+    await expect(card.locator(".access-card")).toContainText("Access & Approach Routes");
     await card.locator(".sat-snap-btn").scrollIntoViewIfNeeded();
     await expect(card.locator(".sat-snap-btn img")).toHaveAttribute("src", /turning-snapshot\.png/);
     await card.locator(".sat-snap-btn").click();
@@ -197,7 +218,7 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("pins without route_segments show No traced path yet and draw zero placeholder lines", async ({ page }) => {
+  test("pins without approach routes show No approach route yet and draw zero placeholder lines", async ({ page }) => {
     const errors = await boot(page, [SUMMARY_PIN]);
     await tapPin(page, 3);
     await openPinsDrawer(page);
@@ -206,13 +227,14 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     await expect(card.locator(".access-status")).toHaveText("Pass");
     await expect(card).toContainText("Largest observed rig: 70 ft");
     await expect(card).toContainText("Open apron, no pinch points observed.");
-    await expect(card).toContainText("No traced path yet");
+    await expect(card).toContainText("No approach route yet");
     await expect(card.locator(".access-preview-btn")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /preview sample/i })).toHaveCount(0);
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkLeaflet .turn-entry-marker")).toBeVisible();
-    await expect(page.locator("#parkTurnNote")).toHaveText("No traced path yet");
+    await expect(page.locator("#parkTurnNote")).toHaveText("No approach route yet");
     await expect(page.locator("#turningOverlayToggle")).toBeDisabled();
+    await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet path.turn-seg-amber")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet path.turn-seg-red")).toHaveCount(0);
@@ -252,7 +274,7 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     expect(removed).toBe(true);
     await frame.locator('.mpin[data-key="m2"]').click();
     await expect(frame.locator(".access-preview-btn")).toHaveCount(0);
-    await expect(frame.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(0);
+    await expect(frame.locator("#parkLeaflet path.approach-route")).toHaveCount(0);
     await expect(frame.locator("#parkLeaflet path.turn-pad")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -266,7 +288,7 @@ for (const viewport of [
     { name: "Sunlight", value: "day" },
     { name: "Night", value: "night" },
   ]) {
-    test(`${viewport.name} ${theme.name}: turning overlays and snapshot card stay readable with no overflow`, async ({ page }) => {
+    test(`${viewport.name} ${theme.name}: approach overlays and snapshot card stay readable with no overflow`, async ({ page }) => {
       const errors = await boot(page, [GEOM_PIN], { viewport, theme: theme.value });
       await tapPin(page, 1);
       await expectOverlays(page);

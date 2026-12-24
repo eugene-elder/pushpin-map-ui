@@ -2,8 +2,8 @@
   "name": "pushpin-map-ui",
   "private": true,
   "scripts": {
-    "test": "node --test tests/satellite-worker.test.js tests/pin-worker.test.js tests/train-horn.test.js tests/bridge-hazards-canvas.test.js && playwright test",
-    "test:worker": "node --test tests/satellite-worker.test.js tests/pin-worker.test.js tests/train-horn.test.js tests/bridge-hazards-canvas.test.js",
+    "test": "node --test tests/satellite-worker.test.js tests/pin-worker.test.js tests/train-horn.test.js tests/bridge-hazards-canvas.test.js tests/approach-routes.test.js && playwright test",
+    "test:worker": "node --test tests/satellite-worker.test.js tests/pin-worker.test.js tests/train-horn.test.js tests/bridge-hazards-canvas.test.js tests/approach-routes.test.js",
     "test:ui": "playwright test"
   },
   "devDependencies": {
