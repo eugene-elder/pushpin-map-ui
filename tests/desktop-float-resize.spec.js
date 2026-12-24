@@ -4,6 +4,7 @@ const {
   unlock,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  closePinsDrawer,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -219,6 +220,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await mockApi(page, DATA);
     await unlock(page);
+    await closePinsDrawer(page);
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#mapTip")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel")).toBeHidden();

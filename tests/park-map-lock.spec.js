@@ -4,6 +4,7 @@ const {
   unlock,
   attachConsoleGuard,
   assertTouchTargets,
+  closePinsDrawer,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -51,6 +52,7 @@ async function boot(page) {
   });
   await mockApi(page, DATA);
   await unlock(page);
+  await closePinsDrawer(page);
   return errors;
 }
 
@@ -108,7 +110,7 @@ test.describe("Click-to-open locked satellite panel", () => {
     await expect(page.locator("#parkStreetBtn")).toBeVisible();
     await expect(page.locator("#turningOverlayToggle")).toBeVisible();
 
-    await page.locator("#mainLeaflet").click({ position: { x: 8, y: 8 } });
+    await page.locator("#mainLeaflet").click({ position: { x: 220, y: 180 } });
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await page.locator('.mpin[data-key="m2"]').click();
     await expect(page.locator("#parkMapPanel")).toBeVisible();

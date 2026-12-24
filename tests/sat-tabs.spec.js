@@ -5,6 +5,7 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  closePinsDrawer,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -91,6 +92,7 @@ async function boot(page, pins, opts = {}) {
   });
   await mockApi(page, payload(pins));
   await unlock(page);
+  await closePinsDrawer(page);
   if (opts.theme) {
     await openSettings(page);
     await page.locator("#setTheme").selectOption(opts.theme);
@@ -222,6 +224,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
     await expect(page.locator("#satTabLive")).toHaveCount(0);
+    await page.locator("#pinsDrawerToggle").click();
     const card = page.locator('#list details.pin[data-pin="2"]');
     if (!(await card.evaluate((el) => el.open))) await card.locator("summary.pinhead").click();
     await expect(card.locator(".sat-snap-btn")).toBeVisible();

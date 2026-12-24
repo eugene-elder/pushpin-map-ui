@@ -5,6 +5,7 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  closePinsDrawer,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -155,6 +156,7 @@ function parseCount(text) {
 }
 
 async function openDetails(page, viewport) {
+  await closePinsDrawer(page);
   await page.locator('.mpin[data-key="m1"]').click();
   if (!viewport || viewport.width >= 768) {
     const panel = page.locator("#pinDetailsPanel");
@@ -401,6 +403,7 @@ for (const viewport of VIEWPORTS) {
         await page.reload();
         await page.locator("#app").waitFor({ state: "visible" });
         await page.locator("#fitSel").selectOption("");
+        await closePinsDrawer(page);
         await page.locator('.mpin[data-key="m1"]').click();
         await page.locator("#pinDetailsPanel").getByRole("button", { name: "Left", exact: true }).click();
         const restored = await page.locator("#pinDetailsPanel").boundingBox();

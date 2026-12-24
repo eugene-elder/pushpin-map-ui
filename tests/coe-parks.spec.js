@@ -6,6 +6,8 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   useOutlineMap,
+  closePinsDrawer,
+  openPinsDrawer,
 } = require("./helpers");
 
 const PINS = {
@@ -186,6 +188,7 @@ async function boot(page, opts = {}) {
 }
 
 async function tapCoePark(page, park) {
+  await closePinsDrawer(page);
   await page.locator("#usmap").scrollIntoViewIfNeeded();
   const box = await page.locator("#usmap").boundingBox();
   const view = (await page.locator("#usmap").getAttribute("viewBox")).split(" ").map(Number);
@@ -357,6 +360,7 @@ for (const viewport of [
   ]) {
     test(`${viewport.name} ${theme.name}: COE layer, popup, and warning slide-in stay readable with no overflow`, async ({ page }) => {
       const { errors } = await boot(page, { viewport, theme: theme.value });
+      await openPinsDrawer(page);
       await page.locator("#showCoe").click();
       await expect(page.locator("#showCoe")).toContainText("COE Parks (5)");
       await expect.poll(() => coeCount(page)).toBe(5);
@@ -373,6 +377,7 @@ for (const viewport of [
         await expect(page.locator("#rigAlert .rig-cat-pill").first()).toBeVisible();
       }
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
+      await openPinsDrawer(page);
       const toggle = await page.locator("#showCoe").boundingBox();
       expect(toggle.height).toBeGreaterThanOrEqual(44);
       await assertNoHorizontalOverflow(page);

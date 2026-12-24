@@ -5,6 +5,7 @@ const {
   openSettings,
   attachConsoleGuard,
   useOutlineMap,
+  closePinsDrawer,
 } = require("./helpers");
 
 const DATA = {
@@ -68,6 +69,7 @@ async function enableEditMode(page) {
 }
 
 async function startMoveFromDetails(page) {
+  await closePinsDrawer(page);
   await page.locator('.mpin[data-key="m1"]').click();
   const details = page.locator("#pinDetailsPanel");
   if (await details.isVisible()) {
@@ -171,6 +173,7 @@ test.describe("Move Pin pinch and double-click guards", () => {
   test("Leaflet touchZoom, pinch, and dragging stay enabled during Move Pin", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
     await enableEditMode(page);
+    await closePinsDrawer(page);
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     const liveTab = page.locator("#satTabLive");
@@ -205,12 +208,13 @@ test.describe("Move Pin pinch and double-click guards", () => {
   test("phone single tap still places the pin after Move Pin opens", async ({ page }) => {
     const errors = await boot(page, { width: 390, height: 844 });
     await enableEditMode(page);
+    await closePinsDrawer(page);
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#mapTip .move-pin-btn")).toBeVisible();
     await page.locator("#mapTip .move-pin-btn").click();
     await expect(page.locator("#movePinBar")).toBeVisible();
-    const dest = await mapPointFor(page, 32.8, -97.8);
-    await page.touchscreen.tap(dest.x, dest.y);
+    const box = await page.locator("#usmap").boundingBox();
+    await page.touchscreen.tap(box.x + box.width * 0.55, box.y + box.height * 0.55);
     await expect(page.locator("#movePinPreview")).not.toHaveText("Lat 31.000000 · Lon -99.000000");
     await page.locator("#movePinCancel").click();
     await expect(page.locator("#movePinBar")).toBeHidden();

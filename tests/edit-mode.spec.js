@@ -7,6 +7,8 @@ const {
   assertNoHorizontalOverflow,
   assertTouchTargets,
   useOutlineMap,
+  closePinsDrawer,
+  openPinsDrawer,
 } = require("./helpers");
 
 const LEGEND = [
@@ -111,6 +113,7 @@ function project(lat, lon) {
 }
 
 async function tapCoePark(page, park) {
+  await closePinsDrawer(page);
   await page.locator("#usmap").scrollIntoViewIfNeeded();
   const box = await page.locator("#usmap").boundingBox();
   const view = (await page.locator("#usmap").getAttribute("viewBox")).split(" ").map(Number);
@@ -211,6 +214,7 @@ test.describe("Edit Mode", () => {
     await expect(page.locator("#editModePill")).toHaveText("Edit Mode ON");
     const edited = await openPinCard(page, 1);
     await expect(edited.locator(".edit-pin-btn")).toBeVisible();
+    if (await page.locator("#pinDetailsPanel").isVisible()) await page.locator("#pinDetailsClose").click();
     const btbt = await openPinCard(page, 90);
     await expect(btbt.locator(".edit-pin-btn")).toBeVisible();
     await page.locator("#q").fill("Steep Lot");
@@ -225,6 +229,7 @@ test.describe("Edit Mode", () => {
     await page.locator("#pinDetailsClose").click();
     await expect(page.locator("#list .edit-pin-btn")).toHaveCount(3);
 
+    await openPinsDrawer(page);
     await page.locator("#showCoe").click();
     await expect(page.locator("#coeLayer")).toBeVisible();
     await tapCoePark(page, COE.parks[0]);
@@ -328,6 +333,7 @@ test.describe("Edit Mode", () => {
     await expect(page.locator(".edit-pin-btn")).toHaveCount(0);
 
     await enableEditMode(page);
+    await openPinsDrawer(page);
     const card = await openPinCard(page, 1);
     await card.locator(".edit-pin-btn").click();
     await page.locator("#editPlace").fill("Should Not Save");

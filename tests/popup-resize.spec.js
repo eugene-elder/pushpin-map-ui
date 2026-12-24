@@ -5,6 +5,7 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  closePinsDrawer,
 } = require("./helpers");
 
 const DATA = {
@@ -34,6 +35,7 @@ async function boot(page, viewport) {
   if (viewport) await page.setViewportSize(viewport);
   await mockApi(page, DATA);
   await unlock(page);
+  await closePinsDrawer(page);
   await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
   return errors;
 }
@@ -115,7 +117,8 @@ test.describe("Resizable map popup", () => {
     expect(saved.w).toBeGreaterThanOrEqual(240);
     expect(saved.h).toBeGreaterThanOrEqual(180);
 
-    await page.locator("#count").click();
+    const tipBox = await tip.boundingBox();
+    await page.mouse.click(tipBox.x + tipBox.width + 24, Math.max(180, tipBox.y - 24));
     await expect(tip).toBeHidden();
     await openPopup(page);
     const restored = await tip.boundingBox();
@@ -123,6 +126,7 @@ test.describe("Resizable map popup", () => {
     expect(Math.abs(restored.height - after.height)).toBeLessThan(8);
 
     await tip.locator("button", { hasText: "More" }).click();
+    await page.locator("#pinsDrawerToggle").click();
     await expect(page.locator('#list details.pin[data-pin="1"]')).toBeVisible();
     await assertNoHorizontalOverflow(page);
     expect(errors, errors.join("\n")).toEqual([]);

@@ -3,6 +3,7 @@ const {
   mockApi,
   unlock,
   attachConsoleGuard,
+  closePinsDrawer,
 } = require("./helpers");
 
 const DATA = {
@@ -71,6 +72,7 @@ async function boot(page, viewport) {
   if (viewport) await page.setViewportSize(viewport);
   await mockApi(page, DATA);
   await unlock(page);
+  await closePinsDrawer(page);
   await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
   return errors;
 }

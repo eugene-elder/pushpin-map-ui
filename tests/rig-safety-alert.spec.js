@@ -6,6 +6,8 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   expandFirstWarning,
+  closePinsDrawer,
+  openPinsDrawer,
 } = require("./helpers");
 
 const LEGEND = [
@@ -159,6 +161,7 @@ async function boot(page, opts = {}) {
 }
 
 async function tapPin(page, number) {
+  await closePinsDrawer(page);
   const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   await marker.click();
@@ -182,6 +185,7 @@ test.describe("Rig Safety Alert panel", () => {
     await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
     await expect(page.locator("#pinDetailsPanel .rig-verified")).toContainText("Verified:");
     await expect(page.locator("#pinDetailsPanel .rig-verified")).toContainText("(v2)");
+    await openPinsDrawer(page);
     await expect(page.locator('#list details.pin[data-pin="1"] .rig-badge').first()).toHaveText("Rig Hazard");
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -227,6 +231,7 @@ test.describe("Rig Safety Alert panel", () => {
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await expect(page.locator("#rigAlert")).toBeHidden();
     await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Bridges & Access Clear");
+    await openPinsDrawer(page);
     await expect(page.locator('#list details.pin[data-pin="6"] .rig-badge').first()).toHaveText("Bridges & Access Clear");
     expect(errors, errors.join("\n")).toEqual([]);
   });
