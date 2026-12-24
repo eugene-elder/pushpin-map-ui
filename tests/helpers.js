@@ -186,10 +186,10 @@ function detailsRoot(page) {
 
 async function expandFirstWarning(page) {
   if (!isDesktopViewport(page)) return page.locator("#rigAlert");
-  const chip = page.locator("#pinDetailsPanel .pin-warn-chip").first();
-  await chip.waitFor({ state: "visible" });
-  if ((await chip.getAttribute("aria-pressed")) !== "true") await chip.click();
-  return page.locator("#pinDetailsPanel .pin-warn-expand");
+  const toggle = page.locator("#pinDetailsPanel .pin-warn-toggle");
+  await toggle.waitFor({ state: "visible" });
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  return page.locator("#pinDetailsPanel .pin-warn-expands");
 }
 
 async function assertTouchTargets(page, selectors) {

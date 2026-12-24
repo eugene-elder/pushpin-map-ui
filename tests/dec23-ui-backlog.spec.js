@@ -178,9 +178,9 @@ async function dragBy(page, locator, dx, dy) {
 }
 
 test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
-  test("version is v2026.12.23.10", async ({ page }) => {
+  test("version is v2026.12.23.11", async ({ page }) => {
     const errors = await boot(page, VIEWPORTS[0]);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.10");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.11");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -313,8 +313,10 @@ test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
 
     await panel.locator(".pin-warn-toggle").click();
     await expect(panel.locator(".pin-warn-toggle")).toHaveAttribute("aria-expanded", "true");
-    await panel.locator(".pin-warn-chip").first().click();
-    await expect(panel.locator(".pin-warn-expand")).toBeVisible();
+    await expect(panel.locator(".pin-warn-toggle")).toContainText("Warnings (");
+    await expect(panel.locator(".pin-warn-chevron")).toHaveText("▾");
+    await expect(panel.locator(".pin-warn-expand").first()).toBeVisible();
+    await expect(panel.locator(".pin-warn-expand")).toHaveCount(Number(await panel.locator(".pin-warn-count").textContent()));
     await panel.locator(".pin-warn-toggle").click();
     await expect(panel.locator(".pin-warn-expand")).toHaveCount(0);
     await expect(panel.locator(".pin-warn-chip").first()).toBeVisible();
@@ -359,7 +361,7 @@ for (const viewport of VIEWPORTS) {
       const errors = await boot(page, viewport);
       await setTheme(page, theme.value);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.10");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.11");
       await expect(page.locator(".hdt-tag")).toHaveText("72+ ft HDT/big-rig");
       await expect(page.locator("#fitSel option[value='unverified']")).toContainText("Unverified");
       await expect(page.locator("#hdtFilterTitle")).toHaveText("72+ ft HDT/big-rig filters");

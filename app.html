@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.23.10</title>
+<title>Pin Map · v2026.12.23.11</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.10"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.11"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -289,6 +289,7 @@
   html[data-theme=night] .list-head { background: #1d4ed8; }
   @media (prefers-color-scheme: dark) { html[data-theme=auto] .list-head { background: #1d4ed8; } }
   .approach-label { background: #0f172a; color: #fff; border: 2px solid #f59e0b; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .approach-arrow { background: transparent !important; border: 0 !important; }
   .hook-filters { display: grid; gap: 8px; margin-top: 10px; }
   .hook-filters .sitetypes { flex-wrap: wrap; }
   .pinhead .badge.b-new { margin-left: 0; }
@@ -873,6 +874,26 @@
   #satLightboxCap { margin: 8px 0; font-weight: 700; }
   #satLightboxClose { align-self: flex-end; min-width: 56px; min-height: 56px; font-size: 1.8rem; line-height: 1; font-weight: 900; background: #fff; color: #0a0f1c; border-color: #fff; }
 
+  /* ---------- Train-horn explainer: first-time factual popup ---------- */
+  #trainHornBackdrop { position: fixed; inset: 0; z-index: 76; background: rgba(5,10,20,.62); }
+  #trainHornExplainer { position: fixed; z-index: 77; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(520px, calc(100vw - 24px)); max-height: min(92vh, 92dvh); display: flex; flex-direction: column;
+    background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lg); }
+  #trainHornExplainer.hidden, #trainHornBackdrop.hidden { display: none !important; }
+  .train-horn-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 10px 18px; border-bottom: 1px solid var(--line2); }
+  .train-horn-head h2 { margin: 0; font-size: 1.28rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.25; }
+  .train-horn-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 14px 18px 8px; }
+  .train-horn-body p { margin: 0 0 12px; font-size: 1.05rem; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+  .train-horn-check { display: flex; align-items: center; gap: 12px; min-height: 52px; font-weight: 800; }
+  .train-horn-check input { width: 28px; height: 28px; margin: 0; accent-color: var(--act); flex: none; }
+  .train-horn-foot { padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line2); background: var(--card); }
+  #trainHornExplainerOk { width: 100%; min-height: 52px; font-size: 1.12rem; font-weight: 900; background: var(--act); color: var(--act-ink); border-color: var(--act-line); }
+  #setTrainHornExplainerReset { width: 100%; min-height: 48px; margin-top: 8px; font-weight: 800; }
+  @media (max-width: 600px) {
+    #trainHornExplainer { top: auto; left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-height: 94vh; max-height: 94dvh;
+      border-radius: 22px 22px 0 0; }
+  }
+
   /* ---------- In-Truck Tablet Preview: desktop frame of the landscape cab tablet ---------- */
   #setCabPreview { width: 100%; min-height: 52px; font-size: 1.05rem; font-weight: 800; }
   #setCabPreview:disabled { opacity: .62; cursor: not-allowed; }
@@ -1002,11 +1023,13 @@
       background: var(--card2); color: var(--ink); border: 1.5px solid var(--line);
     }
     .pin-warn-toggle-label { flex: 1 1 auto; }
+    .pin-warn-chevron { flex: none; width: 1.1em; font-size: 1rem; line-height: 1; }
     .pin-warn-count {
       flex: none; min-width: 22px; padding: 1px 7px; border-radius: 999px;
       background: var(--chip-on); color: var(--chip-on-ink); font-size: .75rem; text-align: center;
     }
     .pin-warn-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+    .pin-warn-expands { display: grid; gap: 8px; margin: 0 0 8px; }
     .pin-warn-chip {
       min-height: 36px; padding: 4px 12px; border-radius: 999px; font-size: .82rem; font-weight: 800;
       border: 1.5px solid var(--line); background: var(--card2); color: var(--ink);
@@ -1054,7 +1077,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.23.10) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.23.11) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1165,7 +1188,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.10</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.11</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1182,7 +1205,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.23.10</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.23.11</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg id="settingsBtnGear" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><img id="settingsBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
@@ -1380,7 +1403,7 @@
       <div class="list-head" id="listHead">Matching Pins (0)</div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.10</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.11</span></div>
     </section>
   </div>
 
@@ -1437,8 +1460,10 @@
     </div>
     <div class="set-group">
       <h3>Audio</h3>
-      <div class="set-row"><label for="setMuteTrainHorn">Mute Train Horn</label><input type="checkbox" id="setMuteTrainHorn"/></div>
-      <p class="set-hint">When a pin is flagged for train noise, opening it plays a short horn clip unless this is muted. Saved on this device.</p>
+      <div class="set-row"><label for="setTrainHornAlert">Play train-horn alert sound</label><input type="checkbox" id="setTrainHornAlert"/></div>
+      <p class="set-hint">When a pin is flagged for train noise, opening it plays a short train-horn clip. Turn this off to mute the sound, and turn it back on here anytime. Saved on this device.</p>
+      <button type="button" id="setTrainHornExplainerReset">Show train-horn popup again</button>
+      <p class="set-hint" id="setTrainHornExplainerHint">The first time a train-flagged stop plays the horn, a short popup explains why. Use this if you hid that popup.</p>
     </div>
     <div class="set-group">
       <h3>Display</h3>
@@ -1777,6 +1802,21 @@
   <div id="satLightboxCap"></div>
 </div>
 
+<div class="hidden" id="trainHornBackdrop"></div>
+<div class="hidden" id="trainHornExplainer" role="dialog" aria-modal="true" aria-labelledby="trainHornExplainerTitle" aria-hidden="true">
+  <div class="train-horn-head">
+    <h2 id="trainHornExplainerTitle">Why did you hear a train horn?</h2>
+  </div>
+  <div class="train-horn-body">
+    <p id="trainHornExplainerBody"></p>
+    <label class="train-horn-check" for="trainHornPlayAlert"><input type="checkbox" id="trainHornPlayAlert" checked/> <span>Play train-horn alert sound</span></label>
+    <label class="train-horn-check" for="trainHornHideExplainer"><input type="checkbox" id="trainHornHideExplainer"/> <span>Don't show this popup again</span></label>
+  </div>
+  <div class="train-horn-foot">
+    <button type="button" id="trainHornExplainerOk">Got it</button>
+  </div>
+</div>
+
 <div id="cabPreviewChrome" hidden>
   <div class="cab-preview-bar" id="cabPreviewBar" role="toolbar" aria-label="In-Truck Tablet Preview">
     <div class="cab-preview-title">In-Truck Tablet Preview<span class="cab-preview-sub">Landscape HDT-cab tablet · 1280×800</span></div>
@@ -1796,7 +1836,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.23.10";
+const UI_VERSION = "v2026.12.23.11";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1937,7 +1977,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   startStatus: "", startFit: "bigrig", startSiteTypes: Object.freeze([]), startVideos: false, startUnwatched: false,
   theme: "auto", textSize: "normal", nearbyMi: 15, showDrafts: true,
   tractorLengthFt: 31, trailerLengthFt: 42, rigLengthFt: 72, rigWidthFt: 8.5, rigHeightInches: 159, kingpinToAxleCenterFt: 31,
-  muteTrainHorn: false,
+  muteTrainHorn: false, trainHornAlert: true, hideTrainHornExplainer: false,
   grossCombinedWeightLbs: null, heaviestAxleWeightLbs: null,
   warningPrefs: DEFAULT_WARNING_PREFS, warningSensitivity: "standard",
 });
@@ -1951,6 +1991,8 @@ const SETTING_CHOICES = {
   thumbSize: ["small", "medium", "large"],
   startStatus: STATUS_OPTIONS.map(([v]) => v),
   muteTrainHorn: [false, true],
+  trainHornAlert: [false, true],
+  hideTrainHornExplainer: [false, true],
   startFit: ["", "bigrig", "unverified"],
   startVideos: [false, true],
   startUnwatched: [false, true],
@@ -2013,6 +2055,10 @@ function loadSettings() {
   if (!Array.isArray(saved.startSiteTypes) && "startSiteType" in saved) {
     const old = typeof saved.startSiteType === "string" ? saved.startSiteType : "";
     saved.startSiteTypes = old ? [old] : [];
+    migrated = true;
+  }
+  if (!("trainHornAlert" in saved) && saved.muteTrainHorn === true) {
+    saved.trainHornAlert = false;
     migrated = true;
   }
   const s = {};
@@ -3401,45 +3447,104 @@ function callButton(p) {
   return call;
 }
 const TRAIN_NOISE_FALLBACK = "Trains run nearby — expect railroad and horn noise.";
-let trainHornAudio = null, lastHornPinKey = null;
-function trainHornWavUri() {
-  const sampleRate = 22050, duration = 1.0, n = Math.floor(sampleRate * duration), dataSize = n * 2;
-  const buf = new ArrayBuffer(44 + dataSize), view = new DataView(buf);
-  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-  writeStr(0, "RIFF"); view.setUint32(4, 36 + dataSize, true); writeStr(8, "WAVE"); writeStr(12, "fmt ");
-  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true); view.setUint16(34, 16, true); writeStr(36, "data"); view.setUint32(40, dataSize, true);
-  for (let i = 0; i < n; i++) {
-    const t = i / sampleRate;
-    const env = t < 0.04 ? t / 0.04 : t > 0.92 ? Math.max(0, (1 - t) / 0.08) : 1;
-    const f = t < 0.48 ? 311.13 : 369.99;
-    const sample = (Math.sin(2 * Math.PI * f * t) * 0.55 + Math.sin(4 * Math.PI * f * t) * 0.12) * env;
-    view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
-  }
-  const bytes = new Uint8Array(buf);
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return "data:audio/wav;base64," + btoa(bin);
-}
+const TRAIN_HORN_EXPLAINER_FALLBACK = "Active railroad tracks run nearby; drivers report frequent train noise.";
+const TRAIN_HORN_SRC = "assets/train-horn.mp3";
+let trainHornAudio = null, lastHornPinKey = null, trainHornExplainerOpen = false;
+function trainHornEnabled() { return settings.trainHornAlert !== false && settings.muteTrainHorn !== true; }
 function playTrainHorn() {
-  if (settings.muteTrainHorn) return;
+  if (!trainHornEnabled()) return false;
   try {
     if (!trainHornAudio) {
-      trainHornAudio = new Audio(trainHornWavUri());
+      trainHornAudio = new Audio(TRAIN_HORN_SRC);
       trainHornAudio.preload = "auto";
     }
     trainHornAudio.currentTime = 0;
     const played = trainHornAudio.play();
     if (played && typeof played.catch === "function") played.catch(() => {});
-  } catch (_) {}
+    return true;
+  } catch (_) { return false; }
 }
 function maybePlayTrainHorn(p) {
   if (!p || p.train_noise !== true) return;
   const key = typeof pinKey === "function" ? pinKey(p) : String(p.number || p.key || "");
   if (lastHornPinKey === key) return;
   lastHornPinKey = key;
-  playTrainHorn();
+  if (playTrainHorn()) maybeShowTrainHornExplainer(p);
+}
+function stripTrainNoiseNote(note) {
+  let s = String(note || "");
+  s = s.replace(/https?:\/\/\S+/gi, " ");
+  s = s.replace(/\b(?:www\.)?(?:youtube\.com|youtu\.be)\S*/gi, " ");
+  s = s.replace(/\b(?:youtube|channel|source(?:_channel)?|script|bot)\b[:\s-]*/gi, " ");
+  s = s.replace(/\b(?:PR|pull request)\s*#?\d+\b/gi, " ");
+  s = s.replace(/#\d+\b/g, " ");
+  ["Big Truck Big Travels", "BTBT", "Endless RVing", "Switch It Up", "Changing Lanes", "Keep Your Daydream", "Long Long Honeymoon"].forEach((name) => {
+    s = s.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), " ");
+  });
+  s = s.replace(/\s+/g, " ").replace(/^[\s,;:.-]+|[\s,;:.-]+$/g, "").trim();
+  return s;
+}
+function trainHornExplainerNote(p) {
+  const raw = p && p.train_noise_note != null ? String(p.train_noise_note).trim() : "";
+  return stripTrainNoiseNote(raw) || TRAIN_HORN_EXPLAINER_FALLBACK;
+}
+function trainHornExplainerIsOpen() {
+  const modal = $("trainHornExplainer");
+  return !!(modal && !modal.classList.contains("hidden"));
+}
+function syncTrainHornExplainerControls() {
+  const play = $("trainHornPlayAlert"), hide = $("trainHornHideExplainer");
+  if (play) play.checked = trainHornEnabled();
+  if (hide) hide.checked = !!settings.hideTrainHornExplainer;
+  const reset = $("setTrainHornExplainerReset"), hint = $("setTrainHornExplainerHint");
+  if (reset) reset.disabled = !settings.hideTrainHornExplainer;
+  if (hint) hint.textContent = settings.hideTrainHornExplainer
+    ? "The train-horn popup is hidden. Show it again if you want the explanation on the next train-flagged stop."
+    : "The first time a train-flagged stop plays the horn, a short popup explains why. Use this if you hid that popup.";
+}
+function closeTrainHornExplainer() {
+  const modal = $("trainHornExplainer"), back = $("trainHornBackdrop");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  modal.setAttribute("aria-hidden", "true");
+  if (back) back.classList.add("hidden");
+  trainHornExplainerOpen = false;
+}
+function maybeShowTrainHornExplainer(p) {
+  if (!p || p.train_noise !== true) return;
+  if (settings.hideTrainHornExplainer) return;
+  const modal = $("trainHornExplainer"), back = $("trainHornBackdrop"), body = $("trainHornExplainerBody");
+  if (!modal || !body) return;
+  body.textContent = "This stop is flagged for nearby railroad tracks and train noise. " + trainHornExplainerNote(p) + " You can turn train-horn sounds back on anytime in Settings.";
+  syncTrainHornExplainerControls();
+  if (back) back.classList.remove("hidden");
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden", "false");
+  trainHornExplainerOpen = true;
+  const ok = $("trainHornExplainerOk");
+  if (ok) ok.focus({ preventScroll: true });
+}
+function initTrainHornExplainer() {
+  const modal = $("trainHornExplainer"), back = $("trainHornBackdrop");
+  if (!modal) return;
+  $("trainHornExplainerOk").addEventListener("click", (e) => { e.stopPropagation(); closeTrainHornExplainer(); });
+  if (back) back.addEventListener("click", (e) => { e.stopPropagation(); closeTrainHornExplainer(); });
+  modal.addEventListener("click", (e) => e.stopPropagation());
+  modal.addEventListener("pointerdown", (e) => e.stopPropagation());
+  $("trainHornPlayAlert").addEventListener("change", () => {
+    updateSetting("trainHornAlert", $("trainHornPlayAlert").checked);
+    updateSetting("muteTrainHorn", !$("trainHornPlayAlert").checked);
+    syncSettingsForm();
+  });
+  $("trainHornHideExplainer").addEventListener("change", () => {
+    updateSetting("hideTrainHornExplainer", $("trainHornHideExplainer").checked);
+    syncTrainHornExplainerControls();
+  });
+  const reset = $("setTrainHornExplainerReset");
+  if (reset) reset.addEventListener("click", () => {
+    updateSetting("hideTrainHornExplainer", false);
+    syncTrainHornExplainerControls();
+  });
 }
 function trainNoiseNote(p) {
   const note = p && p.train_noise_note != null ? String(p.train_noise_note).trim() : "";
@@ -6002,7 +6107,7 @@ function initMap() {
   document.addEventListener("click", (e) => {
     if ((tipResizing || tipResizeDrag) && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) { endTipResize(); return; }
     if (consumeTipResizeClickGuard() && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) return;
-    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#settingsBtn") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search"))) return;
+    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#settingsBtn") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search"))) return;
     if (isDesktopDetails()) return;
     if (detailLocked) { closeDetail(); hideTip(); }
   });
@@ -6113,7 +6218,7 @@ const SETTING_INPUTS = [
   ["setSatZoom", "satZoom", Number],
   ["setMapZoom", "mapZoom", Number],
   ["setShowDrafts", "showDrafts", Boolean],
-  ["setMuteTrainHorn", "muteTrainHorn", Boolean],
+  ["setTrainHornAlert", "trainHornAlert", Boolean],
   ["setDaysNew", "daysNew", Number],
   ["setCardState", "cardState", String],
   ["setThumbSize", "thumbSize", String],
@@ -6138,6 +6243,7 @@ function syncSettingsForm() {
   syncGuestUi();
   syncFitLabels();
   applyProfilePhotoUi();
+  syncTrainHornExplainerControls();
 }
 function fillWarnCatControls() {
   const box = $("setWarnCats");
@@ -6278,6 +6384,12 @@ function applySetting(key) {
   else if (key === "thumbSize") sizeThumbs(document.querySelectorAll("#list .vid"));
   else if (key === "nearbyMi") { syncNearbySetting(); refreshNearby(); }
   else if (key === "showDrafts") { syncDraftToggle(); $("setShowDrafts").checked = settings.showDrafts; if (DATA) render(); }
+  else if (key === "trainHornAlert" || key === "muteTrainHorn" || key === "hideTrainHornExplainer") {
+    if (key === "trainHornAlert") { settings.muteTrainHorn = !settings.trainHornAlert; saveSettings(); }
+    if (key === "muteTrainHorn") { settings.trainHornAlert = !settings.muteTrainHorn; saveSettings(); }
+    syncTrainHornExplainerControls();
+    if ($("setTrainHornAlert")) $("setTrainHornAlert").checked = trainHornEnabled();
+  }
   else if (key === "tractorLengthFt" || key === "trailerLengthFt" || key === "rigLengthFt" || key === "rigHeightInches" || key === "kingpinToAxleCenterFt" || key === "grossCombinedWeightLbs" || key === "heaviestAxleWeightLbs" || key === "warningPrefs" || key === "warningSensitivity") { refreshRigSafety(); drawBridgeHazards(); if (parkMapPin) drawParkBridgeHazards(parkMapPin); }
 }
 function syncNearbySetting() {
@@ -6493,6 +6605,7 @@ function initSettings() {
   $("editModePill").addEventListener("click", () => setEditMode(false));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (trainHornExplainerIsOpen()) { closeTrainHornExplainer(); return; }
     if (rigWizardOpen()) { skipRigWizard(); return; }
     if (movePinOpen()) { cancelMovePin(); return; }
     if (editPinOpen()) { closeEditPin(); return; }
@@ -7240,6 +7353,18 @@ function detailsWarningItems(p) {
   const ev = evaluatePlaceSafety(p);
   return [].concat(ev.alerts || [], ev.reviewed || [], ev.notes || []);
 }
+function detailsWarningCard(p, item) {
+  const card = el("div", { class: "pin-warn-expand warn-item sev-" + (item.display || item.severity) });
+  if (item.category || item.source) {
+    card.append(el("div", { class: "rig-alert-pills" },
+      item.category ? el("span", { class: "rig-cat-pill", text: item.category }) : null,
+      item.source ? el("span", { class: "rig-src-pill", text: item.source }) : null));
+  }
+  card.append(el("div", { class: "warn-head", text: item.headline }));
+  if (item.detail) card.append(el("div", { class: "warn-detail", text: item.detail }));
+  card.append(warningActionButtons(p, item));
+  return card;
+}
 function renderDetailsWarnings(p, host) {
   const items = detailsWarningItems(p);
   if (!items.length) return;
@@ -7247,14 +7372,16 @@ function renderDetailsWarnings(p, host) {
   const toggle = el("button", { type: "button", class: "pin-warn-toggle" });
   toggle.setAttribute("aria-expanded", String(detailsWarnSectionOpen));
   toggle.setAttribute("aria-controls", "pinWarnSection");
+  toggle.setAttribute("aria-label", "Warnings (" + items.length + ")");
   toggle.append(
-    el("span", { class: "pin-warn-toggle-label", text: detailsWarnSectionOpen ? "Hide warnings" : "Warnings" }),
+    el("span", { class: "pin-warn-chevron", text: detailsWarnSectionOpen ? "▾" : "▸" }),
+    el("span", { class: "pin-warn-toggle-label", text: "Warnings (" + items.length + ")" }),
     el("span", { class: "pin-warn-count", text: String(items.length) })
   );
   toggle.addEventListener("click", (e) => {
     e.stopPropagation();
     detailsWarnSectionOpen = !detailsWarnSectionOpen;
-    if (!detailsWarnSectionOpen) detailsWarnActive = null;
+    detailsWarnActive = detailsWarnSectionOpen ? 0 : null;
     fillPinDetails(detailsPin || p);
   });
   block.append(toggle);
@@ -7264,32 +7391,20 @@ function renderDetailsWarnings(p, host) {
   items.forEach((item, i) => {
     const chip = el("button", { type: "button", class: "pin-warn-chip sev-" + (item.display || item.severity || "warning"), text: warningChipLabel(item) });
     chip.dataset.warnIndex = String(i);
-    chip.setAttribute("aria-pressed", String(detailsWarnSectionOpen && detailsWarnActive === i));
+    chip.setAttribute("aria-pressed", String(detailsWarnSectionOpen));
     chip.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (detailsWarnSectionOpen && detailsWarnActive === i) {
-        detailsWarnActive = null;
-      } else {
-        detailsWarnSectionOpen = true;
-        detailsWarnActive = i;
-      }
+      detailsWarnSectionOpen = true;
+      detailsWarnActive = i;
       fillPinDetails(detailsPin || p);
     });
     chips.append(chip);
   });
   section.append(chips);
-  if (detailsWarnSectionOpen && detailsWarnActive != null && items[detailsWarnActive]) {
-    const item = items[detailsWarnActive];
-    const card = el("div", { class: "pin-warn-expand warn-item sev-" + (item.display || item.severity) });
-    if (item.category || item.source) {
-      card.append(el("div", { class: "rig-alert-pills" },
-        item.category ? el("span", { class: "rig-cat-pill", text: item.category }) : null,
-        item.source ? el("span", { class: "rig-src-pill", text: item.source }) : null));
-    }
-    card.append(el("div", { class: "warn-head", text: item.headline }));
-    if (item.detail) card.append(el("div", { class: "warn-detail", text: item.detail }));
-    card.append(warningActionButtons(p, item));
-    section.append(card);
+  if (detailsWarnSectionOpen) {
+    const expands = el("div", { class: "pin-warn-expands" });
+    items.forEach((item) => expands.append(detailsWarningCard(p, item)));
+    section.append(expands);
   }
   block.append(section);
   host.append(block);
@@ -7968,7 +8083,8 @@ function hazardPinsForLayer() {
       out.push(rec);
     });
   };
-  if (selected) consider(selected, true);
+  const leafletFar = typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && mainLeaflet && mainLeaflet.getZoom() < LEAFLET_BRIDGE_MIN_ZOOM;
+  if (selected && !(leafletFar && bridgesLayerPref !== "on")) consider(selected, true);
   if (globalBridgeHazardsOn()) {
     allPins().forEach((p) => {
       if (selected && pinKey(p) === pinKey(selected)) return;
@@ -8500,6 +8616,34 @@ function approachCoords(p) {
     return null;
   }).filter((pt) => pt && Number.isFinite(pt[0]) && Number.isFinite(pt[1]));
 }
+const LEAFLET_APPROACH_ARROW_MIN_ZOOM = 13;
+function approachArrowPlacements(coords) {
+  const pts = coords.map((c) => mainLeaflet.latLngToLayerPoint(c));
+  const segs = [];
+  let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+    segs.push({ i, len, start: total });
+    total += len;
+  }
+  if (total <= 0) return [];
+  const count = coords.length >= 4 || total > 180 ? 3 : 2;
+  const out = [];
+  for (let k = 1; k <= count; k++) {
+    const dist = total * k / (count + 1);
+    let seg = segs[segs.length - 1];
+    for (let s = 0; s < segs.length; s++) {
+      if (dist <= segs[s].start + segs[s].len || s === segs.length - 1) { seg = segs[s]; break; }
+    }
+    const a = coords[seg.i], b = coords[seg.i + 1];
+    const pa = pts[seg.i], pb = pts[seg.i + 1];
+    const t = seg.len > 0 ? Math.max(0, Math.min(1, (dist - seg.start) / seg.len)) : 0;
+    const lat = a[0] + (b[0] - a[0]) * t, lon = a[1] + (b[1] - a[1]) * t;
+    const ang = Math.atan2(pb.y - pa.y, pb.x - pa.x) * 180 / Math.PI;
+    out.push({ latlng: [lat, lon], ang });
+  }
+  return out;
+}
 function drawRecommendedApproach(p) {
   if (!mainLeaflet || !mainOverlayGroup || !p) return;
   const coords = approachCoords(p);
@@ -8507,12 +8651,11 @@ function drawRecommendedApproach(p) {
   const line = L.polyline(coords, { color: "#f59e0b", weight: 6, opacity: 0.95, dashArray: "10 8", className: "approach-line", pane: "mainOverlayPane", lineCap: "round", lineJoin: "round" });
   line.bindTooltip(APPROACH_LABEL, { sticky: true, className: "approach-label", direction: "top" });
   mainOverlayGroup.addLayer(line);
-  for (let i = 0; i < coords.length - 1; i++) {
-    const a = coords[i], b = coords[i + 1];
-    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-    const icon = L.divIcon({ className: "approach-arrow", html: '<span style="display:inline-block;transform:rotate(' + ang + 'deg);color:#f59e0b;font-size:16px;font-weight:900;text-shadow:0 0 2px #0f172a">➤</span>', iconSize: [18, 18], iconAnchor: [9, 9] });
-    mainOverlayGroup.addLayer(L.marker(mid, { icon, keyboard: false, interactive: false, pane: "mainOverlayPane", title: APPROACH_LABEL }));
+  if (mainLeaflet.getZoom() >= LEAFLET_APPROACH_ARROW_MIN_ZOOM) {
+    approachArrowPlacements(coords).forEach((arrow) => {
+      const icon = L.divIcon({ className: "approach-arrow", html: '<span style="display:inline-block;transform:rotate(' + arrow.ang + 'deg);color:#f59e0b;font-size:16px;font-weight:900;text-shadow:0 0 2px #0f172a">➤</span>', iconSize: [18, 18], iconAnchor: [9, 9] });
+      mainOverlayGroup.addLayer(L.marker(arrow.latlng, { icon, keyboard: false, interactive: false, pane: "mainOverlayPane", title: APPROACH_LABEL }));
+    });
   }
   const labelAt = coords[Math.floor(coords.length / 2)];
   const labelIcon = L.divIcon({ className: "approach-label", html: APPROACH_LABEL, iconSize: [280, 22], iconAnchor: [140, 28] });
@@ -8723,6 +8866,7 @@ initSettingInfo();
 initEditPin();
 initMovePin();
 initRigAlert();
+initTrainHornExplainer();
 initPinDetails();
 initCabPreview();
 initTurningGeometry();
