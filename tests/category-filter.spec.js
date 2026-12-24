@@ -174,7 +174,7 @@ test.describe("Category multi-select dropdown", () => {
     await expect(page.locator("#count")).toHaveText("0 of 6 pins");
     await expect(page.locator("#list")).not.toContainText("Family Camp");
     await expect(page.locator("#list")).not.toContainText("Steep Lot");
-    await expect(page.locator("#pinLayer .mpin")).toHaveCount(0);
+    await expect(page.locator(".mpin")).toHaveCount(0);
 
     await catBox(page, "Green").check();
     await expect(page.locator("#catTriggerLabel")).toHaveText("Category: Family");
@@ -231,12 +231,12 @@ test.describe("Category multi-select dropdown", () => {
     await expect(page.locator("#catTriggerLabel")).toHaveText("Category: All");
     await expect(page.locator("#count")).toHaveText("6 of 6 pins");
     await expect(page.locator("#list")).not.toContainText("Steep Lot");
-    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+    await expect(page.locator('.mpin[data-key="s0"]')).toHaveCount(0);
 
     await onlyCategories(page, ["Blue", "StayAway"]);
     await expect(page.locator("#count")).toHaveText("2 of 6 pins");
     await expect(page.locator("#list")).not.toContainText("Steep Lot");
-    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+    await expect(page.locator('.mpin[data-key="s0"]')).toHaveCount(0);
 
     await page.locator("#catAll").click();
     await page.locator("#catTrigger").click();
@@ -244,33 +244,33 @@ test.describe("Category multi-select dropdown", () => {
 
     await page.locator("#zoomIn").click();
     await page.locator("#zoomIn").click();
-    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+    await expect(page.locator('.mpin[data-key="s0"]')).toHaveCount(0);
     await page.locator("#zoomIn").click();
     await expect(page.locator("#count")).toContainText("6 of 6 pins");
     await expect(page.locator("#count")).toContainText("1 stay away");
     await expect(page.locator("#list")).toContainText("Steep Lot");
-    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
+    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
 
     await page.locator("#zoomReset").click();
     await expect(page.locator("#count")).toHaveText("6 of 6 pins");
     await expect(page.locator("#list")).not.toContainText("Steep Lot");
-    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+    await expect(page.locator('.mpin[data-key="s0"]')).toHaveCount(0);
 
     await onlyCategories(page, ["StayAway"]);
     await expect(page.locator("#catTriggerLabel")).toHaveText("Category: Stay Away");
     await expect(page.locator("#count")).toContainText("1 stay away");
     await expect(page.locator("#list")).toContainText("Steep Lot");
-    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
+    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
 
     await page.locator("#catAll").click();
     await page.locator("#catTrigger").click();
     await expect(page.locator("#list")).not.toContainText("Steep Lot");
-    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toHaveCount(0);
+    await expect(page.locator('.mpin[data-key="s0"]')).toHaveCount(0);
 
     await page.locator("#q").fill("Steep Lot");
     await expect(page.locator("#count")).toContainText("1 stay away");
     await expect(page.locator("#list")).toContainText("Steep Lot");
-    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
+    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 

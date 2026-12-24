@@ -4,6 +4,7 @@ const {
   unlock,
   openSettings,
   attachConsoleGuard,
+  useOutlineMap,
 } = require("./helpers");
 
 const DATA = {
@@ -53,7 +54,8 @@ async function boot(page, viewport) {
   });
   await mockApi(page, DATA);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
+  await useOutlineMap(page);
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
   return errors;
 }
 
@@ -66,7 +68,7 @@ async function enableEditMode(page) {
 }
 
 async function startMoveFromDetails(page) {
-  await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+  await page.locator('.mpin[data-key="m1"]').click();
   const details = page.locator("#pinDetailsPanel");
   if (await details.isVisible()) {
     await details.locator(".move-pin-btn").click();
@@ -169,7 +171,7 @@ test.describe("Move Pin pinch and double-click guards", () => {
   test("Leaflet touchZoom, pinch, and dragging stay enabled during Move Pin", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
     await enableEditMode(page);
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     const liveTab = page.locator("#satTabLive");
     if (await liveTab.count()) await liveTab.click();
@@ -203,7 +205,7 @@ test.describe("Move Pin pinch and double-click guards", () => {
   test("phone single tap still places the pin after Move Pin opens", async ({ page }) => {
     const errors = await boot(page, { width: 390, height: 844 });
     await enableEditMode(page);
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#mapTip .move-pin-btn")).toBeVisible();
     await page.locator("#mapTip .move-pin-btn").click();
     await expect(page.locator("#movePinBar")).toBeVisible();

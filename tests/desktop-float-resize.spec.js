@@ -51,7 +51,7 @@ async function boot(page, viewport = { width: 1366, height: 1024 }) {
   });
   await mockApi(page, DATA);
   await unlock(page);
-  await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+  await page.locator('.mpin[data-key="m1"]').click();
   const panel = page.locator("#pinDetailsPanel");
   await expect(panel).toBeVisible();
   return { errors, panel };
@@ -124,7 +124,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
 
     await page.reload();
     await page.locator("#app").waitFor({ state: "visible" });
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     const restoredPanel = page.locator("#pinDetailsPanel");
     await expect(restoredPanel).toHaveAttribute("data-dock", "float");
     const restored = await restoredPanel.boundingBox();
@@ -219,7 +219,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await mockApi(page, DATA);
     await unlock(page);
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#mapTip")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel")).toBeHidden();
     await expect(page.locator("#pinDetailsResize")).toBeHidden();

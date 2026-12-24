@@ -97,12 +97,12 @@ async function boot(page, pins, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
   return errors;
 }
 
 async function openDesktopPin(page, key) {
-  await page.locator(`#pinLayer .mpin[data-key="${key}"]`).click();
+  await page.locator(`.mpin[data-key="${key}"]`).click();
   await expect(page.locator("#pinDetailsPanel")).toBeVisible();
 }
 
@@ -217,7 +217,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
 
   test("phone layout keeps the park map and list snapshot without a desktop tab bar", async ({ page }) => {
     const errors = await boot(page, [SNAPSHOT_ONLY_PIN], { viewport: { width: 390, height: 844 } });
-    await page.locator('#pinLayer .mpin[data-key="m2"]').click();
+    await page.locator('.mpin[data-key="m2"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeHidden();
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkLeaflet")).toBeVisible();

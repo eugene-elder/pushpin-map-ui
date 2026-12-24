@@ -5,6 +5,7 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  useOutlineMap,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -161,6 +162,7 @@ async function boot(page, opts = {}) {
   });
   await mockApi(page, DATA, null, opts.role ? { role: opts.role } : undefined);
   await unlock(page, opts.pin ? { pin: opts.pin } : undefined);
+  await useOutlineMap(page);
   if (opts.theme) {
     await openSettings(page);
     await page.locator("#setTheme").selectOption(opts.theme);
@@ -178,7 +180,7 @@ async function zoomTo(page, lat, lon, w = 90) {
 }
 
 async function selectPin(page, key) {
-  await page.locator(`#pinLayer .mpin[data-key="${key}"]`).click();
+  await page.locator(`.mpin[data-key="${key}"]`).click();
 }
 
 async function clickHazard(page, nbi) {
@@ -205,7 +207,7 @@ async function hideGlobalHazards(page) {
 test.describe("FHWA NBI bridge hazard markers", () => {
   test("selecting a pin renders exact yellow caution and red warning triangle markers", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
     await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(0);
 
     await selectPin(page, "m1");
@@ -390,7 +392,7 @@ test.describe("FHWA NBI bridge hazard markers", () => {
     await page.locator("#showBridges").click();
     await setMapZoom(page, 24);
     await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(5);
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });

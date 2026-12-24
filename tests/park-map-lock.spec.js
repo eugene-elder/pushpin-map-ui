@@ -55,7 +55,7 @@ async function boot(page) {
 }
 
 async function pinCenter(page, number) {
-  const marker = page.locator(`#pinLayer .mpin[data-key="m${number}"]`);
+  const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   const box = await marker.boundingBox();
   if (!box) throw new Error("Missing pin " + number);
@@ -100,7 +100,7 @@ test.describe("Click-to-open locked satellite panel", () => {
 
   test("the toolbar has no Close button and clicking another pin replaces the panel", async ({ page }) => {
     const errors = await boot(page);
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkMapTitle")).toContainText("First Satellite Park");
     await expect(page.locator("#parkMapClose")).toHaveCount(0);
@@ -108,9 +108,9 @@ test.describe("Click-to-open locked satellite panel", () => {
     await expect(page.locator("#parkStreetBtn")).toBeVisible();
     await expect(page.locator("#turningOverlayToggle")).toBeVisible();
 
-    await page.locator("#usmap").click({ position: { x: 8, y: 8 } });
+    await page.locator("#mainLeaflet").click({ position: { x: 8, y: 8 } });
     await expect(page.locator("#parkMapPanel")).toBeVisible();
-    await page.locator('#pinLayer .mpin[data-key="m2"]').click();
+    await page.locator('.mpin[data-key="m2"]').click();
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkMapTitle")).toContainText("Second Satellite Park");
     await expect(page.locator("#parkMapPanel").getByRole("button", { name: "Close" })).toHaveCount(0);

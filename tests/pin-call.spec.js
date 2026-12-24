@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { mockApi, unlock, attachConsoleGuard } = require("./helpers");
+const { mockApi, unlock, attachConsoleGuard, useOutlineMap } = require("./helpers");
 
 const DATA = {
   pins: {
@@ -121,6 +121,7 @@ async function boot(page) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, DATA, COE);
   await unlock(page);
+  await useOutlineMap(page);
   return errors;
 }
 
@@ -173,17 +174,17 @@ test.describe("Clickable tel Call buttons", () => {
     });
     expect(bubbled).toEqual({ seen: false, open: true });
 
-    await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expectCall(page.locator("#pinDetailsPanel"), "(435) 680-3101", "tel:4356803101");
-    await page.locator('#pinLayer .mpin[data-key="m2"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m2"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel")).toContainText("No Phone Park");
     await expect(page.locator("#pinDetailsPanel a.coe-call")).toHaveCount(0);
     await showFullList(page);
 
     const btbt = await openCard(page, '#list details.pin[data-pin="90"]');
     await expectCall(btbt, "(918) 555-0190", "tel:9185550190");
-    await page.locator('#pinLayer .mpin[data-key="b90"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="b90"]').dispatchEvent("click");
     await expectCall(page.locator("#pinDetailsPanel"), "(918) 555-0190", "tel:9185550190");
     await showFullList(page);
 
@@ -191,14 +192,14 @@ test.describe("Clickable tel Call buttons", () => {
     await expectCall(draft, "(405) 555-0177", "tel:4055550177");
     const silentDraft = await openCard(page, '#list details.pin[data-draft="d1"]');
     await expect(silentDraft.locator("a.coe-call")).toHaveCount(0);
-    await page.locator('#pinLayer .mpin[data-key="d0"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="d0"]').dispatchEvent("click");
     await expectCall(page.locator("#pinDetailsPanel"), "(405) 555-0177", "tel:4055550177");
     await showFullList(page);
 
     await page.locator("#q").fill("Steep Lot");
     const stay = await openCard(page, '#list details.pin[data-stayaway="s0"]');
     await expectCall(stay, "(806) 555-0142", "tel:8065550142");
-    await page.locator('#pinLayer .mpin.mstay').dispatchEvent("click");
+    await page.locator('.mpin.mstay').dispatchEvent("click");
     await expectCall(page.locator("#pinDetailsPanel"), "(806) 555-0142", "tel:8065550142");
     await showFullList(page);
     await page.locator("#q").evaluate((el) => {

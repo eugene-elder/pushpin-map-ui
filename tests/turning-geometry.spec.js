@@ -114,7 +114,7 @@ async function boot(page, pins, opts = {}) {
 }
 
 async function tapPin(page, number) {
-  const marker = page.locator(`#pinLayer .mpin[data-key="m${number}"]`);
+  const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   await marker.click();
 }
@@ -245,7 +245,7 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     await frame.locator("#app").waitFor({ state: "visible" });
     const removed = await frame.locator("body").evaluate(() => typeof sampleTurningGeometry === "undefined" && typeof showSampleTurningOverlay === "undefined");
     expect(removed).toBe(true);
-    await frame.locator('#pinLayer .mpin[data-key="m2"]').click();
+    await frame.locator('.mpin[data-key="m2"]').click();
     await expect(frame.locator(".access-preview-btn")).toHaveCount(0);
     await expect(frame.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(0);
     await expect(frame.locator("#parkLeaflet path.turn-pad")).toHaveCount(0);

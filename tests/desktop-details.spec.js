@@ -5,6 +5,9 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  useOutlineMap,
+  closePinsDrawer,
+  openPinsDrawer,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -137,6 +140,8 @@ async function boot(page, opts = {}) {
   });
   await mockApi(page, DATA, COE);
   await unlock(page);
+  await useOutlineMap(page);
+  await closePinsDrawer(page);
   if (opts.gcw != null) {
     await openSettings(page);
     await page.locator("#setRigGcw").fill(String(opts.gcw));
@@ -148,7 +153,7 @@ async function boot(page, opts = {}) {
 }
 
 async function pinCenter(page, key) {
-  const marker = page.locator(`#pinLayer .mpin[data-key="${key}"]`);
+  const marker = page.locator(`.mpin[data-key="${key}"]`);
   await marker.scrollIntoViewIfNeeded();
   const box = await marker.boundingBox();
   if (!box) throw new Error("Missing pin " + key);
@@ -179,7 +184,7 @@ async function tapCoe(page) {
 test.describe("Desktop dockable pin details", () => {
   test("defaults to Bottom dock, switches Float Left Right Bottom, and persists dock plus float position", async ({ page }) => {
     const errors = await boot(page, { viewport: { width: 1366, height: 1024 } });
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     const panel = page.locator("#pinDetailsPanel");
     await expect(panel).toBeVisible();
     await expect(panel).toHaveAttribute("data-dock", "bottom");
@@ -227,7 +232,7 @@ test.describe("Desktop dockable pin details", () => {
 
     await page.reload();
     await page.locator("#app").waitFor({ state: "visible" });
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toHaveAttribute("data-dock", "float");
     const restored = await page.locator("#pinDetailsPanel").boundingBox();
     expect(Math.abs(restored.x - after.x)).toBeLessThan(12);
@@ -242,7 +247,7 @@ test.describe("Desktop dockable pin details", () => {
 
   test("phone layout keeps the map popup and does not show the desktop dockable panel", async ({ page }) => {
     const errors = await boot(page, { viewport: { width: 390, height: 844 } });
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#mapTip")).toBeVisible();
     await expect(page.locator("#mapTip")).toContainText("Dock Park");
     await expect(page.locator("#pinDetailsPanel")).toBeHidden();
@@ -269,12 +274,12 @@ test.describe("Desktop dockable pin details", () => {
     const second = await pinCenter(page, "m2");
     await page.mouse.click(second.x, second.y);
     await expect(page.locator("#pinDetailsPanel")).toContainText("Second Dock Park");
-    await page.locator("#usmap").click({ position: { x: 10, y: 10 } });
+    await page.locator("#usmap").click({ position: { x: 220, y: 180 } });
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await page.locator("#pinDetailsClose").click();
     await expect(page.locator("#pinDetailsPanel")).toBeHidden();
 
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("#pinDetailsPanel")).toBeHidden();
@@ -283,7 +288,7 @@ test.describe("Desktop dockable pin details", () => {
 
   test("warning chips sit under the park name, start collapsed, expand inline, and support dismiss and undo", async ({ page }) => {
     const errors = await boot(page, { gcw: 75000 });
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     const panel = page.locator("#pinDetailsPanel");
     await expect(panel).toBeVisible();
     await expect(page.locator("#rigAlert")).toBeHidden();
@@ -322,7 +327,7 @@ test.describe("Desktop dockable pin details", () => {
 
   test("in-map popup overlay is gone and all 5 layers keep Call, Directions, Edit, and Move Pin", async ({ page }) => {
     const errors = await boot(page);
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     const panel = page.locator("#pinDetailsPanel");
     await expect(panel).toBeVisible();
     await expect(page.locator("#mapTip")).toBeHidden();
@@ -347,7 +352,7 @@ test.describe("Desktop dockable pin details", () => {
     await openSettings(page);
     await page.locator("#setEditMode").check();
     await page.locator("#setClose").click();
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(panel.locator(".edit-pin-btn")).toBeVisible();
     await expect(panel.locator(".move-pin-btn")).toBeVisible();
     await panel.locator(".move-pin-btn").click();
@@ -355,25 +360,31 @@ test.describe("Desktop dockable pin details", () => {
     await page.locator("#movePinCancel").click();
     await expect(page.locator("#movePinBar")).toBeHidden();
 
-    await page.locator('#pinLayer .mpin[data-key="b90"]').click();
+    await page.locator('.mpin[data-key="b90"]').click();
     await expect(panel).toContainText("BTBT Dock Pullout");
     await expect(panel.locator("a.coe-call")).toHaveAttribute("href", "tel:9185550190");
     await expect(panel.locator(".move-pin-btn")).toBeVisible();
 
-    await page.locator('#pinLayer .mpin[data-key="d0"]').click();
+    await page.locator('.mpin[data-key="d0"]').click();
     await expect(panel).toContainText("Draft Dock Stop");
     await expect(panel.locator("a.coe-call")).toHaveAttribute("href", "tel:4055550177");
     await expect(panel.locator(".edit-pin-btn")).toHaveCount(0);
     await expect(panel.locator(".move-pin-btn")).toBeVisible();
 
+    await openPinsDrawer(page);
     await page.locator("#q").fill("Steep Dock Lot");
-    await page.locator("#pinLayer .mpin.mstay").click();
+    await closePinsDrawer(page);
+    await page.locator(".mpin.mstay").click();
     await expect(panel).toContainText("Steep Dock Lot");
     await expect(panel.locator("a.coe-call")).toHaveAttribute("href", "tel:8065550142");
     await expect(panel.locator(".move-pin-btn")).toBeVisible();
+    await openPinsDrawer(page);
     await page.locator("#q").fill("");
+    await closePinsDrawer(page);
 
+    await openPinsDrawer(page);
     await tapCoe(page);
+    await closePinsDrawer(page);
     await expect(panel).toContainText("Dock COE Park");
     await expect(panel.locator("a.coe-call")).toHaveAttribute("href", "tel:5125550140");
     await expect(panel.locator(".edit-pin-btn")).toHaveCount(0);

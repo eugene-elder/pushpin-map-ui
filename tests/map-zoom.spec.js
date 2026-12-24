@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { mockApi, unlock, attachConsoleGuard } = require("./helpers");
+const { mockApi, unlock, attachConsoleGuard, useOutlineMap } = require("./helpers");
 
 const DATA = {
   pins: {
@@ -42,13 +42,14 @@ async function boot(page) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, DATA);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
+  await useOutlineMap(page);
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
   return errors;
 }
 
 async function mapState(page) {
   return page.evaluate(() => {
-    const pin = document.querySelector('#pinLayer .mpin[data-key="m1"] circle.head');
+    const pin = document.querySelector('.mpin[data-key="m1"] circle.head');
     const hazard = document.querySelector("#bridgeLayer .bridge-hazard polygon.head");
     const state = document.querySelector("#usmap .m-state");
     const pinBox = pin ? pin.getBoundingClientRect() : null;
@@ -171,7 +172,7 @@ test.describe("Main US map zoom ceiling", () => {
     expect(at64.labelPx).toBeGreaterThan(8);
     expect(at64.labelPx).toBeLessThan(24);
 
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await page.evaluate(() => {
       const w = PROJ.W / 64;

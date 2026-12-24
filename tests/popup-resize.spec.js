@@ -34,12 +34,12 @@ async function boot(page, viewport) {
   if (viewport) await page.setViewportSize(viewport);
   await mockApi(page, DATA);
   await unlock(page);
-  await expect(page.locator('#pinLayer .mpin[data-key="m1"]')).toBeVisible();
+  await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
   return errors;
 }
 
 async function openPopup(page) {
-  await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+  await page.locator('.mpin[data-key="m1"]').click();
   const tip = page.locator("#mapTip");
   await expect(tip).toBeVisible();
   await expect(tip).toContainText("Resizable Popup Park");
@@ -49,7 +49,7 @@ async function openPopup(page) {
 test.describe("Resizable map popup", () => {
   test("desktop click opens the dockable details panel instead of a resizable map popup", async ({ page }) => {
     const errors = await boot(page);
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#mapTip")).toBeHidden();
     await expect(page.locator("#pinDetailsPanel")).toContainText("Resizable Popup Park");

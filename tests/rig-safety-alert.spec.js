@@ -159,7 +159,7 @@ async function boot(page, opts = {}) {
 }
 
 async function tapPin(page, number) {
-  const marker = page.locator(`#pinLayer .mpin[data-key="m${number}"]`);
+  const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   await marker.click();
 }
@@ -235,13 +235,13 @@ test.describe("Rig Safety Alert panel", () => {
     const errors = await boot(page, { gcw: 75000 });
     await tapPin(page, 1);
     await expectDesktopHazard(page, "OVER BRIDGE WEIGHT");
-    await page.locator('#pinLayer .mpin[data-key="m2"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m2"]').dispatchEvent("click");
     await expectDesktopHazard(page, "LOW OVERPASS");
-    await page.locator('#pinLayer .mpin[data-key="m6"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m6"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .pin-warn-chip")).toHaveCount(0);
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
 
-    await page.locator('#pinLayer .mpin[data-key="m3"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m3"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
     await openSettings(page);
     await page.locator("#setRigGcw").fill("90000");

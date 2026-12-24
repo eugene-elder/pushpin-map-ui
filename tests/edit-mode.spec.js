@@ -6,6 +6,7 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   assertTouchTargets,
+  useOutlineMap,
 } = require("./helpers");
 
 const LEGEND = [
@@ -164,7 +165,8 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const captured = await mockEditApi(page, opts);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
+  await useOutlineMap(page);
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
   return { errors, captured };
 }
 
@@ -201,7 +203,7 @@ test.describe("Edit Mode", () => {
 
     const card = await openPinCard(page, 1);
     await expect(card.locator(".edit-pin-btn")).toHaveCount(0);
-    await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
 
@@ -216,9 +218,9 @@ test.describe("Edit Mode", () => {
     await expect(page.locator('#list details.pin[data-stayaway="s0"] .edit-pin-btn')).toHaveCount(0);
     await page.locator("#q").fill("");
 
-    await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toBeVisible();
-    await page.locator('#pinLayer .mpin[data-key="b90"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="b90"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toBeVisible();
     await page.locator("#pinDetailsClose").click();
     await expect(page.locator("#list .edit-pin-btn")).toHaveCount(3);
@@ -289,7 +291,7 @@ test.describe("Edit Mode", () => {
     await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Locations" }).locator(".catdd-count")).toHaveText("(0)");
     await page.locator("#catTrigger").click();
 
-    await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .tt")).toHaveText("1. Updated Family Stop");
     await expect(page.locator("#count")).toContainText("3 of 3 pins");
     expect(errors, errors.join("\n")).toEqual([]);

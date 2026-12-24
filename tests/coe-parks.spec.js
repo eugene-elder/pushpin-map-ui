@@ -5,6 +5,7 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  useOutlineMap,
 } = require("./helpers");
 
 const PINS = {
@@ -174,6 +175,7 @@ async function boot(page, opts = {}) {
   });
   await mockApi(page, PINS, COE);
   await unlock(page);
+  await useOutlineMap(page);
   if (opts.theme) {
     await openSettings(page);
     await page.locator("#setTheme").selectOption(opts.theme);
@@ -204,7 +206,7 @@ test.describe("COE Campgrounds layer", () => {
     await expect(page.locator("#showCoe")).toHaveText(/COE Parks/);
     await expect(page.locator("#coeFilters")).toBeHidden();
     await expect(page.locator("#coeLayer")).toBeHidden();
-    await expect(page.locator('#pinLayer .mpin[data-key="m1"]')).toBeVisible();
+    await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
     await expect(page.locator("#count")).toContainText("1 of 1 pins");
     expect(fetches.coe).toBe(0);
     expect(fetches.data).toBeGreaterThan(0);
@@ -219,7 +221,7 @@ test.describe("COE Campgrounds layer", () => {
     await expect(page.locator("#coeFilters")).toBeVisible();
     await expect(page.locator("#coeLayer")).toBeVisible();
     await expect.poll(() => coeCount(page)).toBe(5);
-    await expect(page.locator('#pinLayer .mpin[data-key="m1"]')).toBeVisible();
+    await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
     await expect(page.locator("#count")).toContainText("1 of 1 pins");
     expect(fetches.coe).toBe(1);
     await page.locator("#showCoe").click();

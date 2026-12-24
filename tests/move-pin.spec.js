@@ -6,6 +6,8 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   assertTouchTargets,
+  useOutlineMap,
+  closePinsDrawer,
 } = require("./helpers");
 
 const LEGEND = [
@@ -89,7 +91,8 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const captured = await mockMoveApi(page, opts);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
+  await useOutlineMap(page);
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
   return { errors, captured };
 }
 
@@ -109,7 +112,7 @@ async function openPinCard(page, number) {
 }
 
 async function pinScreenBox(page, key) {
-  const pin = page.locator(`#pinLayer .mpin[data-key="${key}"]`);
+  const pin = page.locator(`.mpin[data-key="${key}"]`);
   await pin.scrollIntoViewIfNeeded();
   const box = await pin.boundingBox();
   if (!box) throw new Error("missing pin " + key);
@@ -128,7 +131,7 @@ async function mapPointFor(page, lat, lon) {
 }
 
 async function pinMapXY(page, key) {
-  return page.locator(`#pinLayer .mpin[data-key="${key}"]`).evaluate((g) => ({
+  return page.locator(`.mpin[data-key="${key}"]`).evaluate((g) => ({
     x: Number(g.dataset.x),
     y: Number(g.dataset.y),
   }));
@@ -171,6 +174,7 @@ test.describe("Tablet-safe Move Pin", () => {
     await expect(page.locator("#movePinCancel")).toBeVisible();
     await assertTouchTargets(page, ["#movePinSave", "#movePinCancel"]);
 
+    await closePinsDrawer(page);
     const dest = await mapPointFor(page, 33.2, -97.4);
     await page.mouse.click(dest.x, dest.y);
     await expect(page.locator("#movePinPreview")).not.toHaveText("Lat 31.000000 · Lon -99.000000");
@@ -190,6 +194,7 @@ test.describe("Tablet-safe Move Pin", () => {
     const before = await pinMapXY(page, "m1");
     await card.locator(".move-pin-btn").click();
     await expect(page.locator("#movePinBar")).toBeVisible();
+    await closePinsDrawer(page);
     const dest = await mapPointFor(page, 34.1, -96.8);
     await page.mouse.click(dest.x, dest.y);
     const previewMoved = await pinMapXY(page, "m1");
@@ -211,6 +216,7 @@ test.describe("Tablet-safe Move Pin", () => {
     await card.locator(".move-pin-btn").click();
     await expect(page.locator("#movePinBar")).toBeVisible();
 
+    await closePinsDrawer(page);
     const { box } = await pinScreenBox(page, "m1");
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
@@ -218,6 +224,7 @@ test.describe("Tablet-safe Move Pin", () => {
     await page.mouse.up();
     await expect(page.locator("#movePinPreview")).not.toHaveText("Lat 31.000000 · Lon -99.000000");
 
+    await closePinsDrawer(page);
     const dest = await mapPointFor(page, 32.75, -97.25);
     await page.mouse.click(dest.x, dest.y);
     const preview = await page.locator("#movePinPreview").textContent();
@@ -262,6 +269,7 @@ test.describe("Tablet-safe Move Pin", () => {
     const card = await openPinCard(page, 1);
     const before = await pinMapXY(page, "m1");
     await card.locator(".move-pin-btn").click();
+    await closePinsDrawer(page);
     const dest = await mapPointFor(page, 32.75, -97.25);
     await page.mouse.click(dest.x, dest.y);
     await page.locator("#movePinSave").click();
