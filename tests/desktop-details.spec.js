@@ -219,7 +219,9 @@ test.describe("Desktop dockable pin details", () => {
     }));
     expect(saved.dock).toBe("float");
     expect(saved.pos).toBeTruthy();
-    expect(saved.pos.x).toBeGreaterThan(0);
+    expect(saved.pos.left).toBeGreaterThan(0);
+    expect(saved.pos.width).toBeGreaterThan(0);
+    expect(saved.pos.height).toBeGreaterThan(0);
 
     await page.reload();
     await page.locator("#app").waitFor({ state: "visible" });

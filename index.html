@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.23.3</title>
+<title>Pin Map · v2026.12.23.4</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.3"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.4"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -852,6 +852,8 @@
     }
     #pinDetailsPanel[data-dock="float"] {
       width: min(460px, calc(100vw - 24px)); height: min(62vh, 560px);
+      min-width: min(300px, calc(100vw - 16px)); min-height: min(200px, calc(100vh - 16px));
+      max-width: calc(100vw - 16px); max-height: calc(100vh - 16px);
       border-radius: 16px;
     }
     .pin-details-head {
@@ -862,8 +864,27 @@
       min-width: 44px; min-height: 44px; width: 44px; padding: 0; border-radius: 10px;
       font-size: 1.15rem; letter-spacing: -0.12em; font-weight: 900; cursor: grab;
       background: var(--card); color: var(--ink);
+      touch-action: none; user-select: none; -webkit-user-select: none;
     }
     .pin-details-drag:active { cursor: grabbing; }
+    .pin-details-resize {
+      display: none; position: absolute; right: 0; bottom: 0; z-index: 3;
+      width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0;
+      border: 0; border-radius: 0 0 16px 0; background: transparent; color: var(--ink);
+      cursor: nwse-resize; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .pin-details-resize:active { transform: none; }
+    .pin-details-resize::before {
+      content: ""; position: absolute; right: 6px; bottom: 6px; width: 14px; height: 14px;
+      background:
+        linear-gradient(135deg, transparent 0 42%, currentColor 42% 52%, transparent 52% 64%, currentColor 64% 74%, transparent 74%);
+      pointer-events: none;
+    }
+    #pinDetailsPanel[data-dock="float"] .pin-details-resize { display: block; }
+    html.details-float-interacting, html.details-float-interacting * {
+      user-select: none !important; -webkit-user-select: none !important;
+    }
+    html.details-float-resizing, html.details-float-resizing * { cursor: nwse-resize !important; }
     .pin-details-docks { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; min-width: 0; }
     .pin-details-docks button {
       min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800;
@@ -914,6 +935,9 @@
     html.desktop-details.details-dock-left .layout { padding-left: min(440px, 40vw); }
     html.desktop-details.details-dock-right .layout { padding-right: min(440px, 40vw); }
   }
+  @media (max-width: 899px) {
+    .pin-details-resize { display: none !important; }
+  }
 
 </style>
 </head>
@@ -927,7 +951,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -944,7 +968,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.23.3</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.23.4</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg id="settingsBtnGear" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><img id="settingsBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
@@ -1062,7 +1086,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.3</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.4</span></div>
     </section>
   </div>
 
@@ -1101,6 +1125,7 @@
     <button type="button" class="iconbtn" id="pinDetailsClose" aria-label="Close pin details" title="Close">×</button>
   </div>
   <div class="pin-details-body" id="pinDetailsBody"></div>
+  <button type="button" class="pin-details-resize" id="pinDetailsResize" aria-label="Resize details panel" title="Resize details panel"></button>
 </aside>
 
 <div class="drawer-backdrop hidden" id="settingsBackdrop"></div>
@@ -1451,7 +1476,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.23.3";
+const UI_VERSION = "v2026.12.23.4";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -5734,8 +5759,11 @@ function initTurningGeometry() {
 /* ---------- Desktop dockable pin details (>= 900px) ---------- */
 const DETAILS_DOCK_KEY = "pinmapDetailsDock";
 const DETAILS_FLOAT_KEY = "pinmapDetailsFloat";
+const DETAILS_FLOAT_MIN_W = 300;
+const DETAILS_FLOAT_MIN_H = 200;
+const DETAILS_FLOAT_MARGIN = 8;
 const desktopDetailsMQ = typeof matchMedia === "function" ? matchMedia("(min-width: 900px)") : null;
-let detailsPin = null, detailsOpen = false, detailsWarnActive = null, detailsDrag = null;
+let detailsPin = null, detailsOpen = false, detailsWarnActive = null, detailsDrag = null, detailsResize = null, detailsFloatPref = null;
 function isDesktopDetails() { return !!(desktopDetailsMQ && desktopDetailsMQ.matches); }
 function pinDetailsOpen() {
   const panel = $("pinDetailsPanel");
@@ -5755,13 +5783,85 @@ function loadDetailsFloat() {
   try {
     const saved = JSON.parse(localStorage.getItem(DETAILS_FLOAT_KEY) || "null");
     if (!saved || typeof saved !== "object") return null;
-    const x = Number(saved.x), y = Number(saved.y);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-    return { x, y };
+    const left = Number(saved.left != null ? saved.left : saved.x);
+    const top = Number(saved.top != null ? saved.top : saved.y);
+    if (!Number.isFinite(left) || !Number.isFinite(top)) return null;
+    const width = Number(saved.width), height = Number(saved.height);
+    const rect = { left, top };
+    if (Number.isFinite(width) && width > 0) rect.width = width;
+    if (Number.isFinite(height) && height > 0) rect.height = height;
+    return rect;
   } catch (_) { return null; }
 }
-function saveDetailsFloat(x, y) {
-  try { localStorage.setItem(DETAILS_FLOAT_KEY, JSON.stringify({ x: Math.round(x), y: Math.round(y) })); } catch (_) {}
+function saveDetailsFloat(rect) {
+  if (!rect) return;
+  const payload = {
+    left: Math.round(rect.left),
+    top: Math.round(rect.top),
+    width: Math.round(rect.width),
+    height: Math.round(rect.height),
+  };
+  detailsFloatPref = payload;
+  try { localStorage.setItem(DETAILS_FLOAT_KEY, JSON.stringify(payload)); } catch (_) {}
+}
+function detailsFloatLimits() {
+  const margin = DETAILS_FLOAT_MARGIN;
+  const topMin = DETAILS_FLOAT_MARGIN;
+  const maxW = Math.max(1, window.innerWidth - margin * 2);
+  const maxH = Math.max(1, window.innerHeight - topMin - margin);
+  return {
+    margin,
+    topMin,
+    minW: Math.min(DETAILS_FLOAT_MIN_W, maxW),
+    minH: Math.min(DETAILS_FLOAT_MIN_H, maxH),
+    maxW,
+    maxH,
+  };
+}
+function clampDetailsFloat(rect) {
+  const limits = detailsFloatLimits();
+  const width = Math.min(limits.maxW, Math.max(limits.minW, Number(rect && rect.width) || limits.minW));
+  const height = Math.min(limits.maxH, Math.max(limits.minH, Number(rect && rect.height) || limits.minH));
+  const maxLeft = window.innerWidth - limits.margin - width;
+  const maxTop = window.innerHeight - limits.margin - height;
+  const left = Math.min(Math.max(limits.margin, Number(rect && rect.left) || limits.margin), Math.max(limits.margin, maxLeft));
+  const top = Math.min(Math.max(limits.topMin, Number(rect && rect.top) || limits.topMin), Math.max(limits.topMin, maxTop));
+  return { left, top, width, height };
+}
+function readDetailsFloatRect(panel) {
+  const box = panel.getBoundingClientRect();
+  return { left: box.left, top: box.top, width: box.width, height: box.height };
+}
+function applyDetailsFloatRect(panel, rect) {
+  const next = clampDetailsFloat(rect);
+  panel.style.left = Math.round(next.left) + "px";
+  panel.style.top = Math.round(next.top) + "px";
+  panel.style.width = Math.round(next.width) + "px";
+  panel.style.height = Math.round(next.height) + "px";
+  panel.style.right = "auto";
+  panel.style.bottom = "auto";
+  return next;
+}
+function clearDetailsFloatStyles(panel) {
+  panel.style.left = "";
+  panel.style.top = "";
+  panel.style.right = "";
+  panel.style.bottom = "";
+  panel.style.width = "";
+  panel.style.height = "";
+}
+function invalidateParkLeafletSize() {
+  if (!parkLeaflet) return;
+  const run = () => { try { parkLeaflet.invalidateSize(); } catch (_) {} };
+  run();
+  requestAnimationFrame(() => {
+    run();
+    requestAnimationFrame(run);
+  });
+}
+function persistDetailsFloat(panel) {
+  if (!panel || panel.dataset.dock !== "float") return;
+  saveDetailsFloat(clampDetailsFloat(readDetailsFloatRect(panel)));
 }
 function parkMapHome() {
   return $("mapPanel");
@@ -5813,19 +5913,25 @@ function applyDetailsDock(mode, persist) {
   document.documentElement.classList.remove("details-dock-bottom", "details-dock-left", "details-dock-right", "details-dock-float");
   if (detailsOpen) document.documentElement.classList.add("details-dock-" + dock);
   if (dock === "float") {
-    const saved = loadDetailsFloat();
-    const w = panel.offsetWidth || 420, h = panel.offsetHeight || 360;
-    const x = saved ? saved.x : Math.max(12, window.innerWidth - w - 24);
-    const y = saved ? saved.y : Math.max(80, window.innerHeight - h - 24);
-    panel.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x)) + "px";
-    panel.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, y)) + "px";
-    panel.style.right = "auto";
-    panel.style.bottom = "auto";
+    const saved = detailsFloatPref || loadDetailsFloat();
+    if (saved) detailsFloatPref = saved;
+    if (saved && saved.width && saved.height) {
+      applyDetailsFloatRect(panel, saved);
+    } else {
+      panel.style.width = "";
+      panel.style.height = "";
+      panel.style.right = "auto";
+      panel.style.bottom = "auto";
+      const w = panel.offsetWidth || 420, h = panel.offsetHeight || 360;
+      const left = saved ? saved.left : Math.max(12, window.innerWidth - w - 24);
+      const top = saved ? saved.top : Math.max(80, window.innerHeight - h - 24);
+      applyDetailsFloatRect(panel, { left, top, width: w, height: h });
+    }
   } else {
-    panel.style.left = panel.style.top = panel.style.right = panel.style.bottom = "";
+    clearDetailsFloatStyles(panel);
   }
   if (persist) saveDetailsDock(dock);
-  if (parkLeaflet) requestAnimationFrame(() => { try { parkLeaflet.invalidateSize(); } catch (_) {} });
+  invalidateParkLeafletSize();
 }
 function pinDetailsTitle(p) {
   if (!p) return "Pin details";
@@ -6097,35 +6203,87 @@ function initPinDetails() {
   panel.addEventListener("click", (e) => e.stopPropagation());
   panel.addEventListener("pointerdown", (e) => e.stopPropagation());
   const handle = $("pinDetailsDrag");
+  const resizeHandle = $("pinDetailsResize");
+  const stopFloatInteract = () => {
+    document.documentElement.classList.remove("details-float-interacting", "details-float-resizing");
+  };
   handle.addEventListener("pointerdown", (e) => {
     if (!isDesktopDetails()) return;
     e.preventDefault();
     e.stopPropagation();
     if (panel.dataset.dock !== "float") applyDetailsDock("float", true);
     const box = panel.getBoundingClientRect();
-    detailsDrag = { id: e.pointerId, dx: e.clientX - box.left, dy: e.clientY - box.top };
+    detailsDrag = { id: e.pointerId, dx: e.clientX - box.left, dy: e.clientY - box.top, width: box.width, height: box.height };
+    document.documentElement.classList.add("details-float-interacting");
     try { handle.setPointerCapture(e.pointerId); } catch (_) {}
   });
-  handle.addEventListener("pointermove", (e) => {
+  const moveDrag = (e) => {
     if (!detailsDrag || detailsDrag.id !== e.pointerId) return;
-    const w = panel.offsetWidth, h = panel.offsetHeight;
-    const x = Math.max(8, Math.min(window.innerWidth - w - 8, e.clientX - detailsDrag.dx));
-    const y = Math.max(8, Math.min(window.innerHeight - h - 8, e.clientY - detailsDrag.dy));
-    panel.style.left = x + "px";
-    panel.style.top = y + "px";
-    panel.style.right = "auto";
-    panel.style.bottom = "auto";
-  });
+    applyDetailsFloatRect(panel, {
+      left: e.clientX - detailsDrag.dx,
+      top: e.clientY - detailsDrag.dy,
+      width: detailsDrag.width,
+      height: detailsDrag.height,
+    });
+  };
+  handle.addEventListener("pointermove", moveDrag);
+  window.addEventListener("pointermove", moveDrag);
   const endDrag = (e) => {
-    if (!detailsDrag) return;
-    const box = panel.getBoundingClientRect();
-    saveDetailsFloat(box.left, box.top);
+    if (!detailsDrag || (e && e.pointerId != null && detailsDrag.id !== e.pointerId)) return;
+    persistDetailsFloat(panel);
     detailsDrag = null;
+    stopFloatInteract();
+    invalidateParkLeafletSize();
   };
   handle.addEventListener("pointerup", endDrag);
   handle.addEventListener("pointercancel", endDrag);
-  window.addEventListener("resize", () => { syncDesktopDetailsChrome(); });
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  if (resizeHandle) {
+    resizeHandle.addEventListener("pointerdown", (e) => {
+      if (!isDesktopDetails() || panel.dataset.dock !== "float") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const box = panel.getBoundingClientRect();
+      detailsResize = { id: e.pointerId, x: e.clientX, y: e.clientY, left: box.left, top: box.top, width: box.width, height: box.height };
+      document.documentElement.classList.add("details-float-interacting", "details-float-resizing");
+      try { resizeHandle.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    const moveResize = (e) => {
+      if (!detailsResize || detailsResize.id !== e.pointerId) return;
+      applyDetailsFloatRect(panel, {
+        left: detailsResize.left,
+        top: detailsResize.top,
+        width: detailsResize.width + (e.clientX - detailsResize.x),
+        height: detailsResize.height + (e.clientY - detailsResize.y),
+      });
+      invalidateParkLeafletSize();
+    };
+    resizeHandle.addEventListener("pointermove", moveResize);
+    window.addEventListener("pointermove", moveResize);
+    const endResize = (e) => {
+      if (!detailsResize || (e && e.pointerId != null && detailsResize.id !== e.pointerId)) return;
+      persistDetailsFloat(panel);
+      detailsResize = null;
+      stopFloatInteract();
+      invalidateParkLeafletSize();
+    };
+    resizeHandle.addEventListener("pointerup", endResize);
+    resizeHandle.addEventListener("pointercancel", endResize);
+    window.addEventListener("pointerup", endResize);
+    window.addEventListener("pointercancel", endResize);
+  }
+  window.addEventListener("resize", () => {
+    syncDesktopDetailsChrome();
+    const floated = $("pinDetailsPanel");
+    if (floated && floated.dataset.dock === "float" && isDesktopDetails()) {
+      const pref = detailsFloatPref || loadDetailsFloat() || readDetailsFloatRect(floated);
+      applyDetailsFloatRect(floated, pref);
+      invalidateParkLeafletSize();
+    }
+  });
   if (desktopDetailsMQ && desktopDetailsMQ.addEventListener) desktopDetailsMQ.addEventListener("change", syncDesktopDetailsChrome);
+  detailsFloatPref = loadDetailsFloat();
   syncDesktopDetailsChrome();
 }
 
