@@ -75,7 +75,7 @@ async function boot(page, opts = {}) {
   if (opts.viewport) await page.setViewportSize(opts.viewport);
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: !!opts.keepDrawerClosed });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.4");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -448,7 +448,7 @@ test.describe("Full-screen interactive map", () => {
       watched: {},
     });
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.3");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.4");
     await expect(page.locator("#legendAllBtn")).toBeVisible();
     await expect(page.locator("#legendNoneBtn")).toBeVisible();
     const family = page.locator('#mapLegend button[data-legend="friend"]');

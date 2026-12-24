@@ -223,4 +223,73 @@ describe("pinmap-service POST /pin lat/lon", () => {
     assert.equal(body.pin.visibility, "public");
     assert.equal(captured.puts[0].pins[0].visibility, "public");
   });
+
+  it("moves a pin without wiping person and syncs a matching entrance", async () => {
+    const token = await unlockToken();
+    const pins = samplePins();
+    pins.pins[0].person = "Sister";
+    pins.pins[0].access_geometry = { entrance_lat: 31.0, entrance_lon: -99.0, summary: "Gate" };
+    const captured = { puts: [] };
+    mockPinsStore(pins, captured);
+    const res = await postPin(token, {
+      collection: "pins",
+      number: 1,
+      updates: { lat: 32.5, lon: -97.25 },
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.pin.lat, 32.5);
+    assert.equal(body.pin.lon, -97.25);
+    assert.equal(body.pin.person, "Sister");
+    assert.equal(body.pin.needs_reverification, true);
+    assert.equal(body.pin.access_geometry.entrance_lat, 32.5);
+    assert.equal(body.pin.access_geometry.entrance_lon, -97.25);
+    assert.equal(body.pin.access_geometry.summary, "Gate");
+    assert.equal(captured.puts[0].pins[0].person, "Sister");
+  });
+
+  it("saves stay-away, draft, BTBT label, and COE park moves", async () => {
+    const token = await unlockToken();
+    const pins = samplePins();
+    pins.stay_away = [{ id: "SA1", name: "Steep Lot", lat: 35.2, lon: -101.8 }];
+    pins.draft_pins = [{ draft_id: "D1", name: "Draft Stop", lat: 35.5, lon: -97.5 }];
+    pins.btbt_pins.push({ label: "BT-9", place: "Label Only BTBT", lat: 34.1, lon: -95.2 });
+    const captured = { puts: [], coePuts: [] };
+    mockPinsStore(pins, captured);
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url, init = {}) => {
+      const href = String(url);
+      const method = (init.method || "GET").toUpperCase();
+      if (href.includes("/contents/coe_parks.json") && method === "GET") {
+        const accept = String((init.headers && init.headers.Accept) || "");
+        if (accept.includes("raw")) {
+          return new Response(JSON.stringify({ parks: [{ id: "COE-1", name: "Test COE Park", lat: 31.4, lon: -97.1 }] }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ sha: "coe-sha" }), { status: 200 });
+      }
+      if (href.includes("/contents/coe_parks.json") && method === "PUT") {
+        captured.coePuts.push(decodePutBody(init));
+        return new Response(JSON.stringify({ content: { sha: "coe-sha-2" } }), { status: 200 });
+      }
+      return originalFetch(url, init);
+    };
+
+    const stay = await postPin(token, { collection: "stay_away", number: "SA1", updates: { lat: 35.3, lon: -101.7 } });
+    assert.equal(stay.status, 200);
+    assert.equal((await stay.json()).pin.lat, 35.3);
+
+    const draft = await postPin(token, { collection: "draft_pins", number: "D1", updates: { lat: 35.6, lon: -97.4 } });
+    assert.equal(draft.status, 200);
+    assert.equal((await draft.json()).pin.lon, -97.4);
+
+    const btbt = await postPin(token, { collection: "btbt_pins", number: "BT-9", updates: { lat: 34.2, lon: -95.1 } });
+    assert.equal(btbt.status, 200);
+    assert.equal((await btbt.json()).pin.label, "BT-9");
+
+    const coe = await postPin(token, { collection: "coe", number: "COE-1", updates: { lat: 31.5, lon: -97.0 } });
+    assert.equal(coe.status, 200);
+    assert.equal((await coe.json()).pin.lat, 31.5);
+    assert.equal(captured.coePuts.length, 1);
+    assert.equal(captured.coePuts[0].parks[0].lon, -97.0);
+  });
 });

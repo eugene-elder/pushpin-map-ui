@@ -283,16 +283,43 @@ function pinCoordChanged(previous, next) {
   return a !== b;
 }
 
+function pinCollectionName(value) {
+  if (value === "btbt_pins" || value === "stay_away" || value === "draft_pins" || value === "coe") return value;
+  return "pins";
+}
+
+function recordMoveId(collection, rec) {
+  if (!rec) return null;
+  if (collection === "stay_away") return rec.id;
+  if (collection === "draft_pins") return rec.draft_id;
+  if (collection === "coe") return rec.id || rec.facility_id;
+  if (collection === "btbt_pins") return rec.number != null && rec.number !== "" ? rec.number : rec.label;
+  return rec.number;
+}
+
+function sameRecordId(a, b) {
+  return a != null && a !== "" && b != null && b !== "" && String(a) === String(b);
+}
+
+function entranceTracksPin(rec, lat, lon) {
+  const access = rec && rec.access_geometry && typeof rec.access_geometry === "object" && !Array.isArray(rec.access_geometry) ? rec.access_geometry : null;
+  if (!access) return false;
+  const eLat = Number(access.entrance_lat), eLon = Number(access.entrance_lon);
+  if (!Number.isFinite(eLat) || !Number.isFinite(eLon)) return false;
+  return Math.abs(eLat - Number(lat)) < 0.00005 && Math.abs(eLon - Number(lon)) < 0.00005;
+}
+
 async function handlePin(request, env) {
   const denied = await requireSession(request, env);
   if (denied) return denied;
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   let body = null;
   try { body = await request.json(); } catch (_) { body = null; }
-  const collection = body && body.collection === "btbt_pins" ? "btbt_pins" : "pins";
-  const number = body && Number(body.number);
+  const collection = pinCollectionName(body && body.collection);
+  const number = body && body.number;
   const updates = body && body.updates && typeof body.updates === "object" ? body.updates : null;
-  if (!Number.isFinite(number) || !updates) return json({ error: "bad_request" }, 400);
+  if (number == null || number === "" || !updates) return json({ error: "bad_request" }, 400);
+  if (collection === "pins" && !Number.isFinite(Number(number))) return json({ error: "bad_request" }, 400);
   const hasLat = Object.prototype.hasOwnProperty.call(updates, "lat");
   const hasLon = Object.prototype.hasOwnProperty.call(updates, "lon");
   if (hasLat && !coordInRange(updates.lat, -90, 90)) {
@@ -302,23 +329,30 @@ async function handlePin(request, env) {
     return json({ error: "bad_coordinates", field: "lon", message: "lon must be a finite JSON number between -180 and 180" }, 400);
   }
   try {
-    const pins = await githubJsonFile(env, "pins.json");
-    const list = Array.isArray(pins[collection]) ? pins[collection] : [];
-    const i = list.findIndex((p) => p && Number(p.number) === number);
+    const file = collection === "coe" ? "coe_parks.json" : "pins.json";
+    const store = await githubJsonFile(env, file);
+    const list = collection === "coe"
+      ? (Array.isArray(store.parks) ? store.parks : [])
+      : (Array.isArray(store[collection]) ? store[collection] : []);
+    const i = list.findIndex((p) => sameRecordId(recordMoveId(collection, p), number) || (collection === "pins" || collection === "btbt_pins" ? Number(p && p.number) === Number(number) && Number.isFinite(Number(number)) : false));
     if (i < 0) return json({ error: "not_found" }, 404);
     const prevLat = list[i].lat, prevLon = list[i].lon;
     const next = Object.assign({}, list[i], updates);
-    next.number = list[i].number;
+    if (collection === "pins" || collection === "btbt_pins") next.number = list[i].number;
     if (Object.prototype.hasOwnProperty.call(updates, "site_type")) applySiteTypeFlags(next, updates.site_type);
-    if (updates.person == null) next.person = null;
+    if ((collection === "pins" || collection === "btbt_pins") && Object.prototype.hasOwnProperty.call(updates, "person") && updates.person == null) next.person = null;
     if (String(next.location_type || "") === "dispersed_public_land") next.visibility = "public";
     const moved = (hasLat && pinCoordChanged(prevLat, next.lat)) || (hasLon && pinCoordChanged(prevLon, next.lon));
     if (moved) next.needs_reverification = true;
+    if (moved && entranceTracksPin(list[i], prevLat, prevLon)) {
+      next.access_geometry = Object.assign({}, list[i].access_geometry, { entrance_lat: next.lat, entrance_lon: next.lon });
+    }
     list[i] = next;
-    pins[collection] = list;
-    pins.updated_at = new Date().toISOString();
-    await githubPutJson(env, "pins.json", pins, "Edit " + collection + " #" + number);
-    return json({ ok: true, pin: next, updated_at: pins.updated_at }, 200);
+    if (collection === "coe") store.parks = list;
+    else store[collection] = list;
+    store.updated_at = new Date().toISOString();
+    await githubPutJson(env, file, store, "Edit " + collection + " #" + number);
+    return json({ ok: true, pin: next, updated_at: store.updated_at }, 200);
   } catch (_) {
     return json({ error: "upstream" }, 502);
   }
