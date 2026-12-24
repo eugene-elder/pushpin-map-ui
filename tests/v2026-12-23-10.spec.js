@@ -178,15 +178,22 @@ const COE = {
 
 async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
+  await page.addInitScript(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("pinmapSettings") || "{}");
+      saved.hideTrainHornExplainer = true;
+      localStorage.setItem("pinmapSettings", JSON.stringify(saved));
+    } catch (_) {}
+  });
   await mockApi(page, DATA, COE, opts);
   await unlock(page, opts);
   return errors;
 }
 
-test.describe("Pin Map v2026.12.23.10", () => {
+test.describe("Pin Map v2026.12.23.11", () => {
   test("multi-select Location Type, Status, and Source filters work with All/None", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.10");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.11");
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: All");
     await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: All");
     await expect(page.locator("#srcTriggerLabel")).toHaveText("Source: All");
@@ -267,12 +274,14 @@ test.describe("Pin Map v2026.12.23.10", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("Mute Train Horn persists and guest mode hides private pins", async ({ page }) => {
+  test("Train-horn alert toggle persists and guest mode hides private pins", async ({ page }) => {
     const errors = await boot(page);
     await openSettings(page);
-    await page.locator("#setMuteTrainHorn").check();
+    await expect(page.locator("#setTrainHornAlert")).toBeChecked();
+    await page.locator("#setTrainHornAlert").uncheck();
     await page.locator("#setClose").click();
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapSettings") || "{}"));
+    expect(stored.trainHornAlert).toBe(false);
     expect(stored.muteTrainHorn).toBe(true);
 
     await page.locator("#lock").click();

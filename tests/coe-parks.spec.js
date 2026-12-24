@@ -289,14 +289,15 @@ test.describe("COE Campgrounds layer", () => {
     await expect(tip).toContainText("Not yet call-verified");
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await expect(tip.locator(".pin-warn-chip").first()).toBeVisible();
-    await tip.locator(".pin-warn-chip").first().click();
-    const panel = tip.locator(".pin-warn-expand");
+    await tip.locator(".pin-warn-toggle").click();
+    const panel = tip.locator(".pin-warn-expands");
     await expect(panel).toBeVisible();
     await expect(panel.locator(".rig-cat-pill", { hasText: "Approach Road" })).toBeVisible();
     await expect(panel.locator(".rig-src-pill", { hasText: "RIDB directions" }).first()).toBeVisible();
     await expect(tip.locator(".pin-warn-chip", { hasText: /gatehouse/i })).toBeVisible();
     await expect(panel).toContainText("DO NOT FOLLOW GPS DIRECTIONS TO THIS PARK");
-    await expect(panel).not.toContainText("Info only note");
+    await expect(panel.locator(".pin-warn-expand")).toHaveCount(await tip.locator(".pin-warn-chip").count());
+    await expect(panel).toContainText("Info only note");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 

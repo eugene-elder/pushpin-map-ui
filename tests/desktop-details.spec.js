@@ -303,24 +303,24 @@ test.describe("Desktop dockable pin details", () => {
     await expect(panel.locator(".pin-warn-expand")).toHaveCount(0);
     await expect(chips.locator(".pin-warn-chip").first()).toHaveAttribute("aria-pressed", "false");
 
-    await chips.locator(".pin-warn-chip").first().click();
-    await expect(panel.locator(".pin-warn-expand")).toBeVisible();
-    await expect(panel.locator(".pin-warn-expand")).toContainText("OVER BRIDGE WEIGHT");
-    await expect(panel.locator(".warn-ok")).toHaveText("Dismiss warning");
-    await panel.locator(".warn-ok").click();
+    await panel.locator(".pin-warn-toggle").click();
+    await expect(panel.locator(".pin-warn-expand").first()).toBeVisible();
+    await expect(panel.locator(".pin-warn-expands")).toContainText("OVER BRIDGE WEIGHT");
+    await expect(panel.locator(".warn-ok").first()).toHaveText("Dismiss warning");
+    await panel.locator(".warn-ok").first().click();
     await expect(panel.locator(".pin-warn-chip").first()).toBeVisible();
-    if ((await panel.locator(".pin-warn-chip").first().getAttribute("aria-pressed")) !== "true") {
-      await panel.locator(".pin-warn-chip").first().click();
+    if ((await panel.locator(".pin-warn-toggle").getAttribute("aria-expanded")) !== "true") {
+      await panel.locator(".pin-warn-toggle").click();
     }
     await expect(panel).toContainText("Reviewed by you");
     await panel.locator(".warn-undo").click();
     await expect(panel.locator(".pin-warn-chip").first()).toBeVisible();
-    if ((await panel.locator(".pin-warn-chip").first().getAttribute("aria-pressed")) !== "true") {
-      await panel.locator(".pin-warn-chip").first().click();
+    if ((await panel.locator(".pin-warn-toggle").getAttribute("aria-expanded")) !== "true") {
+      await panel.locator(".pin-warn-toggle").click();
     }
-    await expect(panel.locator(".pin-warn-expand")).toContainText("OVER BRIDGE WEIGHT");
+    await expect(panel.locator(".pin-warn-expands")).toContainText("OVER BRIDGE WEIGHT");
 
-    await chips.locator(".pin-warn-chip").first().click();
+    await panel.locator(".pin-warn-toggle").click();
     await expect(panel.locator(".pin-warn-expand")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });

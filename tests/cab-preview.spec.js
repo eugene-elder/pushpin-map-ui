@@ -50,7 +50,7 @@ test.describe("In-Truck Tablet Preview", () => {
     await page.locator("#cabPreviewAlert").click();
     const panel = frame.locator("#pinDetailsPanel");
     await expect(panel).toBeVisible();
-    await expect(panel.locator(".pin-warn-expand")).toBeVisible();
+    await expect(panel.locator(".pin-warn-expand").first()).toBeVisible();
     await expect(panel).toContainText("LOW OVERPASS");
     await expect(panel).toContainText("13' 1\"");
     await expect(panel).toContainText("weight-posted bridge");
