@@ -76,7 +76,7 @@ async function boot(page, opts = {}) {
   if (opts.viewport) await page.setViewportSize(opts.viewport);
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: !!opts.keepDrawerClosed });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.11");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.1");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -235,7 +235,9 @@ test.describe("Full-screen interactive map", () => {
     await expect(page.locator('#mainLeaflet .mpin[data-key="m2"]')).toHaveCount(0);
 
     await page.evaluate(() => mainLeaflet.setView([31.02, -99.02], 12));
-    await expect(page.locator("#mainLeaflet .bridge-hazard")).toHaveCount(1);
+    await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(1);
+    await expect(page.locator("#mainLeaflet .bridge-hazard")).toHaveCount(0);
+    await expect(page.locator("#mainLeaflet canvas.bridge-hazard-canvas")).toHaveCount(1);
     const stacked = await page.evaluate(() => {
       const pinPane = document.querySelector("#mainLeaflet .leaflet-pane.mainPinPane") || mainLeaflet.getPane("mainPinPane");
       const hazPane = document.querySelector("#mainLeaflet .leaflet-pane.mainBridgePane") || mainLeaflet.getPane("mainBridgePane");
@@ -255,21 +257,25 @@ test.describe("Full-screen interactive map", () => {
   test("bridge hazards stay hidden at nationwide zoom and auto-show at local zoom", async ({ page }) => {
     const errors = await boot(page, { keepDrawerClosed: true });
     await expect(page.locator("#mainLeaflet")).toHaveAttribute("data-zoom", "4");
-    await expect(page.locator("#mainLeaflet .bridge-hazard")).toHaveCount(0);
+    await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(0);
+    await expect(page.locator("#bridgeZoomHint")).toHaveText("Zoom in for bridges");
 
     await page.evaluate(() => mainLeaflet.setView([31.02, -99.02], 10));
-    await expect(page.locator("#mainLeaflet .bridge-hazard")).toHaveCount(1);
+    await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(1);
+    await expect(page.locator("#bridgeZoomHint")).toBeHidden();
 
     await page.locator("#fitUsBtn").click();
-    await expect(page.locator("#mainLeaflet .bridge-hazard")).toHaveCount(0);
+    await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(0);
 
     await page.locator("#mapBridgeBtn").click();
-    await expect(page.locator("#mapBridgeBtn")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#mainLeaflet .bridge-hazard")).toHaveCount(1);
+    await expect(page.locator("#mapBridgeBtn")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#bridgeZoomHint")).toHaveText("Zoom in for bridges");
+    await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(0);
 
     await page.evaluate(() => mainLeaflet.setView([31.048, -99.042], 12));
-    await expect(page.locator("#mainLeaflet .bridge-hazard")).toHaveCount(1);
-    await page.locator("#mainLeaflet .bridge-hazard").click({ force: true });
+    await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(1);
+    const hit = await page.evaluate(() => mainBridgeHazardState().drawn[0]);
+    await page.locator("#mainLeaflet").click({ position: { x: hit.x, y: hit.y - 10 }, force: true });
     await expect(page.locator("#bridgeHazardPop")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -443,7 +449,7 @@ test.describe("Full-screen interactive map", () => {
       watched: {},
     });
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.11");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.1");
     await expect(page.locator("#legendAllBtn")).toBeVisible();
     await expect(page.locator("#legendNoneBtn")).toBeVisible();
     const family = page.locator('#mapLegend button[data-legend="friend"]');

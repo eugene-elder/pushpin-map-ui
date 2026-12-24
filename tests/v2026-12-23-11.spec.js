@@ -131,10 +131,10 @@ async function dismissExplainer(page) {
   await expect(modal).toBeHidden();
 }
 
-test.describe("Pin Map v2026.12.23.11", () => {
+test.describe("Pin Map v2026.12.24.1", () => {
   test("train-horn.mp3 loads with the chosen SHA-256 and old WAV synth is gone", async ({ page, request }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.11");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.24.1");
     const res = await request.get("/assets/train-horn.mp3");
     expect(res.status()).toBe(200);
     const body = await res.body();
@@ -297,14 +297,15 @@ test.describe("Pin Map v2026.12.23.11", () => {
   test("bridge hazard triangles stay hidden on the far US overview until zoom 10", async ({ page }) => {
     const errors = await boot(page);
     await expect(page.locator("#mainLeaflet")).toHaveAttribute("data-zoom", "4");
-    await expect(page.locator("#mainLeaflet .bridge-hazard")).toHaveCount(0);
+    await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(0);
     await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
     await dismissExplainer(page);
-    await expect(page.locator("#mainLeaflet .bridge-hazard")).toHaveCount(0);
+    await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(0);
 
     await page.evaluate(() => mainLeaflet.setView([31.0, -99.0], 10));
-    await expect(page.locator('#mainLeaflet .bridge-hazard[data-nbi="TX:TRACKSIDE001"]')).toHaveCount(1);
-    expect(await page.locator("#mainLeaflet .bridge-hazard").count()).toBeGreaterThan(0);
+    await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().nbis.includes("TX:TRACKSIDE001"))).toBe(true);
+    expect(await page.evaluate(() => mainBridgeHazardState().drawnCount)).toBeGreaterThan(0);
+    await expect(page.locator("#mainLeaflet .bridge-hazard-icon")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });
