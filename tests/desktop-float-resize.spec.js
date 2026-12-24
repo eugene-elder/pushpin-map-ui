@@ -102,6 +102,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
     expect(after.height).toBeGreaterThan(before.height + 30);
     expect(after.width).toBeGreaterThanOrEqual(300);
     expect(after.height).toBeGreaterThanOrEqual(200);
+    await panel.getByRole("tab", { name: "Live Map" }).click();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
     await assertNoHorizontalOverflow(page);
     expect(errors, errors.join("\n")).toEqual([]);
@@ -208,6 +209,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
     expectInsideViewport(after, shrunk);
     expect(after.width).toBeLessThanOrEqual(shrunk.width - MARGIN * 2 + 0.5);
     expect(after.height).toBeLessThanOrEqual(shrunk.height - MARGIN * 2 + 0.5);
+    await panel.getByRole("tab", { name: "Live Map" }).click();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });

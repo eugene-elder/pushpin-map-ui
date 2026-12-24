@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.23.4</title>
+<title>Pin Map · v2026.12.23.5</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.4"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.5"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -572,6 +572,18 @@
   #movePinCancel { min-height: 52px; font-weight: 800; }
   html.move-pin-open #usmap { cursor: crosshair; }
   html.move-pin-open #usmap .mpin.moving { cursor: grab; }
+  html.move-pin-open .mapwrap, html.move-pin-open #usmap, html.move-pin-open #parkLeaflet { touch-action: none; }
+  .sat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+  .sat-tab { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); }
+  .sat-tab[aria-selected="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+  html[data-theme=night] .sat-tab { background: var(--card2); color: var(--ink); border-color: var(--line); }
+  html[data-theme=night] .sat-tab[aria-selected="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme=auto] .sat-tab { background: var(--card2); color: var(--ink); border-color: var(--line); }
+    html[data-theme=auto] .sat-tab[aria-selected="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+  }
+  .sat-pane.hidden, .sat-pane[hidden] { display: none !important; }
+  .pin-details-sat .sat-snap { margin: 0; }
   #usmap .mpin.moving circle.head { stroke: #ffb000; stroke-width: 4; }
   #usmap .mpin.moving { filter: drop-shadow(0 0 6px rgba(255,176,0,.9)); }
   html.edit-open, html.edit-open body { overflow: hidden; }
@@ -951,7 +963,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.5</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -968,7 +980,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.23.4</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.23.5</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg id="settingsBtnGear" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><img id="settingsBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
@@ -1086,7 +1098,7 @@
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.4</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.5</span></div>
     </section>
   </div>
 
@@ -1476,7 +1488,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.23.4";
+const UI_VERSION = "v2026.12.23.5";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -1547,6 +1559,8 @@ const NEARBY_PRESETS = [15, 25, 50, 100], NEARBY_MIN = 1, NEARBY_MAX = 500;
 let DATA = null, WATCH = {};
 let editModeOn = false, editPinTarget = null, editSaving = false, editToastTimer = null;
 let movePinState = null, movePinSaving = false, movePinDrag = null, mapPanMoved = false;
+let mapPointers = new Map(), mapPinch = null, mapGesturePinch = false, movePinTapGuard = null, mapPinchClearTimer = null;
+const MOVE_PIN_DBLCLICK_MS = 340;
 let COE = null, coeOn = false, coeLoading = null, coeSel = null;
 const coeFilters = { openOnly: false, pullThrough: false, padFt: 0 };
 // siteTypes: checked site type keys; empty means no site type filter.
@@ -4012,6 +4026,91 @@ function placeMovingPinFromClient(clientX, clientY) {
   if (!ll) return;
   setMovePinLatLon(ll[0], ll[1]);
 }
+function resetMapGestureState() {
+  mapPointers = new Map();
+  mapPinch = null;
+  mapGesturePinch = false;
+  mapPanMoved = false;
+  movePinTapGuard = null;
+  if (mapPinchClearTimer) { clearTimeout(mapPinchClearTimer); mapPinchClearTimer = null; }
+}
+function armMapPinchClickGuard() {
+  mapGesturePinch = true;
+  mapPanMoved = true;
+  if (mapPinchClearTimer) clearTimeout(mapPinchClearTimer);
+  mapPinchClearTimer = setTimeout(() => {
+    mapPinchClearTimer = null;
+    mapGesturePinch = false;
+    mapPanMoved = false;
+    mapPointers.clear();
+  }, 420);
+}
+function keepParkLeafletGestures() {
+  if (!parkLeaflet) return;
+  try { if (parkLeaflet.touchZoom) parkLeaflet.touchZoom.enable(); } catch (_) {}
+  try { if (parkLeaflet.dragging) parkLeaflet.dragging.enable(); } catch (_) {}
+  try { if (parkLeaflet.doubleClickZoom) parkLeaflet.doubleClickZoom.enable(); } catch (_) {}
+  try { if (parkLeaflet.scrollWheelZoom) parkLeaflet.scrollWheelZoom.enable(); } catch (_) {}
+  try { if (parkLeaflet.boxZoom) parkLeaflet.boxZoom.enable(); } catch (_) {}
+  try { if (parkLeaflet.keyboard) parkLeaflet.keyboard.enable(); } catch (_) {}
+  try { if (parkLeaflet.tap) parkLeaflet.tap.enable(); } catch (_) {}
+}
+function mapPointerList() { return Array.from(mapPointers.values()); }
+function mapPointerDistance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function beginMapPinch() {
+  const pts = mapPointerList();
+  if (pts.length < 2) return;
+  mapGesturePinch = true;
+  mapPanMoved = true;
+  if (mapPinchClearTimer) { clearTimeout(mapPinchClearTimer); mapPinchClearTimer = null; }
+  dragCancelForPinch();
+  const a = pts[0], b = pts[1];
+  mapPinch = {
+    dist: Math.max(1, mapPointerDistance(a, b)),
+    cx: (a.x + b.x) / 2,
+    cy: (a.y + b.y) / 2,
+    view: { ...mapView },
+  };
+}
+function dragCancelForPinch() {
+  movePinDrag = null;
+}
+function updateMapPinch() {
+  const pts = mapPointerList();
+  if (!mapPinch || pts.length < 2) return;
+  const svg = $("usmap");
+  if (!svg) return;
+  const r = svg.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const a = pts[0], b = pts[1];
+  const dist = Math.max(1, mapPointerDistance(a, b));
+  const factor = dist / mapPinch.dist;
+  const midX = (a.x + b.x) / 2, midY = (a.y + b.y) / 2;
+  const start = mapPinch.view;
+  const cx = start.x + (mapPinch.cx - r.left) / r.width * start.w;
+  const cy = start.y + (mapPinch.cy - r.top) / r.height * start.h;
+  const w = start.w / factor;
+  const h = w * PROJ.H / PROJ.W;
+  const panX = (midX - mapPinch.cx) / r.width * start.w;
+  const panY = (midY - mapPinch.cy) / r.height * start.h;
+  setView({
+    x: cx - (cx - start.x) * (w / start.w) - panX,
+    y: cy - (cy - start.y) * (h / start.h) - panY,
+    w,
+    h,
+  });
+}
+function restoreMovePinTapGuard() {
+  if (!movePinState || !movePinTapGuard) return;
+  setMovePinLatLon(movePinTapGuard.lat, movePinTapGuard.lon);
+}
+function consumeMovePinDoubleTap() {
+  if (!movePinTapGuard) return false;
+  if ((Date.now() - movePinTapGuard.at) > MOVE_PIN_DBLCLICK_MS) return false;
+  restoreMovePinTapGuard();
+  movePinTapGuard = null;
+  return true;
+}
 function startMovePin(p) {
   if (!canMovePin(p) || movePinSaving) return;
   if (movePinState) cancelMovePin();
@@ -4032,6 +4131,8 @@ function startMovePin(p) {
     lon,
   };
   movePinDrag = null;
+  resetMapGestureState();
+  keepParkLeafletGestures();
   $("movePinTitle").textContent = movePinHeading(p);
   $("movePinSave").disabled = false;
   $("movePinSave").textContent = "Save / Confirm";
@@ -4048,6 +4149,7 @@ function cancelMovePin() {
   movePinState = null;
   movePinSaving = false;
   movePinDrag = null;
+  resetMapGestureState();
   const bar = $("movePinBar");
   if (bar) bar.classList.add("hidden");
   document.documentElement.classList.remove("move-pin-open");
@@ -4074,6 +4176,7 @@ async function saveMovePin() {
     if (j.updated_at) DATA.updated_at = j.updated_at;
     movePinState = null;
     movePinSaving = false;
+    resetMapGestureState();
     $("movePinBar").classList.add("hidden");
     document.documentElement.classList.remove("move-pin-open");
     saveBtn.disabled = false;
@@ -4706,15 +4809,43 @@ function initMap() {
   $("zoomReset").addEventListener("click", () => setView({ x: 0, y: 0, w: PROJ.W, h: PROJ.H }));
   const svg = $("usmap");
   const toMap = (e) => { const r = svg.getBoundingClientRect(); return [mapView.x + (e.clientX - r.left) / r.width * mapView.w, mapView.y + (e.clientY - r.top) / r.height * mapView.h]; };
-  svg.addEventListener("dblclick", (e) => { const [x, y] = toMap(e); zoomBy(1.6, x, y); });
+  svg.addEventListener("dblclick", (e) => {
+    e.preventDefault();
+    if (movePinState) {
+      restoreMovePinTapGuard();
+      movePinTapGuard = null;
+      mapGesturePinch = false;
+    }
+    const [x, y] = toMap(e);
+    zoomBy(1.6, x, y);
+  });
   svg.addEventListener("wheel", (e) => {
     e.preventDefault();
     const [cx, cy] = toMap(e);
     zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, cx, cy);
   }, { passive: false });
   let drag = null;
-  svg.addEventListener("pointerdown", (e) => { if (movePinDrag || movePinState && e.target.closest(".mpin")) return; if (mapZoom() <= 1.001 || e.target.closest(".mpin")) return; drag = { x: e.clientX, y: e.clientY, v: { ...mapView }, moved: false }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointerdown", (e) => {
+    mapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (mapPointers.size >= 2) {
+      beginMapPinch();
+      drag = null;
+      try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+      return;
+    }
+    if (movePinDrag || movePinState && e.target.closest(".mpin")) return;
+    if (mapZoom() <= 1.001 || e.target.closest(".mpin")) return;
+    drag = { x: e.clientX, y: e.clientY, v: { ...mapView }, moved: false };
+    try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+  });
   svg.addEventListener("pointermove", (e) => {
+    if (mapPointers.has(e.pointerId)) mapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (mapPinch || mapPointers.size >= 2) {
+      if (!mapPinch) beginMapPinch();
+      updateMapPinch();
+      drag = null;
+      return;
+    }
     if (movePinDrag) {
       if (Math.abs(e.clientX - movePinDrag.x) + Math.abs(e.clientY - movePinDrag.y) > 3) movePinDrag.moved = true;
       placeMovingPinFromClient(e.clientX, e.clientY);
@@ -4726,6 +4857,18 @@ function initMap() {
     setView({ x: drag.v.x - dx, y: drag.v.y - dy, w: drag.v.w });
   });
   svg.addEventListener("pointerup", (e) => {
+    mapPointers.delete(e.pointerId);
+    if (mapPinch || mapGesturePinch) {
+      if (mapPointers.size < 2) {
+        mapPinch = null;
+        mapPointers.clear();
+        armMapPinchClickGuard();
+      }
+      mapPanMoved = true;
+      movePinDrag = null;
+      drag = null;
+      return;
+    }
     if (movePinDrag) {
       if (movePinDrag.moved) placeMovingPinFromClient(e.clientX, e.clientY);
       movePinDrag = null;
@@ -4734,13 +4877,22 @@ function initMap() {
     mapPanMoved = !!(drag && drag.moved);
     drag = null;
   });
-  svg.addEventListener("pointercancel", () => { movePinDrag = null; drag = null; });
+  svg.addEventListener("pointercancel", (e) => {
+    if (e && e.pointerId != null) mapPointers.delete(e.pointerId);
+    else mapPointers.clear();
+    movePinDrag = null;
+    drag = null;
+    mapPinch = null;
+  });
   svg.addEventListener("click", (e) => {
     if (tipResizing || tipResizeDrag) { endTipResize(); return; }
     if (consumeTipResizeClickGuard()) return;
     if (movePinState) {
+      if (mapGesturePinch) { mapGesturePinch = false; mapPanMoved = false; return; }
       if (mapPanMoved) { mapPanMoved = false; return; }
       if (movePinDrag) return;
+      if (consumeMovePinDoubleTap()) return;
+      movePinTapGuard = { at: Date.now(), lat: movePinState.lat, lon: movePinState.lon };
       placeMovingPinFromClient(e.clientX, e.clientY);
       return;
     }
@@ -5617,7 +5769,8 @@ function satLightboxOpen() {
 }
 function ensureParkLeaflet() {
   if (parkLeaflet || typeof L === "undefined" || !$("parkLeaflet")) return parkLeaflet;
-  parkLeaflet = L.map("parkLeaflet", { zoomControl: true, attributionControl: false, maxZoom: 21 });
+  parkLeaflet = L.map("parkLeaflet", { zoomControl: true, attributionControl: false, maxZoom: 21, touchZoom: true, dragging: true, doubleClickZoom: true, tap: true });
+  keepParkLeafletGestures();
   parkStreetLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 21 });
   parkSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 21 });
   parkOverlayGroup = L.layerGroup().addTo(parkLeaflet);
@@ -5720,6 +5873,7 @@ function showParkMap(p) {
   setParkBasemap(parkBasemap);
   parkLeaflet.setView([p.lat, p.lon], 19);
   drawParkOverlays(p);
+  keepParkLeafletGestures();
   requestAnimationFrame(() => { try { parkLeaflet.invalidateSize(); } catch (_) {} });
 }
 function hideParkMap() {
@@ -6074,16 +6228,76 @@ function detailsAccessCol(p) {
   }
   return col;
 }
+let detailsSatTab = "live";
+function pinHasStaticSatPreview(p) { return !!pinSatelliteRef(p); }
+function pinHasLiveSatMap(p) { return parkMapShouldShow(p); }
+function pinHasTracedPath(p) { return accessRouteSegments(pinAccess(p)).length > 0; }
+function defaultDetailsSatTab(p) {
+  const hasSnap = pinHasStaticSatPreview(p);
+  const hasLive = pinHasLiveSatMap(p);
+  if (hasLive && pinHasTracedPath(p)) return "live";
+  if (!pinHasTracedPath(p) && hasSnap) return "snapshot";
+  if (hasLive) return "live";
+  return hasSnap ? "snapshot" : "live";
+}
+function applyDetailsSatTab(tab) {
+  detailsSatTab = tab === "snapshot" ? "snapshot" : "live";
+  const livePane = $("pinDetailsLivePane");
+  const snapPane = $("pinDetailsSnapPane");
+  const liveTab = $("satTabLive");
+  const snapTab = $("satTabSnapshot");
+  const showLive = detailsSatTab === "live";
+  if (livePane) {
+    livePane.classList.toggle("hidden", !showLive);
+    if (showLive) livePane.removeAttribute("hidden");
+    else livePane.setAttribute("hidden", "");
+  }
+  if (snapPane) {
+    snapPane.classList.toggle("hidden", showLive);
+    if (!showLive) snapPane.removeAttribute("hidden");
+    else snapPane.setAttribute("hidden", "");
+  }
+  if (liveTab) liveTab.setAttribute("aria-selected", String(showLive));
+  if (snapTab) snapTab.setAttribute("aria-selected", String(!showLive));
+  if (showLive) {
+    keepParkLeafletGestures();
+    invalidateParkLeafletSize();
+  }
+}
 function detailsSatCol(p) {
   const col = el("div", { class: "pin-details-col pin-details-sat" });
-  col.append(el("h3", { text: "Annotated Satellite Preview" }));
+  const hasSnap = pinHasStaticSatPreview(p);
+  const hasLive = pinHasLiveSatMap(p);
+  const tabbed = hasSnap && hasLive;
+  detailsSatTab = defaultDetailsSatTab(p);
+  col.append(el("h3", { text: tabbed ? "Satellite" : (hasSnap && !hasLive ? "Annotated Satellite Preview" : "Park view") }));
+  if (tabbed) {
+    const tabs = el("div", { class: "sat-tabs", role: "tablist" });
+    tabs.setAttribute("aria-label", "Satellite views");
+    const liveTab = el("button", { type: "button", class: "sat-tab", text: "Live Map", id: "satTabLive" });
+    liveTab.setAttribute("role", "tab");
+    liveTab.setAttribute("aria-controls", "pinDetailsLivePane");
+    const snapTab = el("button", { type: "button", class: "sat-tab", text: "Annotated Snapshot", id: "satTabSnapshot" });
+    snapTab.setAttribute("role", "tab");
+    snapTab.setAttribute("aria-controls", "pinDetailsSnapPane");
+    liveTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); applyDetailsSatTab("live"); });
+    snapTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); applyDetailsSatTab("snapshot"); });
+    tabs.append(liveTab, snapTab);
+    col.append(tabs);
+  }
+  const snapPane = el("div", { class: "sat-pane sat-pane-snapshot", id: "pinDetailsSnapPane" });
+  snapPane.setAttribute("role", "tabpanel");
   const accessCard = accessGeometryCard(p);
   if (accessCard) {
     const sat = accessCard.querySelector(".sat-snap");
-    if (sat) col.append(sat);
+    if (sat) snapPane.append(sat);
   }
+  const livePane = el("div", { class: "sat-pane sat-pane-live", id: "pinDetailsLivePane" });
+  livePane.setAttribute("role", "tabpanel");
   const slot = el("div", { id: "pinDetailsParkSlot" });
-  col.append(slot);
+  livePane.append(slot);
+  if (hasSnap) col.append(snapPane);
+  col.append(livePane);
   return col;
 }
 function holdParkMap() {
@@ -6126,6 +6340,7 @@ function fillPinDetails(p) {
   cols.append(detailsAccessCol(p), detailsParkInfo(p), detailsSatCol(p));
   body.append(cols);
   placeParkMapForViewport();
+  applyDetailsSatTab(detailsSatTab);
 }
 function highlightDetailsPin(p) {
   if (mapSel) mapSel.classList.remove("sel");
@@ -6156,6 +6371,7 @@ function openPinDetails(p) {
   closeRigAlert();
   if (parkMapShouldShow(p)) openLockedParkMap(p);
   else hideParkMap();
+  applyDetailsSatTab(detailsSatTab);
   hideTip();
 }
 function closePinDetails() {
@@ -6189,6 +6405,7 @@ function refreshOpenPinDetails() {
   detailsPin = live;
   fillPinDetails(live);
   if (parkMapShouldShow(live)) showParkMap(live);
+  applyDetailsSatTab(detailsSatTab);
 }
 function initPinDetails() {
   const panel = $("pinDetailsPanel");

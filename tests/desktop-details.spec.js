@@ -194,7 +194,9 @@ test.describe("Desktop dockable pin details", () => {
     expect(cols).toBeGreaterThanOrEqual(3);
     await expect(panel.locator(".pin-details-access > h3")).toHaveText("Access & Fit");
     await expect(panel.locator(".pin-details-park > h3")).toHaveText("Park Info");
-    await expect(panel.locator(".pin-details-sat > h3")).toHaveText("Annotated Satellite Preview");
+    await expect(panel.locator(".pin-details-sat > h3")).toHaveText("Satellite");
+    await expect(panel.getByRole("tab", { name: "Annotated Snapshot" })).toBeVisible();
+    await expect(panel.getByRole("tab", { name: "Live Map" })).toBeVisible();
 
     await panel.getByRole("button", { name: "Left" }).click();
     await expect(panel).toHaveAttribute("data-dock", "left");
@@ -338,6 +340,8 @@ test.describe("Desktop dockable pin details", () => {
     await expect(panel.locator("a.coe-call")).toHaveAttribute("href", "tel:4356803101");
     await expect(panel.locator("a.dirlink").first()).toContainText("Directions");
     await expect(panel.locator(".edit-pin-btn")).toHaveCount(0);
+    await expect(page.locator("#satTabSnapshot")).toHaveAttribute("aria-selected", "true");
+    await page.locator("#satTabLive").click();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
 
     await openSettings(page);
