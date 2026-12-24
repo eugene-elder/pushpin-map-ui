@@ -11,9 +11,9 @@
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.23.11</title>
+<title>Pin Map · v2026.12.24.1</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.23.11"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.24.1"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -767,6 +767,15 @@
   @media (prefers-color-scheme: dark) { html[data-theme=auto] #bridgeHazardPop { border-color: #f5c400; } }
   .bridge-hazard-icon { background: transparent !important; border: 0 !important; }
   .bridge-hazard-icon svg { display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
+  .bridge-hazard-canvas { pointer-events: none; }
+  .bridge-zoom-hint { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border-radius: 999px;
+    background: #fff7d6; color: #7c2d12; border: 1.5px solid #b45309; font-size: .75rem; font-weight: 800; white-space: nowrap; }
+  .bridge-zoom-hint.hidden { display: none !important; }
+  html[data-theme=night] .bridge-zoom-hint { background: #3b2a08; color: #fde68a; border-color: #fbbf24; }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme=auto] .bridge-zoom-hint { background: #3b2a08; color: #fde68a; border-color: #fbbf24; }
+  }
+  #mapBridgeBtn.bridge-zoom-gated, #showBridges.bridge-zoom-gated { opacity: .78; }
   .leaflet-popup.bridge-hazard-leaflet .leaflet-popup-content-wrapper { border-radius: 12px; border: 2px solid #111; background: var(--card); color: var(--ink); }
   .leaflet-popup.bridge-hazard-leaflet .leaflet-popup-content { margin: 10px 12px; }
   .leaflet-popup.bridge-hazard-leaflet .bh-badge { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 900; letter-spacing: .06em; }
@@ -1077,7 +1086,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.23.11) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.24.1) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1188,7 +1197,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.23.11</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.24.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1205,7 +1214,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.23.11</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.24.1</span>
         <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
         <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
         <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg id="settingsBtnGear" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><img id="settingsBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
@@ -1241,6 +1250,7 @@
             <button type="button" id="fitUsBtn" aria-label="Fit US" title="Fit US">Fit US</button>
             <button type="button" id="locateBtn" aria-label="Locate" title="Locate">Locate</button>
             <button type="button" id="mapBridgeBtn" aria-pressed="false" aria-label="Bridge Hazards" title="Bridge Hazards">Bridge Hazards</button>
+            <span id="bridgeZoomHint" class="bridge-zoom-hint hidden" role="status">Zoom in for bridges</span>
             <button type="button" id="mainTurningToggle" aria-pressed="true" aria-label="Turning Overlays" title="Turning Overlays">Turning Overlays</button>
           </div>
           <div class="mapctl">
@@ -1385,7 +1395,8 @@
           <button type="button" class="xall" id="onlyUnwatched" aria-pressed="false" aria-label="Unwatched videos" title="Unwatched videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><mask id="uwSlash" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/><path d="M4.5 3.5l15 17" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask><g mask="url(#uwSlash)"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></g><path d="M4.5 3.5l15 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Unwatched</span></button>
           <button type="button" class="xall" id="showDrafts" aria-pressed="true" aria-label="Drafts" title="Show the working draft pin from Site Builder (amber square)"><i class="draftkey" aria-hidden="true"></i><span>Drafts</span></button>
           <button type="button" class="xall" id="showCoe" aria-pressed="false" aria-label="COE Parks" title="Show USACE / COE campgrounds as a separate map layer"><i class="coekey" aria-hidden="true"></i><span>COE Parks</span></button>
-          <button type="button" class="xall" id="showBridges" aria-pressed="false" aria-label="Bridge Hazards" title="Show FHWA NBI bridge hazard markers. Auto-shown only when zoomed in to a local area around parks; click to force on or off at any zoom."><i class="bridgekey" aria-hidden="true"></i><span>Bridge Hazards</span></button>
+          <button type="button" class="xall" id="showBridges" aria-pressed="false" aria-label="Bridge Hazards" title="Show FHWA NBI bridge hazard markers. Auto-shown only when zoomed in to a local area around parks. Zoom in to enable Bridge Hazards."><i class="bridgekey" aria-hidden="true"></i><span>Bridge Hazards</span></button>
+          <span id="bridgeZoomHintLegend" class="bridge-zoom-hint hidden" role="status">Zoom in for bridges</span>
           <span class="spacer"></span>
           <button type="button" class="xall" id="expandAll" aria-label="Expand all" title="Expand all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Expand</span></button>
           <button type="button" class="xall" id="collapseAll" aria-label="Collapse all" title="Collapse all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Collapse</span></button>
@@ -1403,7 +1414,7 @@
       <div class="list-head" id="listHead">Matching Pins (0)</div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.23.11</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.24.1</span></div>
     </section>
   </div>
 
@@ -1836,7 +1847,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.23.11";
+const UI_VERSION = "v2026.12.24.1";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -5882,6 +5893,7 @@ function renderMap() {
   }
   if (mainPinGroup) mainPinGroup.clearLayers();
   if (mainBridgeGroup) mainBridgeGroup.clearLayers();
+  if (mainBridgeCanvas) mainBridgeCanvas.setRecords([]);
   if (mainOverlayGroup) mainOverlayGroup.clearLayers();
   if (mainCoeGroup) mainCoeGroup.clearLayers();
   if (mainNearbyCircle && mainLeaflet) { try { mainLeaflet.removeLayer(mainNearbyCircle); } catch (_) {} mainNearbyCircle = null; }
@@ -7987,7 +7999,12 @@ const BRIDGE_TIGHT_MARGIN_IN = 2;
 let bridgesLayerPref = "auto";
 let bridgeHazardsDrawnCount = 0;
 let bridgeLayerZoomOn = false;
+let bridgeLayerZoomGated = false;
 let bridgeHazardSel = null;
+let mainBridgeCanvas = null;
+const BRIDGE_ZOOM_HINT = "Zoom in for bridges";
+const BRIDGE_CANVAS_PAD_PX = 48;
+const BRIDGE_HIT_RADIUS_PX = 22;
 
 function pinBridgeItems(p) {
   const items = p && p.bridges && Array.isArray(p.bridges.items) ? p.bridges.items : [];
@@ -8031,20 +8048,55 @@ function selectedHazardPin() {
   if (detailLocked && tipPin && !isDraft(tipPin) && !isStayAwayPin(tipPin) && !isCoePark(tipPin)) return tipPin;
   return null;
 }
+function leafletBridgeZoomReady() {
+  return !(typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && mainLeaflet) || mainLeaflet.getZoom() >= LEAFLET_BRIDGE_MIN_ZOOM;
+}
+function bridgeHazardsZoomGated() {
+  return typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && mainLeaflet && mainLeaflet.getZoom() < LEAFLET_BRIDGE_MIN_ZOOM;
+}
 function globalBridgeHazardsOn() {
   if (bridgesLayerPref === "on") return true;
   if (bridgesLayerPref === "off") return false;
   if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && mainLeaflet) return mainLeaflet.getZoom() >= LEAFLET_BRIDGE_MIN_ZOOM;
   return mapZoom() >= BRIDGE_HAZARD_MIN_ZOOM;
 }
+function showBridgeZoomHint(force) {
+  const gated = bridgeHazardsZoomGated();
+  const show = !!(gated || force);
+  [$("bridgeZoomHint"), $("bridgeZoomHintLegend")].forEach((n) => {
+    if (!n) return;
+    n.textContent = BRIDGE_ZOOM_HINT;
+    n.classList.toggle("hidden", !show);
+    if (show) n.removeAttribute("hidden");
+    else n.setAttribute("hidden", "");
+  });
+}
 function syncBridgeToggleUi() {
   const on = globalBridgeHazardsOn();
+  const gated = bridgeHazardsZoomGated();
+  const disableOn = gated && !on;
+  const title = disableOn ? BRIDGE_ZOOM_HINT : (gated ? "Bridge Hazards stay hidden until zoom 10" : "Bridge Hazards");
   const b = $("showBridges");
-  if (b) b.setAttribute("aria-pressed", String(on));
+  if (b) {
+    b.setAttribute("aria-pressed", String(on));
+    b.classList.toggle("bridge-zoom-gated", disableOn);
+    b.title = disableOn ? BRIDGE_ZOOM_HINT : "Show FHWA NBI bridge hazard markers. Auto-shown only when zoomed in to a local area around parks. Zoom in to enable Bridge Hazards.";
+  }
   const mb = $("mapBridgeBtn");
-  if (mb) mb.setAttribute("aria-pressed", String(on));
+  if (mb) {
+    mb.setAttribute("aria-pressed", String(on));
+    mb.classList.toggle("bridge-zoom-gated", disableOn);
+    mb.title = title;
+  }
+  showBridgeZoomHint(false);
 }
 function toggleBridgeLayer() {
+  const turningOn = !globalBridgeHazardsOn();
+  if (turningOn && bridgeHazardsZoomGated()) {
+    syncBridgeToggleUi();
+    showBridgeZoomHint(true);
+    return;
+  }
   bridgesLayerPref = globalBridgeHazardsOn() ? "off" : "on";
   syncBridgeToggleUi();
   if (DATA) renderMap();
@@ -8054,9 +8106,12 @@ function toggleBridgeLayer() {
 }
 function syncBridgeLayerZoom() {
   const on = globalBridgeHazardsOn();
+  const gated = bridgeHazardsZoomGated();
   syncBridgeToggleUi();
-  if (on === bridgeLayerZoomOn) return;
+  if (gated) hideBridgeHazardPop();
+  if (on === bridgeLayerZoomOn && gated === bridgeLayerZoomGated) return;
   bridgeLayerZoomOn = on;
+  bridgeLayerZoomGated = gated;
   if (DATA) renderMap();
   else drawBridgeHazards();
 }
@@ -8084,7 +8139,8 @@ function hazardPinsForLayer() {
     });
   };
   const leafletFar = typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && mainLeaflet && mainLeaflet.getZoom() < LEAFLET_BRIDGE_MIN_ZOOM;
-  if (selected && !(leafletFar && bridgesLayerPref !== "on")) consider(selected, true);
+  if (leafletFar) return [];
+  if (selected) consider(selected, true);
   if (globalBridgeHazardsOn()) {
     allPins().forEach((p) => {
       if (selected && pinKey(p) === pinKey(selected)) return;
@@ -8119,7 +8175,9 @@ function hideBridgeHazardPop() {
   pop.classList.add("hidden");
   pop.setAttribute("hidden", "");
   pop.textContent = "";
-  if (bridgeHazardSel) { bridgeHazardSel.classList.remove("sel"); bridgeHazardSel = null; }
+  if (bridgeHazardSel && bridgeHazardSel.classList) bridgeHazardSel.classList.remove("sel");
+  bridgeHazardSel = null;
+  if (mainBridgeCanvas) mainBridgeCanvas.setSelected(null);
 }
 function showBridgeHazardPop(rec, anchor) {
   const pop = $("bridgeHazardPop");
@@ -8128,9 +8186,10 @@ function showBridgeHazardPop(rec, anchor) {
   pop.append(bridgeHazardPopHtml(rec));
   pop.classList.remove("hidden");
   pop.removeAttribute("hidden");
-  if (bridgeHazardSel) bridgeHazardSel.classList.remove("sel");
+  if (bridgeHazardSel && bridgeHazardSel.classList) bridgeHazardSel.classList.remove("sel");
   bridgeHazardSel = anchor || null;
-  if (bridgeHazardSel) bridgeHazardSel.classList.add("sel");
+  if (bridgeHazardSel && bridgeHazardSel.classList) bridgeHazardSel.classList.add("sel");
+  if (mainBridgeCanvas) mainBridgeCanvas.setSelected(rec && rec.nbi ? rec.nbi : null);
   const wrap = $("mapWrap");
   if (!wrap) return;
   const wr = wrap.getBoundingClientRect();
@@ -8251,6 +8310,7 @@ function fitParkHazards() {
 function initBridgeHazards() {
   syncBridgeToggleUi();
   bridgeLayerZoomOn = globalBridgeHazardsOn();
+  bridgeLayerZoomGated = bridgeHazardsZoomGated();
   const pop = $("bridgeHazardPop");
   if (pop) pop.addEventListener("click", (e) => e.stopPropagation());
 }
@@ -8364,6 +8424,7 @@ function ensureMainLeaflet() {
   [mainSatLayer, mainSatLabelLayer, mainStreetLayer].forEach((layer) => layer.on("tileerror", onTileError));
   mainPinGroup = L.layerGroup().addTo(mainLeaflet);
   mainBridgeGroup = L.layerGroup().addTo(mainLeaflet);
+  ensureMainBridgeCanvas();
   mainOverlayGroup = L.layerGroup().addTo(mainLeaflet);
   mainCoeGroup = L.layerGroup().addTo(mainLeaflet);
   mainLeaflet.setView(MAIN_US_CENTER, MAIN_US_ZOOM);
@@ -8386,6 +8447,7 @@ function ensureMainLeaflet() {
       }
       return;
     }
+    if (handleMainBridgeCanvasClick(e)) return;
     hideBridgeHazardPop();
     if (isDesktopDetails()) return;
     hideTip(); closeDetail();
@@ -8512,41 +8574,187 @@ function renderMainLeafletPins() {
     if (node) node.dataset.key = pinKey(p);
   });
 }
-function renderMainLeafletBridges() {
-  if (!mainLeaflet || !mainBridgeGroup) return;
-  mainBridgeGroup.clearLayers();
-  if (!DATA) { bridgeHazardsDrawnCount = 0; return; }
-  const recs = hazardPinsForLayer();
-  recs.forEach((rec) => {
-    const icon = bridgeHazardIcon(rec.severity, "bridge-hazard");
-    const marker = L.marker([Number(rec.item.lat), Number(rec.item.lon)], {
-      icon,
-      keyboard: true,
-      title: bridgeHazardLabel(rec),
-      pane: "mainBridgePane",
-      riseOnHover: true,
-      zIndexOffset: 100,
+function bridgeHazardCanvasAnchor(rec) {
+  return {
+    rec,
+    classList: { add() {}, remove() {} },
+    getBoundingClientRect() {
+      const mapEl = mainLeaflet && mainLeaflet.getContainer();
+      const box = mapEl ? mapEl.getBoundingClientRect() : { left: 0, top: 0 };
+      const pt = mainLeaflet ? mainLeaflet.latLngToContainerPoint([Number(rec.item.lat), Number(rec.item.lon)]) : { x: 0, y: 0 };
+      return { left: box.left + pt.x - 14, top: box.top + pt.y - 26, width: 28, height: 26, right: box.left + pt.x + 14, bottom: box.top + pt.y };
+    },
+  };
+}
+function pointInBridgeTriangle(px, py, ax, ay) {
+  const x1 = ax, y1 = ay - 23, x2 = ax + 13, y2 = ay + 1, x3 = ax - 13, y3 = ay + 1;
+  const d1 = (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2);
+  const d2 = (px - x3) * (y2 - y3) - (x2 - x3) * (py - y3);
+  const d3 = (px - x1) * (y3 - y1) - (x3 - x1) * (py - y1);
+  const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+  const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+  return !(hasNeg && hasPos);
+}
+function drawBridgeHazardTriangle(ctx, x, y, sev, selected) {
+  const fill = sev === "warning" ? "#e10600" : "#f5c400";
+  const ink = sev === "warning" ? "#fff" : "#111";
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, y - 23);
+  ctx.lineTo(x + 13, y + 1);
+  ctx.lineTo(x - 13, y + 1);
+  ctx.closePath();
+  ctx.fillStyle = "#111";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x, y - 20);
+  ctx.lineTo(x + 10.2, y - 1);
+  ctx.lineTo(x - 10.2, y - 1);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = selected ? 2.2 : 1.2;
+  ctx.strokeStyle = "#111";
+  ctx.stroke();
+  ctx.fillStyle = ink;
+  ctx.font = "900 12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("!", x, y - 9);
+  ctx.restore();
+}
+const BridgeHazardCanvasLayer = L.Layer.extend({
+  options: { pane: "mainBridgePane" },
+  initialize() {
+    this._recs = [];
+    this._drawn = [];
+    this._selNbi = null;
+  },
+  onAdd(map) {
+    this._map = map;
+    this._canvas = L.DomUtil.create("canvas", "bridge-hazard-canvas");
+    this._canvas.setAttribute("aria-hidden", "true");
+    this._canvas.dataset.drawnCount = "0";
+    map.getPane(this.options.pane).appendChild(this._canvas);
+    map.on("move zoom viewreset resize moveend zoomend", this._reset, this);
+    this._reset();
+  },
+  onRemove(map) {
+    map.off("move zoom viewreset resize moveend zoomend", this._reset, this);
+    if (this._canvas && this._canvas.parentNode) this._canvas.parentNode.removeChild(this._canvas);
+    this._canvas = null;
+    this._drawn = [];
+  },
+  setRecords(recs) {
+    this._recs = Array.isArray(recs) ? recs : [];
+    this._redraw();
+  },
+  setSelected(nbi) {
+    this._selNbi = nbi || null;
+    this._redraw();
+  },
+  drawnRecords() { return this._drawn.slice(); },
+  hitTest(containerPoint) {
+    if (!containerPoint || !this._drawn.length) return null;
+    let best = null, bestDist = BRIDGE_HIT_RADIUS_PX;
+    this._drawn.forEach((hit) => {
+      const dx = containerPoint.x - hit.x;
+      const dy = containerPoint.y - (hit.y - 10);
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (pointInBridgeTriangle(containerPoint.x, containerPoint.y, hit.x, hit.y) || dist <= BRIDGE_HIT_RADIUS_PX) {
+        if (!best || dist < bestDist) { best = hit; bestDist = dist; }
+      }
     });
-    marker.on("add", () => {
-      const elHaz = marker.getElement();
-      if (!elHaz) return;
-      elHaz.classList.add("bridge-hazard", "sev-" + rec.severity);
-      elHaz.dataset.nbi = rec.nbi;
-      elHaz.dataset.severity = rec.severity;
-    });
-    marker.bindPopup(bridgeHazardPopHtml(rec), { className: "bridge-hazard-leaflet", closeButton: true, maxWidth: 300 });
-    marker.on("click", (e) => {
-      if (e && e.originalEvent) e.originalEvent.stopPropagation();
-      showBridgeHazardPop(rec, marker.getElement());
-    });
-    mainBridgeGroup.addLayer(marker);
-    const elHaz = marker.getElement();
-    if (elHaz) {
-      elHaz.classList.add("bridge-hazard", "sev-" + rec.severity);
-      elHaz.dataset.nbi = rec.nbi;
-      elHaz.dataset.severity = rec.severity;
+    return best;
+  },
+  _reset() {
+    if (!this._map || !this._canvas) return;
+    const size = this._map.getSize();
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    this._canvas.width = Math.max(1, Math.round(size.x * dpr));
+    this._canvas.height = Math.max(1, Math.round(size.y * dpr));
+    this._canvas.style.width = size.x + "px";
+    this._canvas.style.height = size.y + "px";
+    const pos = this._map.containerPointToLayerPoint([0, 0]);
+    L.DomUtil.setPosition(this._canvas, pos);
+    this._redraw();
+  },
+  _redraw() {
+    if (!this._map || !this._canvas) return;
+    const ctx = this._canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const size = this._map.getSize();
+    ctx.clearRect(0, 0, size.x, size.y);
+    this._drawn = [];
+    if (!leafletBridgeZoomReady()) {
+      this._canvas.dataset.drawnCount = "0";
+      this._canvas.dataset.zoomGated = "true";
+      return;
     }
-  });
+    this._canvas.dataset.zoomGated = "false";
+    const pad = BRIDGE_CANVAS_PAD_PX;
+    this._recs.forEach((rec) => {
+      const lat = Number(rec.item.lat), lon = Number(rec.item.lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+      const pt = this._map.latLngToContainerPoint([lat, lon]);
+      if (pt.x < -pad || pt.y < -pad || pt.x > size.x + pad || pt.y > size.y + pad) return;
+      drawBridgeHazardTriangle(ctx, pt.x, pt.y, rec.severity, this._selNbi && this._selNbi === rec.nbi);
+      this._drawn.push({ rec, nbi: rec.nbi, severity: rec.severity, lat, lon, x: pt.x, y: pt.y });
+    });
+    this._canvas.dataset.drawnCount = String(this._drawn.length);
+  },
+});
+function ensureMainBridgeCanvas() {
+  if (!mainLeaflet) return null;
+  if (!mainBridgeCanvas) mainBridgeCanvas = new BridgeHazardCanvasLayer();
+  if (!mainLeaflet.hasLayer(mainBridgeCanvas)) mainBridgeCanvas.addTo(mainLeaflet);
+  return mainBridgeCanvas;
+}
+function mainBridgeHazardState() {
+  const canvas = document.querySelector("#mainLeaflet canvas.bridge-hazard-canvas");
+  const drawn = mainBridgeCanvas ? mainBridgeCanvas.drawnRecords() : [];
+  return {
+    canvasCount: document.querySelectorAll("#mainLeaflet canvas.bridge-hazard-canvas").length,
+    iconCount: document.querySelectorAll("#mainLeaflet .bridge-hazard-icon, #mainLeaflet .bridge-hazard-icon svg").length,
+    markerCount: document.querySelectorAll("#mainLeaflet .bridge-hazard, #mainLeaflet .bridge-hazard-icon").length,
+    dropShadowCount: [...document.querySelectorAll("#mainLeaflet .bridge-hazard-icon svg, #mainLeaflet .bridge-hazard svg")].filter((n) => /drop-shadow/i.test(getComputedStyle(n).filter || "")).length,
+    drawnCount: drawn.length,
+    eligibleCount: bridgeHazardsDrawnCount,
+    zoom: mainLeaflet ? mainLeaflet.getZoom() : 0,
+    zoomGated: bridgeHazardsZoomGated(),
+    hint: (($("bridgeZoomHint") && !$("bridgeZoomHint").classList.contains("hidden")) ? $("bridgeZoomHint").textContent : ""),
+    nbis: drawn.map((hit) => hit.nbi),
+    drawn: drawn.map((hit) => ({ nbi: hit.nbi, severity: hit.severity, lat: hit.lat, lon: hit.lon, x: hit.x, y: hit.y })),
+    canvas: !!canvas,
+  };
+}
+function handleMainBridgeCanvasClick(e) {
+  if (!mainBridgeCanvas || !e || !e.containerPoint) return false;
+  if (bridgeHazardsZoomGated()) return false;
+  const hit = mainBridgeCanvas.hitTest(e.containerPoint);
+  if (!hit) return false;
+  if (e.originalEvent) {
+    e.originalEvent.preventDefault();
+    e.originalEvent.stopPropagation();
+  }
+  showBridgeHazardPop(hit.rec, bridgeHazardCanvasAnchor(hit.rec));
+  return true;
+}
+function renderMainLeafletBridges() {
+  if (!mainLeaflet) return;
+  const canvasLayer = ensureMainBridgeCanvas();
+  if (!canvasLayer) return;
+  if (mainBridgeGroup) mainBridgeGroup.clearLayers();
+  if (!DATA || bridgeHazardsZoomGated()) {
+    canvasLayer.setRecords([]);
+    bridgeHazardsDrawnCount = 0;
+    syncBridgeToggleUi();
+    return;
+  }
+  const recs = hazardPinsForLayer();
+  canvasLayer.setRecords(recs);
   bridgeHazardsDrawnCount = recs.length;
   syncBridgeToggleUi();
 }
