@@ -205,4 +205,22 @@ describe("pinmap-service POST /pin lat/lon", () => {
     }
     assert.equal(captured.puts.length, 0);
   });
+
+  it("keeps Dispersed/Public Land pins public even if the client sends private", async () => {
+    const token = await unlockToken();
+    const pins = samplePins();
+    pins.pins[0].location_type = "dispersed_public_land";
+    pins.pins[0].visibility = "public";
+    const captured = { puts: [] };
+    mockPinsStore(pins, captured);
+    const res = await postPin(token, {
+      collection: "pins",
+      number: 1,
+      updates: { location_type: "dispersed_public_land", visibility: "private" },
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.pin.visibility, "public");
+    assert.equal(captured.puts[0].pins[0].visibility, "public");
+  });
 });

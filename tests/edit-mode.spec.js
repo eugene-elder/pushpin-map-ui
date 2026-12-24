@@ -169,7 +169,7 @@ async function boot(page, opts) {
   const captured = await mockEditApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.10");
   return { errors, captured };
 }
 
@@ -285,6 +285,8 @@ test.describe("Edit Mode", () => {
         fit_verified: true,
         site_type: "rv_park",
         notes: "Saved from Edit Mode",
+        location_type: "commercial_rv_park",
+        visibility: "public",
       },
     });
 
@@ -292,8 +294,8 @@ test.describe("Edit Mode", () => {
     await expect(page.locator('#list details.pin[data-pin="1"] .meaning')).toHaveText("Green · Family");
     await expect(page.locator("#updated")).toContainText("Last updated:");
     await page.locator("#catTrigger").click();
-    await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Family" }).locator(".catdd-count")).toHaveText("(2)");
-    await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Locations" }).locator(".catdd-count")).toHaveText("(0)");
+    await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Friend" }).locator(".catdd-count")).toHaveText("(1)");
+    await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Commercial RV Park/Resort" }).locator(".catdd-count")).toHaveText("(2)");
     await page.locator("#catTrigger").click();
 
     await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");

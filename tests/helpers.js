@@ -37,6 +37,9 @@ async function mockApi(page, data, coe, opts) {
   const payload = data || MOCK_DATA;
   const role = opts && opts.role;
   await mockTiles(page);
+  await page.route("https://i.ytimg.com/**", async (route) => {
+    await route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG });
+  });
   await page.route("https://eugene-elder.github.io/pushpin-map-ui/**", async (route) => {
     const url = route.request().url();
     if (url.includes("pin-map-icon")) {
