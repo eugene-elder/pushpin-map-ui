@@ -182,8 +182,17 @@ async function selectPin(page, key) {
 }
 
 async function clickHazard(page, nbi) {
-  // At this map's max zoom, hazards within a few miles of a pin still overlap on screen.
+  // Nearby hazards can still overlap until the map is zoomed in close, so click via the marker node.
   await page.locator(`#bridgeLayer .bridge-hazard[data-nbi="${nbi}"]`).dispatchEvent("click");
+}
+
+async function setMapZoom(page, zoom, lat = 31.0, lon = -99.0) {
+  await page.evaluate(({ zoom, lat, lon }) => {
+    const w = PROJ.W / zoom;
+    const h = w * PROJ.H / PROJ.W;
+    const [x, y] = project(lat, lon);
+    setView({ x: x - w / 2, y: y - h / 2, w });
+  }, { zoom, lat, lon });
 }
 
 async function hideGlobalHazards(page) {
@@ -196,7 +205,7 @@ async function hideGlobalHazards(page) {
 test.describe("FHWA NBI bridge hazard markers", () => {
   test("selecting a pin renders exact yellow caution and red warning triangle markers", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.7");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
     await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(0);
 
     await selectPin(page, "m1");
@@ -324,6 +333,65 @@ test.describe("FHWA NBI bridge hazard markers", () => {
     await zoomTo(page, 31.0, -99.0);
     await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(3);
     await expect(page.locator('#bridgeLayer .bridge-hazard[data-nbi="TX:LOWCLR1605001"]')).toHaveCount(1);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("Bridge Hazards stay hidden at multi-state zoom and auto-appear at local 20x zoom", async ({ page }) => {
+    const errors = await boot(page);
+    await expect(page.locator("#showBridges")).toHaveAttribute(
+      "title",
+      /Auto-shown only when zoomed in to a local area around parks/
+    );
+    await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(0);
+
+    for (const zoom of [3, 8, 10]) {
+      await setMapZoom(page, zoom);
+      const state = await page.evaluate(() => ({ zoom: mapZoom(), hazards: document.querySelectorAll("#bridgeLayer .bridge-hazard").length }));
+      expect(state.zoom).toBeGreaterThanOrEqual(zoom - 0.05);
+      expect(state.zoom).toBeLessThan(20);
+      expect(state.hazards).toBe(0);
+      await expect(page.locator("#showBridges")).toHaveAttribute("aria-pressed", "false");
+    }
+
+    await setMapZoom(page, 20);
+    await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(5);
+    await expect(page.locator("#showBridges")).toHaveAttribute("aria-pressed", "true");
+
+    await page.locator("#showBridges").click();
+    await expect(page.locator("#showBridges")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(0);
+
+    await setMapZoom(page, 8);
+    await page.locator("#showBridges").click();
+    await expect(page.locator("#showBridges")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(5);
+    await page.locator("#showBridges").click();
+    await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(0);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("numbered park pushpins render above Bridge Hazard triangles", async ({ page }) => {
+    const errors = await boot(page);
+    const order = await page.evaluate(() => {
+      const svg = document.getElementById("usmap");
+      const bridge = document.getElementById("bridgeLayer");
+      const pins = document.getElementById("pinLayer");
+      const kids = [...svg.children].map((n) => n.id);
+      return {
+        bridgeIndex: kids.indexOf("bridgeLayer"),
+        pinIndex: kids.indexOf("pinLayer"),
+        pinFollowsBridge: !!(bridge && pins && (bridge.compareDocumentPosition(pins) & Node.DOCUMENT_POSITION_FOLLOWING)),
+      };
+    });
+    expect(order.bridgeIndex).toBeGreaterThanOrEqual(0);
+    expect(order.pinIndex).toBeGreaterThan(order.bridgeIndex);
+    expect(order.pinFollowsBridge).toBe(true);
+
+    await page.locator("#showBridges").click();
+    await setMapZoom(page, 24);
+    await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(5);
+    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });
