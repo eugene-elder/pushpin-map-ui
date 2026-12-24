@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { mockApi, unlock, openSettings, attachConsoleGuard } = require("./helpers");
+const { mockApi, unlock, openSettings, attachConsoleGuard, useOutlineMap } = require("./helpers");
 
 const LEGEND = [
   { color: "Green", hex: "#2e7d32", meaning: "Family" },
@@ -135,7 +135,8 @@ async function boot(page) {
   const errors = attachConsoleGuard(page);
   const captured = await mockMoveApi(page);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
+  await useOutlineMap(page);
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
   return { errors, captured };
 }
 
@@ -159,7 +160,7 @@ async function mapPointFor(page, lat, lon) {
 }
 
 async function pinMapXY(page, key) {
-  return page.locator(`#pinLayer .mpin[data-key="${key}"]`).evaluate((g) => ({
+  return page.locator(`.mpin[data-key="${key}"]`).evaluate((g) => ({
     x: Number(g.dataset.x),
     y: Number(g.dataset.y),
   }));

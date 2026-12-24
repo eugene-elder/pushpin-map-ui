@@ -109,7 +109,7 @@ async function boot(page, opts = {}) {
 }
 
 async function tapPin(page, number) {
-  const marker = page.locator(`#pinLayer .mpin[data-key="m${number}"]`);
+  const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   await marker.dispatchEvent("click");
 }

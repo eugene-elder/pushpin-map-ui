@@ -57,12 +57,12 @@ async function boot(page, viewport) {
   await mockTiles(page);
   await mockApi(page, DATA);
   await unlock(page);
-  await expect(page.locator('#pinLayer .mpin[data-key="m1"]')).toBeVisible();
+  await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
   return errors;
 }
 
 async function pinCenter(page) {
-  const marker = page.locator('#pinLayer .mpin[data-key="m1"]');
+  const marker = page.locator('.mpin[data-key="m1"]');
   await marker.scrollIntoViewIfNeeded();
   const box = await marker.boundingBox();
   if (!box) throw new Error("Missing pin m1");
@@ -72,6 +72,7 @@ async function pinCenter(page) {
 async function mapZoomState(page) {
   return page.evaluate(() => ({
     viewBox: document.getElementById("usmap").getAttribute("viewBox"),
+    leafletZoom: document.getElementById("mainLeaflet") && document.getElementById("mainLeaflet").dataset.zoom || null,
     parkZoom: document.getElementById("parkLeaflet") && document.getElementById("parkLeaflet").dataset.zoom || null,
   }));
 }
@@ -97,7 +98,7 @@ async function wheelInside(page, locator, deltaY) {
 test.describe("Desktop popup and details scrolling", () => {
   test("clicking a pin lets the details panel wheel-scroll to the satellite preview without zooming the map", async ({ page }) => {
     const errors = await boot(page, { width: 1440, height: 900 });
-    await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+    await page.locator('.mpin[data-key="m1"]').click();
     const panel = page.locator("#pinDetailsPanel");
     await expect(panel).toBeVisible();
     await expect(panel).toContainText("Desktop Scroll Park");
@@ -131,7 +132,7 @@ test.describe("Desktop popup and details scrolling", () => {
     await expect(page.locator("#satLightbox")).toBeHidden();
 
     const zoomAfter = await mapZoomState(page);
-    expect(zoomAfter.viewBox).toBe(zoomBefore.viewBox);
+    expect(zoomAfter.leafletZoom).toBe(zoomBefore.leafletZoom);
     await assertNoHorizontalOverflow(page);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -168,7 +169,7 @@ test.describe("Desktop popup and details scrolling", () => {
   ]) {
     test(`right-hand details pane scrolls fully to the satellite preview at ${viewport.name}`, async ({ page }) => {
       const errors = await boot(page, viewport);
-      await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+      await page.locator('.mpin[data-key="m1"]').click();
       await expect(page.locator("#pinDetailsPanel")).toBeVisible();
       await expect(page.locator("#mapTip")).toBeHidden();
 

@@ -5,6 +5,7 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  closePinsDrawer,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -155,7 +156,8 @@ function parseCount(text) {
 }
 
 async function openDetails(page, viewport) {
-  await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+  await closePinsDrawer(page);
+  await page.locator('.mpin[data-key="m1"]').click();
   if (!viewport || viewport.width >= 768) {
     const panel = page.locator("#pinDetailsPanel");
     await expect(panel).toBeVisible();
@@ -176,9 +178,9 @@ async function dragBy(page, locator, dx, dy) {
 }
 
 test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
-  test("version is v2026.12.23.8", async ({ page }) => {
+  test("version is v2026.12.23.9", async ({ page }) => {
     const errors = await boot(page, VIEWPORTS[0]);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -360,7 +362,7 @@ for (const viewport of VIEWPORTS) {
       const errors = await boot(page, viewport);
       await setTheme(page, theme.value);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
       await expect(page.locator(".hdt-tag")).toHaveText("72+ ft HDT/big-rig");
       await expect(page.locator("#fitSel option[value='unverified']")).toContainText("Unverified");
       await expect(page.locator("#hdtFilterTitle")).toHaveText("72+ ft HDT/big-rig filters");
@@ -401,7 +403,8 @@ for (const viewport of VIEWPORTS) {
         await page.reload();
         await page.locator("#app").waitFor({ state: "visible" });
         await page.locator("#fitSel").selectOption("");
-        await page.locator('#pinLayer .mpin[data-key="m1"]').click();
+        await closePinsDrawer(page);
+        await page.locator('.mpin[data-key="m1"]').click();
         await page.locator("#pinDetailsPanel").getByRole("button", { name: "Left", exact: true }).click();
         const restored = await page.locator("#pinDetailsPanel").boundingBox();
         expect(Math.abs(restored.width - after.width)).toBeLessThan(8);

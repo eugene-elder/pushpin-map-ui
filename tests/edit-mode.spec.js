@@ -6,6 +6,9 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   assertTouchTargets,
+  useOutlineMap,
+  closePinsDrawer,
+  openPinsDrawer,
 } = require("./helpers");
 
 const LEGEND = [
@@ -110,6 +113,7 @@ function project(lat, lon) {
 }
 
 async function tapCoePark(page, park) {
+  await closePinsDrawer(page);
   await page.locator("#usmap").scrollIntoViewIfNeeded();
   const box = await page.locator("#usmap").boundingBox();
   const view = (await page.locator("#usmap").getAttribute("viewBox")).split(" ").map(Number);
@@ -164,7 +168,8 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const captured = await mockEditApi(page, opts);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.8");
+  await useOutlineMap(page);
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.23.9");
   return { errors, captured };
 }
 
@@ -201,7 +206,7 @@ test.describe("Edit Mode", () => {
 
     const card = await openPinCard(page, 1);
     await expect(card.locator(".edit-pin-btn")).toHaveCount(0);
-    await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
 
@@ -209,6 +214,7 @@ test.describe("Edit Mode", () => {
     await expect(page.locator("#editModePill")).toHaveText("Edit Mode ON");
     const edited = await openPinCard(page, 1);
     await expect(edited.locator(".edit-pin-btn")).toBeVisible();
+    if (await page.locator("#pinDetailsPanel").isVisible()) await page.locator("#pinDetailsClose").click();
     const btbt = await openPinCard(page, 90);
     await expect(btbt.locator(".edit-pin-btn")).toBeVisible();
     await page.locator("#q").fill("Steep Lot");
@@ -216,13 +222,14 @@ test.describe("Edit Mode", () => {
     await expect(page.locator('#list details.pin[data-stayaway="s0"] .edit-pin-btn')).toHaveCount(0);
     await page.locator("#q").fill("");
 
-    await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toBeVisible();
-    await page.locator('#pinLayer .mpin[data-key="b90"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="b90"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toBeVisible();
     await page.locator("#pinDetailsClose").click();
     await expect(page.locator("#list .edit-pin-btn")).toHaveCount(3);
 
+    await openPinsDrawer(page);
     await page.locator("#showCoe").click();
     await expect(page.locator("#coeLayer")).toBeVisible();
     await tapCoePark(page, COE.parks[0]);
@@ -289,7 +296,7 @@ test.describe("Edit Mode", () => {
     await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Locations" }).locator(".catdd-count")).toHaveText("(0)");
     await page.locator("#catTrigger").click();
 
-    await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .tt")).toHaveText("1. Updated Family Stop");
     await expect(page.locator("#count")).toContainText("3 of 3 pins");
     expect(errors, errors.join("\n")).toEqual([]);
@@ -326,6 +333,7 @@ test.describe("Edit Mode", () => {
     await expect(page.locator(".edit-pin-btn")).toHaveCount(0);
 
     await enableEditMode(page);
+    await openPinsDrawer(page);
     const card = await openPinCard(page, 1);
     await card.locator(".edit-pin-btn").click();
     await page.locator("#editPlace").fill("Should Not Save");

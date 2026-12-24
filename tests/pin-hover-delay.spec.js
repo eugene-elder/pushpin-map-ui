@@ -3,6 +3,7 @@ const {
   mockApi,
   unlock,
   attachConsoleGuard,
+  closePinsDrawer,
 } = require("./helpers");
 
 const DATA = {
@@ -71,12 +72,13 @@ async function boot(page, viewport) {
   if (viewport) await page.setViewportSize(viewport);
   await mockApi(page, DATA);
   await unlock(page);
-  await expect(page.locator('#pinLayer .mpin[data-key="m1"]')).toBeVisible();
+  await closePinsDrawer(page);
+  await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
   return errors;
 }
 
 async function pinCenter(page, key) {
-  const marker = page.locator(`#pinLayer .mpin[data-key="${key}"]`);
+  const marker = page.locator(`.mpin[data-key="${key}"]`);
   await marker.scrollIntoViewIfNeeded();
   const box = await marker.boundingBox();
   if (!box) throw new Error("Missing pin " + key);
@@ -84,7 +86,7 @@ async function pinCenter(page, key) {
 }
 
 async function moveAwayFromPins(page) {
-  const map = await page.locator("#usmap").boundingBox();
+  const map = await page.locator("#mainLeaflet").boundingBox();
   await page.mouse.move(map.x + 12, map.y + 12);
 }
 
@@ -155,11 +157,11 @@ test.describe("Pushpin hover delay", () => {
     await expect(tip).toBeVisible({ timeout: 1000 });
     await expect(tip).toContainText("BTBT Hover Pullout");
 
-    await page.locator("#usmap").click({ position: { x: 12, y: 12 } });
+    await page.locator("#mainLeaflet").click({ position: { x: 12, y: 12 } });
     await expect(tip).toBeHidden();
 
     await page.locator("#q").fill("Steep Hover Lot");
-    await expect(page.locator('#pinLayer .mpin[data-key="s0"]')).toBeVisible();
+    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
     const stay = await pinCenter(page, "s0");
     await page.mouse.move(stay.x, stay.y);
     await page.waitForTimeout(150);

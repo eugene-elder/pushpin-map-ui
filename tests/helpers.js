@@ -1,3 +1,8 @@
+const TINY_PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64"
+);
+
 const MOCK_DATA = {
   pins: {
     updated_at: "2026-12-21T12:00:00Z",
@@ -22,9 +27,16 @@ const MOCK_DATA = {
   watched: {},
 };
 
+async function mockTiles(page) {
+  await page.route(/tile\.openstreetmap\.org|server\.arcgisonline\.com/, async (route) => {
+    await route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG });
+  });
+}
+
 async function mockApi(page, data, coe, opts) {
   const payload = data || MOCK_DATA;
   const role = opts && opts.role;
+  await mockTiles(page);
   await page.route("https://eugene-elder.github.io/pushpin-map-ui/**", async (route) => {
     const url = route.request().url();
     if (url.includes("pin-map-icon")) {
@@ -81,12 +93,39 @@ async function dismissRigWizardIfOpen(page) {
   }
 }
 
+async function openPinsDrawer(page) {
+  const toggle = page.locator("#pinsDrawerToggle");
+  await toggle.waitFor({ state: "visible" });
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await page.locator("#pinsDrawer[data-open='true']").waitFor({ state: "visible" });
+}
+
+async function closePinsDrawer(page) {
+  const toggle = page.locator("#pinsDrawerToggle");
+  if ((await toggle.getAttribute("aria-expanded")) === "true") {
+    const close = page.locator("#pinsDrawerClose");
+    if (await close.isVisible()) await close.click();
+    else await toggle.click();
+  }
+  await page.locator("#pinsDrawer[data-open='false']").waitFor({ state: "attached" });
+}
+
+async function useOutlineMap(page) {
+  const toggle = page.locator("#pinsDrawerToggle");
+  const wasOpen = (await toggle.getAttribute("aria-expanded")) === "true";
+  if (wasOpen) await closePinsDrawer(page);
+  await page.locator("#layerOutlineBtn").click();
+  await page.locator("#usmap").waitFor({ state: "visible" });
+  if (wasOpen) await openPinsDrawer(page);
+}
+
 async function unlock(page, opts) {
   opts = opts || {};
   await page.goto("/app.html");
   await enterPin(page, opts.pin || "1234");
   await page.locator("#app").waitFor({ state: "visible" });
   if (!opts.keepWizard) await dismissRigWizardIfOpen(page);
+  if (!opts.keepDrawerClosed && !(await page.locator("#rigWizard").isVisible())) await openPinsDrawer(page);
 }
 
 async function openSettings(page) {
@@ -162,10 +201,14 @@ async function assertTouchTargets(page, selectors) {
 
 module.exports = {
   mockApi,
+  mockTiles,
   unlock,
   enterPin,
   dismissRigWizardIfOpen,
   openSettings,
+  openPinsDrawer,
+  closePinsDrawer,
+  useOutlineMap,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   assertTouchTargets,

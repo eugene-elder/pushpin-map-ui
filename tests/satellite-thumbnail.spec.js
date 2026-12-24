@@ -116,7 +116,7 @@ async function boot(page, pins, satelliteHandler) {
 }
 
 async function openCard(page, number) {
-  const marker = page.locator(`#pinLayer .mpin[data-key="m${number}"]`);
+  const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   await marker.click();
   if (await page.locator("#rigAlert.open").count()) await page.locator("#rigAlertDismiss").click();

@@ -5,6 +5,8 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  closePinsDrawer,
+  openPinsDrawer,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -114,7 +116,8 @@ async function boot(page, pins, opts = {}) {
 }
 
 async function tapPin(page, number) {
-  const marker = page.locator(`#pinLayer .mpin[data-key="m${number}"]`);
+  await closePinsDrawer(page);
+  const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   await marker.click();
 }
@@ -170,6 +173,7 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     const errors = await boot(page, [GEOM_PIN]);
     await tapPin(page, 1);
     if (await page.locator("#rigAlert.open").count()) await page.locator("#rigAlertDismiss").click();
+    await openPinsDrawer(page);
     const card = page.locator('#list details.pin[data-pin="1"]');
     await expect(card).toBeVisible();
     await expect(card.locator(".sat-snap-cap")).toContainText("Satellite Fit View — Tap to expand");
@@ -196,6 +200,7 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
   test("pins without route_segments show No traced path yet and draw zero placeholder lines", async ({ page }) => {
     const errors = await boot(page, [SUMMARY_PIN]);
     await tapPin(page, 3);
+    await openPinsDrawer(page);
     const card = page.locator('#list details.pin[data-pin="3"] .access-card');
     await expect(card).toBeVisible();
     await expect(card.locator(".access-status")).toHaveText("Pass");
@@ -245,7 +250,7 @@ test.describe("RV Park Turning-Geometry Visualization", () => {
     await frame.locator("#app").waitFor({ state: "visible" });
     const removed = await frame.locator("body").evaluate(() => typeof sampleTurningGeometry === "undefined" && typeof showSampleTurningOverlay === "undefined");
     expect(removed).toBe(true);
-    await frame.locator('#pinLayer .mpin[data-key="m2"]').click();
+    await frame.locator('.mpin[data-key="m2"]').click();
     await expect(frame.locator(".access-preview-btn")).toHaveCount(0);
     await expect(frame.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(0);
     await expect(frame.locator("#parkLeaflet path.turn-pad")).toHaveCount(0);
@@ -265,6 +270,7 @@ for (const viewport of [
       const errors = await boot(page, [GEOM_PIN], { viewport, theme: theme.value });
       await tapPin(page, 1);
       await expectOverlays(page);
+      await openPinsDrawer(page);
       await expect(page.locator('#list details.pin[data-pin="1"] .sat-snap-btn')).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
       const toggle = await page.locator("#turningOverlayToggle").boundingBox();

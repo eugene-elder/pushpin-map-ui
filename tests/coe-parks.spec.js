@@ -5,6 +5,9 @@ const {
   openSettings,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  useOutlineMap,
+  closePinsDrawer,
+  openPinsDrawer,
 } = require("./helpers");
 
 const PINS = {
@@ -174,6 +177,7 @@ async function boot(page, opts = {}) {
   });
   await mockApi(page, PINS, COE);
   await unlock(page);
+  await useOutlineMap(page);
   if (opts.theme) {
     await openSettings(page);
     await page.locator("#setTheme").selectOption(opts.theme);
@@ -184,6 +188,7 @@ async function boot(page, opts = {}) {
 }
 
 async function tapCoePark(page, park) {
+  await closePinsDrawer(page);
   await page.locator("#usmap").scrollIntoViewIfNeeded();
   const box = await page.locator("#usmap").boundingBox();
   const view = (await page.locator("#usmap").getAttribute("viewBox")).split(" ").map(Number);
@@ -204,7 +209,7 @@ test.describe("COE Campgrounds layer", () => {
     await expect(page.locator("#showCoe")).toHaveText(/COE Parks/);
     await expect(page.locator("#coeFilters")).toBeHidden();
     await expect(page.locator("#coeLayer")).toBeHidden();
-    await expect(page.locator('#pinLayer .mpin[data-key="m1"]')).toBeVisible();
+    await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
     await expect(page.locator("#count")).toContainText("1 of 1 pins");
     expect(fetches.coe).toBe(0);
     expect(fetches.data).toBeGreaterThan(0);
@@ -219,7 +224,7 @@ test.describe("COE Campgrounds layer", () => {
     await expect(page.locator("#coeFilters")).toBeVisible();
     await expect(page.locator("#coeLayer")).toBeVisible();
     await expect.poll(() => coeCount(page)).toBe(5);
-    await expect(page.locator('#pinLayer .mpin[data-key="m1"]')).toBeVisible();
+    await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
     await expect(page.locator("#count")).toContainText("1 of 1 pins");
     expect(fetches.coe).toBe(1);
     await page.locator("#showCoe").click();
@@ -355,6 +360,7 @@ for (const viewport of [
   ]) {
     test(`${viewport.name} ${theme.name}: COE layer, popup, and warning slide-in stay readable with no overflow`, async ({ page }) => {
       const { errors } = await boot(page, { viewport, theme: theme.value });
+      await openPinsDrawer(page);
       await page.locator("#showCoe").click();
       await expect(page.locator("#showCoe")).toContainText("COE Parks (5)");
       await expect.poll(() => coeCount(page)).toBe(5);
@@ -371,6 +377,7 @@ for (const viewport of [
         await expect(page.locator("#rigAlert .rig-cat-pill").first()).toBeVisible();
       }
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
+      await openPinsDrawer(page);
       const toggle = await page.locator("#showCoe").boundingBox();
       expect(toggle.height).toBeGreaterThanOrEqual(44);
       await assertNoHorizontalOverflow(page);

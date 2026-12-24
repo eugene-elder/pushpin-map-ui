@@ -106,7 +106,7 @@ test.describe("First-Run Rig Setup Wizard", () => {
     await page.locator("#wizSave").click();
     await expect(page.locator("#rigWizard")).toBeHidden();
 
-    await page.locator('#pinLayer .mpin[data-key="m1"]').dispatchEvent("click");
+    await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
 
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapSettings")));
