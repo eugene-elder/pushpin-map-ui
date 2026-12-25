@@ -8,12 +8,12 @@
 <meta http-equiv="Expires" content="0"/>
 <meta name="robots" content="noindex,nofollow"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://pinmap-service.eugene-elder.workers.dev; frame-src 'self'; base-uri 'none'; form-action 'none'"/>
-<meta name="referrer" content="no-referrer"/>
+<meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.25.1</title>
+<title>Pin Map · v2026.12.25.2</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.1"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.2"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -99,7 +99,7 @@
 
   /* ---------- PIN screen ---------- */
   #lockBox { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
-    background: radial-gradient(120% 80% at 50% 0%, #1b5bd0 0%, #0b3d91 38%, #061a42 100%); color: #fff; }
+    background: radial-gradient(120% 80% at 50% 0%, #1b5bd0 0%, #0b3d91 38%, #061a42 100%); color: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .lock-card { width: 100%; max-width: 380px; text-align: center; }
   .lock-mark { width: 72px; height: 72px; margin: 0 auto 10px; border-radius: 22px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; }
   .lock-mark svg { width: 40px; height: 40px; }
@@ -116,13 +116,14 @@
   #pinMsg { min-height: 2.8em; margin-top: 8px; color: #fff; font-size: 1rem; font-weight: 600; }
   #pinMsg.err { color: #fff; background: rgba(179,38,30,.88); border-radius: 12px; padding: 8px 12px; }
   .lock-foot { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 14px; color: rgba(255,255,255,.85); }
-  @media (max-height: 760px) {
+  @media (max-height: 900px) {
+    #lockBox { align-items: flex-start; }
     .lock-mark { display: none; }
     .lock-title { font-size: 1.6rem; }
     .lock-sub { margin: 6px 0 10px; }
     .dots { margin: 10px 0 4px; }
-    .pad { max-width: 258px; gap: 12px; margin-top: 12px; }
-    .pad button { min-height: 62px; font-size: 1.7rem; }
+    .pad { max-width: 258px; gap: 10px; margin-top: 10px; }
+    .pad button { min-height: 58px; font-size: 1.7rem; }
     #pinMsg { min-height: 2.2em; }
     .lock-foot { margin-top: 6px; }
   }
@@ -1129,7 +1130,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.25.1) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.25.2) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1280,6 +1281,65 @@
   #lockBox { position: relative; }
   #lockBox .lock-card { position: relative; z-index: 1; }
 
+
+  /* ---------- Tester login, invites, admin, personal pins ---------- */
+  .login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
+  .login-tabs button { min-height: 48px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.28); }
+  .login-tabs button.on { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
+  #adminLogin { display: block; }
+  #testerLogin { display: none; text-align: left; }
+  #lockBox.tester-mode #adminLogin { display: none; }
+  #lockBox.tester-mode #testerLogin { display: block; }
+  .tester-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+  .tester-field label { font-weight: 800; }
+  .tester-field input, .tester-field select { width: 100%; min-height: 48px; font: inherit; font-size: 1.05rem; font-weight: 700; padding: 8px 12px; border-radius: 12px; box-sizing: border-box; }
+  #testerLogin .tester-field input, #inviteBox .tester-field input { border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; }
+  #adminInvitesModal .tester-field input, #adminInvitesModal .tester-field select,
+  #personalPinModal .tester-field input, #personalPinModal .tester-field select { border: 1.5px solid var(--line); background: var(--card2); color: var(--ink); }
+  #addPersonalPinBtn { width: 100%; min-height: 48px; margin: 0 0 10px; font-weight: 800; }
+  #testerSubmit, #inviteSubmit, #adminInviteSubmit, #personalPinSave { width: 100%; min-height: 52px; margin-top: 6px; font-weight: 900; background: #ffb000; color: #2a1a00; border-color: #c98400; }
+  #inviteBox { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    background: radial-gradient(120% 80% at 50% 0%, #1b5bd0 0%, #0b3d91 38%, #061a42 100%); color: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #inviteBox.hidden { display: none !important; }
+  .invite-card { width: 100%; max-width: 420px; text-align: left; background: rgba(6,16,36,.28); border: 1px solid rgba(255,255,255,.18); border-radius: 18px; padding: 18px 16px; }
+  .invite-card h1 { margin: 0 0 8px; font-size: 1.45rem; }
+  .invite-note { margin: 10px 0 14px; font-weight: 700; line-height: 1.4; }
+  #inviteMsg, #adminInviteMsg, #personalPinMsg { min-height: 1.4em; font-weight: 700; }
+  #inviteBackBtn { width: 100%; min-height: 48px; margin-top: 10px; }
+  #adminInvitesBackdrop, #personalPinBackdrop { position: fixed; inset: 0; z-index: 86; background: rgba(5,10,20,.62); }
+  #adminInvitesModal, #personalPinModal { position: fixed; z-index: 87; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(720px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); display: flex; flex-direction: column;
+    background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lg); }
+  #adminInvitesModal.hidden, #adminInvitesBackdrop.hidden, #personalPinModal.hidden, #personalPinBackdrop.hidden { display: none !important; }
+  .admin-invites-head, .personal-pin-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line2); }
+  .admin-invites-head h2, .personal-pin-head h2 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+  .admin-invites-body, .personal-pin-body { overflow: auto; padding: 12px 14px 16px; }
+  .admin-invite-grid, .personal-pin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .admin-user-row { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; margin: 0 0 10px; background: var(--card2); }
+  .admin-user-name { font-weight: 900; }
+  .admin-user-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .admin-user-actions button, .copy-invite-btn, #addPersonalPinBtn, .edit-personal-btn, .move-personal-btn, .delete-personal-btn { min-height: 44px; font-weight: 800; }
+  .invite-link-box { margin-top: 10px; padding: 10px; border-radius: 12px; background: var(--card2); border: 1.5px solid var(--line); }
+  .invite-link-url { display: block; overflow-wrap: anywhere; margin: 6px 0; font-size: .86rem; }
+  .personal-pin-label { margin: 6px 0; font-weight: 800; color: var(--ink2); }
+  #inviteBox .small, #inviteEmail, #inviteMsg { color: rgba(255,255,255,.92); }
+  #inviteMsg.err { color: #fff; background: rgba(179,38,30,.88); border-radius: 12px; padding: 8px 12px; }
+  details.pin.personal > summary.pinhead { align-items: flex-start; }
+  details.pin.personal .hsub { white-space: normal; flex-wrap: wrap; }
+  details.pin.personal .hsub .meaning { white-space: normal; overflow: visible; text-overflow: unset; }
+  details.pin.personal .hbadges { max-width: 5.6rem; }
+  details.pin.personal .hbadges .badge { white-space: normal; text-align: center; }
+  .app-menu-item.hidden, #addPersonalPinBtn.hidden, #personalPinDelete.hidden { display: none !important; }
+  html.viewer-mode #setEditModeGroup, html.viewer-mode #editModePill, html.viewer-mode .edit-pin-btn, html.viewer-mode .move-pin-btn { display: none !important; }
+  @media (max-height: 900px) {
+    .login-tabs { margin: 0 0 10px; }
+    .login-tabs button { min-height: 44px; }
+  }
+  @media (max-width: 640px) {
+    .admin-invite-grid, .personal-pin-grid { grid-template-columns: 1fr; }
+    #adminInvitesModal, #personalPinModal { width: calc(100vw - 12px); max-height: calc(100dvh - 12px); }
+  }
+
   /* ---------- Top-bar hamburger ---------- */
   .app-menu { position: relative; flex: none; }
   #appMenuBtn { min-width: 48px; width: 48px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
@@ -1289,9 +1349,9 @@
   #appMenuPanel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 80; min-width: 220px; padding: 8px;
     background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); }
   #appMenuPanel[hidden] { display: none !important; }
-  .app-menu-item { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; justify-content: flex-start;
+  .topactions .app-menu-item { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; justify-content: flex-start;
     padding: 8px 12px; border: 0; background: transparent; color: var(--ink); font-weight: 700; border-radius: 10px; }
-  .app-menu-item:hover, .app-menu-item:focus-visible { background: var(--card2); }
+  .topactions .app-menu-item:hover, .topactions .app-menu-item:focus-visible, .topactions .app-menu-item:active { background: var(--card2); color: var(--ink); }
   .app-menu-item svg { width: 20px; height: 20px; flex: none; }
 
   /* ---------- Option C About ---------- */
@@ -1478,11 +1538,41 @@
     <div class="lock-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#ffb000" stroke="none"/></svg></div>
     <h1 class="lock-title">Pin Map</h1>
     <div class="lock-sub" id="lockHdt" title="70-foot-and-above HDT/big-rig">70+ ft HDT/big-rig</div>
+    <div class="login-tabs" role="tablist" aria-label="Sign in method">
+      <button type="button" class="on" id="loginTabAdmin" role="tab" aria-selected="true">Admin PIN</button>
+      <button type="button" id="loginTabTester" role="tab" aria-selected="false">Tester Login</button>
+    </div>
+    <div id="adminLogin">
     <div class="lock-prompt"><strong>Enter PIN</strong></div>
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
+    </div>
+    <form id="testerLoginForm">
+    <div id="testerLogin">
+      <div class="tester-field"><label for="testerEmail">Email</label><input id="testerEmail" type="email" autocomplete="username" inputmode="email" /></div>
+      <div class="tester-field"><label for="testerPin">Personal PIN</label><input id="testerPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" /></div>
+      <button type="submit" id="testerSubmit">Sign In</button>
+    </div>
+    </form>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
+  </div>
+</div>
+
+
+<div id="inviteBox" class="hidden">
+  <div class="invite-card">
+    <h1>Set Your Personal PIN</h1>
+    <p>Welcome, <strong id="inviteName">Tester</strong></p>
+    <p id="inviteEmail" class="small"></p>
+    <p class="invite-note">Your PIN is one-way hashed on the server — neither the admin nor the server can ever read or recover it.</p>
+    <form id="inviteForm" class="hidden">
+      <div class="tester-field"><label for="invitePin">Personal PIN</label><input id="invitePin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" /></div>
+      <div class="tester-field"><label for="invitePinConfirm">Confirm PIN</label><input id="invitePinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" /></div>
+      <button type="submit" id="inviteSubmit">Save PIN and Open Map</button>
+    </form>
+    <div id="inviteMsg" class="small" role="status" aria-live="polite"></div>
+    <button type="button" id="inviteBackBtn">Back to Sign In</button>
   </div>
 </div>
 
@@ -1499,11 +1589,13 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.25.1</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.25.2</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
           <div id="appMenuPanel" role="menu" hidden>
             <button type="button" class="app-menu-item" role="menuitem" id="menuHelpAbout">Help / About</button>
+            <button type="button" class="app-menu-item hidden" role="menuitem" id="menuAdminInvites">Admin / Invites</button>
+            <button type="button" class="app-menu-item hidden" role="menuitem" id="menuAddPersonalPin">Add Personal Pin</button>
             <button type="button" class="app-menu-item" role="menuitem" id="menuSettings" aria-haspopup="dialog" aria-controls="settingsDrawer">Settings</button>
             <button type="button" class="app-menu-item" role="menuitem" id="reload" aria-label="Reload" title="Reload data">Reload</button>
             <button type="button" class="app-menu-item" role="menuitem" id="lock" aria-label="Lock" title="Lock">Lock</button>
@@ -1705,9 +1797,10 @@
 
       <div class="resultbar"><div id="count" role="status"></div></div>
       <div class="list-head" id="listHead">Matching Pins (0)</div>
+      <button type="button" id="addPersonalPinBtn" class="hidden">Add Personal Pin</button>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.1</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.2</span></div>
     </section>
   </div>
 
@@ -2155,7 +2248,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <aside class="about-rail">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.1</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.2</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2217,10 +2310,63 @@
   <div id="aboutResize" aria-hidden="true"></div>
 </div>
 
+
+<div class="hidden" id="adminInvitesBackdrop"></div>
+<div class="hidden" id="adminInvitesModal" role="dialog" aria-modal="true" aria-labelledby="adminInvitesTitle">
+  <div class="admin-invites-head">
+    <h2 id="adminInvitesTitle">Admin / Invites</h2>
+    <button type="button" id="adminInvitesClose" aria-label="Close Admin and Invites">×</button>
+  </div>
+  <div class="admin-invites-body">
+    <form id="adminInviteForm">
+      <h3>Invite a Tester</h3>
+      <div class="admin-invite-grid">
+        <div class="tester-field"><label for="inviteFirstName">First Name</label><input id="inviteFirstName" type="text" maxlength="80" /></div>
+        <div class="tester-field"><label for="inviteLastName">Last Name</label><input id="inviteLastName" type="text" maxlength="80" /></div>
+        <div class="tester-field"><label for="inviteEmailField">Email</label><input id="inviteEmailField" type="email" maxlength="254" /></div>
+        <div class="tester-field"><label for="inviteRole">Role</label>
+          <select id="inviteRole"><option value="viewer" selected>Read-Only Tester</option><option value="admin">Admin</option></select>
+        </div>
+      </div>
+      <button type="submit" id="adminInviteSubmit">Create Invite</button>
+    </form>
+    <div id="adminInviteMsg" class="small" role="status"></div>
+    <div id="adminInviteResult" class="hidden"></div>
+    <h3>Testers</h3>
+    <div id="adminUsersList"></div>
+  </div>
+</div>
+
+<div class="hidden" id="personalPinBackdrop"></div>
+<div class="hidden" id="personalPinModal" role="dialog" aria-modal="true" aria-labelledby="personalPinTitle">
+  <div class="personal-pin-head">
+    <h2 id="personalPinTitle">Add Personal Pin</h2>
+    <button type="button" id="personalPinCancel" aria-label="Close personal pin form">×</button>
+  </div>
+  <form id="personalPinForm" class="personal-pin-body">
+    <p class="personal-pin-label">Personal — Only visible to you</p>
+    <div class="personal-pin-grid">
+      <div class="tester-field"><label for="personalPinLabel">Name</label><input id="personalPinLabel" type="text" maxlength="200" /></div>
+      <div class="tester-field"><label for="personalPinPerson">Family or friend</label><input id="personalPinPerson" type="text" maxlength="160" /></div>
+      <div class="tester-field"><label for="personalPinRegion">State or area</label><input id="personalPinRegion" type="text" maxlength="160" /></div>
+      <div class="tester-field"><label for="personalPinColor">Color</label>
+        <select id="personalPinColor"><option value="Green">Family (Green)</option><option value="Orange">Friends (Orange)</option></select>
+      </div>
+      <div class="tester-field"><label for="personalPinLat">Latitude</label><input id="personalPinLat" type="text" inputmode="decimal" /></div>
+      <div class="tester-field"><label for="personalPinLon">Longitude</label><input id="personalPinLon" type="text" inputmode="decimal" /></div>
+    </div>
+    <div class="tester-field"><label for="personalPinNotes">Notes</label><input id="personalPinNotes" type="text" maxlength="4000" /></div>
+    <button type="button" id="personalPinUseMap">Use current map center</button>
+    <button type="submit" id="personalPinSave">Save Personal Pin</button>
+    <button type="button" id="personalPinDelete" class="hidden">Delete Personal Pin</button>
+    <div id="personalPinMsg" class="small" role="status"></div>
+  </form>
+</div>
+
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.25.1";
+const UI_VERSION = "v2026.12.25.2";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -3182,10 +3328,21 @@ function sessionStore() {
   }
   return sessionStorage;
 }
-function sessionRole(s) { return s && s.role === "guest" ? "guest" : "admin"; }
+function sessionRole(s) {
+  if (s && s.role === "guest") return "guest";
+  if (s && s.role === "viewer") return "viewer";
+  return "admin";
+}
 function normalizeSession(s) {
   if (!s || typeof s !== "object") return s;
-  return { token: s.token, expires_at: s.expires_at, role: sessionRole(s) };
+  const user = s.user && typeof s.user === "object" ? {
+    id: s.user.id || null,
+    first_name: s.user.first_name || "",
+    last_name: s.user.last_name || "",
+    email: s.user.email || null,
+    role: sessionRole(s.user.role ? s.user : s),
+  } : null;
+  return { token: s.token, expires_at: s.expires_at, role: sessionRole(s), user };
 }
 function getSession() {
   try {
@@ -3199,6 +3356,7 @@ function getSession() {
 function setSession(s) { try { sessionStore().setItem(SESSION_KEY, JSON.stringify(normalizeSession(s))); } catch (_) {} }
 function clearSession() { try { sessionStore().removeItem(SESSION_KEY); } catch (_) {} }
 function isGuest() { const s = getSession(); return !!(s && s.role === "guest"); }
+function isViewerSession() { const s = getSession(); return !!(s && s.role === "viewer"); }
 function loadGuestWatched() {
   try {
     const raw = JSON.parse(localStorage.getItem(GUEST_WATCH_KEY) || "{}");
@@ -3210,12 +3368,23 @@ function saveGuestWatched(map) {
 }
 function syncGuestUi() {
   const guest = isGuest();
+  const viewer = typeof isViewer === "function" ? isViewer() : isViewerSession();
   document.documentElement.classList.toggle("guest-mode", guest);
+  document.documentElement.classList.toggle("viewer-mode", viewer);
   const badge = $("guestBadge");
-  if (badge) badge.classList.toggle("hidden", !guest);
+  if (badge) {
+    badge.classList.toggle("hidden", !(guest || viewer));
+    if (viewer) {
+      badge.textContent = "Tester (read-only)";
+      badge.title = "You are signed in as a tester. Shared pins stay read-only, and watched checkmarks stay on this device.";
+    } else {
+      badge.textContent = "Guest (read-only)";
+      badge.title = "You unlocked with the guest PIN. Pins stay read-only, and watched checkmarks stay on this device.";
+    }
+  }
   const group = $("setEditModeGroup");
-  if (group) group.classList.toggle("hidden", guest);
-  if (guest) setEditMode(false);
+  if (group) group.classList.toggle("hidden", guest || viewer);
+  if (guest || viewer) setEditMode(false);
 }
 
 class ApiError extends Error { constructor(status, body) { super((body && body.error) || ("HTTP " + status)); this.status = status; this.body = body || {}; } }
@@ -3232,7 +3401,7 @@ async function api(path, opts) {
   if (!r.ok) throw new ApiError(r.status, j);
   return j;
 }
-function authFailed(e) { return e instanceof ApiError && e.status === 401 && e.body.error !== "bad_pin"; }
+function authFailed(e) { return e instanceof ApiError && e.status === 401 && e.body.error !== "bad_pin" && e.body.error !== "invalid_credentials"; }
 
 /* ---------- PIN lock screen ---------- */
 let pin = "", busy = false, waitUntil = 0, waitTimer = null;
@@ -3258,6 +3427,8 @@ function buildPad() {
   });
   document.addEventListener("keydown", (e) => {
     if ($("lockBox").classList.contains("hidden")) return;
+    if ($("lockBox").classList.contains("tester-mode")) return;
+    if ($("inviteBox") && !$("inviteBox").classList.contains("hidden")) return;
     if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Backspace") press("back"); else if (e.key === "Escape") press("clear");
   });
 }
@@ -3294,8 +3465,12 @@ function showLock(msg, cls) {
   cancelMovePin();
   setEditMode(false);
   document.documentElement.classList.remove("guest-mode");
+  document.documentElement.classList.remove("viewer-mode");
   const badge = $("guestBadge");
   if (badge) badge.classList.add("hidden");
+  if (typeof closeAdminInvites === "function") closeAdminInvites();
+  if (typeof closePersonalPinModal === "function") closePersonalPinModal();
+  if (typeof showInviteBox === "function") showInviteBox(false);
   clearSatelliteCache();
   DATA = null; WATCH = {};
   COE = null; coeOn = false; coeLoading = null; coeSel = null;
@@ -3313,10 +3488,10 @@ function armAutoLock() {
 /* ---------- data loading ---------- */
 function setMsg(text, cls) { const m = $("msg"); m.textContent = text || ""; m.className = "small " + (cls || ""); }
 async function saveWatched(vid, value) {
-  if (isGuest()) {
-    const watched = loadGuestWatched();
+  if (isGuest() || (typeof isViewer === "function" && isViewer())) {
+    const watched = isGuest() ? loadGuestWatched() : loadViewerWatched();
     watched[vid] = { watched: !!value, at: new Date().toISOString() };
-    saveGuestWatched(watched);
+    if (isGuest()) saveGuestWatched(watched); else saveViewerWatched(watched);
     WATCH = watched;
     return;
   }
@@ -3328,11 +3503,12 @@ async function load() {
   try {
     const j = await api("/data");
     DATA = j.pins;
-    WATCH = isGuest() ? loadGuestWatched() : (j.watched || {});
-    $("lockBox").classList.add("hidden"); $("app").classList.remove("hidden");
+    PERSONAL_PINS = Array.isArray(j.personal_pins) ? j.personal_pins : [];
+    WATCH = isGuest() ? loadGuestWatched() : ((typeof isViewer === "function" && isViewer()) ? loadViewerWatched() : (j.watched || {}));
+    $("lockBox").classList.add("hidden"); $("inviteBox") && $("inviteBox").classList.add("hidden"); $("app").classList.remove("hidden");
     const firstLoad = !uiReady;
     initUi(); render();
-    syncGuestUi();
+    if (typeof syncAccessUi === "function") syncAccessUi(); else syncGuestUi();
     syncFitLabels();
     if (firstLoad) applyMapZoom();
     document.documentElement.classList.add("app-ready");
@@ -3340,7 +3516,7 @@ async function load() {
     setMsg(""); armAutoLock();
     if (firstLoad) maybeOpenRigWizard();
   } catch (e) {
-    if (authFailed(e)) { lockNow("Please enter the PIN again."); return; }
+    if (authFailed(e)) { lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again."); return; }
     if (e.status === 429) { startWait(e.body.retry_after || 900); return; }
     const t = e.status === 502 ? "The service could not read the data right now. Try Reload." : e.status === 0 ? "Can't reach the service." : "Could not load (" + (e.status || "error") + ").";
     if (!$("app").classList.contains("hidden")) setMsg(t, "err"); else pinMsg(t, "err");
@@ -3413,9 +3589,10 @@ const SORTS = {
 // Every pin (BTBT purple pins included), in the chosen sort order. Draft and Stay Away pins are never in here, so they
 // stay out of every count, fit / status / site type filter and Nearby sites list.
 function pinIsPrivate(p) { return !!(p && String(p.visibility || "").toLowerCase() === "private"); }
-function pinVisibleToViewer(p) { return !(isGuest() && pinIsPrivate(p)); }
+function pinVisibleToViewer(p) { return !(isGuest() && pinIsPrivate(p) && !(p && p.is_personal)); }
 function allPins() {
-  return btbtPins().concat((DATA && DATA.pins) || []).filter(pinVisibleToViewer).sort(SORTS[sortMode] || (() => 0));
+  const personal = typeof personalPins === "function" ? personalPins() : [];
+  return btbtPins().concat((DATA && DATA.pins) || []).concat(personal).filter(pinVisibleToViewer).sort(SORTS[sortMode] || (() => 0));
 }
 
 /* ---------- Draft-Pin Mode: pins.json's draft_pins, edited only by voice/chat through Site Builder; read-only here ---------- */
@@ -3782,6 +3959,14 @@ function categoryStayAwayOnly() { return statusIsOn("stay_away") && filters.stat
 function pinColorMatches(p) { return locationTypeMatches(p); }
 function pinMatches(p) {
   if (!pinVisibleToViewer(p)) return false;
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
+    if (!locationTypeMatches(p)) return false;
+    if (filters.q) {
+      const hay = [p.place, p.name, p.person, p.region, p.notes, p.personal_label, "personal"].join(" ").toLowerCase();
+      if (!hay.includes(filters.q)) return false;
+    }
+    return true;
+  }
   if (!locationTypeMatches(p)) return false;
   if (!sourceMatches(p)) return false;
   if (!hookupsMatch(p)) return false;
@@ -4147,7 +4332,7 @@ async function toggleCoeLayer() {
     setMsg("");
     syncCoeUi(); fillLegend(); renderMap();
   } catch (e) {
-    if (authFailed(e)) { lockNow("Please enter the PIN again."); return; }
+    if (authFailed(e)) { lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again."); return; }
     setMsg(e.status === 0 ? "Can't reach the service." : "Could not load COE parks (" + (e.status || "error") + ").", "err");
   } finally { b.disabled = false; }
 }
@@ -4905,8 +5090,8 @@ function videoRow(v) {
       v.match_note ? el("div", { class: "small", text: v.match_note }) : null));
   cb.addEventListener("change", async () => {
     const want = cb.checked; cb.disabled = true; setMsg("Saving…");
-    try { await saveWatched(v.id, want); row.classList.toggle("done", want); const savedMsg = isGuest() ? "Saved on this device." : "Saved."; setMsg(savedMsg, "ok"); setTimeout(() => { if ($("msg").textContent === savedMsg) setMsg(""); }, 1500); }
-    catch (e) { cb.checked = !want; if (authFailed(e)) { lockNow("Please enter the PIN again."); return; } setMsg(e.status === 0 ? "Can\u2019t reach the service. Not saved." : e.status === 409 ? "Busy, please tap again." : "Save failed (" + (e.status || "error") + ").", "err"); }
+    try { await saveWatched(v.id, want); row.classList.toggle("done", want); const savedMsg = (isGuest() || (typeof isViewer === "function" && isViewer())) ? "Saved on this device." : "Saved."; setMsg(savedMsg, "ok"); setTimeout(() => { if ($("msg").textContent === savedMsg) setMsg(""); }, 1500); }
+    catch (e) { cb.checked = !want; if (authFailed(e)) { lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again."); return; } setMsg(e.status === 0 ? "Can\u2019t reach the service. Not saved." : e.status === 409 ? "Busy, please tap again." : "Save failed (" + (e.status || "error") + ").", "err"); }
     finally { cb.disabled = false; if (filters.unwatched) render(); }
   });
   if (thumb && thumbSizer) thumbSizer.observe(row);
@@ -4915,10 +5100,10 @@ function videoRow(v) {
 
 /* ---------- collapsible pin cards (open state remembered in localStorage, pin numbers only) ---------- */
 let OPEN = new Set();
-try { const a = JSON.parse(localStorage.getItem(OPEN_KEY) || "[]"); if (Array.isArray(a)) OPEN = new Set(a.filter((n) => Number.isInteger(n))); } catch (_) {}
-function saveOpen() { try { localStorage.setItem(OPEN_KEY, JSON.stringify([...OPEN].sort((x, y) => x - y))); } catch (_) {} }
+try { const a = JSON.parse(localStorage.getItem(OPEN_KEY) || "[]"); if (Array.isArray(a)) OPEN = new Set(a.filter((n) => Number.isInteger(n) || (typeof n === "string" && n))); } catch (_) {}
+function saveOpen() { try { localStorage.setItem(OPEN_KEY, JSON.stringify([...OPEN])); } catch (_) {} }
 function setAllOpen(open) {
-  OPEN = open ? new Set(allPins().map((p) => p.number)) : new Set();
+  OPEN = open ? new Set(allPins().map((p) => (typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number))) : new Set();
   saveOpen();
   document.querySelectorAll("#list details.pin").forEach((d) => { d.open = open; });
 }
@@ -4975,23 +5160,24 @@ function hdtBlock(p) {
 
 function pinHead(p) {
   const c = itemCounts(p);
+  const personal = typeof isPersonalPin === "function" && isPersonalPin(p);
   return el("summary", { class: "pinhead" },
     el("span", { class: "dot", style: "background:" + colorHex(p.color) }),
     el("span", { class: "htext" },
       el("span", { class: "hline" },
-        el("span", { class: "num", text: (p.label || p.number) + "." }),
+        el("span", { class: "num", text: (personal ? "P" : (p.label || p.number)) + "." }),
         el("span", { class: "htitle", text: p.place || "" }),
-        el("span", { class: "hcount", text: "(" + c.total + ")" })),
+        personal ? null : el("span", { class: "hcount", text: "(" + c.total + ")" })),
       el("span", { class: "hsub" },
-        el("span", { class: "meaning", text: p.color + " · " + p.meaning }),
-        el("span", { class: "hbreak", text: plural(c.parks, "park") + " · " + plural(c.videos, "HDT video") })),
+        el("span", { class: "meaning", text: personal ? PERSONAL_PIN_LABEL : (p.color + " · " + p.meaning) }),
+        el("span", { class: "hbreak", text: personal ? "Family & Friends" : (plural(c.parks, "park") + " · " + plural(c.videos, "HDT video")) })),
       personPill(p),
-      el("span", { class: "hhdt" }, ...hdtChips(p), rigSafetyBadge(p))),
+      personal ? null : el("span", { class: "hhdt" }, ...hdtChips(p), rigSafetyBadge(p))),
     el("span", { class: "hbadges" },
       pinHasNew(p) ? newBadge() : null,
-      privateBadge(p),
-      trainNoiseBadge(p),
-      el("span", { class: "badge " + statusClass(p.status), text: p.status })));
+      personal ? el("span", { class: "badge b-private", text: "Personal" }) : privateBadge(p),
+      personal ? null : trainNoiseBadge(p),
+      !personal && p.status ? el("span", { class: "badge " + statusClass(p.status), text: p.status }) : null));
 }
 function primaryBlock(p, body) {
   const pr = p.primary || {};
@@ -5035,6 +5221,8 @@ function videosBlock(p, body) {
   const hv = p.hdt_videos || [], ov = p.other_videos || [];
   if ((hv.length || ov.length) && isGuest()) {
     body.append(el("div", { class: "small guest-watch-note", text: "Watched checkmarks in guest mode are saved on this device only." }));
+  } else if ((hv.length || ov.length) && typeof isViewer === "function" && isViewer()) {
+    body.append(el("div", { class: "small guest-watch-note", text: "Watched checkmarks in tester mode are saved on this device only." }));
   }
   if (hv.length) { body.append(el("div", { class: "small vhead", text: "HDT videos" })); hv.forEach((v) => body.append(videoRow(v))); }
   else if (p.hdt_search_note) body.append(el("div", { class: "tag-nohdt", text: "HDT YouTube: " + p.hdt_search_note }));
@@ -5111,29 +5299,41 @@ function notesBlock(text) {
   return box;
 }
 function pinCard(p, hoverView) {
-  const card = el("details", { class: "pin", style: "--pc:" + colorHex(p.color) });
-  card.dataset.pin = String(p.number);
+  const card = el("details", { class: "pin" + ((typeof isPersonalPin === "function" && isPersonalPin(p)) ? " personal" : ""), style: "--pc:" + colorHex(p.color) });
+  card.dataset.pin = String(typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number);
   const body = el("div", { class: "pinbody" });
   card.append(pinHead(p), body);
-  card.open = hoverView || OPEN.has(p.number);
+  const openKey = typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number;
+  card.open = hoverView || OPEN.has(openKey);
   card.addEventListener("toggle", () => {
     if (hoverView) return;  // hover view never changes which cards are remembered as open
-    if (card.open) OPEN.add(p.number); else OPEN.delete(p.number);
+    if (card.open) OPEN.add(openKey); else OPEN.delete(openKey);
     saveOpen();
   });
   card.querySelector("summary").addEventListener("click", () => {
     requestAnimationFrame(() => { if (card.open) presentRigSafety(p); });
   });
-  const editBtn = editPinButton(p); if (editBtn) body.append(editBtn);
-  const moveBtn = movePinButton(p); if (moveBtn) body.append(moveBtn);
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
+    body.append(personalLabelNode());
+    personalPinButtons(p).forEach((b) => body.append(b));
+  } else {
+    const editBtn = editPinButton(p); if (editBtn) body.append(editBtn);
+    const moveBtn = movePinButton(p); if (moveBtn) body.append(moveBtn);
+  }
   const call = callButton(p); if (call) body.append(call);
   const pLine = personLine(p); if (pLine) body.append(pLine);
-  const rigBadge = rigSafetyBadge(p); if (rigBadge) body.append(el("div", { class: "row", style: "gap:6px;margin:6px 0" }, rigBadge));
+  if (!(typeof isPersonalPin === "function" && isPersonalPin(p))) {
+    const rigBadge = rigSafetyBadge(p); if (rigBadge) body.append(el("div", { class: "row", style: "gap:6px;margin:6px 0" }, rigBadge));
+  }
   appendPinFacts(body, p);
   const warnList = warningListBlock(p); if (warnList) body.append(warnList);
   const accessCard = accessGeometryCard(p); if (accessCard) body.append(accessCard);
-  primaryBlock(p, body);
-  alternatesBlock(p, body);
+  if (!(typeof isPersonalPin === "function" && isPersonalPin(p))) {
+    primaryBlock(p, body);
+    alternatesBlock(p, body);
+  } else if (typeof p.lat === "number" && typeof p.lon === "number") {
+    body.append(el("div", { class: "pin-actions" }, ...mapLinks(p)));
+  }
   if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), notesBlock(p.notes)));
   const nvid = videosBlock(p, body);
   return { card, nvid };
@@ -5148,7 +5348,8 @@ const EDIT_CATEGORIES = [
 ];
 const EDIT_MEANING = { Green: "Family", Orange: "Friends", Pink: "National Park", Blue: "Locations", Purple: "BTBT" };
 function canEditPin(p) {
-  return !!(!isGuest() && editModeOn && p && !isDraft(p) && !isStayAwayPin(p) && !isCoePark(p) && p.number != null && (p.layer === "btbt" || !p.layer || p.layer === "pins"));
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) return false;
+  return !!(!isGuest() && !(typeof isViewer === "function" && isViewer()) && editModeOn && p && !isDraft(p) && !isStayAwayPin(p) && !isCoePark(p) && p.number != null && (p.layer === "btbt" || !p.layer || p.layer === "pins"));
 }
 function editPinButton(p) {
   if (!canEditPin(p)) return null;
@@ -5187,7 +5388,7 @@ function syncEditModeUi() {
   }
 }
 function setEditMode(on) {
-  const next = !!(on && !isGuest());
+  const next = !!(on && !isGuest() && !(typeof isViewer === "function" && isViewer()));
   if (editModeOn === next) { syncEditModeUi(); return; }
   editModeOn = next;
   if (!editModeOn) { closeEditPin(); cancelMovePin(); }
@@ -5401,6 +5602,10 @@ function pinMoveIdentity(p) {
     if (number == null || number === "") return null;
     return { collection: "btbt_pins", number };
   }
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
+    if (!p.id) return null;
+    return { collection: "personal_pins", number: p.id };
+  }
   if (p.layer && p.layer !== "pins") return null;
   if (p.number == null || p.number === "") return null;
   return { collection: "pins", number: p.number };
@@ -5410,11 +5615,15 @@ function movingPinKey() {
   return pinKey(movePinState.pin);
 }
 function isMovingThisPin(p) { return !!(movePinState && p && pinKey(p) === movingPinKey()); }
-function canMovePin(p) { return !!(!isGuest() && editModeOn && p && hasLatLon(p) && pinMoveIdentity(p)); }
+function canMovePin(p) {
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) return !!(typeof canManagePersonalPins === "function" && canManagePersonalPins() && hasLatLon(p) && pinMoveIdentity(p));
+  return !!(!isGuest() && !(typeof isViewer === "function" && isViewer()) && editModeOn && p && hasLatLon(p) && pinMoveIdentity(p));
+}
 function movePinHeading(p) {
   if (isDraft(p)) return "Move draft " + p.draft_id;
   if (isStayAwayPin(p)) return "Move stay-away " + p.id;
   if (isCoePark(p)) return "Move " + (p.name || p.id || "COE park");
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) return "Move personal pin";
   return "Move Pin " + (p.label || p.number);
 }
 function sameMoveId(a, b) {
@@ -5768,10 +5977,17 @@ async function saveMovePin() {
   saveBtn.textContent = "Saving...";
   showMovePinError("");
   try {
-    const j = await api("/pin", { method: "POST", body: { collection: state.collection, number: state.number, updates } });
-    if (!j || j.ok !== true) throw new ApiError(502, j || { error: "bad_save" });
-    storeMovedPin(state.collection, state.number, j.pin, updates, moved);
-    if (j.updated_at) DATA.updated_at = j.updated_at;
+    let j = null;
+    if (state.collection === "personal_pins") {
+      j = await api("/personal-pins/" + encodeURIComponent(state.number), { method: "PUT", body: Object.assign({}, state.pin, updates, { label: state.pin.place || state.pin.name || state.pin.label }) });
+      if (!j || j.ok !== true) throw new ApiError(502, j || { error: "bad_save" });
+      PERSONAL_PINS = PERSONAL_PINS.map((p) => String(p.id) === String(state.number) ? normalizePersonalPin(j.pin) : p);
+    } else {
+      j = await api("/pin", { method: "POST", body: { collection: state.collection, number: state.number, updates } });
+      if (!j || j.ok !== true) throw new ApiError(502, j || { error: "bad_save" });
+      storeMovedPin(state.collection, state.number, j.pin, updates, moved);
+    }
+    if (j && j.updated_at) DATA.updated_at = j.updated_at;
     movePinState = null;
     movePinSaving = false;
     resetMapGestureState();
@@ -6111,7 +6327,7 @@ function applyMapZoom() {
   setView({ x: (PROJ.W - w) / 2, y: (PROJ.H - h) / 2, w, h });
 }
 /* ---------- nearby sites (inside the map popup) ---------- */
-const pinKey = (p) => (isDraft(p) || isStayAwayPin(p) || isCoePark(p) ? p.key : (p.layer === "btbt" ? "b" : "m") + p.number);
+const pinKey = (p) => (isDraft(p) || isStayAwayPin(p) || isCoePark(p) || (typeof isPersonalPin === "function" && isPersonalPin(p)) ? p.key : (p.layer === "btbt" ? "b" : "m") + p.number);
 let mapForce = null;  // a pin picked from Nearby sites that the filters hide; drawn until the filters change
 function milesBetween(a, b) {
   const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
@@ -6382,14 +6598,17 @@ function showTip(g, p) {
   const parks = pinParks(p).map((x) => x.name).filter(Boolean);
   const vids = pinVideos(p);
   const st = p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : "";
-  t.append(el("div", { class: "tt", text: (p.label || p.number) + ". " + (p.place || "") }));
+  t.append(el("div", { class: "tt", text: (typeof isPersonalPin === "function" && isPersonalPin(p) ? "P" : (p.label || p.number)) + ". " + (p.place || "") }));
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) t.append(personalLabelNode());
   const who = personTipRow(p); if (who) t.append(who);
   t.append(el("div", null, el("span", { class: "dot", style: "background:" + colorHex(p.color) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
-      el("span", { text: (p.color || "") + (lg ? " · " + lg.meaning : p.meaning ? " · " + p.meaning : "") })),
-    el("div", { text: "Status: " + st }),
-    el("div", { text: "Site type: " + pinSiteTypes(p).map(siteTypeLabel).join(", ") }),
-    el("div", { class: "thdt" }, ...hdtChips(p), rigSafetyBadge(p)));
-  appendPinDetailLead(t, p);
+      el("span", { text: (p.color || "") + (lg ? " · " + lg.meaning : p.meaning ? " · " + p.meaning : "") })));
+  if (!(typeof isPersonalPin === "function" && isPersonalPin(p))) {
+    t.append(el("div", { text: "Status: " + st }),
+      el("div", { text: "Site type: " + pinSiteTypes(p).map(siteTypeLabel).join(", ") }),
+      el("div", { class: "thdt" }, ...hdtChips(p), rigSafetyBadge(p)));
+    appendPinDetailLead(t, p);
+  }
   appendPinFacts(t, p, { skipHookups: true });
   const warnList = warningListBlock(p); if (warnList) t.append(warnList);
   if (p.notes) t.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
@@ -6402,10 +6621,11 @@ function showTip(g, p) {
   t.append(el("div", { class: "tsec", text: vids.length ? plural(vids.length, "video") + " (" + vids.filter((v) => !isWatched(v)).length + " unwatched)" : "No videos yet" }));
   if (vids.length) { const ul = el("ul"); vids.slice(0, 3).forEach((v) => ul.append(el("li", { text: v.title || v.id }))); if (vids.length > 3) ul.append(el("li", { text: "+" + (vids.length - 3) + " more" })); t.append(ul); }
   const accessCard = accessGeometryCard(p); if (accessCard) t.append(accessCard);
-  const go = moreButton(p, '#list details.pin[data-pin="' + p.number + '"]', () => { OPEN.add(p.number); saveOpen(); });
+  const go = moreButton(p, '#list details.pin[data-pin="' + (typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number) + '"]', () => { OPEN.add(typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number); saveOpen(); });
   const pinCall = callButton(p);
   if (pinCall) t.append(pinCall);
-  t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), editPinButton(p), movePinButton(p), go));
+  const personalActs = (typeof isPersonalPin === "function" && isPersonalPin(p)) ? personalPinButtons(p) : [editPinButton(p), movePinButton(p)];
+  t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), ...personalActs, go));
   t.classList.remove("hidden");
   t.scrollTop = 0;
   bindDetailActionBar(t);
@@ -6682,7 +6902,7 @@ function initMap() {
   document.addEventListener("click", (e) => {
     if ((tipResizing || tipResizeDrag) && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) { endTipResize(); return; }
     if (consumeTipResizeClickGuard() && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) return;
-    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#appMenu") || e.target.closest("#aboutModal") || e.target.closest("#aboutBackdrop") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search"))) return;
+    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#appMenu") || e.target.closest("#aboutModal") || e.target.closest("#aboutBackdrop") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search") || e.target.closest("#adminInvitesModal") || e.target.closest("#adminInvitesBackdrop") || e.target.closest("#personalPinModal") || e.target.closest("#personalPinBackdrop"))) return;
     if (isDesktopDetails()) return;
     if (detailLocked) { closeDetail(); hideTip(); }
   });
@@ -7186,6 +7406,8 @@ function initSettings() {
     if (rigWizardOpen()) { skipRigWizard(); return; }
     if (movePinOpen()) { cancelMovePin(); return; }
     if (editPinOpen()) { closeEditPin(); return; }
+    if (typeof adminInvitesOpen === "function" && adminInvitesOpen()) { closeAdminInvites(); return; }
+    if (typeof personalPinModalOpen === "function" && personalPinModalOpen()) { closePersonalPinModal(); return; }
     if (catMenuOpen()) { closeCatMenu(); $("catTrigger").focus(); return; }
     if (satLightboxOpen()) closeSatLightbox();
     else if (parkMapFullscreenOpen()) exitParkMapFullscreen();
@@ -8116,6 +8338,7 @@ function pinDetailsTitle(p) {
   if (isCoePark(p)) return p.name || "COE park";
   if (isDraft(p)) return (p.draft_id || "Draft") + ". " + draftTitle(p);
   if (isStayAwayPin(p)) return (p.id || "SA") + ". " + stayAwayTitle(p);
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) return p.place || "Personal pin";
   return (p.label || p.number) + ". " + (p.place || "");
 }
 function pinDetailsLocation(p) {
@@ -8267,9 +8490,11 @@ function detailsParkInfo(p) {
 function detailsAccessCol(p) {
   const col = el("div", { class: "pin-details-col pin-details-access" });
   col.append(el("h3", { text: "Access & Fit" }));
-  if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p)) {
+  if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p) && !(typeof isPersonalPin === "function" && isPersonalPin(p))) {
     col.append(el("div", { class: "thdt" }, ...hdtChips(p), rigSafetyBadge(p)));
     col.append(hdtBlock(p));
+  } else if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
+    col.append(personalLabelNode());
   } else {
     const badge = rigSafetyBadge(p); if (badge) col.append(badge);
   }
@@ -8374,8 +8599,9 @@ function fillPinDetails(p) {
   body.append(el("div", { class: "pin-details-title tt", text: pinDetailsTitle(p) }));
   const loc = pinDetailsLocation(p);
   if (loc) body.append(el("div", { class: "pin-details-loc", text: loc }));
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) body.append(personalLabelNode());
   const fit = el("div", { class: "pin-details-fit" });
-  if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p)) {
+  if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p) && !(typeof isPersonalPin === "function" && isPersonalPin(p))) {
     for (const node of hdtChips(p).concat(rigSafetyBadge(p))) if (node) fit.append(node);
   }
   else {
@@ -8383,8 +8609,10 @@ function fillPinDetails(p) {
     if (isDraft(p)) fit.append(draftChip());
   }
   if (fit.childNodes.length) body.append(fit);
-  if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p)) {
+  if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p) && !(typeof isPersonalPin === "function" && isPersonalPin(p))) {
     appendPinDetailLead(body, p);
+    appendPinFacts(body, p, { skipHookups: true });
+  } else if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
     appendPinFacts(body, p, { skipHookups: true });
   } else {
     const verified = rigVerifiedLine(p); if (verified) body.append(verified);
@@ -8396,8 +8624,11 @@ function fillPinDetails(p) {
   const actions = el("div", { class: "pin-details-actions tip-actions" });
   const call = callButton(p); if (call) actions.append(call);
   if (hasLatLon(p) || (!isDraft(p) && !isStayAwayPin(p))) actions.append(...mapLinks(p));
-  const editBtn = editPinButton(p); if (editBtn) actions.append(editBtn);
-  const moveBtn = movePinButton(p); if (moveBtn) actions.append(moveBtn);
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) personalPinButtons(p).forEach((b) => actions.append(b));
+  else {
+    const editBtn = editPinButton(p); if (editBtn) actions.append(editBtn);
+    const moveBtn = movePinButton(p); if (moveBtn) actions.append(moveBtn);
+  }
   const zoomBtn = (typeof zoomParkButton === "function") ? zoomParkButton(p) : null; if (zoomBtn) actions.append(zoomBtn);
   if (actions.childNodes.length) body.append(actions);
   body.scrollTop = 0;
@@ -9281,7 +9512,7 @@ function setMainLayer(kind, opts) {
 function leafletPinIcon(p, moving) {
   const draft = isDraft(p), stay = isStayAwayPin(p);
   const key = pinKey(p);
-  const label = draft ? String(p.draft_id) : stay ? String(p.id) : String(p.label || p.number);
+  const label = draft ? String(p.draft_id) : stay ? String(p.id) : (typeof isPersonalPin === "function" && isPersonalPin(p) ? "P" : String(p.label || p.number));
   const hex = draft ? "#ffb000" : stay ? "#d0021b" : colorHex(p.color);
   const cls = "mpin leaflet-pin" + (draft ? " mdraft" : stay ? " mstay" : "") + (moving ? " moving" : "") + (mapSel && mapSel.dataset && mapSel.dataset.key === key ? " sel" : "");
   const ring = (!draft && !stay && p.map_placement === "best guess") ? '<i class="ring" aria-hidden="true"></i>' : "";
@@ -9951,7 +10182,7 @@ function acceptDisclaimer() {
   if (!$("disclaimerCheck") || !$("disclaimerCheck").checked) return;
   try { localStorage.setItem(DISCLAIMER_KEY, DISCLAIMER_VERSION); } catch (_) {}
   if ($("disclaimerGate")) $("disclaimerGate").classList.add("hidden");
-  initLaunchSplash(true);
+  initLaunchSplash(true).then(() => { if (typeof afterSplashReady === "function") afterSplashReady(); });
 }
 function initDisclaimerGate() {
   const box = $("disclaimerCheck"), btn = $("disclaimerAgree"), gate = $("disclaimerGate");
@@ -10149,6 +10380,495 @@ function initAppChrome() {
   initAboutResize();
 }
 
+
+/* ---------- v2026.12.25.2 tester login, invites, admin, personal pins ---------- */
+const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
+const VIEWER_WATCH_KEY = "pinmapViewerWatched";
+const USER_PIN_RE = /^\d{4,12}$/;
+let PERSONAL_PINS = [];
+let loginMode = "admin";
+let inviteToken = "";
+let inviteInfo = null;
+let personalPinEditing = null;
+let adminUsersCache = [];
+
+function isViewer() { const s = getSession(); return !!(s && s.role === "viewer"); }
+function isAdmin() { const s = getSession(); return !!(s && s.role === "admin"); }
+function isReadOnlyShared() { return isGuest() || isViewer(); }
+function usesLocalWatched() { return isGuest() || isViewer(); }
+function canManagePersonalPins() { return isAdmin() || isViewer(); }
+function isPersonalPin(p) { return !!(p && (p.is_personal === true || p.layer === "personal")); }
+function pinOpenKey(p) { return isPersonalPin(p) ? pinKey(p) : p.number; }
+function inviteQueryToken() {
+  try { return new URLSearchParams(location.search).get("invite") || ""; } catch (_) { return ""; }
+}
+function stripInviteFromUrl() {
+  try {
+    const u = new URL(location.href);
+    if (!u.searchParams.has("invite")) return;
+    u.searchParams.delete("invite");
+    const next = u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash;
+    history.replaceState({}, "", next);
+  } catch (_) {}
+}
+function inviteErrorText(code) {
+  if (code === "invite_used") return "This invite link was already used. Ask the admin for a new one.";
+  if (code === "invite_expired") return "This invite link has expired. Ask the admin for a new one.";
+  if (code === "invite_revoked") return "This invite is no longer valid. Ask the admin for a new one.";
+  if (code === "invite_not_found" || code === "bad_token") return "This invite link is not valid.";
+  if (code === "bad_pin_format") return "Use a PIN with 4 to 12 digits.";
+  return "Could not open this invite. Ask the admin for a new link.";
+}
+function sessionRevokedMessage(e) {
+  const code = e && e.body && e.body.error;
+  if (code === "revoked") return "Your access was turned off. Enter your PIN again or ask for a new invite.";
+  return "Please enter the PIN again.";
+}
+function loadViewerWatched() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(VIEWER_WATCH_KEY) || "{}");
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  } catch (_) { return {}; }
+}
+function saveViewerWatched(map) {
+  try { localStorage.setItem(VIEWER_WATCH_KEY, JSON.stringify(map || {})); } catch (_) {}
+}
+function inviteUrlFor(token) {
+  return location.origin + location.pathname + "?invite=" + encodeURIComponent(token);
+}
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.left = "-9999px";
+    document.body.append(ta); ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (_) { return false; }
+}
+function setLoginMode(mode) {
+  loginMode = mode === "tester" ? "tester" : "admin";
+  const box = $("lockBox");
+  if (box) box.classList.toggle("tester-mode", loginMode === "tester");
+  const adminTab = $("loginTabAdmin"), testerTab = $("loginTabTester");
+  if (adminTab) { adminTab.classList.toggle("on", loginMode === "admin"); adminTab.setAttribute("aria-selected", String(loginMode === "admin")); }
+  if (testerTab) { testerTab.classList.toggle("on", loginMode === "tester"); testerTab.setAttribute("aria-selected", String(loginMode === "tester")); }
+  pinMsg("");
+  if (loginMode === "tester" && $("testerEmail")) $("testerEmail").focus();
+}
+function showInviteBox(show) {
+  const invite = $("inviteBox"), lock = $("lockBox");
+  if (invite) invite.classList.toggle("hidden", !show);
+  if (show && lock) lock.classList.add("hidden");
+  if (!show && lock && !getSession()) lock.classList.remove("hidden");
+}
+function inviteMsg(t, cls) {
+  const m = $("inviteMsg");
+  if (!m) return;
+  m.textContent = t || "";
+  m.className = "small " + (cls || "");
+}
+function fillInviteIdentity(info) {
+  const name = [info && info.first_name, info && info.last_name].filter(Boolean).join(" ").trim() || "Tester";
+  if ($("inviteName")) $("inviteName").textContent = name;
+  if ($("inviteEmail")) $("inviteEmail").textContent = (info && info.email) || "";
+}
+async function beginInviteFlow() {
+  const token = inviteQueryToken();
+  if (!token) return false;
+  inviteToken = token;
+  showInviteBox(true);
+  if ($("lockBox")) $("lockBox").classList.add("hidden");
+  inviteMsg("Checking invite…");
+  if ($("inviteForm")) $("inviteForm").classList.add("hidden");
+  try {
+    const info = await api("/auth/invite?token=" + encodeURIComponent(token), { noAuth: true });
+    inviteInfo = info;
+    fillInviteIdentity(info);
+    if ($("inviteForm")) $("inviteForm").classList.remove("hidden");
+    inviteMsg("");
+    if ($("invitePin")) $("invitePin").focus();
+  } catch (e) {
+    inviteInfo = null;
+    if ($("inviteForm")) $("inviteForm").classList.add("hidden");
+    const code = e && e.body && e.body.error;
+    inviteMsg(e.status === 0 ? "Can't reach the service. Check your connection." : inviteErrorText(code), "err");
+  }
+  return true;
+}
+async function submitInvitePin(ev) {
+  if (ev) ev.preventDefault();
+  const pinVal = ($("invitePin") && $("invitePin").value) || "";
+  const confirmVal = ($("invitePinConfirm") && $("invitePinConfirm").value) || "";
+  if (!USER_PIN_RE.test(pinVal)) { inviteMsg("Use a PIN with 4 to 12 digits.", "err"); return; }
+  if (pinVal !== confirmVal) { inviteMsg("The two PINs do not match.", "err"); return; }
+  inviteMsg("Saving…");
+  try {
+    const s = await api("/auth/accept-invite", { method: "POST", body: { token: inviteToken, pin: pinVal }, noAuth: true });
+    setSession(s);
+    stripInviteFromUrl();
+    inviteToken = "";
+    if ($("invitePin")) $("invitePin").value = "";
+    if ($("invitePinConfirm")) $("invitePinConfirm").value = "";
+    showInviteBox(false);
+    await load();
+  } catch (e) {
+    const code = e && e.body && e.body.error;
+    if (e.status === 429) inviteMsg("Too many tries. Wait and try again.", "err");
+    else if (e.status === 0) inviteMsg("Can't reach the service. Check your connection.", "err");
+    else inviteMsg(inviteErrorText(code), "err");
+  }
+}
+async function submitTesterLogin(ev) {
+  if (ev) ev.preventDefault();
+  if (busy || waitUntil > Date.now()) return;
+  const email = (($("testerEmail") && $("testerEmail").value) || "").trim();
+  const pinVal = ($("testerPin") && $("testerPin").value) || "";
+  if (!email) { pinMsg("Enter the email from your invite.", "err"); return; }
+  if (!USER_PIN_RE.test(pinVal)) { pinMsg("Use a PIN with 4 to 12 digits.", "err"); return; }
+  busy = true; pinMsg("Checking…");
+  try {
+    const s = await api("/unlock", { method: "POST", body: { email, pin: pinVal }, noAuth: true });
+    setSession(s);
+    if ($("testerPin")) $("testerPin").value = "";
+    pinMsg("");
+    await load();
+  } catch (e) {
+    const b = e.body || {};
+    if (e.status === 429) startWait(b.retry_after || 900);
+    else if (e.status === 401) pinMsg("Wrong email or PIN." + (typeof b.remaining === "number" ? " " + b.remaining + (b.remaining === 1 ? " try" : " tries") + " left before a wait." : ""), "err");
+    else if (e.status === 400) pinMsg("Check the email and PIN, then try again.", "err");
+    else if (e.status === 0) pinMsg("Can't reach the service. Check your connection.", "err");
+    else pinMsg("Something went wrong (" + (e.status || "error") + ").", "err");
+  } finally { busy = false; }
+}
+function normalizePersonalPin(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const id = String(raw.id || "");
+  if (!id) return null;
+  const color = ["Green", "Orange", "Purple", "Blue", "Pink"].includes(raw.color) ? raw.color : "Green";
+  const place = String(raw.place || raw.label || raw.name || "Personal pin").trim() || "Personal pin";
+  return Object.assign({}, raw, {
+    id,
+    layer: "personal",
+    key: "p" + id,
+    is_personal: true,
+    visibility: "private",
+    personal_label: PERSONAL_PIN_LABEL,
+    place,
+    label: "P",
+    name: place,
+    color,
+    meaning: color === "Orange" ? "Friends" : "Family",
+    location_type: raw.location_type || "friend",
+    lat: coord(raw.lat),
+    lon: coord(raw.lon),
+    status: raw.status || "",
+    fit_verified: null,
+  });
+}
+function personalPins() {
+  return (PERSONAL_PINS || []).map(normalizePersonalPin).filter(Boolean);
+}
+function personalLabelNode() {
+  return el("div", { class: "personal-pin-label", text: PERSONAL_PIN_LABEL });
+}
+function personalPinButtons(p) {
+  if (!isPersonalPin(p) || !canManagePersonalPins()) return [];
+  const edit = el("button", { type: "button", class: "edit-personal-btn", text: "Edit" });
+  edit.setAttribute("aria-label", "Edit personal pin " + (p.place || ""));
+  edit.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openPersonalPinModal(p); });
+  const move = el("button", { type: "button", class: "move-personal-btn", text: "Move Pin" });
+  move.setAttribute("aria-label", "Move personal pin " + (p.place || ""));
+  move.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); startMovePin(p); });
+  const del = el("button", { type: "button", class: "delete-personal-btn", text: "Delete" });
+  del.setAttribute("aria-label", "Delete personal pin " + (p.place || ""));
+  del.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); deletePersonalPin(p); });
+  return [edit, move, del];
+}
+function mapCenterLatLon() {
+  try {
+    if (typeof mainLeaflet !== "undefined" && mainLeaflet) {
+      const c = mainLeaflet.getCenter();
+      if (c) return { lat: Number(c.lat.toFixed(5)), lon: Number(c.lng.toFixed(5)) };
+    }
+  } catch (_) {}
+  return { lat: 39.8283, lon: -98.5795 };
+}
+function personalPinModalOpen() {
+  const m = $("personalPinModal");
+  return !!(m && !m.classList.contains("hidden"));
+}
+function closePersonalPinModal() {
+  const m = $("personalPinModal"), b = $("personalPinBackdrop");
+  if (m) m.classList.add("hidden");
+  if (b) b.classList.add("hidden");
+  personalPinEditing = null;
+}
+function openPersonalPinModal(pin) {
+  if (!canManagePersonalPins()) return;
+  personalPinEditing = pin || null;
+  closeAppMenu();
+  const center = mapCenterLatLon();
+  $("personalPinTitle").textContent = pin ? "Edit Personal Pin" : "Add Personal Pin";
+  $("personalPinLabel").value = pin ? (pin.place || pin.name || "") : "";
+  $("personalPinPerson").value = pin && pin.person ? pin.person : "";
+  $("personalPinRegion").value = pin && pin.region ? pin.region : "";
+  $("personalPinNotes").value = pin && pin.notes ? pin.notes : "";
+  $("personalPinLat").value = pin && Number.isFinite(pin.lat) ? String(pin.lat) : String(center.lat);
+  $("personalPinLon").value = pin && Number.isFinite(pin.lon) ? String(pin.lon) : String(center.lon);
+  $("personalPinColor").value = pin && pin.color === "Orange" ? "Orange" : "Green";
+  $("personalPinDelete").classList.toggle("hidden", !pin);
+  $("personalPinMsg").textContent = "";
+  $("personalPinBackdrop").classList.remove("hidden");
+  $("personalPinModal").classList.remove("hidden");
+  $("personalPinLabel").focus();
+}
+function personalPinFormBody() {
+  return {
+    label: ($("personalPinLabel").value || "").trim(),
+    place: ($("personalPinLabel").value || "").trim(),
+    person: ($("personalPinPerson").value || "").trim(),
+    region: ($("personalPinRegion").value || "").trim(),
+    notes: ($("personalPinNotes").value || "").trim(),
+    lat: Number($("personalPinLat").value),
+    lon: Number($("personalPinLon").value),
+    color: $("personalPinColor").value === "Orange" ? "Orange" : "Green",
+  };
+}
+async function savePersonalPinForm(ev) {
+  if (ev) ev.preventDefault();
+  const body = personalPinFormBody();
+  if (!body.label) { $("personalPinMsg").textContent = "Enter a name for this pin."; return; }
+  if (!Number.isFinite(body.lat) || !Number.isFinite(body.lon)) { $("personalPinMsg").textContent = "Enter a valid map location."; return; }
+  $("personalPinMsg").textContent = "Saving…";
+  try {
+    if (personalPinEditing && personalPinEditing.id) {
+      const j = await api("/personal-pins/" + encodeURIComponent(personalPinEditing.id), { method: "PUT", body });
+      const next = normalizePersonalPin(j.pin);
+      PERSONAL_PINS = PERSONAL_PINS.map((p) => String(p.id) === String(next.id) ? next : p);
+    } else {
+      const j = await api("/personal-pins", { method: "POST", body });
+      PERSONAL_PINS = PERSONAL_PINS.concat([normalizePersonalPin(j.pin)]);
+    }
+    closePersonalPinModal();
+    render();
+    setMsg("Personal pin saved.", "ok");
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    $("personalPinMsg").textContent = e.status === 0 ? "Can't reach the service." : "Could not save this personal pin.";
+  }
+}
+async function deletePersonalPin(p) {
+  if (!p || !p.id) return;
+  if (!window.confirm("Delete this personal pin? Only you can see it, and this cannot be undone.")) return;
+  try {
+    await api("/personal-pins/" + encodeURIComponent(p.id), { method: "DELETE" });
+    PERSONAL_PINS = PERSONAL_PINS.filter((x) => String(x.id) !== String(p.id));
+    closePersonalPinModal();
+    if (detailsOpen) closePinDetails();
+    hideTip();
+    render();
+    setMsg("Personal pin deleted.", "ok");
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    setMsg("Could not delete this personal pin.", "err");
+  }
+}
+function adminInvitesOpen() {
+  const m = $("adminInvitesModal");
+  return !!(m && !m.classList.contains("hidden"));
+}
+function closeAdminInvites() {
+  if ($("adminInvitesModal")) $("adminInvitesModal").classList.add("hidden");
+  if ($("adminInvitesBackdrop")) $("adminInvitesBackdrop").classList.add("hidden");
+}
+function statusBadgeClass(status) {
+  if (status === "active") return "badge b-confirmed";
+  if (status === "revoked") return "badge b-nofit";
+  return "badge b-best";
+}
+function statusBadgeText(status) {
+  if (status === "active") return "Active";
+  if (status === "revoked") return "Revoked";
+  return "Invited";
+}
+function fmtAdminWhen(v) {
+  if (!v) return "Never";
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return String(v);
+  return d.toLocaleString();
+}
+function showInviteLink(token, hostId) {
+  const host = $(hostId);
+  if (!host) return;
+  host.textContent = "";
+  if (!token) { host.classList.add("hidden"); return; }
+  const url = inviteUrlFor(token);
+  const box = el("div", { class: "invite-link-box" });
+  box.append(el("div", { class: "small", text: "One-time invite link (good for 48 hours)" }));
+  const code = el("code", { class: "invite-link-url", text: url });
+  const copy = el("button", { type: "button", class: "copy-invite-btn", text: "Copy Invite Link" });
+  const note = el("div", { class: "small copy-invite-note", text: "" });
+  copy.addEventListener("click", async () => {
+    const ok = await copyText(url);
+    note.textContent = ok ? "Copied." : "Copy failed. Select the link and copy it yourself.";
+    copy.textContent = ok ? "Copied" : "Copy Invite Link";
+  });
+  box.append(code, copy, note);
+  host.append(box);
+  host.classList.remove("hidden");
+}
+function renderAdminUsers(users) {
+  const list = $("adminUsersList");
+  if (!list) return;
+  list.textContent = "";
+  adminUsersCache = Array.isArray(users) ? users : [];
+  if (!adminUsersCache.length) {
+    list.append(el("div", { class: "small", text: "No testers yet. Send an invite above." }));
+    return;
+  }
+  adminUsersCache.forEach((u) => {
+    const row = el("div", { class: "admin-user-row" });
+    row.dataset.userId = u.id;
+    const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Tester";
+    row.append(
+      el("div", { class: "admin-user-name", text: name }),
+      el("div", { class: "small", text: u.email || "" }),
+      el("div", { class: "small", text: (u.role === "admin" ? "Admin" : "Read-Only Tester") }),
+      el("span", { class: statusBadgeClass(u.status), text: statusBadgeText(u.status) }),
+      el("div", { class: "small", text: "Last active: " + fmtAdminWhen(u.last_login_at) })
+    );
+    const actions = el("div", { class: "admin-user-actions" });
+    const reset = el("button", { type: "button", class: "reset-invite-btn", text: "Reset Invite" });
+    reset.addEventListener("click", () => resetAdminInvite(u.id));
+    const revoke = el("button", { type: "button", class: "revoke-user-btn", text: "Revoke" });
+    revoke.addEventListener("click", () => revokeAdminUser(u));
+    actions.append(reset, revoke);
+    row.append(actions);
+    list.append(row);
+  });
+}
+async function loadAdminUsers() {
+  const j = await api("/admin/users");
+  renderAdminUsers(j.users || []);
+}
+async function openAdminInvites() {
+  if (!isAdmin()) return;
+  closeAppMenu();
+  $("adminInvitesBackdrop").classList.remove("hidden");
+  $("adminInvitesModal").classList.remove("hidden");
+  $("adminInviteMsg").textContent = "";
+  $("adminInviteResult").classList.add("hidden");
+  $("adminInviteResult").textContent = "";
+  try { await loadAdminUsers(); }
+  catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    $("adminUsersList").textContent = "Could not load testers.";
+  }
+}
+async function submitAdminInvite(ev) {
+  if (ev) ev.preventDefault();
+  const body = {
+    first_name: ($("inviteFirstName").value || "").trim(),
+    last_name: ($("inviteLastName").value || "").trim(),
+    email: ($("inviteEmailField").value || "").trim(),
+    role: $("inviteRole").value || "viewer",
+  };
+  $("adminInviteMsg").textContent = "Sending invite…";
+  try {
+    const j = await api("/admin/invites", { method: "POST", body });
+    $("adminInviteMsg").textContent = "Invite ready. Copy the link and send it to the tester.";
+    showInviteLink(j.invite_token, "adminInviteResult");
+    $("inviteFirstName").value = "";
+    $("inviteLastName").value = "";
+    $("inviteEmailField").value = "";
+    $("inviteRole").value = "viewer";
+    await loadAdminUsers();
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    const code = e.body && e.body.error;
+    $("adminInviteMsg").textContent = code === "user_already_active" ? "That email already has an active account."
+      : code === "bad_email" ? "Enter a valid email address."
+      : "Could not create the invite.";
+  }
+}
+async function revokeAdminUser(u) {
+  const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.email || "this tester";
+  if (!window.confirm("Revoke access for " + name + "? They will be signed out and cannot log in until you send a new invite.")) return;
+  try {
+    await api("/admin/users/" + encodeURIComponent(u.id) + "/revoke", { method: "POST", body: {} });
+    await loadAdminUsers();
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    $("adminInviteMsg").textContent = "Could not revoke that tester.";
+  }
+}
+async function resetAdminInvite(id) {
+  try {
+    const j = await api("/admin/users/" + encodeURIComponent(id) + "/reset-invite", { method: "POST", body: {} });
+    $("adminInviteMsg").textContent = "New invite ready. Copy the fresh 48-hour link.";
+    showInviteLink(j.invite_token, "adminInviteResult");
+    await loadAdminUsers();
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    $("adminInviteMsg").textContent = "Could not reset that invite.";
+  }
+}
+function syncAccessUi() {
+  syncGuestUi();
+  const viewer = isViewer();
+  document.documentElement.classList.toggle("viewer-mode", viewer);
+  const badge = $("guestBadge");
+  if (badge && viewer) {
+    badge.textContent = "Tester (read-only)";
+    badge.title = "You are signed in as a tester. Shared pins stay read-only, and watched checkmarks stay on this device.";
+    badge.classList.remove("hidden");
+  } else if (badge && !isGuest()) {
+    badge.textContent = "Guest (read-only)";
+    badge.title = "You unlocked with the guest PIN. Pins stay read-only, and watched checkmarks stay on this device.";
+  }
+  const adminItem = $("menuAdminInvites");
+  if (adminItem) adminItem.classList.toggle("hidden", !isAdmin());
+  const addItem = $("menuAddPersonalPin");
+  if (addItem) addItem.classList.toggle("hidden", !canManagePersonalPins());
+  const addBtn = $("addPersonalPinBtn");
+  if (addBtn) addBtn.classList.toggle("hidden", !canManagePersonalPins());
+  if (isReadOnlyShared()) setEditMode(false);
+}
+function initAccessUi() {
+  if ($("loginTabAdmin")) $("loginTabAdmin").addEventListener("click", () => setLoginMode("admin"));
+  if ($("loginTabTester")) $("loginTabTester").addEventListener("click", () => setLoginMode("tester"));
+  if ($("testerLoginForm")) $("testerLoginForm").addEventListener("submit", submitTesterLogin);
+  if ($("inviteForm")) $("inviteForm").addEventListener("submit", submitInvitePin);
+  if ($("inviteBackBtn")) $("inviteBackBtn").addEventListener("click", () => { stripInviteFromUrl(); showInviteBox(false); });
+  if ($("menuAdminInvites")) $("menuAdminInvites").addEventListener("click", () => openAdminInvites());
+  if ($("menuAddPersonalPin")) $("menuAddPersonalPin").addEventListener("click", () => { closeAppMenu(); openPersonalPinModal(null); });
+  if ($("addPersonalPinBtn")) $("addPersonalPinBtn").addEventListener("click", () => openPersonalPinModal(null));
+  if ($("adminInvitesClose")) $("adminInvitesClose").addEventListener("click", closeAdminInvites);
+  if ($("adminInvitesBackdrop")) $("adminInvitesBackdrop").addEventListener("click", closeAdminInvites);
+  if ($("adminInviteForm")) $("adminInviteForm").addEventListener("submit", submitAdminInvite);
+  if ($("personalPinForm")) $("personalPinForm").addEventListener("submit", savePersonalPinForm);
+  if ($("personalPinCancel")) $("personalPinCancel").addEventListener("click", closePersonalPinModal);
+  if ($("personalPinBackdrop")) $("personalPinBackdrop").addEventListener("click", closePersonalPinModal);
+  if ($("personalPinDelete")) $("personalPinDelete").addEventListener("click", () => { if (personalPinEditing) deletePersonalPin(personalPinEditing); });
+  if ($("personalPinUseMap")) $("personalPinUseMap").addEventListener("click", () => {
+    const c = mapCenterLatLon();
+    $("personalPinLat").value = String(c.lat);
+    $("personalPinLon").value = String(c.lon);
+  });
+}
+async function afterSplashReady() {
+  if (disclaimerGateOpen()) return;
+  if (inviteQueryToken()) { await beginInviteFlow(); return; }
+}
+
 /* ---------- boot ---------- */
 function hardReload() { location.replace(location.pathname + "?v=" + Date.now()); }
 document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
@@ -10171,14 +10891,15 @@ $("expandAll").addEventListener("click", () => setAllOpen(true));
 $("collapseAll").addEventListener("click", () => setAllOpen(false));
 $("pinRefresh").addEventListener("click", hardReload);
 initAppChrome();
+initAccessUi();
 initDisclaimerGate();
-initLaunchSplash();
+initLaunchSplash().then(() => afterSplashReady());
 $("dockMap").addEventListener("click", () => setPinsDrawer(false));
 $("dockFilters").addEventListener("click", () => { setPinsDrawer(true); $("filtersPanel").scrollIntoView({ behavior: "smooth", block: "start" }); });
 $("dockList").addEventListener("click", () => { setPinsDrawer(true); $("list").scrollIntoView({ behavior: "smooth", block: "start" }); });
 buildPad();
 if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
-else if (getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
+else if (!inviteQueryToken() && getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
 </script>
 </body>
 </html>
