@@ -154,7 +154,7 @@ test.describe("Location Type multi-select dropdown", () => {
     await onlyCategories(page, ["commercial_rv_park"]);
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: Commercial RV Park/Resort");
     await catBox(page, "overnight_parking").check();
-    await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: Commercial RV Park/Resort, Overnight Parking");
+    await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: Commercial RV Park/Resort, Overnight Lot / Casino");
     await catBox(page, "friend").check();
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: 3 selected");
     expect(errors, errors.join("\n")).toEqual([]);
@@ -169,7 +169,7 @@ test.describe("Location Type multi-select dropdown", () => {
     await expect(rows.nth(0).locator(".catdd-count")).toHaveText("(2)");
     await expect(rows.nth(1)).toContainText("Public Campground");
     await expect(rows.nth(1).locator(".catdd-count")).toHaveText("(1)");
-    await expect(rows.nth(4)).toContainText("Overnight Parking");
+    await expect(rows.nth(4)).toContainText("Overnight Lot / Casino");
     await expect(rows.nth(4).locator(".catdd-count")).toHaveText("(1)");
     await expect(rows.nth(6)).toContainText("Friend");
     await expect(rows.nth(6).locator(".catdd-count")).toHaveText("(2)");
@@ -271,7 +271,7 @@ test.describe("Location Type multi-select dropdown", () => {
     await expect(page.locator("#catMenu")).toBeVisible();
     await catBox(page, "commercial_rv_park").uncheck();
     await expect(page.locator("#catMenu")).toBeVisible();
-    await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: Overnight Parking");
+    await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: Overnight Lot / Casino");
 
     await page.locator("#q").click();
     await expect(page.locator("#catMenu")).toBeHidden();
