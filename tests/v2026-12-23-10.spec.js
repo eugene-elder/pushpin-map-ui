@@ -191,10 +191,10 @@ async function boot(page, opts) {
   return errors;
 }
 
-test.describe("Pin Map v2026.12.25.5", () => {
+test.describe("Pin Map v2026.12.25.6", () => {
   test("multi-select Location Type, Status, and Source filters work with All/None", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.5");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.6");
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: All");
     await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: All");
     await expect(page.locator("#srcTriggerLabel")).toHaveText("Source: All");

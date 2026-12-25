@@ -120,7 +120,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.5");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.6");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -210,7 +210,7 @@ async function expectFullscreenOverlay(page) {
   expect(metrics.bodyOverflow).toBe("hidden");
 }
 
-test.describe("Pin Map v2026.12.25.5 Approach Routes and Full Screen park map", () => {
+test.describe("Pin Map v2026.12.25.6 Approach Routes and Full Screen park map", () => {
   test("Approach Routes toggle draws both highway approaches without legacy loops or recommended_approach duplicates", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
     await openPin(page, "m32");

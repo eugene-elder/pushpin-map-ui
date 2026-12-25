@@ -7,10 +7,10 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-test("app.html and index.html ship v2026.12.25.5", () => {
+test("app.html and index.html ship v2026.12.25.6", () => {
   assert.equal(html, indexHtml);
-  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.5"/);
-  assert.match(html, /id="uiVer">v2026\.12\.25\.5/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.6"/);
+  assert.match(html, /id="uiVer">v2026\.12\.25\.6/);
   assert.match(html, /const DISCLAIMER_VERSION = "2026-12-25\.2"/);
   assert.doesNotMatch(html, /v2026\.12\.24\.2/);
   assert.doesNotMatch(html, /v2026\.12\.24\.1/);

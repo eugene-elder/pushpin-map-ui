@@ -8,12 +8,12 @@ const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
 
-test("app.html and index.html ship Pin Map v2026.12.25.5 account preference sync", () => {
+test("app.html and index.html ship Pin Map v2026.12.25.6 account preference sync", () => {
   assert.equal(html, indexHtml);
-  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.5"/);
-  assert.match(html, /<title>Pin Map · v2026\.12\.25\.5<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.25\.5/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.25\.5/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.6"/);
+  assert.match(html, /<title>Pin Map · v2026\.12\.25\.6<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.25\.6/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.25\.6/);
   assert.match(html, /\/preferences/);
   assert.match(html, /user_preferences/);
   assert.match(html, /watched_videos/);

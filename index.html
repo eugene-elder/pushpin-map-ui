@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.25.5</title>
+<title>Pin Map · v2026.12.25.6</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.5"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.6"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -387,12 +387,16 @@
   #usmap .m-inset rect{fill:var(--sea);stroke:var(--stateline);stroke-width:.6;vector-effect:non-scaling-stroke} #usmap text{font-family:-apple-system,system-ui,sans-serif;pointer-events:none}
   #usmap .m-slab{font-size:9px;font-weight:700;fill:var(--maplab);text-anchor:middle;letter-spacing:.5px} #usmap .m-plab{font-size:9px;fill:var(--maplab);opacity:.7;text-anchor:middle} #usmap .m-clab{font-size:13px;letter-spacing:3px;fill:var(--maplab);opacity:.7;text-anchor:middle}
   #usmap .mpin { cursor: pointer; outline: none; }
-  #usmap .mpin circle.hit { fill: transparent; }
+  #usmap .mpin circle.hit, #usmap .mpin rect.hit { fill: transparent; }
   #usmap .mpin circle.head { stroke: #fff; stroke-width: 2.2; }
-  #usmap .mpin circle.ring { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 2.6 2.2; }
+  #usmap .mpin path.head { stroke: #fff; stroke-width: 1.7; }
+  #usmap .mpin circle.ring { fill: none; stroke: #f59e0b; stroke-width: 1.8; stroke-dasharray: 4.5 3; }
   #usmap .mpin text { font-size: 9.5px; font-weight: 800; fill: #fff; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(0,0,0,.35); stroke-width: 1.2px; }
+  #usmap .mpin .guess-q { fill: #111; stroke: none; font-size: 8.5px; font-weight: 900; }
   #usmap .mpin:hover circle.head, #usmap .mpin:focus circle.head, #usmap .mpin.sel circle.head { stroke: var(--ink); stroke-width: 3; }
+  #usmap .mpin:hover path.head, #usmap .mpin:focus path.head, #usmap .mpin.sel path.head { stroke: #ffb000; stroke-width: 2.4; }
   #usmap .mpin.sel { filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
+  #usmap .mpin .pushpin { overflow: visible; pointer-events: none; }
   .mapctl { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 8px; z-index: 4; }
   .mapctl button { min-height: 48px; min-width: 48px; width: 48px; height: 48px; padding: 0; font-size: 1.5rem; line-height: 1; border-radius: 14px; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); box-shadow: var(--shadow); }
   .mapctl button:disabled { opacity: .45; cursor: not-allowed; }
@@ -628,7 +632,7 @@
   }
   .sat-pane.hidden, .sat-pane[hidden] { display: none !important; }
   .pin-details-sat .sat-snap { margin: 0; }
-  #usmap .mpin.moving circle.head { stroke: #ffb000; stroke-width: 4; }
+  #usmap .mpin.moving circle.head, #usmap .mpin.moving path.head { stroke: #ffb000; stroke-width: 4; }
   #usmap .mpin.moving { filter: drop-shadow(0 0 6px rgba(255,176,0,.9)); }
   #usmap .mpin circle.move-halo { fill: none; stroke: #ffb000; stroke-width: 3; }
   html.edit-open, html.edit-open body { overflow: hidden; }
@@ -1147,7 +1151,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.25.5) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.25.6) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1251,14 +1255,16 @@
   @media (min-width: 1000px) { html.pins-drawer-open .pins-drawer-backdrop { display: none; } }
 
   .leaflet-pin-icon { background: transparent !important; border: 0 !important; }
-  .leaflet-pin { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
-  .leaflet-pin .head { width: 22px; height: 22px; border-radius: 50%; border: 2.2px solid #fff; color: #fff; font-size: 10px; font-weight: 800;
+  .leaflet-pin { width: 40px; height: 50px; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; position: relative; }
+  .leaflet-pin .pushpin { width: 40px; height: 50px; display: block; overflow: visible; pointer-events: none; }
+  .leaflet-pin.sel .pushpin, .leaflet-pin:hover .pushpin { outline: none; }
+  .leaflet-pin.mdraft { align-items: center; height: 44px; width: 44px; }
+  .leaflet-pin.mdraft .head { width: 24px; height: 24px; border-radius: 0; background: #ffb000; color: #000; border: 3px solid #000; font-size: 10px; font-weight: 800;
     display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.45); }
-  .leaflet-pin.sel .head, .leaflet-pin:hover .head { outline: 3px solid #ffb000; }
-  .leaflet-pin.mdraft .head { border-radius: 0; background: #ffb000; color: #000; border: 3px solid #000; width: 24px; height: 24px; }
-  .leaflet-pin.mstay .head { border-radius: 0; background: #d0021b; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); width: 26px; height: 26px; }
-  .leaflet-pin.moving { width: 64px; height: 64px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
-  .leaflet-pin.moving .head { width: 30px; height: 30px; font-size: 12px; outline: 3px solid #ffb000; box-shadow: 0 0 0 4px rgba(255,176,0,.35), 0 4px 12px rgba(0,0,0,.45); }
+  .leaflet-pin.moving { width: 52px; height: 64px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .leaflet-pin.moving.mdraft { height: 64px; width: 64px; }
+  .leaflet-pin.moving.mdraft .head { width: 30px; height: 30px; font-size: 12px; outline: 3px solid #ffb000; box-shadow: 0 0 0 4px rgba(255,176,0,.35), 0 4px 12px rgba(0,0,0,.45); }
+  .leaflet-pin.moving .pushpin { width: 52px; height: 64px; }
   .leaflet-pin .move-halo { position: absolute; inset: 2px; border-radius: 50%; border: 3px solid #ffb000; box-shadow: 0 0 0 6px rgba(255,176,0,.28); pointer-events: none;
     animation: move-pin-pulse 1.15s ease-in-out infinite; }
   .leaflet-pin .move-cross { position: absolute; inset: 0; pointer-events: none; }
@@ -1268,7 +1274,6 @@
   @keyframes move-pin-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: .72; } }
   html.move-pin-dragging .leaflet-pin.moving, html.move-pin-dragging .leaflet-marker-draggable { cursor: grabbing; }
   .leaflet-marker-icon.leaflet-move-pin { z-index: 1200 !important; }
-  .leaflet-pin .ring { position: absolute; width: 28px; height: 28px; border-radius: 50%; border: 1.6px dashed #fff; }
   #mainLeaflet .bridge-hazard { cursor: pointer; }
   .zoom-park-btn { min-height: 48px; font-weight: 800; }
   html.move-pin-open #mainLeaflet { cursor: crosshair; }
@@ -1321,6 +1326,25 @@
   .invite-card { width: 100%; max-width: 420px; text-align: left; background: rgba(6,16,36,.28); border: 1px solid rgba(255,255,255,.18); border-radius: 18px; padding: 18px 16px; }
   .invite-card h1 { margin: 0 0 8px; font-size: 1.45rem; }
   .invite-note { margin: 10px 0 14px; font-weight: 700; line-height: 1.4; }
+  .veteran-check { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 14px; }
+  .veteran-check-row { display: flex; align-items: flex-start; gap: 8px; }
+  .veteran-check-row input[type=checkbox] { width: 22px; height: 22px; margin-top: 3px; flex: none; }
+  .veteran-check-label { font-weight: 800; line-height: 1.35; }
+  .veteran-info-btn { flex: none; width: 28px; height: 28px; min-width: 28px; min-height: 28px; border-radius: 999px; font-weight: 900; padding: 0; }
+  .veteran-help { margin: 0; font-size: .92rem; font-weight: 650; line-height: 1.4; }
+  .veteran-pop { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(15,23,42,.92); color: #f8fafc; font-weight: 700; line-height: 1.4; }
+  #inviteBox .veteran-help { color: #e2e8f0; }
+  #settingsDrawer .veteran-check { margin: 8px 0 0; }
+  #settingsDrawer .veteran-help, #adminInvitesModal .veteran-help { color: var(--ink2); }
+  .admin-vet-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 800; }
+  .admin-vet-badge { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 800; background: #334155; color: #fbbf24; }
+  .admin-vet-badge.off { background: #e2e8f0; color: #334155; }
+  .about-famcamp { margin: 16px 22px 0; border-radius: 12px; background: rgba(51,65,85,.96); border: 2px solid #fbbf24; color: #f8fafc; padding: 16px 18px; font-size: 15px; line-height: 1.5; }
+  .about-famcamp h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 900; color: #fbbf24; }
+  .about-famcamp p { margin: 0 0 10px; }
+  .about-famcamp p:last-child { margin-bottom: 0; }
+  .maplegend .lg-glyph { width: 16px; height: 20px; display: block; flex: none; }
+  @media (max-width: 600px) { .about-famcamp { margin: 12px 12px 0; padding: 14px; font-size: 14.5px; } }
   #inviteMsg, #adminInviteMsg, #personalPinMsg { min-height: 1.4em; font-weight: 700; }
   #inviteBackBtn { width: 100%; min-height: 48px; margin-top: 10px; }
   #adminInvitesBackdrop, #personalPinBackdrop { position: fixed; inset: 0; z-index: 86; background: rgba(5,10,20,.62); }
@@ -1605,7 +1629,7 @@
     </div>
     </form>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.5</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.6</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1619,6 +1643,15 @@
     <form id="inviteForm" class="hidden">
       <div class="tester-field"><label for="invitePin">Personal PIN</label><input id="invitePin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" /></div>
       <div class="tester-field"><label for="invitePinConfirm">Confirm PIN</label><input id="invitePinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" /></div>
+      <div class="veteran-check" id="inviteVeteranBlock">
+        <div class="veteran-check-row">
+          <input type="checkbox" id="inviteVeteranCheck"/>
+          <label class="veteran-check-label" for="inviteVeteranCheck" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly.">I am a veteran, active duty, or have authorized military base access (DoD/MWR)</label>
+          <button type="button" class="veteran-info-btn" id="inviteVeteranInfo" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly." aria-label="About Military FamCamp access" aria-expanded="false" aria-controls="inviteVeteranPop">i</button>
+        </div>
+        <p class="veteran-pop hidden" id="inviteVeteranPop" role="tooltip">Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly.</p>
+        <p class="veteran-help" id="inviteVeteranHelp">Why we ask: Checking this unlocks Military FamCamps and MWR RV parks on your map for eligible users (veterans, active duty, retirees, and authorized DoD cardholders). We never ask for military IDs or paperwork, and this setting is never shared publicly.</p>
+      </div>
       <button type="submit" id="inviteSubmit">Save PIN and Open Map</button>
     </form>
     <div id="inviteMsg" class="small" role="status" aria-live="polite"></div>
@@ -1639,7 +1672,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.25.5</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.25.6</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -1851,7 +1884,7 @@
       <button type="button" id="addPersonalPinBtn" class="hidden">Add Personal Pin</button>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.5</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.6</span></div>
     </section>
   </div>
 
@@ -1933,6 +1966,21 @@
       <button type="button" id="setCabPreview">In-Truck Tablet Preview</button>
       <p class="set-hint" id="setCabPreviewHint">Frames the app in a landscape cab-tablet viewport on desktop so you can check the in-cab layout without grabbing the tablet.</p>
       <p class="set-hint hidden" id="setCabPreviewNote">This preview is for a desktop window larger than the cab tablet. On this screen the app is already phone- or tablet-sized.</p>
+    </div>
+    <div class="set-group" id="setProfileGroup">
+      <h3>Profile</h3>
+      <div class="veteran-check" id="setVeteranBlock">
+        <div class="veteran-check-row">
+          <input type="checkbox" id="setVeteranCheck"/>
+          <label class="veteran-check-label" for="setVeteranCheck" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly.">I am a veteran, active duty, or have authorized military base access (DoD/MWR)</label>
+          <button type="button" class="veteran-info-btn" id="setVeteranInfo" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly." aria-label="About Military FamCamp access" aria-expanded="false" aria-controls="setVeteranPop">i</button>
+        </div>
+        <p class="veteran-pop hidden" id="setVeteranPop" role="tooltip">Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly.</p>
+        <p class="veteran-help" id="setVeteranHelp">Why we ask: Checking this unlocks Military FamCamps and MWR RV parks on your map for eligible users (veterans, active duty, retirees, and authorized DoD cardholders). We never ask for military IDs or paperwork, and this setting is strictly private and never shared publicly.</p>
+        <p class="set-hint hidden" id="setVeteranAdminNote">Admin always has Military FamCamp access enabled.</p>
+        <p class="set-hint hidden" id="setVeteranGuestNote">Guest access does not include Military FamCamps.</p>
+        <p class="small" id="setVeteranStatus" role="status" aria-live="polite"></p>
+      </div>
     </div>
     <div class="set-group" id="setRigGroup">
       <h3>My Rig (HDT)</h3>
@@ -2299,7 +2347,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <aside class="about-rail">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.5</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.6</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2344,6 +2392,13 @@
         <div class="about-gh"><h3>Quick Help</h3><span>Pin colors and overlays on the live map</span></div>
         <div class="about-lglist" id="aboutHelpLegendList"></div>
       </div>
+      <section class="about-famcamp" id="aboutFamcamp" aria-labelledby="aboutFamcampTitle">
+        <h3 id="aboutFamcampTitle">Military FamCamps (Veterans &amp; Authorized DoD Access)</h3>
+        <p>Pin Map includes an optional <b>Military FamCamps</b> layer covering U.S. military installation campgrounds and MWR RV parks across all six branches (Army, Air Force, Navy, Marine Corps, Coast Guard, and Space Force).</p>
+        <p>Eligible users — veterans, active-duty and retired service members, and authorized DoD cardholders with military base access — can enable it during invite signup or anytime later in Settings.</p>
+        <p>We never ask for military IDs, service numbers, or documentation.</p>
+        <p>This stays strictly private: Military FamCamp locations are shown only to eligible signed-in accounts, and your status is never shared publicly.</p>
+      </section>
       <section class="about-privacy" id="aboutPrivacy" aria-labelledby="aboutPrivacyTitle">
         <h3 id="aboutPrivacyTitle">Privacy, PIN Security &amp; Your Personal Pins</h3>
         <p><b>Personal PIN Security:</b> Your PIN is one-way hashed on the server — neither the administrator nor the server can ever read or recover your PIN.</p>
@@ -2472,7 +2527,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.25.5";
+const UI_VERSION = "v2026.12.25.6";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -3439,16 +3494,48 @@ function sessionRole(s) {
   if (s && s.role === "viewer") return "viewer";
   return "admin";
 }
+function sessionVeteranFlag(s) {
+  if (!s) return false;
+  if (sessionRole(s) === "admin") return true;
+  if (sessionRole(s) === "guest") return false;
+  if (typeof s.is_veteran === "boolean") return s.is_veteran;
+  if (s.user && typeof s.user.is_veteran === "boolean") return s.user.is_veteran;
+  return false;
+}
+function sessionVeteranAttestedAt(s) {
+  if (!s) return null;
+  return s.veteran_attested_at || (s.user && s.user.veteran_attested_at) || null;
+}
 function normalizeSession(s) {
   if (!s || typeof s !== "object") return s;
+  const role = sessionRole(s);
+  const isVeteran = role === "admin" ? true : role === "guest" ? false : sessionVeteranFlag(s);
+  const attested = sessionVeteranAttestedAt(s);
   const user = s.user && typeof s.user === "object" ? {
     id: s.user.id || null,
     first_name: s.user.first_name || "",
     last_name: s.user.last_name || "",
     email: s.user.email || null,
     role: sessionRole(s.user.role ? s.user : s),
+    is_veteran: isVeteran,
+    veteran_attested_at: attested,
   } : null;
-  return { token: s.token, expires_at: s.expires_at, role: sessionRole(s), user };
+  return { token: s.token, expires_at: s.expires_at, role, user, is_veteran: isVeteran, veteran_attested_at: attested };
+}
+function canSeeFamCamps() {
+  const s = getSession();
+  return !!(s && (s.role === "admin" || s.is_veteran));
+}
+function applyVeteranFromPayload(payload) {
+  const s = getSession();
+  if (!s || !payload || typeof payload !== "object") return s;
+  const next = Object.assign({}, s, {
+    is_veteran: s.role === "admin" ? true : s.role === "guest" ? false : (typeof payload.is_veteran === "boolean" ? payload.is_veteran : (payload.user && typeof payload.user.is_veteran === "boolean" ? payload.user.is_veteran : s.is_veteran)),
+    veteran_attested_at: payload.veteran_attested_at != null ? payload.veteran_attested_at : (payload.user && payload.user.veteran_attested_at != null ? payload.user.veteran_attested_at : s.veteran_attested_at),
+  });
+  if (payload.user && typeof payload.user === "object") next.user = Object.assign({}, s.user || {}, payload.user);
+  setSession(next);
+  return getSession();
 }
 function getSession() {
   try {
@@ -3834,6 +3921,7 @@ async function load() {
   setMsg("Loading…");
   try {
     const j = await api("/data");
+    applyVeteranFromPayload(j);
     DATA = j.pins;
     PERSONAL_PINS = Array.isArray(j.personal_pins) ? j.personal_pins : [];
     await hydrateUserPreferencesFromData(j);
@@ -3924,7 +4012,16 @@ const SORTS = {
 // Every pin (BTBT purple pins included), in the chosen sort order. Draft and Stay Away pins are never in here, so they
 // stay out of every count, fit / status / site type filter and Nearby sites list.
 function pinIsPrivate(p) { return !!(p && String(p.visibility || "").toLowerCase() === "private"); }
-function pinVisibleToViewer(p) { return !(isGuest() && pinIsPrivate(p) && !(p && p.is_personal)); }
+function pinIsMilitaryFamCamp(p) { return pinLocationType(p) === "military_famcamp"; }
+function pinVisibleToViewer(p) {
+  if (isGuest() && pinIsPrivate(p) && !(p && p.is_personal)) return false;
+  if (pinIsMilitaryFamCamp(p) && !canSeeFamCamps()) return false;
+  return true;
+}
+function visibleLocationTypes() {
+  return LOCATION_TYPES.filter(([k]) => k !== "military_famcamp" || canSeeFamCamps());
+}
+function visibleCategoryKeys() { return visibleLocationTypes().map(([k]) => k); }
 function allPins() {
   const personal = typeof personalPins === "function" ? personalPins() : [];
   return btbtPins().concat((DATA && DATA.pins) || []).concat(personal).filter(pinVisibleToViewer).sort(SORTS[sortMode] || (() => 0));
@@ -4123,6 +4220,85 @@ function pinHasSiteType(p, types) {
 }
 function siteTypeBadges(p) { return pinSiteTypes(p).map((k) => el("span", { class: "badge b-site", text: siteTypeLabel(k) })); }
 function colorHex(name) { if (name === "Visited") return "#7c3aed"; if (VIDEO_LAYER_COLORS[name]) return VIDEO_LAYER_COLORS[name]; const l = ((DATA && DATA.legend) || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
+const PIN_TEARDROP = "M20 48 C20 48 35 31.2 35 19 A15 15 0 1 0 5 19 C5 31.2 20 48 20 48 Z";
+const PIN_GLYPH_FILL = {
+  commercial_rv_park: "#2563eb",
+  public_campground: "#db2777",
+  coe: "#0f766e",
+  military_famcamp: "#334155",
+  dispersed_public_land: "#b45309",
+  overnight_parking: "#4338ca",
+  host_club_stop: "#9333ea",
+  family: "#16a34a",
+  friend: "#ea580c",
+  visited: "#0284c7",
+  stay_away: "#dc2626",
+};
+const PIN_GLYPHS = {
+  commercial_rv_park: '<path d="M3 14.5v-4a2 2 0 0 1 2-2h9.5l3 3.2V14.5h-1.2a2.1 2.1 0 0 1-4.1 0H8.3a2.1 2.1 0 0 1-4.1 0H3Zm3-4.2v2h3v-2H6Zm4.6 0v2h3.1l-1.3-2h-1.8Z" fill="#fff"/><circle cx="6.2" cy="15.2" r="1.35" fill="#fff"/><circle cx="14.3" cy="15.2" r="1.35" fill="#fff"/>',
+  public_campground: '<path d="M10 2.5 5.4 8.5h2.3L4.2 13.5h3.1L6.6 15.5h6.8l-.7-2h3.1l-3.5-5h2.3L10 2.5Z" fill="#fff"/><rect x="9" y="15.2" width="2" height="2.6" rx="0.5" fill="#fff"/>',
+  coe: '<path d="M3.5 16.5V7h2v2h1.7V7h2v2h1.6V7h2v2h1.7V7h2v9.5h-4.7v-3.3a1.8 1.8 0 0 0-3.6 0v3.3H3.5Z" fill="#fff"/>',
+  military_famcamp: '<path d="M10 2.5 12.2 7.2 17.3 7.8 13.5 11.3 14.5 16.4 10 13.9 5.5 16.4 6.5 11.3 2.7 7.8 7.8 7.2 10 2.5Z" fill="#fbbf24"/>',
+  dispersed_public_land: '<path d="M2.2 15.8 7.7 5.6l3.4 6 2.1-3.1 4.6 7.3H2.2Zm5.5-7.4-1.5 2.8 1.5-.8 1.5.8-1.5-2.8Z" fill="#fff"/>',
+  overnight_parking: '<path d="M13.2 15.2A5.8 5.8 0 0 1 8.6 3.9a6.2 6.2 0 1 0 8.2 8.2 5.7 5.7 0 0 1-3.6 3.1Z" fill="#fff" stroke="#fff" stroke-width="0.6" stroke-linejoin="round"/><circle cx="14.5" cy="5.8" r="1.25" fill="#fde047"/>',
+  host_club_stop: '<path d="M10 3.3 3.2 8.2v8.1h4.6v-4.2h4.4v4.2h4.6V8.2L10 3.3Zm0 2.8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" fill="#fff"/>',
+  family: '<path d="M10 3.4 3.4 8.9h1.8v7h9.6v-7h1.8L10 3.4Zm0 10.6s-3-1.9-3-3.8a1.7 1.7 0 0 1 3-1 1.7 1.7 0 0 1 3 1c0 1.9-3 3.8-3 3.8Z" fill="#fff"/>',
+  friend: '<circle cx="7.6" cy="7.1" r="2.4" fill="#fff"/><path d="M3.2 15.6c0-2.5 2-4.2 4.4-4.2s4.4 1.7 4.4 4.2H3.2Z" fill="#fff"/><circle cx="13.5" cy="8.1" r="1.9" fill="#fff" opacity=".92"/><path d="M12.4 15.6h4.4c0-1.9-1.3-3.3-3.3-3.3-.6 0-1.1.1-1.5.4.3.8.4 1.8.4 2.9Z" fill="#fff" opacity=".92"/>',
+  visited: '<path d="M4.2 10.5 8 14.3 16 6.1" fill="none" stroke="#fff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  stay_away: '<circle cx="10" cy="10" r="6.2" fill="none" stroke="#fff" stroke-width="2.3"/><path d="M5.6 5.6 14.4 14.4" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>',
+};
+function pinIsBtbt(p) {
+  return !!(p && (p.layer === "btbt" || p.color === "Purple" || /big truck big travels/i.test(String(p.meaning || ""))));
+}
+function pinGlyphKind(p) {
+  if (!p) return "commercial_rv_park";
+  if (typeof isStayAwayPin === "function" && isStayAwayPin(p)) return "stay_away";
+  if (typeof isCoePark === "function" && isCoePark(p)) return "coe";
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
+    const tags = typeof personalPinTags === "function" ? personalPinTags(p) : [];
+    if (tags.includes("family")) return "family";
+    if (tags.includes("friend")) return "friend";
+    if (tags.includes("visited")) return "visited";
+  }
+  const loc = typeof pinLocationType === "function" ? pinLocationType(p) : String(p.location_type || "");
+  if (loc && loc !== "friend" && PIN_GLYPHS[loc]) return loc;
+  if (p.color === "Green" || /family/i.test(String(p.meaning || ""))) return "family";
+  if (p.color === "Orange" || /friend/i.test(String(p.meaning || ""))) return "friend";
+  if (p.color === "Visited") return "visited";
+  if (loc === "friend") return "friend";
+  return "commercial_rv_park";
+}
+function pinGlyphFill(p) {
+  if (pinIsBtbt(p) && !(typeof isPersonalPin === "function" && isPersonalPin(p))) return "#6d28d9";
+  return PIN_GLYPH_FILL[pinGlyphKind(p)] || "#2563eb";
+}
+function pinBestGuess(p) { return !!(p && p.map_placement === "best guess"); }
+function pinMilitaryBranch(p) {
+  if (!p) return "";
+  return String(p.military_branch || p.branch || p.service_branch || p.installation_branch || "").trim();
+}
+function pushpinGuessMarkup() {
+  return '<circle class="ring" cx="20" cy="19" r="17.2" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4.5 3"/>'
+    + '<circle cx="32.6" cy="8.1" r="5.5" fill="#f59e0b" stroke="#fff" stroke-width="1.15"/>'
+    + '<text class="guess-q" x="32.6" y="10.5" text-anchor="middle" font-size="8.6" font-weight="900" fill="#111">?</text>';
+}
+function pushpinSvgMarkup(p, opts) {
+  opts = opts || {};
+  const kind = opts.kind || pinGlyphKind(p);
+  const fill = opts.fill || pinGlyphFill(p);
+  const glyph = PIN_GLYPHS[kind] || PIN_GLYPHS.commercial_rv_park;
+  const guess = (opts.bestGuess != null ? opts.bestGuess : pinBestGuess(p)) ? pushpinGuessMarkup() : "";
+  return '<svg class="pushpin" viewBox="0 0 40 50" aria-hidden="true" focusable="false" data-glyph="' + kind + '" data-fill="' + fill + '">'
+    + '<path class="head" d="' + PIN_TEARDROP + '" fill="' + fill + '" stroke="#fff" stroke-width="1.7"/>'
+    + '<g class="glyph" transform="translate(10, 9)">' + glyph + "</g>"
+    + guess
+    + "</svg>";
+}
+function legendGlyphIcon(kind, fill, bestGuess) {
+  const wrap = el("i", { class: "lg-glyph-wrap" });
+  wrap.innerHTML = pushpinSvgMarkup(null, { kind, fill: fill || PIN_GLYPH_FILL[kind] || "#2563eb", bestGuess: !!bestGuess }).replace('class="pushpin"', 'class="pushpin lg-glyph"');
+  return wrap;
+}
 const statusClass = (s) => /^auto /.test(s || "") ? "b-auto" : s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
 const isWatched = (v) => !!(WATCH[v.id] && WATCH[v.id].watched);
 // Count = parks (primary + alternates) + HDT videos.
@@ -4295,7 +4471,7 @@ function statusMatches(p, status) {
   if (status === "no verified fit") return p.fit_verified === false || p.status === "no verified fit";
   return p.status === status;
 }
-function categoryIsAll() { return filters.colors.length === CATEGORY_KEYS.length; }
+function categoryIsAll() { return filters.colors.length === visibleCategoryKeys().length && visibleCategoryKeys().every((k) => filters.colors.includes(k)); }
 function categoryIsNone() { return !filters.colors.length; }
 function categoryStayAwayOnly() { return statusIsOn("stay_away") && filters.statuses.length === 1; }
 function pinColorMatches(p) { return locationTypeMatches(p); }
@@ -4801,20 +4977,25 @@ function drawCoeLayer() {
     if (pt.x < -12 || pt.y < -12 || pt.x > w + 12 || pt.y > h + 12) return;
     const sel = coeSel && coeSel.key === p.key;
     const ring = p.status === "open" ? "#0a7a3a" : (p.status === "closed" ? "#b3261e" : (p.status === "partial" || p.status === "seasonal" ? "#c47b00" : "#64748b"));
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, sel ? 11 : 8.5, 0, Math.PI * 2);
-    ctx.fillStyle = ring; ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(pt.x, pt.y - 6.2);
-    ctx.lineTo(pt.x + 6.2, pt.y - 1.2);
-    ctx.lineTo(pt.x + 4.2, pt.y + 6);
-    ctx.lineTo(pt.x - 4.2, pt.y + 6);
-    ctx.lineTo(pt.x - 6.2, pt.y - 1.2);
-    ctx.closePath();
-    ctx.fillStyle = "#0f766e"; ctx.fill();
-    ctx.lineWidth = sel ? 2.4 : 1.4;
-    ctx.strokeStyle = sel ? "#042f2e" : "#ecfdf5";
-    ctx.stroke();
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    const scale = sel ? 0.52 : 0.42;
+    ctx.scale(scale, scale);
+    ctx.translate(-20, -48);
+    const pinPath = new Path2D(PIN_TEARDROP);
+    ctx.fillStyle = ring;
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = 3;
+    ctx.stroke(pinPath);
+    ctx.fillStyle = "#0f766e";
+    ctx.fill(pinPath);
+    ctx.lineWidth = sel ? 2.6 : 1.8;
+    ctx.strokeStyle = sel ? "#042f2e" : "#ffffff";
+    ctx.stroke(pinPath);
+    ctx.translate(10, 9);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill(new Path2D("M3.5 16.5V7h2v2h1.7V7h2v2h1.6V7h2v2h1.7V7h2v9.5h-4.7v-3.3a1.8 1.8 0 0 0-3.6 0v3.3H3.5Z"));
+    ctx.restore();
     if (moving) {
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, 14, 0, Math.PI * 2);
@@ -4917,6 +5098,7 @@ function initUi() {
     bindCoeControls();
     applyStartupPrefs();
   }
+  if (typeof syncFamCampFilterAccess === "function") syncFamCampFilterAccess();
   fillLegend(); fillChips(); fillStatusCounts(); fillFitCounts(); fillSiteTypeCounts(); syncDraftToggle(); syncCoeUi();
 }
 function categoryLabel(color) {
@@ -4965,7 +5147,7 @@ function restoreStatusesIfLocationTypeOn() {
 }
 function setCategoryColors(next) {
   const want = new Set(next);
-  filters.colors = CATEGORY_KEYS.filter((k) => want.has(k));
+  filters.colors = visibleCategoryKeys().filter((k) => want.has(k));
   restoreStatusesIfLocationTypeOn();
   syncCategoryUi();
   render();
@@ -5016,10 +5198,11 @@ function bindDropMenu(ids) {
   document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || !isOpen()) return; e.preventDefault(); close(); trigger.focus(); });
   return { isOpen, close, open };
 }
-function buildChips() {
+function fillCategoryChipOptions() {
   const box = $("catOptions");
+  if (!box) return;
   box.textContent = "";
-  CATEGORY_FILTERS.forEach(({ color: c, label }) => {
+  visibleLocationTypes().forEach(([c, label]) => {
     const row = el("label", { class: "catdd-opt" });
     row.setAttribute("role", "option");
     const cb = el("input", { type: "checkbox", value: c });
@@ -5029,8 +5212,11 @@ function buildChips() {
     cb.addEventListener("change", () => toggleCategory(c, cb.checked));
     box.append(row);
   });
+}
+function buildChips() {
+  fillCategoryChipOptions();
   $("catTrigger").addEventListener("click", () => { if (catMenuOpen()) closeCatMenu(); else openCatMenu(); });
-  $("catAll").addEventListener("click", () => setCategoryColors(CATEGORY_KEYS));
+  $("catAll").addEventListener("click", () => setCategoryColors(visibleCategoryKeys()));
   $("catClear").addEventListener("click", () => setCategoryColors([]));
   document.addEventListener("pointerdown", (e) => {
     if (!catMenuOpen()) return;
@@ -5268,7 +5454,7 @@ function fillSiteTypeCounts() {
   siteTypeBoxes().forEach((cb) => { cb.nextElementSibling.textContent = siteTypeLabel(cb.value) + " (" + counts[cb.value] + ")"; });
 }
 function fillChips() {
-  withFilterOverride({ colors: CATEGORY_KEYS.slice() }, () => {
+  withFilterOverride({ colors: visibleCategoryKeys().slice() }, () => {
     const pins = allPins().filter(pinMatches);
     $("catOptions").querySelectorAll(".catdd-opt").forEach((row) => {
       const cb = row.querySelector("input[type=checkbox]");
@@ -5292,13 +5478,13 @@ function legendCategoryOn(color) {
   return categoryIsAll() || filters.colors.includes(color);
 }
 function legendCategoryCount(color) {
-  return withFilterOverride({ colors: CATEGORY_KEYS.slice(), statuses: STATUS_KEYS.slice(), bestGuess: true }, () => {
+  return withFilterOverride({ colors: visibleCategoryKeys().slice(), statuses: STATUS_KEYS.slice(), bestGuess: true }, () => {
     if (color === "StayAway") return stayAwayPins().filter((p) => !filters.q || stayAwaySearchMatch(p)).length;
     return allPins().filter(pinMatches).filter((p) => pinLocationType(p) === color).length;
   });
 }
 function legendBestGuessCount() {
-  return withFilterOverride({ colors: CATEGORY_KEYS.slice(), bestGuess: true }, () => allPins().filter(pinMatches).filter((p) => p.map_placement === "best guess").length);
+  return withFilterOverride({ colors: visibleCategoryKeys().slice(), bestGuess: true }, () => allPins().filter(pinMatches).filter((p) => p.map_placement === "best guess").length);
 }
 function legendDatasetCount(color) {
   if (color === "StayAway") return stayAwayPins().length;
@@ -5332,7 +5518,7 @@ function setLegendAll(on) {
     filters.statuses = STATUS_KEYS.slice();
     filters.status = "";
     syncStatusUi();
-    setCategoryColors(CATEGORY_KEYS);
+    setCategoryColors(visibleCategoryKeys());
     return;
   }
   setCategoryColors([]);
@@ -5355,17 +5541,18 @@ function fillLegend() {
   noneBtn.setAttribute("aria-pressed", String(categoryIsNone() && !coeOn));
   noneBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); setLegendAll(false); });
   ml.append(allBtn, noneBtn);
-  LOCATION_TYPES.forEach(([key, label]) => {
+  visibleLocationTypes().forEach(([key, label]) => {
     if (!legendDatasetCount(key)) return;
     const privateFriends = key === "friend";
     const lock = privateFriends ? el("span", { class: "lg-private-lock" }) : null;
     if (lock) lock.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const glyph = legendGlyphIcon(key === "friend" ? "friend" : key, PIN_GLYPH_FILL[key] || PIN_GLYPH_FILL.friend);
     ml.append(legendPill({
       key,
       label: privateFriends ? "Friends · Private" : label,
       count: legendCategoryCount(key),
       on: legendCategoryOn(key),
-      icon: lock,
+      icon: privateFriends ? lock : glyph,
       onClick: () => toggleCategory(key, !legendCategoryOn(key)),
     }));
   });
@@ -5375,7 +5562,7 @@ function fillLegend() {
       label: "Best-guess",
       count: legendBestGuessCount(),
       on: filters.bestGuess !== false,
-      icon: el("i", { class: "ringkey" }),
+      icon: legendGlyphIcon("commercial_rv_park", "#2563eb", true),
       onClick: () => { filters.bestGuess = filters.bestGuess === false; render(); },
     }));
   }
@@ -5397,7 +5584,7 @@ function fillLegend() {
       label: "Stay-away",
       count: legendCategoryCount("StayAway"),
       on: legendCategoryOn("StayAway"),
-      icon: stayAwayIcon(),
+      icon: legendGlyphIcon("stay_away", "#dc2626"),
       onClick: () => toggleStatus("stay_away", !legendCategoryOn("StayAway")),
     }));
   }
@@ -5407,7 +5594,7 @@ function fillLegend() {
     label: "COE Parks",
     count: legendCoeCount(),
     on: !!coeOn,
-    icon: el("i", { class: "coekey" }),
+    icon: legendGlyphIcon("coe", "#0f766e"),
     onClick: () => toggleCoeLayer(),
   }));
 }
@@ -6681,8 +6868,18 @@ function scheduleLockedCheck() {
     if (!overPin && !overTip && !overPark && !overList && !overAlert && !overLightbox) closeDetail();
   }, 60);
 }
+function nearerCoePark(clientX, clientY, p) {
+  if (!coeOn || typeof hitCoePark !== "function" || !p || !hasLatLon(p)) return null;
+  const park = hitCoePark(clientX, clientY);
+  if (!park || !hasLatLon(park)) return null;
+  const pinPt = coeCanvasPoint(p.lat, p.lon), coePt = coeCanvasPoint(park.lat, park.lon);
+  const box = $("usmap").getBoundingClientRect();
+  const x = clientX - box.left, y = clientY - box.top;
+  return Math.hypot(coePt.x - x, coePt.y - y) <= Math.hypot(pinPt.x - x, pinPt.y - y) ? park : null;
+}
 function pinPointerDown(e, p) {
   lastPointerType = e.pointerType || lastPointerType;
+  lastPointer = { x: e.clientX, y: e.clientY };
   cancelPinHoverOpen();
   if (movePinState) {
     e.preventDefault();
@@ -6694,6 +6891,8 @@ function pinPointerDown(e, p) {
   }
   pressPin = pinKey(p);
   pressBefore = { pin: hoverPin, locked: detailLocked };
+  // Keep the tap on the pin: focusing it would open a popup that covers the COE park under the finger.
+  if (nearerCoePark(e.clientX, e.clientY, p)) e.preventDefault();
 }
 function pinClick(g, p) {
   cancelPinHoverOpen();
@@ -7164,16 +7363,7 @@ function renderMap() {
     g.dataset.x = x; g.dataset.y = y; g.dataset.key = pinKey(p);
     if (moving) g.append(sv("circle", { class: "move-halo", r: "22" }));
     if (stay) {
-      // Stop-sign octagon, never round or square; 44 px tap target.
-      g.append(sv("rect", { class: "hit", x: moving ? "-28" : "-22", y: moving ? "-28" : "-22", width: moving ? "56" : "44", height: moving ? "56" : "44" }),
-        sv("polygon", { class: "halo halo-out", points: SA_OCT(22) }),
-        sv("polygon", { class: "halo halo-in", points: SA_OCT(19.5) }),
-        sv("polygon", { class: "edge", points: SA_OCT(16.5) }),
-        sv("polygon", { class: "rim", points: SA_OCT(14.5) }),
-        sv("polygon", { class: "head", points: SA_OCT(12) }));
-      const tx = sv("text", { y: "0.5" }); tx.textContent = p.id;
-      if (p.id.length > 3) tx.setAttribute("style", "font-size:" + Math.max(5.5, 28 / p.id.length) + "px");
-      g.append(tx);
+      appendOutlinePushpin(g, p, moving);
     } else if (draft) {
       // Square, never round, never a dashed ring; 44 px tap target.
       g.append(sv("rect", { class: "hit", x: moving ? "-28" : "-22", y: moving ? "-28" : "-22", width: moving ? "56" : "44", height: moving ? "56" : "44" }),
@@ -7184,17 +7374,29 @@ function renderMap() {
       if (p.draft_id.length > 2) tx.setAttribute("style", "font-size:" + Math.max(6, 21 / p.draft_id.length) + "px");
       g.append(tx);
     } else {
-      g.append(sv("circle", { class: "hit", r: moving ? "24" : "16" }));
-      if (p.map_placement === "best guess") g.append(sv("circle", { class: "ring", r: "13.5" }));
-      g.append(sv("circle", { class: "head", r: "10", fill: colorHex(p.color) }));
-      const tx = sv("text", { y: "0.5" }); tx.textContent = String(p.label || p.number); g.append(tx);
+      appendOutlinePushpin(g, p, moving);
     }
     g.addEventListener("pointerdown", (e) => pinPointerDown(e, p));
     // Touch taps go through click only: a synthetic hover would open the popup under the finger and can swallow the tap on iOS.
-    g.addEventListener("mouseenter", () => { if (movePinState || isTouchLike() || isDesktopDetails()) return; cancelPinHoverLeave(); schedulePinHoverOpen(g, p); });
+    g.addEventListener("mouseenter", (e) => {
+      if (movePinState || isTouchLike() || isDesktopDetails()) return;
+      const park = e ? nearerCoePark(e.clientX, e.clientY, p) : null;
+      if (park) {
+        cancelPinHoverLeave();
+        schedulePinHoverOpen(coeTipAnchor(park), park);
+        return;
+      }
+      cancelPinHoverLeave();
+      schedulePinHoverOpen(g, p);
+    });
     g.addEventListener("mouseleave", () => { if (!movePinState && !isTouchLike() && !isDesktopDetails()) endHover(p); });
     g.addEventListener("focus", () => { if (movePinState) return; if (isDesktopDetails()) openPinDetails(p); else showTip(g, p); });
-    g.addEventListener("click", (e) => { e.stopPropagation(); pinClick(g, p); });
+    g.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const park = nearerCoePark(e.clientX, e.clientY, p);
+      if (park) { pinClick(coeTipAnchor(park), park); return; }
+      pinClick(g, p);
+    });
     g.addEventListener("keydown", (e) => { if (movePinState) { if (e.key === "Escape") { e.preventDefault(); cancelMovePin(); } return; } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (isDesktopDetails()) openPinDetails(p); else showTip(g, p); } else if (e.key === "Escape") { if (isDesktopDetails()) closePinDetails(); else hideTip(); } });
     layer.append(g);
   });
@@ -7204,8 +7406,8 @@ function renderMap() {
   $("mapNote").textContent = placed.length + " of " + shown.length + " pins on the map" + (guess ? " · dashed ring = best-guess spot (" + guess + ")" : "") +
     (missing ? " · " + missing + " not placed yet (no map spot in the data)" : "") +
     (placedDrafts.length ? " · amber square = draft in progress (" + placedDrafts.map((p) => p.draft_id).join(", ") + ")" : "") +
-    (placedStays.length ? " · red octagon = stay away (" + placedStays.map((p) => p.id).join(", ") + ")" : "") +
-    (coeOn ? " · teal badge = COE park (" + visibleCoeParks().length + ")" : "") +
+    (placedStays.length ? " · red stay-away pin = do not stop (" + placedStays.map((p) => p.id).join(", ") + ")" : "") +
+    (coeOn ? " · teal COE pin = Corps park (" + visibleCoeParks().length + ")" : "") +
     (bridgeHazardsDrawnCount ? " · triangle = bridge hazard (" + bridgeHazardsDrawnCount + ")" : "") +
     " · Southern Canada is shown, so pins there sit at their real spots.";
   if (isDesktopDetails() && detailsOpen && detailsPin) highlightDetailsPin(detailsPin);
@@ -7313,7 +7515,7 @@ function initMap() {
   });
   svg.addEventListener("mousemove", (e) => {
     lastPointer = { x: e.clientX, y: e.clientY };
-    if (isDesktopDetails() || isTouchLike() || detailLocked || !coeOn || e.target.closest(".mpin")) {
+    if (isDesktopDetails() || isTouchLike() || detailLocked || !coeOn) {
       if (coeHoverKey && pinHoverPending === coeHoverKey) cancelPinHoverOpen();
       coeHoverKey = null;
       return;
@@ -7323,6 +7525,21 @@ function initMap() {
       if (coeHoverKey && pinHoverPending === coeHoverKey) cancelPinHoverOpen();
       coeHoverKey = null;
       return;
+    }
+    const overPin = e.target.closest && e.target.closest(".mpin");
+    if (overPin && overPin.dataset && overPin.dataset.x && overPin.dataset.y) {
+      const box = svg.getBoundingClientRect();
+      const x = e.clientX - box.left, y = e.clientY - box.top;
+      const pinScreen = {
+        x: ((Number(overPin.dataset.x) - mapView.x) / mapView.w) * box.width,
+        y: ((Number(overPin.dataset.y) - mapView.y) / mapView.h) * box.height,
+      };
+      const coePt = coeCanvasPoint(park.lat, park.lon);
+      if (Math.hypot(pinScreen.x - x, pinScreen.y - y) < Math.hypot(coePt.x - x, coePt.y - y)) {
+        if (coeHoverKey && pinHoverPending === coeHoverKey) cancelPinHoverOpen();
+        coeHoverKey = null;
+        return;
+      }
     }
     if (coeHoverKey === park.key) return;
     coeHoverKey = park.key;
@@ -9053,6 +9270,11 @@ function detailsParkInfo(p) {
       el("span", { text: (p.color || "") + (lg ? " · " + lg.meaning : p.meaning ? " · " + p.meaning : "") })),
     el("div", { text: "Status: " + st }),
     el("div", { text: "Site type: " + pinSiteTypes(p).map(siteTypeLabel).join(", ") }));
+  if (pinLocationType(p) === "military_famcamp") {
+    col.append(el("div", { text: "Location type: Military FamCamp" }));
+    const branch = pinMilitaryBranch(p);
+    if (branch) col.append(el("div", { class: "pin-branch", text: "Military branch: " + branch }));
+  }
   const who = personTipRow(p); if (who) col.append(who);
   const parks = pinParks(p).map((x) => x.name).filter(Boolean);
   col.append(el("div", { class: "tsec", text: parks.length ? plural(parks.length, "park") : "No parks listed" }));
@@ -10102,17 +10324,35 @@ function setMainLayer(kind, opts) {
   if (DATA) renderMap();
   else syncZoomButtons();
 }
+function appendOutlinePushpin(g, p, moving) {
+  g.append(sv("rect", { class: "hit", x: moving ? "-22" : "-18", y: moving ? "-50" : "-42", width: moving ? "44" : "36", height: moving ? "56" : "48" }));
+  const wrap = sv("g", { class: "pushpin-wrap", transform: moving ? "translate(-21 -50) scale(1.05)" : "translate(-16 -40) scale(0.8)" });
+  const tmp = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  tmp.innerHTML = pushpinSvgMarkup(p);
+  const svg = tmp.firstChild;
+  if (svg) {
+    svg.setAttribute("width", moving ? "52" : "40");
+    svg.setAttribute("height", moving ? "64" : "50");
+    wrap.append(svg);
+  }
+  g.append(wrap);
+  g.dataset.glyph = pinGlyphKind(p);
+  g.dataset.fill = pinGlyphFill(p);
+}
 function leafletPinIcon(p, moving) {
   const draft = isDraft(p), stay = isStayAwayPin(p);
   const key = pinKey(p);
-  const label = draft ? String(p.draft_id) : stay ? String(p.id) : (typeof isPersonalPin === "function" && isPersonalPin(p) ? "P" : String(p.label || p.number));
-  const hex = draft ? "#ffb000" : stay ? "#d0021b" : colorHex(p.color);
   const cls = "mpin leaflet-pin" + (draft ? " mdraft" : stay ? " mstay" : "") + (moving ? " moving" : "") + (mapSel && mapSel.dataset && mapSel.dataset.key === key ? " sel" : "");
-  const ring = (!draft && !stay && p.map_placement === "best guess") ? '<i class="ring" aria-hidden="true"></i>' : "";
   const moveMarks = moving ? '<i class="move-halo" aria-hidden="true"></i><i class="move-cross" aria-hidden="true"></i>' : "";
-  const html = '<div class="' + cls + '" data-key="' + key + '" role="button" tabindex="0">' + moveMarks + ring + '<span class="head" style="background:' + hex + '">' + label + "</span></div>";
-  const size = moving ? 64 : 44;
-  return L.divIcon({ className: "leaflet-pin-icon" + (moving ? " leaflet-move-pin" : ""), html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+  if (draft) {
+    const label = String(p.draft_id);
+    const html = '<div class="' + cls + '" data-key="' + key + '" role="button" tabindex="0">' + moveMarks + '<span class="head" style="background:#ffb000">' + label + "</span></div>";
+    const size = moving ? 64 : 44;
+    return L.divIcon({ className: "leaflet-pin-icon" + (moving ? " leaflet-move-pin" : ""), html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+  }
+  const w = moving ? 52 : 40, h = moving ? 64 : 50;
+  const html = '<div class="' + cls + '" data-key="' + key + '" data-glyph="' + pinGlyphKind(p) + '" data-fill="' + pinGlyphFill(p) + '" role="button" tabindex="0">' + moveMarks + pushpinSvgMarkup(p) + "</div>";
+  return L.divIcon({ className: "leaflet-pin-icon" + (moving ? " leaflet-move-pin" : ""), html, iconSize: [w, h], iconAnchor: [w / 2, h] });
 }
 function bindLeafletPin(marker, p) {
   marker.on("click", (e) => {
@@ -10492,9 +10732,9 @@ function renderMainLeafletCoe() {
     if (!hasLatLon(p)) return;
     const moving = isMovingThisPin(p);
     const lat = moving ? movePinState.lat : p.lat, lon = moving ? movePinState.lon : p.lon;
-    const size = moving ? 64 : 44;
+    const w = moving ? 52 : 40, h = moving ? 64 : 50;
     const marks = moving ? '<i class="move-halo" aria-hidden="true"></i><i class="move-cross" aria-hidden="true"></i>' : "";
-    const icon = L.divIcon({ className: "leaflet-pin-icon" + (moving ? " leaflet-move-pin" : ""), html: '<div class="mpin leaflet-pin' + (moving ? " moving" : "") + '" data-key="' + p.key + '">' + marks + '<span class="head" style="background:#0f766e">C</span></div>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+    const icon = L.divIcon({ className: "leaflet-pin-icon" + (moving ? " leaflet-move-pin" : ""), html: '<div class="mpin leaflet-pin' + (moving ? " moving" : "") + '" data-key="' + p.key + '" data-glyph="coe" data-fill="#0f766e">' + marks + pushpinSvgMarkup(p, { kind: "coe", fill: "#0f766e", bestGuess: false }) + "</div>", iconSize: [w, h], iconAnchor: [w / 2, h] });
     const marker = L.marker([lat, lon], { icon, pane: "mainPinPane", keyboard: true, draggable: false, title: p.name || "COE park", zIndexOffset: moving ? 1600 : 800 });
     marker.on("click", (e) => {
       if (e && e.originalEvent) e.originalEvent.stopPropagation();
@@ -10974,7 +11214,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.25.5 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.25.6 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const USER_PIN_RE = /^\d{4,12}$/;
@@ -11103,12 +11343,14 @@ async function submitInvitePin(ev) {
   if (pinVal !== confirmVal) { inviteMsg("The two PINs do not match.", "err"); return; }
   inviteMsg("Saving…");
   try {
-    const s = await api("/auth/accept-invite", { method: "POST", body: { token: inviteToken, pin: pinVal }, noAuth: true });
+    const veteranBox = $("inviteVeteranCheck");
+    const s = await api("/auth/accept-invite", { method: "POST", body: { token: inviteToken, pin: pinVal, is_veteran: Boolean(veteranBox && veteranBox.checked) }, noAuth: true });
     setSession(s);
     stripInviteFromUrl();
     inviteToken = "";
     if ($("invitePin")) $("invitePin").value = "";
     if ($("invitePinConfirm")) $("invitePinConfirm").value = "";
+    if ($("inviteVeteranCheck")) $("inviteVeteranCheck").checked = false;
     showInviteBox(false);
     await load();
   } catch (e) {
@@ -11539,13 +11781,25 @@ function renderAdminUsers(users) {
     const row = el("div", { class: "admin-user-row" });
     row.dataset.userId = u.id;
     const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Tester";
+    const isVet = u.role === "admin" ? true : !!u.is_veteran;
     row.append(
       el("div", { class: "admin-user-name", text: name }),
       el("div", { class: "small", text: u.email || "" }),
       el("div", { class: "small", text: (u.role === "admin" ? "Admin" : "Read-Only Tester") }),
       el("span", { class: statusBadgeClass(u.status), text: statusBadgeText(u.status) }),
-      el("div", { class: "small", text: "Last active: " + fmtAdminWhen(u.last_login_at) })
+      el("div", { class: "small", text: "Last active: " + fmtAdminWhen(u.last_login_at) }),
+      el("span", { class: "admin-vet-badge" + (isVet ? "" : " off"), text: isVet ? "Military FamCamps on" : "Military FamCamps off" })
     );
+    const vetRow = el("label", { class: "admin-vet-row" });
+    const vetCb = el("input", { type: "checkbox" });
+    vetCb.checked = isVet;
+    vetCb.disabled = u.role === "admin";
+    vetCb.dataset.userId = u.id;
+    vetCb.className = "admin-vet-toggle";
+    vetCb.setAttribute("aria-label", "Military FamCamp access for " + name);
+    vetCb.addEventListener("change", () => toggleAdminUserVeteran(u, vetCb.checked));
+    vetRow.append(vetCb, el("span", { text: u.role === "admin" ? "Admin always has Military FamCamp access" : "Military FamCamp access" }));
+    row.append(vetRow);
     const actions = el("div", { class: "admin-user-actions" });
     const reset = el("button", { type: "button", class: "reset-invite-btn", text: "Reset Invite" });
     reset.addEventListener("click", () => resetAdminInvite(u.id));
@@ -11728,8 +11982,79 @@ async function resetAdminInvite(id) {
     $("adminInviteMsg").textContent = "Could not reset that invite.";
   }
 }
+function bindVeteranInfo(btnId, popId) {
+  const btn = $(btnId), pop = $(popId);
+  if (!btn || !pop || btn.dataset.bound === "1") return;
+  btn.dataset.bound = "1";
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const open = pop.classList.contains("hidden");
+    pop.classList.toggle("hidden", !open);
+    btn.setAttribute("aria-expanded", String(open));
+  });
+}
+function syncFamCampFilterAccess() {
+  const keys = visibleCategoryKeys();
+  const openTypes = LOCATION_TYPE_KEYS.filter((k) => k !== "military_famcamp");
+  const selectedOpen = filters.colors.filter((k) => k !== "military_famcamp");
+  const hadAllOpenTypes = openTypes.length > 0 && openTypes.every((k) => selectedOpen.includes(k)) && selectedOpen.every((k) => openTypes.includes(k));
+  filters.colors = filters.colors.filter((k) => keys.includes(k));
+  if (hadAllOpenTypes) filters.colors = keys.slice();
+  if (uiReady) {
+    fillCategoryChipOptions();
+    if (typeof fillChips === "function") fillChips();
+  }
+}
+function syncVeteranSettingsUi() {
+  const group = $("setProfileGroup");
+  const box = $("setVeteranCheck");
+  const guest = isGuest();
+  const admin = isAdmin();
+  if (group) group.classList.toggle("hidden", guest);
+  if ($("setVeteranAdminNote")) $("setVeteranAdminNote").classList.toggle("hidden", !admin);
+  if ($("setVeteranGuestNote")) $("setVeteranGuestNote").classList.toggle("hidden", !guest);
+  if (box) {
+    box.checked = canSeeFamCamps();
+    box.disabled = guest || admin;
+  }
+}
+async function saveVeteranPreference(next) {
+  if (isGuest()) return;
+  if (isAdmin()) { syncVeteranSettingsUi(); return; }
+  const status = $("setVeteranStatus");
+  if (status) status.textContent = "Saving…";
+  try {
+    const j = await api("/auth/me", { method: "PATCH", body: { is_veteran: !!next } });
+    applyVeteranFromPayload(j);
+    const s = getSession();
+    if (s) setSession(Object.assign({}, s, { is_veteran: !!j.is_veteran, veteran_attested_at: j.veteran_attested_at || null, user: j.user || s.user }));
+    await load();
+    if (status) status.textContent = next ? "Military FamCamps are now on your map." : "Military FamCamps are now hidden.";
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    if (status) status.textContent = e.status === 403 ? "Guest access cannot change this setting." : "Could not save Military FamCamp access.";
+    syncVeteranSettingsUi();
+  }
+}
+async function toggleAdminUserVeteran(user, next) {
+  if (!user || user.role === "admin") return;
+  try {
+    const j = await api("/admin/users/" + encodeURIComponent(user.id), { method: "PATCH", body: { is_veteran: !!next } });
+    const updated = (j && j.user) || Object.assign({}, user, { is_veteran: !!next });
+    adminUsersCache = adminUsersCache.map((u) => String(u.id) === String(user.id) ? Object.assign({}, u, updated) : u);
+    renderAdminUsers(adminUsersCache);
+    $("adminInviteMsg").textContent = (updated.is_veteran ? "Military FamCamp access turned on for " : "Military FamCamp access turned off for ") + ([updated.first_name, updated.last_name].filter(Boolean).join(" ") || "this tester") + ".";
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    $("adminInviteMsg").textContent = "Could not update Military FamCamp access.";
+    renderAdminUsers(adminUsersCache);
+  }
+}
 function syncAccessUi() {
   syncGuestUi();
+  syncFamCampFilterAccess();
+  syncVeteranSettingsUi();
   const viewer = isViewer();
   document.documentElement.classList.toggle("viewer-mode", viewer);
   const badge = $("guestBadge");
@@ -11755,6 +12080,9 @@ function initAccessUi() {
   if ($("loginTabTester")) $("loginTabTester").addEventListener("click", () => setLoginMode("tester"));
   if ($("testerLoginForm")) $("testerLoginForm").addEventListener("submit", submitTesterLogin);
   if ($("inviteForm")) $("inviteForm").addEventListener("submit", submitInvitePin);
+  bindVeteranInfo("inviteVeteranInfo", "inviteVeteranPop");
+  bindVeteranInfo("setVeteranInfo", "setVeteranPop");
+  if ($("setVeteranCheck")) $("setVeteranCheck").addEventListener("change", () => saveVeteranPreference($("setVeteranCheck").checked));
   if ($("inviteBackBtn")) $("inviteBackBtn").addEventListener("click", () => { stripInviteFromUrl(); showInviteBox(false); });
   if ($("menuAdminInvites")) $("menuAdminInvites").addEventListener("click", () => openAdminInvites());
   if ($("menuAddPersonalPin")) $("menuAddPersonalPin").addEventListener("click", () => { closeAppMenu(); openPersonalPinModal(null); });
