@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.25.4</title>
+<title>Pin Map · v2026.12.25.5</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.4"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.5"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1147,7 +1147,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.25.4) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.25.5) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1605,7 +1605,7 @@
     </div>
     </form>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.5</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1639,7 +1639,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.25.4</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.25.5</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -1851,7 +1851,7 @@
       <button type="button" id="addPersonalPinBtn" class="hidden">Add Personal Pin</button>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.4</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.5</span></div>
     </section>
   </div>
 
@@ -1909,7 +1909,7 @@
     <div class="set-group">
       <h3>Audio</h3>
       <div class="set-row"><label for="setTrainHornAlert">Play train-horn alert sound</label><input type="checkbox" id="setTrainHornAlert"/></div>
-      <p class="set-hint">When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved on this device.</p>
+      <p class="set-hint" id="setTrainHornHint">When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved to your private account so it follows you on phone, tablet, and desktop.</p>
       <button type="button" id="setTrainHornExplainerReset">Reset train-horn alerts</button>
       <p class="set-hint" id="setTrainHornExplainerHint">Clears the parks you already heard and brings back the first-time train-horn explanation.</p>
     </div>
@@ -1936,7 +1936,7 @@
     </div>
     <div class="set-group" id="setRigGroup">
       <h3>My Rig (HDT)</h3>
-      <p class="set-hint" id="setRigLocalNote">Saved on this device. Other drivers keep their own rig numbers.</p>
+      <p class="set-hint" id="setRigLocalNote">Saved to your private account so it follows you on phone, tablet, and desktop. Other drivers keep their own rig numbers.</p>
       <div class="set-field" id="setProfilePhoto">
         <div class="set-name" id="setProfilePhotoLabel">Profile Photo</div>
         <div class="profile-photo-box">
@@ -2102,7 +2102,7 @@
   </div>
   <div class="rig-wizard-body">
     <p class="rig-wizard-step" id="rigWizardStep">Step 1 of 4</p>
-    <p class="rig-wizard-lead" id="rigWizardLead">Enter the tractor and trailer lengths Pin Map uses for fit and turning checks. Saved on this device.</p>
+    <p class="rig-wizard-lead" id="rigWizardLead">Enter the tractor and trailer lengths Pin Map uses for fit and turning checks. Saved to your private account.</p>
     <p class="err hidden" id="wizError" role="alert"></p>
     <div class="wiz-step" data-step="1">
       <div class="wiz-field">
@@ -2299,13 +2299,13 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <aside class="about-rail">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.4</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.5</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
         <div class="about-count"><b id="aboutRouteCount">–</b><span>Approach Routes</span></div>
       </div>
-      <div class="about-pv"><div class="tags"><span class="about-tag p">PERSONAL · THIS DEVICE</span><span class="about-tag s">SHARED DATA</span></div><b>Device vs. Shared Data:</b> Your My Rig settings stay private on your device; park pins and notes are shared data.</div>
+      <div class="about-pv"><div class="tags"><span class="about-tag p">YOUR ACCOUNT</span><span class="about-tag s">SHARED DATA</span></div><b>Device vs. Shared Data:</b> Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync to your private account. Sign-in and display choices stay on this device. Public parks and Corps campgrounds are shared.</div>
       <div class="about-legend" id="aboutRailLegend">
         <h3>Quick Help · Map Legend</h3>
         <div class="about-lglist" id="aboutRailLegendList"></div>
@@ -2349,6 +2349,9 @@
         <p><b>Personal PIN Security:</b> Your PIN is one-way hashed on the server — neither the administrator nor the server can ever read or recover your PIN.</p>
         <p><b>Account Info:</b> Your first name, last name, and email are stored only for invite access and account management (no ads, no tracking, never shared or sold).</p>
         <p><b>Your Private Family &amp; Friends Pins:</b> Any personal, Family, or Friend pins you add belong strictly to your account (Personal — Only visible to you), sync automatically across your phone, tablet, and computer, and are never visible to other drivers. Family and Friend pins cannot be submitted to the shared community map. A Visited-only public stop can be sent for admin review, but your personal pin still stays private in your account.</p>
+        <p><b>Synced to your private account:</b> Your Personal, Family, and Friends pins, My Rig dimensions, watched-video checkmarks, disclaimer acceptance, and train-horn alert settings follow you across phone, tablet, and desktop, and they stay with your account even if you clear this browser’s saved files.</p>
+        <p><b>Saved on this device only:</b> Your short-lived sign-in stays on this device and is cleared when you tap Lock. Display choices such as theme and map view also stay on this device.</p>
+        <p><b>Shared community map:</b> Verified public HDT RV parks and Corps of Engineers campgrounds are shared with other drivers.</p>
       </section>
       <section class="about-disc" id="aboutDisclaimer" aria-labelledby="aboutDisclaimerTitle">
         <h3 id="aboutDisclaimerTitle">Safety, Navigation &amp; Liability Disclaimer (Use at Your Own Risk)</h3>
@@ -2469,7 +2472,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.25.4";
+const UI_VERSION = "v2026.12.25.5";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -3479,7 +3482,7 @@ function syncGuestUi() {
     badge.classList.toggle("hidden", !(guest || viewer));
     if (viewer) {
       badge.textContent = "Tester (read-only)";
-      badge.title = "You are signed in as a tester. Shared pins stay read-only, and watched checkmarks stay on this device.";
+      badge.title = "You are signed in as a tester. Shared pins stay read-only. Watched checkmarks, My Rig, and train-horn alerts follow your private account.";
     } else {
       badge.textContent = "Guest (read-only)";
       badge.title = "You unlocked with the guest PIN. Pins stay read-only, and watched checkmarks stay on this device.";
@@ -3488,6 +3491,17 @@ function syncGuestUi() {
   const group = $("setEditModeGroup");
   if (group) group.classList.toggle("hidden", guest || viewer);
   if (guest || viewer) setEditMode(false);
+  const accountCopy = !guest && !!(typeof canSyncAccountPreferences === "function" && canSyncAccountPreferences());
+  if ($("setRigLocalNote")) {
+    $("setRigLocalNote").textContent = accountCopy
+      ? "Saved to your private account so it follows you on phone, tablet, and desktop. Other drivers keep their own rig numbers."
+      : "Saved on this device. Other drivers keep their own rig numbers.";
+  }
+  if ($("setTrainHornHint")) {
+    $("setTrainHornHint").textContent = accountCopy
+      ? "When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved to your private account so it follows you on phone, tablet, and desktop."
+      : "When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved on this device.";
+  }
 }
 
 class ApiError extends Error { constructor(status, body) { super((body && body.error) || ("HTTP " + status)); this.status = status; this.body = body || {}; } }
@@ -3581,25 +3595,240 @@ function showLock(msg, cls) {
   $("list").textContent = ""; $("app").classList.add("hidden"); $("lockBox").classList.remove("hidden");
   pin = ""; drawDots(); if (msg !== undefined) pinMsg(msg, cls);
 }
-function lockNow(msg) { clearSession(); showLock(msg || "Locked."); }
+function lockNow(msg) { clearSession(); clearUserPreferenceCache(); showLock(msg || "Locked."); }
 function armAutoLock() {
   clearTimeout(lockTimer);
   const s = getSession(); if (!s) return;
   lockTimer = setTimeout(() => lockNow("Session ended. Enter the PIN again."), Math.max(0, s.expires_at - Date.now()));
 }
 
+/* ---------- per-user account preferences (synced for signed-in drivers) ---------- */
+const USER_PREF_SETTING_KEYS = [
+  "tractorLengthFt", "trailerLengthFt", "rigLengthFt", "rigWidthFt", "rigHeightInches",
+  "kingpinToAxleCenterFt", "grossCombinedWeightLbs", "heaviestAxleWeightLbs",
+  "muteTrainHorn", "trainHornAlert", "hideTrainHornExplainer",
+];
+const RIG_SYNC_KEYS = [
+  "tractorLengthFt", "trailerLengthFt", "rigLengthFt", "rigWidthFt", "rigHeightInches",
+  "kingpinToAxleCenterFt", "grossCombinedWeightLbs", "heaviestAxleWeightLbs",
+];
+const RIG_PREF_ALIASES = {
+  length_ft: "rigLengthFt",
+  height_in: "rigHeightInches",
+  weight_lbs: "grossCombinedWeightLbs",
+  kingpin_to_axle_ft: "kingpinToAxleCenterFt",
+};
+let userPrefPatchTimer = 0;
+let userPrefPatchPending = null;
+let userPrefSyncReady = false;
+function canSyncAccountPreferences() {
+  const s = getSession();
+  return !!(s && s.role !== "guest");
+}
+function watchedIdsFromMap(map) {
+  return Object.keys(map || {}).filter((id) => map[id] && map[id].watched).map(String);
+}
+function watchedMapFromIds(ids) {
+  const map = {};
+  (Array.isArray(ids) ? ids : []).forEach((id) => {
+    const key = String(id || "").trim();
+    if (key) map[key] = { watched: true };
+  });
+  return map;
+}
+function currentWatchedMap(data) {
+  if (isGuest()) return loadGuestWatched();
+  const prefs = data && data.user_preferences && typeof data.user_preferences === "object" ? data.user_preferences : null;
+  if (prefs && Array.isArray(prefs.watched_videos)) return watchedMapFromIds(prefs.watched_videos);
+  if (typeof loadViewerWatched === "function") {
+    const local = loadViewerWatched();
+    if (local && Object.keys(local).length) return local;
+  }
+  return (data && data.watched) || {};
+}
+function rigPrefsFromSettings() {
+  const rig = {};
+  RIG_SYNC_KEYS.forEach((k) => { rig[k] = settings[k] == null ? null : settings[k]; });
+  if (settings.rigHeightInches != null) rig.min_clearance_in = Number(settings.rigHeightInches) + 1;
+  return rig;
+}
+function applyRigPrefs(rig) {
+  if (!rig || typeof rig !== "object" || Array.isArray(rig)) return false;
+  let changed = false;
+  const incoming = Object.assign({}, rig);
+  Object.keys(RIG_PREF_ALIASES).forEach((alias) => {
+    if (incoming[alias] != null && incoming[RIG_PREF_ALIASES[alias]] == null) incoming[RIG_PREF_ALIASES[alias]] = incoming[alias];
+  });
+  RIG_SYNC_KEYS.forEach((k) => {
+    if (!(k in incoming)) return;
+    const v = normSetting(k, incoming[k]);
+    if (v === undefined) return;
+    if (!sameSetting(settings[k], v)) { settings[k] = v; changed = true; }
+  });
+  return changed;
+}
+function serverRigHasValues(rig) {
+  if (!rig || typeof rig !== "object" || Array.isArray(rig)) return false;
+  return RIG_SYNC_KEYS.some((k) => rig[k] != null && rig[k] !== "") || Object.keys(RIG_PREF_ALIASES).some((k) => rig[k] != null && rig[k] !== "");
+}
+function localRigDiffersFromDefault() {
+  return RIG_SYNC_KEYS.some((k) => !sameSetting(settings[k], DEFAULT_SETTINGS[k]));
+}
+function localWatchedIds() {
+  const ids = [];
+  const take = (map) => {
+    watchedIdsFromMap(map).forEach((id) => { if (!ids.includes(id)) ids.push(id); });
+  };
+  take(WATCH);
+  if (typeof loadViewerWatched === "function") take(loadViewerWatched());
+  return ids;
+}
+function applyDisclaimerFromAccount(version) {
+  if (String(version || "") !== DISCLAIMER_VERSION) return;
+  try { localStorage.setItem(DISCLAIMER_KEY, DISCLAIMER_VERSION); } catch (_) {}
+  if ($("disclaimerGate")) $("disclaimerGate").classList.add("hidden");
+}
+function persistAccountPreferenceCache() {
+  saveSettings();
+  if (typeof saveViewerWatched === "function") saveViewerWatched(WATCH || {});
+}
+async function patchUserPreferences(partial) {
+  if (!canSyncAccountPreferences() || !partial || typeof partial !== "object") return null;
+  try {
+    return await api("/preferences", { method: "PATCH", body: { preferences: partial } });
+  } catch (_) { return null; }
+}
+function queueUserPreferencePatch(partial, immediate) {
+  if (!canSyncAccountPreferences() || !partial || typeof partial !== "object") return;
+  userPrefPatchPending = Object.assign(userPrefPatchPending || {}, partial);
+  if (partial.rig && typeof partial.rig === "object") {
+    userPrefPatchPending.rig = Object.assign({}, (userPrefPatchPending.rig || {}), partial.rig);
+  }
+  clearTimeout(userPrefPatchTimer);
+  if (immediate) flushUserPreferencePatch();
+  else userPrefPatchTimer = setTimeout(flushUserPreferencePatch, 400);
+}
+function flushUserPreferencePatch() {
+  clearTimeout(userPrefPatchTimer);
+  userPrefPatchTimer = 0;
+  const pending = userPrefPatchPending;
+  userPrefPatchPending = null;
+  if (!pending) return;
+  patchUserPreferences(pending);
+}
+function syncRigPreferences(immediate) {
+  persistAccountPreferenceCache();
+  queueUserPreferencePatch({ rig: rigPrefsFromSettings() }, !!immediate);
+}
+function syncTrainHornPreferences(immediate) {
+  persistAccountPreferenceCache();
+  queueUserPreferencePatch({
+    train_horn_heard_pins: loadTrainHornHeardPins(),
+    train_horn_explainer_seen: !!settings.hideTrainHornExplainer,
+    train_horn_enabled: trainHornEnabled(),
+  }, immediate !== false);
+}
+function clearUserPreferenceCache() {
+  userPrefSyncReady = false;
+  userPrefPatchPending = null;
+  clearTimeout(userPrefPatchTimer);
+  userPrefPatchTimer = 0;
+  try { localStorage.removeItem(TRAIN_HORN_HEARD_KEY); } catch (_) {}
+  try { localStorage.removeItem("pinmapViewerWatched"); } catch (_) {}
+  try { localStorage.removeItem(GUEST_WATCH_KEY); } catch (_) {}
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; } catch (_) { saved = {}; }
+  if (!saved || typeof saved !== "object") saved = {};
+  USER_PREF_SETTING_KEYS.forEach((k) => { delete saved[k]; });
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(saved)); } catch (_) {}
+  settings = loadSettings();
+  WATCH = {};
+  lastHornPinKey = null;
+  try { applyDisplay(); } catch (_) {}
+}
+async function hydrateUserPreferencesFromData(data) {
+  userPrefSyncReady = false;
+  if (!canSyncAccountPreferences()) {
+    userPrefSyncReady = true;
+    return;
+  }
+  const prefs = data && data.user_preferences && typeof data.user_preferences === "object" && !Array.isArray(data.user_preferences)
+    ? data.user_preferences : {};
+  const localHeard = loadTrainHornHeardPins();
+  const localWatched = localWatchedIds();
+  const localDisclaimer = disclaimerAccepted() ? DISCLAIMER_VERSION : "";
+  const localRigSaved = localRigDiffersFromDefault();
+  const localHornEnabled = trainHornEnabled();
+  const localExplainerSeen = !!settings.hideTrainHornExplainer;
+  const migrate = {};
+
+  if (serverRigHasValues(prefs.rig)) applyRigPrefs(prefs.rig);
+  else if (localRigSaved) migrate.rig = rigPrefsFromSettings();
+
+  if (Array.isArray(prefs.watched_videos)) {
+    WATCH = watchedMapFromIds(prefs.watched_videos);
+  } else if (localWatched.length) {
+    WATCH = watchedMapFromIds(localWatched);
+    migrate.watched_videos = localWatched;
+  } else if (data && data.watched && typeof data.watched === "object") {
+    WATCH = data.watched;
+    const ids = watchedIdsFromMap(WATCH);
+    if (ids.length) migrate.watched_videos = ids;
+  } else {
+    WATCH = {};
+  }
+
+  if (prefs.disclaimer_version === DISCLAIMER_VERSION) applyDisclaimerFromAccount(prefs.disclaimer_version);
+  else if (localDisclaimer && prefs.disclaimer_version !== DISCLAIMER_VERSION) migrate.disclaimer_version = localDisclaimer;
+
+  if (Array.isArray(prefs.train_horn_heard_pins)) {
+    saveTrainHornHeardPins(prefs.train_horn_heard_pins);
+  } else if (localHeard.length) {
+    saveTrainHornHeardPins(localHeard);
+    migrate.train_horn_heard_pins = localHeard;
+  }
+
+  if (typeof prefs.train_horn_explainer_seen === "boolean") {
+    settings.hideTrainHornExplainer = prefs.train_horn_explainer_seen;
+  } else if (localExplainerSeen) {
+    migrate.train_horn_explainer_seen = true;
+  }
+
+  if (typeof prefs.train_horn_enabled === "boolean") {
+    settings.trainHornAlert = prefs.train_horn_enabled;
+    settings.muteTrainHorn = !prefs.train_horn_enabled;
+  } else if (localHornEnabled === false) {
+    migrate.train_horn_enabled = false;
+  }
+
+  if (typeof saveViewerWatched === "function") saveViewerWatched(WATCH || {});
+  if (serverRigHasValues(prefs.rig) || localRigSaved
+    || typeof prefs.train_horn_enabled === "boolean"
+    || typeof prefs.train_horn_explainer_seen === "boolean"
+    || localHornEnabled === false
+    || localExplainerSeen) {
+    saveSettings();
+  }
+  if (Object.keys(migrate).length) await patchUserPreferences(migrate);
+  userPrefSyncReady = true;
+}
+
 /* ---------- data loading ---------- */
 function setMsg(text, cls) { const m = $("msg"); m.textContent = text || ""; m.className = "small " + (cls || ""); }
 async function saveWatched(vid, value) {
-  if (isGuest() || (typeof isViewer === "function" && isViewer())) {
-    const watched = isGuest() ? loadGuestWatched() : loadViewerWatched();
+  if (isGuest()) {
+    const watched = loadGuestWatched();
     watched[vid] = { watched: !!value, at: new Date().toISOString() };
-    if (isGuest()) saveGuestWatched(watched); else saveViewerWatched(watched);
+    saveGuestWatched(watched);
     WATCH = watched;
     return;
   }
-  const j = await api("/watched", { method: "POST", body: { id: vid, watched: value } });
-  WATCH = j.watched || WATCH;
+  const watched = Object.assign({}, WATCH || {});
+  if (value) watched[vid] = { watched: true, at: new Date().toISOString() };
+  else delete watched[vid];
+  WATCH = watched;
+  if (typeof saveViewerWatched === "function") saveViewerWatched(watched);
+  queueUserPreferencePatch({ watched_videos: watchedIdsFromMap(watched) }, true);
 }
 async function load() {
   setMsg("Loading…");
@@ -3607,7 +3836,9 @@ async function load() {
     const j = await api("/data");
     DATA = j.pins;
     PERSONAL_PINS = Array.isArray(j.personal_pins) ? j.personal_pins : [];
-    WATCH = isGuest() ? loadGuestWatched() : ((typeof isViewer === "function" && isViewer()) ? loadViewerWatched() : (j.watched || {}));
+    await hydrateUserPreferencesFromData(j);
+    if (isGuest()) WATCH = loadGuestWatched();
+    else if (!WATCH || typeof WATCH !== "object") WATCH = currentWatchedMap(j);
     $("lockBox").classList.add("hidden"); $("inviteBox") && $("inviteBox").classList.add("hidden"); $("app").classList.remove("hidden");
     const firstLoad = !uiReady;
     initUi(); render();
@@ -4144,6 +4375,9 @@ function loadTrainHornHeardPins() {
 }
 function saveTrainHornHeardPins(keys) {
   try { localStorage.setItem(TRAIN_HORN_HEARD_KEY, JSON.stringify(Array.from(new Set((keys || []).map(String))))); } catch (_) {}
+  if (typeof queueUserPreferencePatch === "function" && typeof userPrefSyncReady !== "undefined" && userPrefSyncReady) {
+    queueUserPreferencePatch({ train_horn_heard_pins: loadTrainHornHeardPins() }, true);
+  }
 }
 function trainHornPinHeard(key) { return loadTrainHornHeardPins().includes(String(key)); }
 function markTrainHornHeard(key) {
@@ -4156,9 +4390,13 @@ function unmarkTrainHornHeard(key) {
 }
 function resetTrainHornAlerts() {
   try { localStorage.removeItem(TRAIN_HORN_HEARD_KEY); } catch (_) {}
-  updateSetting("hideTrainHornExplainer", false);
+  settings.hideTrainHornExplainer = false;
+  saveSettings();
   lastHornPinKey = null;
   syncTrainHornExplainerControls();
+  if (typeof queueUserPreferencePatch === "function") {
+    queueUserPreferencePatch({ train_horn_heard_pins: [], train_horn_explainer_seen: false }, true);
+  }
 }
 const TRAIN_TRACKS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v18M16 3v18M5 7h14M5 12h14M5 17h14"/></svg>';
 function trainTracksIndicator(p) {
@@ -5313,7 +5551,7 @@ function videoRow(v) {
       v.match_note ? el("div", { class: "small", text: v.match_note }) : null));
   cb.addEventListener("change", async () => {
     const want = cb.checked; cb.disabled = true; setMsg("Saving…");
-    try { await saveWatched(v.id, want); row.classList.toggle("done", want); const savedMsg = (isGuest() || (typeof isViewer === "function" && isViewer())) ? "Saved on this device." : "Saved."; setMsg(savedMsg, "ok"); setTimeout(() => { if ($("msg").textContent === savedMsg) setMsg(""); }, 1500); }
+    try { await saveWatched(v.id, want); row.classList.toggle("done", want); const savedMsg = isGuest() ? "Saved on this device." : "Saved."; setMsg(savedMsg, "ok"); setTimeout(() => { if ($("msg").textContent === savedMsg) setMsg(""); }, 1500); }
     catch (e) { cb.checked = !want; if (authFailed(e)) { lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again."); return; } setMsg(e.status === 0 ? "Can\u2019t reach the service. Not saved." : e.status === 409 ? "Busy, please tap again." : "Save failed (" + (e.status || "error") + ").", "err"); }
     finally { cb.disabled = false; if (filters.unwatched) render(); }
   });
@@ -5446,7 +5684,7 @@ function videosBlock(p, body) {
   if ((hv.length || ov.length) && isGuest()) {
     body.append(el("div", { class: "small guest-watch-note", text: "Watched checkmarks in guest mode are saved on this device only." }));
   } else if ((hv.length || ov.length) && typeof isViewer === "function" && isViewer()) {
-    body.append(el("div", { class: "small guest-watch-note", text: "Watched checkmarks in tester mode are saved on this device only." }));
+    body.append(el("div", { class: "small guest-watch-note", text: "Watched checkmarks follow your private account on phone, tablet, and desktop." }));
   }
   if (hv.length) { body.append(el("div", { class: "small vhead", text: "HDT videos" })); hv.forEach((v) => body.append(videoRow(v))); }
   else if (p.hdt_search_note) body.append(el("div", { class: "tag-nohdt", text: "HDT YouTube: " + p.hdt_search_note }));
@@ -7382,6 +7620,7 @@ function resetRigSettings() {
   saveSettings();
   syncRigForm();
   refreshRigSafety();
+  if (typeof syncRigPreferences === "function") syncRigPreferences(true);
 }
 function resetWarningPreferences() {
   settings.warningPrefs = { ...DEFAULT_WARNING_PREFS };
@@ -7411,8 +7650,12 @@ function applySetting(key) {
     if (key === "muteTrainHorn") { settings.trainHornAlert = !settings.muteTrainHorn; saveSettings(); }
     syncTrainHornExplainerControls();
     if ($("setTrainHornAlert")) $("setTrainHornAlert").checked = trainHornEnabled();
+    if (typeof syncTrainHornPreferences === "function") syncTrainHornPreferences(true);
   }
-  else if (key === "tractorLengthFt" || key === "trailerLengthFt" || key === "rigLengthFt" || key === "rigHeightInches" || key === "kingpinToAxleCenterFt" || key === "grossCombinedWeightLbs" || key === "heaviestAxleWeightLbs" || key === "warningPrefs" || key === "warningSensitivity") { refreshRigSafety(); drawBridgeHazards(); if (parkMapPin) drawParkBridgeHazards(parkMapPin); }
+  else if (key === "tractorLengthFt" || key === "trailerLengthFt" || key === "rigLengthFt" || key === "rigWidthFt" || key === "rigHeightInches" || key === "kingpinToAxleCenterFt" || key === "grossCombinedWeightLbs" || key === "heaviestAxleWeightLbs" || key === "warningPrefs" || key === "warningSensitivity") {
+    refreshRigSafety(); drawBridgeHazards(); if (parkMapPin) drawParkBridgeHazards(parkMapPin);
+    if (key !== "warningPrefs" && key !== "warningSensitivity" && typeof syncRigPreferences === "function") syncRigPreferences(false);
+  }
 }
 function syncNearbySetting() {
   const box = $("setNearbyPresets");
@@ -7446,6 +7689,8 @@ function resetSettings() {
   for (const key of Object.keys(DEFAULT_SETTINGS)) if (!sameSetting(before[key], settings[key])) applySetting(key);
   syncSettingsForm();
   refreshRigSafety();
+  if (typeof syncRigPreferences === "function") syncRigPreferences(true);
+  if (typeof syncTrainHornPreferences === "function") syncTrainHornPreferences(true);
 }
 
 /* ---------- Filters drawer info glyphs ---------- */
@@ -9227,10 +9472,13 @@ function showRigWizardStep(step) {
   rigWizardStep = Math.min(4, Math.max(1, step));
   document.querySelectorAll("#rigWizard .wiz-step").forEach((n) => n.classList.toggle("hidden", Number(n.dataset.step) !== rigWizardStep));
   $("rigWizardStep").textContent = "Step " + rigWizardStep + " of 4";
+  const savedWhere = (typeof canSyncAccountPreferences === "function" && canSyncAccountPreferences())
+    ? "Saved to your private account."
+    : "Saved on this device.";
   const leads = [
-    "Enter the tractor and trailer lengths Pin Map uses for fit and turning checks. Saved on this device.",
-    "Set the combined length and rig height used for fit labels and bridge clearance. Saved on this device.",
-    "Enter pin-to-rear distance for swept-path turning checks. Saved on this device.",
+    "Enter the tractor and trailer lengths Pin Map uses for fit and turning checks. " + savedWhere,
+    "Set the combined length and rig height used for fit labels and bridge clearance. " + savedWhere,
+    "Enter pin-to-rear distance for swept-path turning checks. " + savedWhere,
     "Add a photo of you or your rig (optional). Saved locally on this device.",
   ];
   $("rigWizardLead").textContent = leads[rigWizardStep - 1];
@@ -9304,6 +9552,7 @@ async function saveRigWizard() {
   markRigWizard("done");
   syncRigForm();
   refreshRigSafety();
+  if (typeof syncRigPreferences === "function") syncRigPreferences(true);
   closeRigWizard(false);
 }
 function initRigWizard() {
@@ -10524,6 +10773,7 @@ async function showDisclaimerGate() {
 function acceptDisclaimer() {
   if (!$("disclaimerCheck") || !$("disclaimerCheck").checked) return;
   try { localStorage.setItem(DISCLAIMER_KEY, DISCLAIMER_VERSION); } catch (_) {}
+  if (typeof queueUserPreferencePatch === "function") queueUserPreferencePatch({ disclaimer_version: DISCLAIMER_VERSION }, true);
   if ($("disclaimerGate")) $("disclaimerGate").classList.add("hidden");
   initLaunchSplash(true).then(() => { if (typeof afterSplashReady === "function") afterSplashReady(); });
 }
@@ -10724,7 +10974,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.25.4 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.25.5 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const USER_PIN_RE = /^\d{4,12}$/;
@@ -10738,7 +10988,7 @@ let adminUsersCache = [];
 function isViewer() { const s = getSession(); return !!(s && s.role === "viewer"); }
 function isAdmin() { const s = getSession(); return !!(s && s.role === "admin"); }
 function isReadOnlyShared() { return isGuest() || isViewer(); }
-function usesLocalWatched() { return isGuest() || isViewer(); }
+function usesLocalWatched() { return isGuest(); }
 function canManagePersonalPins() { return isAdmin() || isViewer(); }
 function isPersonalPin(p) { return !!(p && (p.is_personal === true || p.layer === "personal")); }
 function pinOpenKey(p) { return isPersonalPin(p) ? pinKey(p) : p.number; }
@@ -11485,7 +11735,7 @@ function syncAccessUi() {
   const badge = $("guestBadge");
   if (badge && viewer) {
     badge.textContent = "Tester (read-only)";
-    badge.title = "You are signed in as a tester. Shared pins stay read-only, and watched checkmarks stay on this device.";
+    badge.title = "You are signed in as a tester. Shared pins stay read-only. Watched checkmarks, My Rig, and train-horn alerts follow your private account.";
     badge.classList.remove("hidden");
   } else if (badge && !isGuest()) {
     badge.textContent = "Guest (read-only)";

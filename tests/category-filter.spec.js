@@ -79,6 +79,13 @@ async function mockCategoryApi(page) {
         body: JSON.stringify(DATA),
       });
     }
+    if (url.endsWith("/preferences")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true, preferences: {}, updated_at: "2026-12-25T16:00:00Z" }),
+      });
+    }
     if (url.includes("/admin/submissions")) {
       return route.fulfill({
         status: 200,

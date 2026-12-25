@@ -34,8 +34,11 @@ async function mockTiles(page) {
 }
 
 async function mockApi(page, data, coe, opts) {
-  const payload = data || MOCK_DATA;
+  const payload = JSON.parse(JSON.stringify(data || MOCK_DATA));
   const role = opts && opts.role;
+  let prefs = payload.user_preferences && typeof payload.user_preferences === "object"
+    ? Object.assign({}, payload.user_preferences)
+    : {};
   await mockTiles(page);
   await page.route("https://i.ytimg.com/**", async (route) => {
     await route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG });
@@ -66,6 +69,30 @@ async function mockApi(page, data, coe, opts) {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(payload),
+      });
+    }
+    if (url.endsWith("/preferences")) {
+      if (role === "guest") {
+        return route.fulfill({
+          status: 403,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "guest_read_only" }),
+        });
+      }
+      const method = route.request().method();
+      if (method === "PATCH" || method === "PUT") {
+        const body = route.request().postDataJSON() || {};
+        const incoming = body.preferences && typeof body.preferences === "object" ? body.preferences : body;
+        prefs = Object.assign({}, prefs, incoming);
+        if (incoming.rig && typeof incoming.rig === "object") {
+          prefs.rig = Object.assign({}, prefs.rig || {}, incoming.rig);
+        }
+        payload.user_preferences = prefs;
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true, preferences: prefs, updated_at: "2026-12-25T16:00:00Z" }),
       });
     }
     if (url.endsWith("/coe_parks") || url.endsWith("/coe")) {

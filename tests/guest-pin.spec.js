@@ -135,6 +135,15 @@ test.describe("Guest PIN read-only UI", () => {
     await mockApi(page, DATA, null, { role: "admin" });
     await mockThumbs(page);
     const writes = await captureWrites(page);
+    const prefWrites = [];
+    await page.route("https://pinmap-service.eugene-elder.workers.dev/preferences", async (route) => {
+      prefWrites.push({ method: route.request().method(), body: route.request().postDataJSON() });
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true, preferences: (route.request().postDataJSON() || {}).preferences || {}, updated_at: "2026-12-25T16:00:00Z" }),
+      });
+    });
     await unlock(page, { pin: "1234" });
 
     await expect(page.locator("#guestBadge")).toBeHidden();
@@ -153,9 +162,8 @@ test.describe("Guest PIN read-only UI", () => {
     await expect(card.getByText("Watched checkmarks in guest mode are saved on this device only.")).toHaveCount(0);
     await card.locator("#w_vid-guest-1").check();
     await expect(page.locator("#msg")).toHaveText("Saved.");
-    expect(writes.filter((w) => w.method === "POST" && w.body && w.body.id === "vid-guest-1")).toEqual([
-      { method: "POST", body: { id: "vid-guest-1", watched: true } },
-    ]);
+    await expect.poll(() => prefWrites.filter((w) => w.method === "PATCH" && w.body && w.body.preferences && Array.isArray(w.body.preferences.watched_videos) && w.body.preferences.watched_videos.includes("vid-guest-1")).length).toBeGreaterThan(0);
+    expect(writes.filter((w) => w.method === "POST" && w.body && w.body.id === "vid-guest-1")).toEqual([]);
     expect(await page.evaluate(() => localStorage.getItem("pinmapGuestWatched"))).toBeNull();
     expect(errors, errors.join("\n")).toEqual([]);
   });
