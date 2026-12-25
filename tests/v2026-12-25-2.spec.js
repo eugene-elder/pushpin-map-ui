@@ -146,6 +146,17 @@ async function mockPinmap(page, opts) {
     if (path === "/data" && method === "GET") {
       return json(200, dataPayload(state.role, state.role === "guest" ? [] : state.personalPins));
     }
+    if (path === "/preferences") {
+      if (state.role === "guest") return json(403, { error: "guest_read_only" });
+      const body = method === "GET" ? {} : (req.postDataJSON() || {});
+      if (method === "PATCH" || method === "PUT") state.writes.push({ method, path, body });
+      const incoming = body.preferences && typeof body.preferences === "object" ? body.preferences : body;
+      state.preferences = Object.assign({}, state.preferences || {}, incoming);
+      if (incoming.rig && typeof incoming.rig === "object") {
+        state.preferences.rig = Object.assign({}, (state.preferences && state.preferences.rig) || {}, incoming.rig);
+      }
+      return json(200, { ok: true, preferences: state.preferences || {}, updated_at: "2026-12-25T16:00:00Z" });
+    }
     if (path === "/admin/users" && method === "GET") return json(200, { users: state.users });
     if (path === "/admin/submissions" && method === "GET") return json(200, { submissions: [], pending_count: 0 });
     if (path === "/admin/invites" && method === "POST") {
@@ -231,7 +242,7 @@ test("referrer policy and version ship in both HTML shells", async ({ page }) =>
   await page.goto("/app.html");
   await expect(page.locator('meta[name="referrer"]')).toHaveAttribute("content", "strict-origin-when-cross-origin");
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.5");
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -252,7 +263,7 @@ test("iPhone Admin PIN screen keeps the version and Refresh reachable", async ({
 });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`Pin Map v2026.12.25.4 ${viewport.name}`, () => {
+  test.describe(`Pin Map v2026.12.25.5 ${viewport.name}`, () => {
     test("admin can invite, copy, list, revoke, and reset a tester", async ({ page }) => {
       const errors = attachConsoleGuard(page);
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -260,7 +271,7 @@ for (const viewport of VIEWPORTS) {
       page.on("dialog", (d) => d.accept());
       await mockPinmap(page, { role: "admin", users: [] });
       await unlock(page, { keepDrawerClosed: true });
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.5");
 
       await openAppMenu(page);
       await expect(page.locator("#menuAdminInvites")).toBeVisible();
@@ -363,8 +374,9 @@ for (const viewport of VIEWPORTS) {
       await expect(shared.locator(".move-pin-btn")).toHaveCount(0);
       await expect(shared.locator(".delete-personal-btn")).toHaveCount(0);
       await shared.locator("#w_vid-tester-1").check();
-      await expect(page.locator("#msg")).toHaveText("Saved on this device.");
+      await expect(page.locator("#msg")).toHaveText("Saved.");
       expect(state.writes.filter((w) => w.path === "/watched")).toEqual([]);
+      await expect.poll(() => state.writes.filter((w) => w.path === "/preferences" && w.method === "PATCH").length).toBeGreaterThan(0);
 
       const personal = page.locator('#list details.pin[data-pin="ppp-family-1"]');
       await expect(personal).toBeVisible();

@@ -173,6 +173,12 @@ async function mockPinmap(page, opts) {
     if (pathName === "/data" && method === "GET") {
       return json(200, dataPayload(state.role, state.role === "guest" ? [] : state.personalPins, opts.pins));
     }
+    if (pathName === "/preferences") {
+      if (state.role === "guest") return json(403, { error: "guest_read_only" });
+      const body = method === "GET" ? {} : (req.postDataJSON() || {});
+      if (method === "PATCH" || method === "PUT") state.writes.push({ method, path: pathName, body });
+      return json(200, { ok: true, preferences: (body && body.preferences) || {}, updated_at: "2026-12-25T16:00:00Z" });
+    }
     if (pathName === "/personal-pins" && method === "POST") {
       const body = req.postDataJSON() || {};
       const pin = Object.assign({}, PERSONAL_PIN, body, {
@@ -264,7 +270,7 @@ async function openPersonalModal(page) {
 
 test("privacy labels appear in legend, Filters help, personal pin form, pin detail, and Help / About", async ({ page }) => {
   const { errors } = await bootAdmin(page, { personalPins: [PERSONAL_PIN] });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.5");
   await expect(page.locator('#mapLegend button[data-legend="friend"]')).toContainText("Friends · Private");
   await expect(page.locator('#mapLegend button[data-legend="friend"] .lg-private-lock')).toHaveCount(1);
 
