@@ -43,13 +43,13 @@ async function boot(page) {
   await mockApi(page, DATA);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.5");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.6");
   return errors;
 }
 
 async function mapState(page) {
   return page.evaluate(() => {
-    const pin = document.querySelector('.mpin[data-key="m1"] circle.head');
+    const pin = document.querySelector('.mpin[data-key="m1"] path.head');
     const hazard = document.querySelector("#bridgeLayer .bridge-hazard polygon.head");
     const state = document.querySelector("#usmap .m-state");
     const pinBox = pin ? pin.getBoundingClientRect() : null;

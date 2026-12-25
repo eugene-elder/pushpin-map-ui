@@ -105,7 +105,7 @@ test("splash manifest lists the three bundled HDT photos", () => {
 });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`Pin Map v2026.12.25.5 ${viewport.name}`, () => {
+  test.describe(`Pin Map v2026.12.25.6 ${viewport.name}`, () => {
     test("hamburger houses Help / About, Settings, Reload, and Lock", async ({ page }) => {
       const errors = await boot(page, viewport);
       await expect(page.locator("#appMenuBtn")).toBeVisible();
@@ -140,7 +140,7 @@ for (const viewport of VIEWPORTS) {
       await assertMaximized(page, viewport);
       const heroSrc = await page.locator("#aboutHeroImg").getAttribute("src");
       expect(heroSrc).toMatch(/splash\/hdt-(southwest-sunset|rocky-mountain-highway|lakeside-campground-dawn)\.jpg/);
-      await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.5");
+      await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.6");
       await expect(page.locator("#aboutPinCount")).toHaveText("1");
       await expect(page.locator("#aboutBridgeCount")).toHaveText("2");
       await expect(page.locator("#aboutRouteCount")).toHaveText("2");
