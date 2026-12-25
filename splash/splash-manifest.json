@@ -1,0 +1,22 @@
+{
+  "images": [
+    {
+      "id": "hdt-southwest-sunset",
+      "title": "Southwest Sunset",
+      "src": "splash/hdt-southwest-sunset.jpg",
+      "alt": "White heavy-duty tractor pulling a fifth-wheel RV on a desert highway at sunset"
+    },
+    {
+      "id": "hdt-rocky-mountain-highway",
+      "title": "Rocky Mountain Highway",
+      "src": "splash/hdt-rocky-mountain-highway.jpg",
+      "alt": "Dark heavy-duty tractor pulling a fifth-wheel RV on a mountain highway"
+    },
+    {
+      "id": "hdt-lakeside-campground-dawn",
+      "title": "Lakeside Campground Dawn",
+      "src": "splash/hdt-lakeside-campground-dawn.jpg",
+      "alt": "Heavy-duty tractor and fifth-wheel RV parked at a lakeside campground at dawn"
+    }
+  ]
+}

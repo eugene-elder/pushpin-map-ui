@@ -82,7 +82,39 @@ async function mockApi(page, data, coe, opts) {
   });
 }
 
+async function acceptDisclaimerIfOpen(page) {
+  const gate = page.locator("#disclaimerGate");
+  if (!(await gate.count())) return;
+  await Promise.race([
+    gate.waitFor({ state: "visible", timeout: 3000 }),
+    page.locator("#lockBox").waitFor({ state: "visible", timeout: 3000 }),
+    page.locator("#app").waitFor({ state: "visible", timeout: 3000 }),
+  ]).catch(() => {});
+  if (!(await gate.isVisible())) return;
+  await page.locator("#disclaimerCheck").check();
+  await expectAgreeEnabled(page);
+  await page.locator("#disclaimerAgree").click();
+  await gate.waitFor({ state: "hidden" });
+}
+
+async function expectAgreeEnabled(page) {
+  const btn = page.locator("#disclaimerAgree");
+  if (await btn.count()) await btn.waitFor({ state: "visible" });
+}
+
+async function dismissLaunchSplash(page) {
+  await acceptDisclaimerIfOpen(page);
+  const splash = page.locator("#launchSplash");
+  if (!(await splash.count())) return;
+  try {
+    await splash.waitFor({ state: "visible", timeout: 2000 });
+    await splash.click({ force: true });
+  } catch (_) {}
+  await splash.waitFor({ state: "hidden", timeout: 4000 }).catch(() => {});
+}
+
 async function enterPin(page, digits) {
+  await dismissLaunchSplash(page);
   for (const d of String(digits || "1234")) {
     await page.locator("#pad button", { hasText: new RegExp("^" + d + "$") }).click();
   }
@@ -131,10 +163,25 @@ async function unlock(page, opts) {
   if (!opts.keepDrawerClosed && !(await page.locator("#rigWizard").isVisible())) await openPinsDrawer(page);
 }
 
+async function openAppMenu(page) {
+  const btn = page.locator("#appMenuBtn");
+  await btn.waitFor({ state: "visible" });
+  if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
+  await page.locator("#appMenuPanel").waitFor({ state: "visible" });
+}
+
+async function clickLock(page) {
+  await openAppMenu(page);
+  await page.locator("#lock").click();
+}
+
 async function openSettings(page) {
-  const tabletBtn = page.locator("#settingsBtn");
-  if (await tabletBtn.isVisible()) await tabletBtn.click();
-  else await page.locator("#dockSettings").click();
+  if (await page.locator("#appMenuBtn").isVisible()) {
+    await openAppMenu(page);
+    await page.locator("#menuSettings").click();
+  } else {
+    await page.locator("#dockSettings").click();
+  }
   await page.locator("#settingsDrawer.open").waitFor({ state: "visible" });
 }
 
@@ -207,6 +254,10 @@ module.exports = {
   mockTiles,
   unlock,
   enterPin,
+  dismissLaunchSplash,
+  acceptDisclaimerIfOpen,
+  openAppMenu,
+  clickLock,
   dismissRigWizardIfOpen,
   openSettings,
   openPinsDrawer,

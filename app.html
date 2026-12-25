@@ -7,13 +7,13 @@
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <meta name="robots" content="noindex,nofollow"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; manifest-src 'self'; connect-src https://pinmap-service.eugene-elder.workers.dev; frame-src 'self'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://pinmap-service.eugene-elder.workers.dev; frame-src 'self'; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="no-referrer"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.24.4</title>
+<title>Pin Map · v2026.12.25.1</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.24.4"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.1"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -87,8 +87,6 @@
   .ver-footer { text-align: right; font-size: .85rem; font-weight: 600; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 16px 4px 8px; }
   .iconbtn { min-width: 48px; width: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
   .iconbtn svg { width: 24px; height: 24px; display: block; }
-  #settingsBtn.has-photo { overflow: hidden; border-radius: 50%; padding: 0; }
-  #settingsBtnPhoto { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; background: rgba(255,255,255,.18); }
   .profile-photo-box { display: flex; align-items: center; gap: 14px; margin: 8px 0 6px; }
   .profile-avatar { flex: none; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
     background: var(--card2); border: 2px solid var(--line); color: var(--ink2); }
@@ -951,7 +949,7 @@
   #setCabPreview:disabled { opacity: .62; cursor: not-allowed; }
   html.cab-preview, html.cab-preview body { overflow: hidden; height: 100%; background: #07090f; }
   html.cab-preview #lockBox, html.cab-preview #app, html.cab-preview #rigAlert, html.cab-preview #pinDetailsPanel,
-  html.cab-preview #settingsBackdrop, html.cab-preview #settingsDrawer,
+  html.cab-preview #settingsBackdrop, html.cab-preview #settingsDrawer, html.cab-preview #aboutBackdrop, html.cab-preview #aboutModal, html.cab-preview #launchSplash, html.cab-preview #appMenuPanel, html.cab-preview #disclaimerGate,
   html.cab-preview #editPinBackdrop, html.cab-preview #editPinModal, html.cab-preview #editToast, html.cab-preview #movePinBar { display: none !important; }
   #cabPreviewChrome { display: none; }
   html.cab-preview #cabPreviewChrome { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: #07090f; color: #fff; }
@@ -1131,7 +1129,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.24.4) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.25.1) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1268,9 +1266,213 @@
   html.desktop-details.details-dock-left .listcol,
   html.desktop-details.details-dock-right .listcol { max-height: none; }
 
+  /* ---------- Launch splash + lock photo ---------- */
+  #launchSplash { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-end; justify-content: center;
+    background: #061a42 center/cover no-repeat; color: #fff; cursor: pointer; transition: opacity .45s ease, visibility .45s ease; }
+  #launchSplash.fade { opacity: 0; visibility: hidden; pointer-events: none; }
+  #launchSplash .launch-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,16,36,.18) 0%, rgba(6,16,36,.55) 55%, rgba(6,16,36,.88) 100%); }
+  #launchSplash .launch-copy { position: relative; z-index: 1; text-align: center; padding: 28px 20px calc(36px + env(safe-area-inset-bottom)); }
+  #launchSplash h1 { margin: 0; font-size: 2.2rem; font-weight: 900; letter-spacing: -.02em; text-shadow: 0 2px 16px rgba(0,0,0,.55); }
+  #launchSplash .launch-tag { display: inline-block; margin-top: 10px; padding: 5px 12px; border-radius: 999px; background: #ffb000; color: #2a1a00; font-weight: 800; font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
+  #launchSplash p { margin: 12px 0 0; font-weight: 700; opacity: .92; }
+  #lockBox.has-splash { background-size: cover; background-position: center; background-repeat: no-repeat; }
+  #lockBox.has-splash::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,26,66,.55), rgba(6,16,36,.82)); pointer-events: none; }
+  #lockBox { position: relative; }
+  #lockBox .lock-card { position: relative; z-index: 1; }
+
+  /* ---------- Top-bar hamburger ---------- */
+  .app-menu { position: relative; flex: none; }
+  #appMenuBtn { min-width: 48px; width: 48px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); font-size: 1.45rem; line-height: 1; }
+  #appMenuBtn.has-photo { overflow: hidden; border-radius: 50%; }
+  #appMenuBtnPhoto { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; background: rgba(255,255,255,.18); }
+  #appMenuPanel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 80; min-width: 220px; padding: 8px;
+    background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); }
+  #appMenuPanel[hidden] { display: none !important; }
+  .app-menu-item { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; justify-content: flex-start;
+    padding: 8px 12px; border: 0; background: transparent; color: var(--ink); font-weight: 700; border-radius: 10px; }
+  .app-menu-item:hover, .app-menu-item:focus-visible { background: var(--card2); }
+  .app-menu-item svg { width: 20px; height: 20px; flex: none; }
+
+  /* ---------- Option C About ---------- */
+  #aboutBackdrop { position: fixed; inset: 0; z-index: 84; background: rgba(5,10,20,.62); }
+  #aboutModal { --about-rail: 350px; --gh:#181717; position: fixed; z-index: 85; inset: 8px; display: flex; flex-direction: column;
+    background: #fff; color: #0f172a; border-radius: 20px; overflow: hidden; box-shadow: 0 26px 60px rgba(0,0,0,.45);
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #aboutModal.hidden, #aboutBackdrop.hidden { display: none !important; }
+  .about-hero { position: relative; flex: none; min-height: 188px; height: auto; overflow: hidden; background: #0f1b33 center/cover no-repeat; }
+  .about-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .78; }
+  .about-hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,16,34,.88) 0%, rgba(8,16,34,.62) 48%, rgba(8,16,34,.28) 100%),
+    linear-gradient(180deg, rgba(8,16,34,.2), rgba(8,16,34,.72)); }
+  .about-hero-copy { position: relative; z-index: 1; padding: 18px 22px 16px; color: #fff; max-width: 760px; }
+  .about-hero-copy .about-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .about-hero-copy .about-kicker img { position: static; width: 36px; height: 36px; border-radius: 9px; opacity: 1; object-fit: cover; }
+  .about-hero-copy h1 { margin: 0; font-size: 1.35rem; font-weight: 900; }
+  .about-hero-copy .about-kicker span { display: block; font-size: .82rem; color: #d6deeb; font-weight: 600; }
+  .about-hero-copy .eyebrow { display: inline-block; font-size: 12.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: #0f1b33; background: #ffc233; border-radius: 5px; padding: 4px 9px; }
+  .about-hero-copy h2 { margin: 8px 0 8px; font-size: 1.45rem; line-height: 1.15; font-weight: 900; text-shadow: 0 2px 12px rgba(0,0,0,.45); }
+  .about-hero-copy p { margin: 0; font-size: .95rem; line-height: 1.45; color: #f3f6fb; text-shadow: 0 1px 8px rgba(0,0,0,.45); }
+  .about-hero-copy p b { color: #ffc233; }
+  .about-close { position: absolute; top: 12px; right: 12px; z-index: 3; width: 44px; height: 44px; border-radius: 50%;
+    background: #f1f5f9; border: 1.5px solid #cbd5e1; color: #0f172a; font-size: 24px; font-weight: 700; }
+  .about-body { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: var(--about-rail) 1fr; overflow: hidden; overflow-x: hidden;
+    background: linear-gradient(to right, rgba(15,27,51,.84) 0 var(--about-rail), rgba(255,255,255,.80) var(--about-rail));
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .about-wm { position: absolute; z-index: 0; left: 50%; top: 50%; transform: translate(-50%,-50%); pointer-events: none; max-width: none; }
+  .about-wm-rail { opacity: .18; clip-path: inset(0 calc(100% - var(--about-rail)) 0 0); }
+  .about-wm-main { opacity: .20; clip-path: inset(0 0 0 var(--about-rail)); }
+  .about-rail, .about-main { position: relative; z-index: 1; min-height: 0; overflow: auto; }
+  .about-rail { background: transparent; color: #e6ecf5; padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .about-ver { display: flex; justify-content: space-between; align-items: center; border: 1.5px solid #2a3d68; border-radius: 10px; padding: 10px 14px; font-size: 14px; color: #a9b6cc; font-weight: 700; }
+  .about-ver b { font-family: "Roboto Mono", ui-monospace, monospace; color: #fff; font-size: 15px; }
+  .about-counts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .about-count { background: rgba(22,38,74,.80); border: 1.5px solid #2a3d68; border-radius: 10px; padding: 10px 6px; text-align: center; backdrop-filter: blur(4px); }
+  .about-count b { display: block; font-size: 22px; font-weight: 900; color: #fff; }
+  .about-count span { display: block; font-size: 11.5px; color: #a9b6cc; font-weight: 700; line-height: 1.2; margin-top: 2px; }
+  .about-pv { border-radius: 12px; padding: 13px 15px; background: rgba(13,42,34,.80); border: 1.5px solid #2f7d62; font-size: 13.5px; line-height: 1.45; color: #d7f5ea; }
+  .about-pv .tags { display: flex; gap: 6px; margin-bottom: 7px; flex-wrap: wrap; }
+  .about-tag { font-size: 11.5px; font-weight: 900; border-radius: 999px; padding: 3px 9px; letter-spacing: .04em; }
+  .about-tag.p { background: #d7f5ea; color: #0d2a22; }
+  .about-tag.s { background: #2f7d62; color: #fff; }
+  .about-pv b { color: #fff; }
+  .about-legend h3 { margin: 0 0 10px; font-size: 16px; font-weight: 900; color: #fff; }
+  .about-lglist { display: flex; flex-direction: column; gap: 9px; }
+  .about-lgitem { display: flex; align-items: center; gap: 11px; }
+  .about-lgitem b { display: block; font-size: 14px; color: #fff; }
+  .about-lgitem span { display: block; font-size: 12.5px; color: #a9b6cc; line-height: 1.25; }
+  .about-lg { flex: none; display: inline-block; }
+  .about-lg.pin { width: 18px; height: 18px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1.5px #111827, 0 1px 2px rgba(0,0,0,.3); margin: 0 4px 3px 2px; }
+  .about-lg.sq { width: 22px; height: 22px; background: #ffb000; border: 2.5px solid #111; border-radius: 3px; }
+  .about-lg.sa { width: 22px; height: 22px; background: #fff; border: 3px solid #c8102e; border-radius: 50%; position: relative; }
+  .about-lg.sa:after { content: ""; position: absolute; left: 2px; right: 2px; top: 7px; height: 3px; background: #c8102e; transform: rotate(-45deg); }
+  .about-lg.tri { width: 24px; height: 20px; background: #f5c400; clip-path: polygon(50% 0,100% 100%,0 100%); }
+  .about-lg.line { width: 28px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg,#2563eb 0 9px,transparent 9px 13px); }
+  .about-lg.train { font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .04em; padding: 3px 5px; border-radius: 5px; background: #374151; color: #f9fafb; border: 1px solid #9ca3af; }
+  .about-main { display: flex; flex-direction: column; background: transparent; }
+  .about-mhead { display: flex; align-items: center; padding: 16px 22px 0; }
+  .about-mhead h2 { margin: 0; font-size: 26px; font-weight: 900; color: #0f172a; }
+  .about-tabs { display: flex; gap: 6px; margin: 12px 22px 0; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; }
+  .about-tab { padding: 12px 16px; font-size: 16px; font-weight: 800; color: #64748b; background: transparent; border: 0; border-bottom: 4px solid transparent; margin-bottom: -2px; min-height: 48px; border-radius: 0; }
+  .about-tab.on { color: #0f172a; border-bottom-color: #2563eb; }
+  .about-tab small { font-weight: 700; color: #94a3b8; margin-left: 6px; }
+  .about-panel { padding: 16px 22px 0; }
+  .about-panel[hidden] { display: none !important; }
+  .about-gh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .about-gh h3 { margin: 0; font-size: 19px; font-weight: 900; color: #0f172a; }
+  .about-gh span { font-size: 13.5px; color: #334155; font-weight: 600; }
+  .about-hrows { border: 1.5px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
+  #aboutModal .hrow { display: grid; grid-template-columns: 76px minmax(120px, 190px) 1fr; align-items: center; gap: 14px; padding: 12px 16px; min-height: 74px; border-bottom: 1.5px solid #e2e8f0; background: rgba(255,255,255,.72); }
+  #aboutModal .hrow:nth-child(even) { background: rgba(248,250,252,.72); }
+  #aboutModal .hrow:last-child { border-bottom: none; }
+  #aboutModal .badge { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: 72px; height: 52px; border-radius: 10px; background: #fff; border: 1.5px solid #dbe2ea; }
+  #aboutModal .badge svg { display: block; }
+  #aboutModal .badge.pair { gap: 5px; }
+  #aboutModal .badge.trio { gap: 2px; }
+  #aboutModal .hn { font-size: 16px; font-weight: 800; color: #0f172a; line-height: 1.3; }
+  #aboutModal .hr { font-size: 15px; line-height: 1.42; color: #1e293b; }
+  .about-help-main .about-lgitem b { color: #0f172a; }
+  .about-help-main .about-lgitem span { color: #334155; }
+  .about-privacy { margin: 16px 22px 0; border-radius: 12px; background: rgba(239,246,255,.94); border: 2px solid #93c5fd; color: #0f172a; padding: 16px 18px; font-size: 15px; line-height: 1.5; }
+  .about-privacy h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 900; color: #0b3d91; }
+  .about-privacy p { margin: 0 0 10px; }
+  .about-privacy p:last-child { margin-bottom: 0; }
+  .about-privacy b { color: #0b3d91; }
+  .about-disc { margin: 16px 22px 18px; border-radius: 12px; background: rgba(255,247,219,.92); border: 2px solid #f2c14e; color: #3f2a00; padding: 16px 18px; font-size: 15px; line-height: 1.5; }
+  .about-disc h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 900; color: #3f2a00; }
+  .about-disc p { margin: 0 0 10px; }
+  .about-disc p:last-child { margin-bottom: 0; }
+  .about-main { overflow: auto; }
+
+  /* ---------- First-run Safety & Liability gate ---------- */
+  #disclaimerGate { position: fixed; inset: 0; z-index: 220; display: flex; align-items: stretch; justify-content: center;
+    background: #061a42 center/cover no-repeat; color: #0f172a; }
+  #disclaimerGate.hidden { display: none !important; }
+  #disclaimerGate .disclaimer-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,16,36,.35), rgba(6,16,36,.78)); }
+  .disclaimer-card { position: relative; z-index: 1; width: min(760px, calc(100vw - 24px)); margin: auto; max-height: calc(100dvh - 24px);
+    display: flex; flex-direction: column; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+  .disclaimer-hero { position: relative; flex: none; min-height: 148px; height: 22vh; max-height: 220px; background: #0f1b33 center/cover no-repeat; }
+  .disclaimer-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .disclaimer-hero-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,16,34,.25), rgba(8,16,34,.78)); }
+  .disclaimer-hero-copy { position: relative; z-index: 1; padding: 18px 20px; color: #fff; }
+  .disclaimer-hero-copy h1 { margin: 0; font-size: 1.6rem; font-weight: 900; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+  .disclaimer-hero-copy p { margin: 6px 0 0; font-weight: 700; }
+  .disclaimer-body { padding: 18px 20px 8px; overflow: auto; }
+  .disclaimer-body h2 { margin: 0 0 12px; font-size: 1.2rem; line-height: 1.3; font-weight: 900; color: #0f172a; }
+  .disclaimer-body p { margin: 0 0 12px; font-size: .98rem; line-height: 1.5; color: #1e293b; }
+  .disclaimer-foot { flex: none; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid #e2e8f0; background: #f8fafc; }
+  .disclaimer-check { display: flex; align-items: flex-start; gap: 10px; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
+  .disclaimer-check input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+  #disclaimerAgree { width: 100%; min-height: 52px; font-size: 1.05rem; font-weight: 900; background: #0b3d91; color: #fff; border-color: #0b3d91; }
+  #disclaimerAgree:disabled { opacity: .5; cursor: not-allowed; }
+  @media (max-width: 720px) {
+    .disclaimer-card { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+    .disclaimer-hero { min-height: 108px; height: 14vh; max-height: 128px; }
+    .disclaimer-hero-copy { padding: 12px 16px; }
+    .disclaimer-hero-copy h1 { font-size: 1.35rem; }
+    .disclaimer-body { padding: 12px 16px 6px; }
+    .disclaimer-body h2 { font-size: 1.02rem; margin-bottom: 8px; }
+    .disclaimer-body p { font-size: .92rem; line-height: 1.42; margin-bottom: 8px; }
+    .disclaimer-foot { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+    .about-privacy { margin: 12px 12px 0; padding: 14px 14px; font-size: 14.5px; }
+    .about-disc { margin: 12px 12px 16px; padding: 14px 14px; font-size: 14.5px; }
+  }
+  #aboutResize { display: none; }
+  @media (min-width: 721px) and (max-width: 1100px) {
+    #aboutModal { --about-rail: 300px; }
+  }
+  @media (min-width: 721px) {
+    #aboutModal { resize: vertical; min-height: 520px; max-height: calc(100dvh - 16px); height: calc(100dvh - 16px); }
+    #aboutResize { display: block; position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); width: 72px; height: 8px; border-radius: 999px; background: #94a3b8; z-index: 4; cursor: ns-resize; }
+  }
+  @media (max-width: 720px) {
+    #aboutModal { inset: 8px; border-radius: 16px; height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); resize: none; overflow-x: hidden; }
+    .about-hero { min-height: 220px; }
+    .about-body { display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; background: rgba(255,255,255,.86); }
+    .about-wm { width: min(520px, 92vw); height: min(520px, 92vw); }
+    .about-wm-rail, .about-wm-main { clip-path: none; }
+    .about-wm-rail { opacity: .18; }
+    .about-wm-main { opacity: .20; }
+    .about-rail, .about-main { min-height: auto; flex: none; overflow: visible; }
+    .about-rail { background: rgba(15,27,51,.88); }
+    #aboutModal .hrow { grid-template-columns: 64px 1fr; }
+    #aboutModal .hr { grid-column: 1 / -1; }
+    .about-hero-copy h2 { font-size: 1.2rem; }
+  }
+
 </style>
 </head>
 <body>
+<div id="launchSplash" role="dialog" aria-label="Pin Map launch splash" aria-modal="true">
+  <div class="launch-scrim"></div>
+  <div class="launch-copy">
+    <h1>Pin Map</h1>
+    <div class="launch-tag">70+ ft HDT/big-rig</div>
+    <p>Built for heavy-duty tractors and RV combinations over 70 ft</p>
+  </div>
+</div>
+<div id="disclaimerGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+  <div class="disclaimer-scrim"></div>
+  <div class="disclaimer-card">
+    <div class="disclaimer-hero" id="disclaimerHero">
+      <img id="disclaimerHeroImg" alt=""/>
+      <div class="disclaimer-hero-scrim"></div>
+      <div class="disclaimer-hero-copy">
+        <h1>Pin Map</h1>
+        <p>Built for 70+ ft Big-Rig RVs</p>
+      </div>
+    </div>
+    <div class="disclaimer-body">
+      <h2 id="disclaimerTitle">Safety, Navigation &amp; Liability Disclaimer (Use at Your Own Risk)</h2>
+      <p>Pin Map is a free, community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including FHWA, FRA, Esri, OpenStreetMap, USACE, and user/video reports) may be incomplete, delayed, or inaccurate.</p>
+      <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, commercial truck routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Do not interact with this app while driving.</p>
+      <p>By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.</p>
+    </div>
+    <div class="disclaimer-foot">
+      <label class="disclaimer-check"><input type="checkbox" id="disclaimerCheck"/> I have read this disclaimer</label>
+      <button type="button" id="disclaimerAgree" disabled>I Understand &amp; Agree</button>
+    </div>
+  </div>
+</div>
 <div id="lockBox">
   <div class="lock-card">
     <div class="lock-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#ffb000" stroke="none"/></svg></div>
@@ -1280,7 +1482,7 @@
     <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="pad" id="pad" role="group" aria-label="PIN keypad"></div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.24.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1297,10 +1499,16 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.24.4</span>
-        <button type="button" class="tbtn" id="reload" aria-label="Reload" title="Reload data"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="tlabel">Reload</span></button>
-        <button type="button" class="tbtn" id="lock" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="tlabel">Lock</span></button>
-        <button type="button" class="iconbtn" id="settingsBtn" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settingsDrawer" aria-expanded="false"><svg id="settingsBtnGear" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><img id="settingsBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.25.1</span>
+        <div class="app-menu" id="appMenu">
+          <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
+          <div id="appMenuPanel" role="menu" hidden>
+            <button type="button" class="app-menu-item" role="menuitem" id="menuHelpAbout">Help / About</button>
+            <button type="button" class="app-menu-item" role="menuitem" id="menuSettings" aria-haspopup="dialog" aria-controls="settingsDrawer">Settings</button>
+            <button type="button" class="app-menu-item" role="menuitem" id="reload" aria-label="Reload" title="Reload data">Reload</button>
+            <button type="button" class="app-menu-item" role="menuitem" id="lock" aria-label="Lock" title="Lock">Lock</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -1499,7 +1707,7 @@
       <div class="list-head" id="listHead">Matching Pins (0)</div>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.24.4</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.1</span></div>
     </section>
   </div>
 
@@ -1929,10 +2137,90 @@
   </div>
 </div>
 
+
+<div class="hidden" id="aboutBackdrop"></div>
+<div class="hidden" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <button type="button" class="about-close" id="aboutClose" aria-label="Close Help and About" title="Close">×</button>
+  <div class="about-hero" id="aboutHero">
+    <img id="aboutHeroImg" alt=""/>
+    <div class="about-hero-scrim"></div>
+    <div class="about-hero-copy">
+      <div class="about-kicker"><img src="pin-map-icon-v2.png" alt=""/><div><h1>Pin Map</h1><span>Help &amp; About</span></div></div>
+      <span class="eyebrow">Built for 70+ ft Big-Rig RVs</span>
+      <h2>Heavy-duty tractors &amp; RV combinations over 70 ft</h2>
+      <p>Pin Map is built specifically for <b>big-rig RVs — heavy-duty tractors (HDTs) and RV combinations over 70 feet long</b>. It tackles the real constraints that car GPS and standard RV apps miss: <b>low bridges, weight limits, tight last-mile highway approaches, gatehouse clearances, and pull-through pad length</b>.</p>
+    </div>
+  </div>
+  <div class="about-body">
+    <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
+    <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
+    <aside class="about-rail">
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.1</b></div>
+      <div class="about-counts">
+        <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
+        <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
+        <div class="about-count"><b id="aboutRouteCount">–</b><span>Approach Routes</span></div>
+      </div>
+      <div class="about-pv"><div class="tags"><span class="about-tag p">PERSONAL · THIS DEVICE</span><span class="about-tag s">SHARED DATA</span></div><b>Device vs. Shared Data:</b> Your My Rig settings stay private on your device; park pins and notes are shared data.</div>
+      <div class="about-legend" id="aboutRailLegend">
+        <h3>Quick Help · Map Legend</h3>
+        <div class="about-lglist" id="aboutRailLegendList"></div>
+      </div>
+    </aside>
+    <section class="about-main">
+      <div class="about-mhead"><h2 id="aboutTitle">About Pin Map</h2></div>
+      <div class="about-tabs" role="tablist" aria-label="About sections">
+        <button type="button" class="about-tab on" role="tab" id="aboutTabSources" aria-selected="true" aria-controls="aboutPanelSources">Data Sources<small>6</small></button>
+        <button type="button" class="about-tab" role="tab" id="aboutTabTech" aria-selected="false" aria-controls="aboutPanelTech">Technologies<small>6</small></button>
+        <button type="button" class="about-tab" role="tab" id="aboutTabHelp" aria-selected="false" aria-controls="aboutPanelHelp">Quick Help</button>
+      </div>
+      <div class="about-panel" id="aboutPanelSources" role="tabpanel">
+        <div class="about-gh"><h3>Data Sources</h3><span>Where Pin Map’s maps, hazards, and park evidence come from</span></div>
+        <div class="about-hrows" id="aboutSourceRows">
+<div class="hrow"><span class="badge pair"><svg class="bi" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#000000" d="M11.63907.00273c-1.58143.03682-3.04264.4449-4.5349 1.06205-2.07095.87293-4.70641 2.88139-6.3117 6.6711-.37592 1.05578-1.8789 6.09024.79149 10.4125 2.16748 3.50692 4.95741 5.1768 8.37118 5.65348 3.407.47497 5.25533.06419 7.4101-.89245 5.03853-2.2369 8.88662-10.6343 5.03765-16.72016-1.51892-2.81012-5.49826-5.27459-9.85522-5.0841v.00203c-1.0304-.032-1.63648.10168-2.24524.22008-.18288-.04736-.52568.0027-.54516.39978 0 .21344.06847.37913.20393.4765.13463.09665 1.26407.93091 2.0938 1.81316-.39793.04416-.83039.11644-1.27404.20796-.4953-1.07017-2.08625-.09707-3.14374-.0545-.12362.0064-.24269.02388-.36546.03028-.116-.89409-.19886-1.82146-.17768-2.4734C8.46399.95065 11.11512.37795 12.91514.35002l.31498-.00807c.26416-.00253.28524-.21242.03635-.24634-.55902-.0764-1.10025-.10515-1.6274-.09288zm-.19181 1.53048c3.91137-.0172 7.3504 1.64094 8.92442 3.56977-.55965-.2912-1.76629-.7065-2.25735-.81572-.26503-.27008-.59885-.49013-.8884-.6764-.22862-.1456-.51429-.0915-.39575.16355.04487.0992.21919.26655.36142.4341-.83482-.2304-3.05425-.4063-4.11089-.30892-.69003-.77552-1.47719-1.71613-2.42292-2.34013.26453-.01646.5287-.0251.78947-.02625zm-4.85594.42603c-.01343.33869.07398 1.32823.18576 2.28158-.4826.04832-.96112.1076-1.43356.17768a10.2312 10.2312 0 0 0-2.63694 3.46074c-.09908-.89239-.15119-1.63544-.11307-2.09179 1.11167-1.55617 2.62028-3.07211 3.99781-3.82821Zm8.41763 2.64906c.48821.01708.98834.052 1.46587.10095-.85852.3072-1.23689 1.06143-1.65768 1.66172-.0086.0128-.02414.0228-.03432.03433a19.52175 19.52175 0 0 0-1.16503-1.7869c.4263-.02577.90295-.02717 1.39116-.0101zm-2.37446.12114a13.32749 13.32749 0 0 1 1.48 2.15236c-.68157.33021-1.59055.58218-1.96055 1.1105-.15324.22017-.1908.51855-.19585.84197a19.97303 19.97303 0 0 0-3.28305 1.0883c-.38355-1.12775-.71901-2.252-.951-3.25277 1.09728-1.04734 2.38035-1.21677 2.90952-1.6274a15.03184 15.03184 0 0 1 2.00093-.31296zm6.88917.634c.45127.17088 1.02885.40728 1.48606.6562.34713.43687 1.34084 1.41794 1.8717 4.16541.47752 2.47396-.05031 4.35392-.212 4.89834l-.16355.64005c-.116.43603-.50231 1.46609-.70467 1.8818.07706-.56134.14464-2.01894.12519-2.31187.13545.0416.4242-.12255.47246-.28671.04827-.16512-.4765-.41997-.4765-.41997a17.5617 17.5617 0 0 0-.14538-2.28562c.12023-.19489.24217-.38338.36748-.55526a10.22951 10.22951 0 0 0-.1575-1.3326c.10583.03456.20231.06196.27259.06259.23962.0032.23974-.1612.16354-.25239-.04912-.0592-.27844-.20134-.54515-.35536a10.17702 10.17702 0 0 0-2.35427-4.50461ZM1.86865 7.00497s.0517.8962.0949 1.55067c0 0-.66164.75067-.99946 1.34674.13463-1.22175.4228-1.85091.90456-2.89741Zm5.35263.2322c.19812 1.00074.4353 1.8284.7511 2.97817-1.18702.52323-3.28675 1.81816-4.21385 2.5158-.16765-.42503-.34209-1.02781-.49872-1.6476.21082-.62396.64191-1.06046 1.24982-1.1206 1.03971-.104 1.92998-1.65176 2.6632-2.6652.016-.0224.03322-.03914.04845-.06058zm-5.15274 2.2412.01413.11105c-.19472.7366-.31465 1.50207-.3392 2.2937.31328.3302.68222.87924 1.09031 1.44567-.26246.19488-.76785.54326-.88638.62794-.34714.24736-.34214.6363-.0949.85812.13632.12192.41646.07068.5189-.01013.30311-.24129.5554-.43255.90254-.65016.12701.33277.2466.63252.36344.9187-.14816.15904-.25318.3699-.28873.6764-.1143.99228.82833 1.76997 1.62336 1.99688.02976.0096.04997.01378.07874.0202.04233.06431.08029.1245.12519.18979-.41234.32006-.69452.64618-.8884.8985-.11179.1456-.23689.36469-.13529.40786.10413.04224.45398.0005.60977-.02826.39455-.07616.69856-.51352.97119-.67438.32766.45213.86082 1.03223 1.41539 1.59105.02463.10176.04676.20986.0747.29883.10583.34118.24894.67966.41998 1.01156.39877.18625.8147.33987 1.23972.4745a7.06464 7.06464 0 0 0-.52698.60979c-3.42563-1.07271-5.96304-3.96041-6.86898-6.9881a14.79562 14.79562 0 0 1-.55121-5.47984c.04742.0096.15677.06126.32103.01616.1143-.07872.52297-.3635.81168-.61583zm9.89157.18171c-.0066.28193-.03747.5502-.15345.76524-.16595.30976-.09014 1.20842.11307 1.50221.63923.9305 1.70123.41263 2.49964.74707.36661.15328.60998.40762.81572.71072-1.67133.10496-3.31108.49595-4.8317 1.19531C9.6219 12.92116 8.9476 10.7504 8.9476 10.7504v-.0021c.94828-.44874 1.9457-.81904 3.0125-1.0883ZM8.20257 11.0775c.42333 1.2624 1.02859 2.94991 1.44769 3.85244-.05927.0288-.12278.06248-.18374.09287a34.54682 34.54682 0 0 0-2.75607-.66023c-.84244-.1728-.87296-.1278-1.82123.14739-.13545.03904-.26553.075-.3917.11307a30.62419 30.62419 0 0 1-.37555-1.01763c1.21582-.93642 2.4406-1.72272 4.0806-2.5279Zm13.13626 1.9767c.05165.46314.08702.91557.10903 1.32453a7.83681 7.83681 0 0 0-.6562-.24835c.16594-.34458.3499-.71211.54717-1.07618zm-5.61108 1.17512c.16087.27936.34.55903.58554.80966.64093.6553-.372 1.59527-.08077 3.44862h-.0021c-.29971.032-.59767.06936-.86014.10903-.65194.1024-1.49203.32254-2.2735.6138-.44874-.71373-1.6503-2.44857-2.25736-3.75754 1.2209-.6003 2.92566-1.10421 4.88824-1.22357zm4.75498.55525c.35391.09984.68651.20722.97522.32507.03641.52157.03498 2.31123-.06663 3.18412-.1016.21409-.3635.58273-.53708.75717-.26416-.10657-.66046-.22014-1.07618-.31902.06605-.07968.13875-.15432.20393-.23624.22692-1.5206-.28641-2.0062.35536-3.39814zm-9.66947 2.3785c.48175.8111 1.05687 1.69252 1.50221 2.38254-.69342.33613-1.49939.85598-2.26139 1.4275.05248-.87802.07056-1.7466.24835-2.2089.24807-.64768.43971-1.12786.51083-1.60114zm8.54483 2.05342c.46313.05345.92549.13087 1.20742.20191-.62653.79249-1.49164 1.45313-2.41282 2.02718.01952-.34461.0334-.77986.04442-1.18117.41232-.32004.802-.66862 1.16098-1.04792zm-2.95192.01013c.09229.2896.21333.59656.37757.92677.16086.32343.34768.55909.5492.72082.07195-.0448.13884-.09663.20998-.14336-.0051.35559-.0153.71607-.03635 1.06407-.24215.16-1.41046.68857-1.86767.8359a19.83756 19.83756 0 0 1-2.06553-2.70962c.71459-.29985 1.81425-.56757 2.8328-.69458zm-3.62832 1.00148c.34036.5334 1.46049 2.1227 1.91006 2.63492-.81534.14208-1.95564.24903-2.85904.20999 0 0-1.35718-.89952-1.70008-1.24579.67987-.56474 1.78037-1.23506 2.64905-1.59912zM9.62198 22.2815c.39624.2624.81913.56327 1.15695.75716-.5207-.0592-1.13118-.07328-1.585-.22816.13124-.17183.26465-.38337.42805-.529Z"/></svg><svg class="bi" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#2C7AC3" d="M12 0a.84923.84923 0 0 0-.33766.07031l-8.5183 3.69444C2.1458 4.19776 1.4997 5.1816 1.4997 6.2697v13.2521l10.16264 4.40783c.21517.09333.46015.09407.67532.00073l8.5183-3.6959c.99824-.43301 1.64434-1.41685 1.64434-2.50495V4.47814L12.33766.06958C12.23007.02291 12.11516-.00005 12 0Zm0 4.83705c4.16294 0 7.53757 3.3746 7.53757 7.53757S16.163 19.91218 12 19.91218c-4.163 0-7.53757-3.37462-7.53757-7.53756S7.837 4.83705 12 4.83705zm-.3501 1.38871c-.89685-.02267-2.32742.2409-3.74645 1.6143.34958.55454.64544.97782.49 1.41801-.23127.65503-.5139.51378-1.07083.99466-.39567.34169.2067 1.01292-.31275 1.30595-.51945.29306-1.21315.6636-.94925 1.17557.2639.51196 1.4691.83013 1.95929 1.07522.49018.2451.92812.70605.6072 1.2371-.31403.51948-.53713 1.13083-.60134 1.60917 1.0549.94423 2.44706 1.51909 3.97423 1.51909 3.2928 0 5.81772-2.71048 5.96208-6.00017.04062-.92531-.93924-.93972-1.53447-.93972 0 0 .34061.92356.01831 1.43632-.3223.51278-.84968.76166-.83498 1.37699.01464.61533-.93743 1.5967-1.2598 1.9483-.32223.35163-.9228.74718-1.12796-.0586-.2051-.80579-.12596-1.47799.1084-2.04938.23442-.57136-.2174-.74707-.92068-.76174-.7032-.01463-1.0798-.10795-1.18656-1.19315-.08787-.89369 1.2429-1.84356 1.81426-1.84356.33406 0 1.45485.21963 1.50737-.34058.08056-.8593-.8204-1.04164-1.03934-1.60185C13.2877 7.58747 14.98596 6.60707 12 6.24993c-.10475-.01253-.22199-.02093-.3501-.02417z"/></svg></span><div class="hn">Esri / ArcGIS</div><div class="hr">High-resolution satellite imagery, street maps, and road labels for inspecting entrances and pads.</div></div>
+<div class="hrow"><span class="badge "><svg viewBox="0 0 48 48" width="42" height="42"><rect x="1" y="1" width="46" height="46" rx="10" fill="#0b3d91"/><path d="M24 6.5c-4.6 2.6-9.6 3.6-14.5 3.2.2 12.8 3.6 22.6 14.5 31.8 10.9-9.2 14.3-19 14.5-31.8-4.9.4-9.9-.6-14.5-3.2z" fill="#fff"/><path d="M24 9.2c-3.9 2-8 2.9-11.9 2.8.4 10.9 3.3 19.2 11.9 26.9 8.6-7.7 11.5-16 11.9-26.9-3.9.1-8-.8-11.9-2.8z" fill="#0b3d91"/><path d="M17 34c1.5-7 3.2-12.5 5-17.5h4c1.8 5 3.5 10.5 5 17.5h-3.2l-.8-4h-6l-.8 4z" fill="#fff"/><path d="M21.8 27h4.4l-1-4.6h-2.4z" fill="#0b3d91"/><rect x="23.2" y="17.5" width="1.6" height="3" fill="#fff"/></svg></span><div class="hn">FHWA National Bridge Inventory (U.S. DOT)</div><div class="hr">Official low-clearance and weight-posted bridge hazard data around every park.</div></div>
+<div class="hrow"><span class="badge "><svg viewBox="0 0 48 48" width="42" height="42"><rect x="1" y="1" width="46" height="46" rx="10" fill="#1d3f72"/><circle cx="24" cy="24" r="17" fill="#fff"/><circle cx="24" cy="24" r="15" fill="#1d3f72"/><g fill="#fff"><rect x="17.5" y="12" width="2.6" height="24" rx="1"/><rect x="27.9" y="12" width="2.6" height="24" rx="1"/><rect x="14" y="15" width="20" height="2.4" rx="1"/><rect x="14" y="20.3" width="20" height="2.4" rx="1"/><rect x="14" y="25.6" width="20" height="2.4" rx="1"/><rect x="14" y="30.9" width="20" height="2.4" rx="1"/></g></svg></span><div class="hn">Federal Railroad Administration (FRA)</div><div class="hr">Active rail-line proximity data powering the Train Noise indicator.</div></div>
+<div class="hrow"><span class="badge pair"><svg viewBox="0 0 48 48" width="40" height="40"><rect x="1" y="1" width="46" height="46" rx="10" fill="#d3202f"/><path d="M11 38V20h3v-4h3v4h2v-5h3v-4h4v4h3v5h2v-4h3v4h3v18z" fill="#fff"/><path d="M20 38v-8a4 4 0 0 1 8 0v8z" fill="#d3202f"/><rect x="15" y="24" width="3" height="5" fill="#d3202f"/><rect x="30" y="24" width="3" height="5" fill="#d3202f"/></svg><svg viewBox="0 0 48 48" width="26" height="26"><circle cx="24" cy="24" r="22" fill="#2e7d32"/><path d="M24 8l9 12h-5l7 10h-8v8h-6v-8h-8l7-10h-5z" fill="#fff"/></svg></span><div class="hn">U.S. Army Corps of Engineers &amp; Recreation.gov</div><div class="hr">Optional COE Campgrounds layer with open status, pull-throughs, and pad lengths.</div></div>
+<div class="hrow"><span class="badge pair"><svg class="bi" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#5a9e4b" d="M2.672 23.969c-.352-.089-.534-.234-1.471-1.168C.085 21.688.014 21.579.018 20.999c0-.645-.196-.414 3.368-3.986 3.6-3.608 3.415-3.451 4.064-3.449.302 0 .378.016.62.14l.277.14 1.744-1.744-.218-.343c-.425-.662-.825-1.629-1.006-2.429a7.657 7.657 0 0 1 1.479-6.44c2.49-3.12 6.959-3.812 10.26-1.588 1.812 1.218 2.99 3.099 3.328 5.314.07.467.07 1.579 0 2.074a7.554 7.554 0 0 1-2.205 4.402 6.712 6.712 0 0 1-1.943 1.401c-.959.483-1.775.71-2.881.803-1.573.131-3.32-.305-4.656-1.163l-.343-.218-1.744 1.744.14.28c.125.241.14.316.14.617.003.651.156.467-3.426 4.049-2.761 2.756-3.186 3.164-3.398 3.261-.271.125-.69.171-.945.106zM17.485 13.95a6.425 6.425 0 0 0 4.603-3.51c1.391-2.899.455-6.306-2.227-8.108-.638-.43-1.529-.794-2.367-.962-.581-.117-1.809-.104-2.414.025a6.593 6.593 0 0 0-2.452 1.064c-.444.315-1.177 1.048-1.487 1.487a6.384 6.384 0 0 0 .38 7.907 6.406 6.406 0 0 0 3.901 2.136c.509.078 1.542.058 2.065-.037zm-3.738 7.376a80.97 80.97 0 0 1-2.196-.651c-.025-.028 1.207-4.396 1.257-4.449.023-.026 4.242 1.152 4.414 1.236.062.026-.003.288-.525 2.102a398.513 398.513 0 0 0-.635 2.236c-.025.087-.069.156-.097.156-.028-.003-1.028-.287-2.219-.631zm2.912.524c0-.053 1.227-4.333 1.246-4.347.047-.034 4.324-1.23 4.341-1.211.019.019-1.199 4.337-1.23 4.36-.02.019-4.126 1.191-4.259 1.218-.054.011-.098 0-.098-.019zm-7.105-1.911c.846-.852 1.599-1.627 1.674-1.728.171-.218.405-.732.472-1.015.026-.118.053-.352.058-.522l.011-.307.182-.051c.103-.028.193-.044.202-.034.023.025-1.207 4.321-1.246 4.36-.02.016-.677.213-1.464.436l-1.425.405 1.537-1.542zm8.289-3.06a1.371 1.371 0 0 1-.059-.187l-.044-.156.156-.028c1.339-.227 2.776-.856 3.908-1.713.16-.125.252-.171.265-.134.054.165.272.95.265.959-.034.034-4.48 1.282-4.492 1.261zm-15.083-1.3c-.05-.039-1.179-3.866-1.264-4.29-.016-.084.146-.044 2.174.536 2.121.604 2.192.629 2.222.74.028.098.011.129-.125.223-.084.059-.769.724-1.523 1.479a63.877 63.877 0 0 1-1.39 1.367c-.016 0-.056-.025-.093-.054zm.821-4.378c-1.188-.343-2.164-.623-2.167-.626-.016-.012 1.261-4.433 1.285-4.46.022-.022 4.422 1.211 4.469 1.252.009.009-.269 1.017-.618 2.239-.576 2.02-.643 2.224-.723 2.22-.05-.003-1.059-.285-2.247-.626zm2.959.538c.012-.031.212-.723.444-1.534l.42-1.476.056.321c.093.556.265 1.188.464 1.741.106.296.187.539.181.545-.008.006-.332.101-.719.212-.389.109-.741.21-.786.224-.058.016-.075.006-.059-.034zM4.905 6.112c-1.187-.339-2.167-.635-2.18-.654-.04-.062-1.246-4.321-1.23-4.338.026-.025 4.31 1.204 4.351 1.246.047.051 1.28 4.379 1.246 4.376L4.91 6.113zm2.148-1.713l-.519-1.806-.078-.28 1.693-.483c.934-.265 1.724-.495 1.76-.508.034-.016-.083.14-.26.336A8.729 8.729 0 0 0 7.69 5.23a4.348 4.348 0 0 0-.132.561c0 .293-.115-.025-.505-1.39z"/></svg><svg viewBox="0 0 48 48" width="28" height="28"><rect x="1" y="1" width="46" height="46" rx="11" fill="#4b5563"/><path d="M14 35c0-8 6-8 10-8s10 0 10-8" fill="none" stroke="#fff" stroke-width="3.2" stroke-dasharray="4 3" stroke-linecap="round"/><circle cx="14" cy="35" r="4" fill="#7EBC6F" stroke="#fff" stroke-width="1.6"/><path d="M34 8a6 6 0 0 1 6 6c0 4.5-6 10-6 10s-6-5.5-6-10a6 6 0 0 1 6-6z" fill="#f59e0b" stroke="#fff" stroke-width="1.4"/><circle cx="34" cy="14" r="2.2" fill="#fff"/></svg></span><div class="hn">OpenStreetMap &amp; OSRM</div><div class="hr">Public road network geometry used to trace two last-mile highway-to-entrance Approach Routes.</div></div>
+<div class="hrow"><span class="badge "><svg class="bi" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span><div class="hn">YouTube HDT Creators</div><div class="hr">Real-world 70+ ft arrival and walkthrough videos (Big Truck Big Travels, Endless RVing, Switch It Up).</div></div>
+        </div>
+      </div>
+      <div class="about-panel" id="aboutPanelTech" role="tabpanel" hidden>
+        <div class="about-gh"><h3>Technologies Powering Pin Map</h3><span>The software stack behind the map</span></div>
+        <div class="about-hrows" id="aboutTechRows">
+<div class="hrow"><span class="badge "><svg class="bi" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="#199900" d="M17.69 0c-.355.574-8.432 4.74-10.856 8.649-2.424 3.91-3.116 6.988-2.237 9.882.879 2.893 2.559 2.763 3.516 3.717.958.954 2.257 2.113 4.332 1.645 2.717-.613 5.335-2.426 6.638-7.508 1.302-5.082.448-9.533-.103-11.99A35.395 35.395 0 0 0 17.69 0zm-.138.858l-9.22 21.585-.574-.577Z"/></svg></span><div class="hn">Leaflet</div><div class="hr">Interactive full-screen map engine, canvas bridge-hazard layer, and approach-route overlays.</div></div>
+<div class="hrow"><span class="badge trio"><svg class="bi" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#E34F26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></svg><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#d4b800" d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></svg><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#663399" d="M0 0v20.16A3.84 3.84 0 0 0 3.84 24h16.32A3.84 3.84 0 0 0 24 20.16V3.84A3.84 3.84 0 0 0 20.16 0Zm14.256 13.08c1.56 0 2.28 1.08 2.304 2.64h-1.608c.024-.288-.048-.6-.144-.84-.096-.192-.288-.264-.552-.264-.456 0-.696.264-.696.84-.024.576.288.888.768 1.08.72.288 1.608.744 1.92 1.296q.432.648.432 1.656c0 1.608-.912 2.592-2.496 2.592-1.656 0-2.4-1.032-2.424-2.688h1.68c0 .792.264 1.176.792 1.176.264 0 .456-.072.552-.24.192-.312.24-1.176-.048-1.512-.312-.408-.912-.6-1.32-.816q-.828-.396-1.224-.936c-.24-.36-.36-.888-.36-1.536 0-1.44.936-2.472 2.424-2.448m5.4 0c1.584 0 2.304 1.08 2.328 2.64h-1.608c0-.288-.048-.6-.168-.84-.096-.192-.264-.264-.528-.264-.48 0-.72.264-.72.84s.288.888.792 1.08c.696.288 1.608.744 1.92 1.296.264.432.408.984.408 1.656.024 1.608-.888 2.592-2.472 2.592-1.68 0-2.424-1.056-2.448-2.688h1.68c0 .744.264 1.176.792 1.176.264 0 .456-.072.552-.24.216-.312.264-1.176-.048-1.512-.288-.408-.888-.6-1.32-.816-.552-.264-.96-.576-1.2-.936s-.36-.888-.36-1.536c-.024-1.44.912-2.472 2.4-2.448m-11.031.018c.711-.006 1.419.198 1.839.63.432.432.672 1.128.648 1.992H9.336c.024-.456-.096-.792-.432-.96-.312-.144-.768-.048-.888.24-.12.264-.192.576-.168.864v3.504c0 .744.264 1.128.768 1.128a.65.65 0 0 0 .552-.264c.168-.24.192-.552.168-.84h1.776c.096 1.632-.984 2.712-2.568 2.688-1.536 0-2.496-.864-2.472-2.472v-4.032c0-.816.24-1.44.696-1.848.432-.408 1.146-.624 1.857-.63"/></svg></span><div class="hn">Progressive Web App (HTML5 / CSS / JS)</div><div class="hr">Installs directly to iPhone, iPad, or tablet home screen for fast on-the-road use.</div></div>
+<div class="hrow"><span class="badge "><svg class="bi" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="var(--gh)" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span><div class="hn">GitHub &amp; GitHub Pages</div><div class="hr">Hosts the live web app and version-controlled shared park dataset.</div></div>
+<div class="hrow"><span class="badge "><svg class="bi" viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="#F38020" d="m8.213.063 8.879 12.136-8.67 11.739h2.476l8.665-11.735-8.89-12.14Zm4.728 0 9.02 11.992-9.018 11.883h2.496L24 12.656v-1.199L15.434.063ZM7.178 2.02.01 11.398l-.01 1.2 7.203 9.644 1.238-1.676-6.396-8.556 6.361-8.313Z"/></svg></span><div class="hn">Cloudflare Workers</div><div class="hr">Lightweight backend handling sign-in, watched-video sync, and live pin edits/moves.</div></div>
+<div class="hrow"><span class="badge "><svg class="bi" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="#4285F4" d="M19.527 4.799c1.212 2.608.937 5.678-.405 8.173-1.101 2.047-2.744 3.74-4.098 5.614-.619.858-1.244 1.75-1.669 2.727-.141.325-.263.658-.383.992-.121.333-.224.673-.34 1.008-.109.314-.236.684-.627.687h-.007c-.466-.001-.579-.53-.695-.887-.284-.874-.581-1.713-1.019-2.525-.51-.944-1.145-1.817-1.79-2.671L19.527 4.799zM8.545 7.705l-3.959 4.707c.724 1.54 1.821 2.863 2.871 4.18.247.31.494.622.737.936l4.984-5.925-.029.01c-1.741.601-3.691-.291-4.392-1.987a3.377 3.377 0 0 1-.209-.716c-.063-.437-.077-.761-.004-1.198l.001-.007zM5.492 3.149l-.003.004c-1.947 2.466-2.281 5.88-1.117 8.77l4.785-5.689-.058-.05-3.607-3.035zM14.661.436l-3.838 4.563a.295.295 0 0 1 .027-.01c1.6-.551 3.403.15 4.22 1.626.176.319.323.683.377 1.045.068.446.085.773.012 1.22l-.003.016 3.836-4.561A8.382 8.382 0 0 0 14.67.439l-.009-.003zM9.466 5.868L14.162.285l-.047-.012A8.31 8.31 0 0 0 11.986 0a8.439 8.439 0 0 0-6.169 2.766l-.016.018 3.665 3.084z"/></svg></span><div class="hn">Google Maps</div><div class="hr">One-tap turn-by-turn external directions and satellite lookup from any pin.</div></div>
+<div class="hrow"><span class="badge "><svg class="bi" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="#3776AB" d="M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088"/></svg></span><div class="hn">Python Swept-Path &amp; Verification Pipeline</div><div class="hr">Computes 70+ ft turning-radius checks and enforces coordinate, bridge, and evidence rules.</div></div>
+        </div>
+      </div>
+      <div class="about-panel about-help-main" id="aboutPanelHelp" role="tabpanel" hidden>
+        <div class="about-gh"><h3>Quick Help</h3><span>Pin colors and overlays on the live map</span></div>
+        <div class="about-lglist" id="aboutHelpLegendList"></div>
+      </div>
+      <section class="about-privacy" id="aboutPrivacy" aria-labelledby="aboutPrivacyTitle">
+        <h3 id="aboutPrivacyTitle">Privacy, PIN Security &amp; Your Personal Pins</h3>
+        <p><b>Personal PIN Security:</b> Your PIN is one-way hashed on the server — neither the administrator nor the server can ever read or recover your PIN.</p>
+        <p><b>Account Info:</b> Your first name, last name, and email are stored only for invite access and account management (no ads, no tracking, never shared or sold).</p>
+        <p><b>Your Private Family &amp; Friends Pins:</b> Any personal/Family &amp; Friends pins you add belong strictly to your account (Personal — Only visible to you), sync automatically across your phone, tablet, and computer, and are never visible to other drivers or mixed into the shared HDT map.</p>
+      </section>
+      <section class="about-disc" id="aboutDisclaimer" aria-labelledby="aboutDisclaimerTitle">
+        <h3 id="aboutDisclaimerTitle">Safety, Navigation &amp; Liability Disclaimer (Use at Your Own Risk)</h3>
+        <p>Pin Map is a free, community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including FHWA, FRA, Esri, OpenStreetMap, USACE, and user/video reports) may be incomplete, delayed, or inaccurate.</p>
+        <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, commercial truck routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Do not interact with this app while driving.</p>
+        <p>By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.</p>
+      </section>
+    </section>
+  </div>
+  <div id="aboutResize" aria-hidden="true"></div>
+</div>
+
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.24.4";
+const UI_VERSION = "v2026.12.25.1";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -2217,7 +2505,7 @@ function paintProfileAvatar(root, photo) {
 }
 function applyProfilePhotoUi() {
   const photo = loadProfilePhoto();
-  const btn = $("settingsBtn"), img = $("settingsBtnPhoto"), gear = $("settingsBtnGear");
+  const btn = $("appMenuBtn"), img = $("appMenuBtnPhoto"), gear = $("appMenuHamburger");
   if (btn) btn.classList.toggle("has-photo", !!photo);
   if (img) {
     if (photo) { img.src = photo; img.classList.remove("hidden"); }
@@ -2998,6 +3286,8 @@ async function submitPin() {
 }
 function showLock(msg, cls) {
   clearTimeout(lockTimer);
+  closeAbout();
+  closeAppMenu();
   closeSettings();
   closeRigWizard(false);
   closeEditPin();
@@ -6392,7 +6682,7 @@ function initMap() {
   document.addEventListener("click", (e) => {
     if ((tipResizing || tipResizeDrag) && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) { endTipResize(); return; }
     if (consumeTipResizeClickGuard() && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) return;
-    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#settingsBtn") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search"))) return;
+    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#appMenu") || e.target.closest("#aboutModal") || e.target.closest("#aboutBackdrop") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search"))) return;
     if (isDesktopDetails()) return;
     if (detailLocked) { closeDetail(); hideTip(); }
   });
@@ -6819,7 +7109,7 @@ function openSettings() {
   void d.offsetWidth; // start from the off-screen position so the slide-in transition runs
   d.classList.add("open"); b.classList.add("open");
   document.documentElement.classList.add("drawer-open");
-  $("settingsBtn").setAttribute("aria-expanded", "true");
+  if ($("menuSettings")) $("menuSettings").setAttribute("aria-expanded", "true");
   $("setClose").focus({ preventScroll: true });
 }
 function closeSettings() {
@@ -6828,7 +7118,7 @@ function closeSettings() {
   if (!d.classList.contains("open")) return;
   d.classList.remove("open"); b.classList.remove("open");
   document.documentElement.classList.remove("drawer-open");
-  $("settingsBtn").setAttribute("aria-expanded", "false");
+  if ($("menuSettings")) $("menuSettings").setAttribute("aria-expanded", "false");
   setTimeout(() => { if (!d.classList.contains("open")) { d.classList.add("hidden"); b.classList.add("hidden"); } }, 260);
 }
 function initSettings() {
@@ -6881,7 +7171,6 @@ function initSettings() {
   $("setWarnSensitivity").addEventListener("change", () => updateSetting("warningSensitivity", $("setWarnSensitivity").value));
   $("setWarnReset").addEventListener("click", resetWarningPreferences);
   $("setAckClear").addEventListener("click", () => { clearAcknowledgedWarnings(); syncAckClearUi(); refreshRigSafety(); });
-  $("settingsBtn").addEventListener("click", openSettings);
   $("dockSettings").addEventListener("click", openSettings);
   $("setClose").addEventListener("click", closeSettings);
   $("settingsBackdrop").addEventListener("click", closeSettings);
@@ -6890,6 +7179,9 @@ function initSettings() {
   $("editModePill").addEventListener("click", () => setEditMode(false));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (disclaimerGateOpen()) return;
+    if (aboutOpen()) { closeAbout(); return; }
+    if (appMenuOpen()) { closeAppMenu(); return; }
     if (trainHornExplainerIsOpen()) { closeTrainHornExplainer(); return; }
     if (rigWizardOpen()) { skipRigWizard(); return; }
     if (movePinOpen()) { cancelMovePin(); return; }
@@ -9572,6 +9864,291 @@ function zoomParkButton(p) {
   return b;
 }
 
+
+/* ---------- Rotating HDT splash + hamburger + Option C About ---------- */
+const DISCLAIMER_VERSION = "2026-12-25";
+const DISCLAIMER_KEY = "pinmapDisclaimerVersion";
+const SPLASH_LAST_KEY = "pinmapLastSplashId";
+const SPLASH_FALLBACK = [
+  { id: "hdt-southwest-sunset", title: "Southwest Sunset", src: "splash/hdt-southwest-sunset.jpg", alt: "White heavy-duty tractor pulling a fifth-wheel RV on a desert highway at sunset" },
+  { id: "hdt-rocky-mountain-highway", title: "Rocky Mountain Highway", src: "splash/hdt-rocky-mountain-highway.jpg", alt: "Dark heavy-duty tractor pulling a fifth-wheel RV on a mountain highway" },
+  { id: "hdt-lakeside-campground-dawn", title: "Lakeside Campground Dawn", src: "splash/hdt-lakeside-campground-dawn.jpg", alt: "Heavy-duty tractor and fifth-wheel RV parked at a lakeside campground at dawn" },
+];
+let splashManifestCache = null;
+let launchSplashTimer = 0;
+function splashImagesFromManifest(raw) {
+  const list = raw && Array.isArray(raw.images) ? raw.images : (Array.isArray(raw) ? raw : []);
+  return list.filter((it) => it && it.id && it.src).map((it) => ({
+    id: String(it.id),
+    title: String(it.title || it.id),
+    src: String(it.src),
+    alt: String(it.alt || it.title || "HDT and fifth-wheel RV"),
+  }));
+}
+async function loadSplashManifest() {
+  if (splashManifestCache) return splashManifestCache;
+  try {
+    const res = await fetch("splash/splash-manifest.json", { cache: "no-store" });
+    if (res.ok) {
+      const parsed = splashImagesFromManifest(await res.json());
+      if (parsed.length) { splashManifestCache = parsed; return parsed; }
+    }
+  } catch (_) {}
+  splashManifestCache = SPLASH_FALLBACK.slice();
+  return splashManifestCache;
+}
+function pickSplashImage(images) {
+  const list = images && images.length ? images : SPLASH_FALLBACK;
+  let last = "";
+  try { last = localStorage.getItem(SPLASH_LAST_KEY) || ""; } catch (_) {}
+  const pool = list.length > 1 ? list.filter((it) => it.id !== last) : list;
+  const pick = pool[Math.floor(Math.random() * pool.length)] || list[0];
+  try { localStorage.setItem(SPLASH_LAST_KEY, pick.id); } catch (_) {}
+  return pick;
+}
+function applyLockSplash(pick) {
+  const box = $("lockBox");
+  if (!box || !pick) return;
+  box.classList.add("has-splash");
+  box.style.backgroundImage = "url('" + pick.src.replace(/'/g, "") + "')";
+}
+function hideLaunchSplash() {
+  const splash = $("launchSplash");
+  if (!splash || splash.classList.contains("fade")) return;
+  splash.classList.add("fade");
+  splash.setAttribute("aria-hidden", "true");
+  clearTimeout(launchSplashTimer);
+}
+function disclaimerAccepted() {
+  try { return localStorage.getItem(DISCLAIMER_KEY) === DISCLAIMER_VERSION; } catch (_) { return false; }
+}
+function disclaimerGateOpen() {
+  const gate = $("disclaimerGate");
+  return !!(gate && !gate.classList.contains("hidden"));
+}
+function syncDisclaimerAgreeBtn() {
+  const box = $("disclaimerCheck"), btn = $("disclaimerAgree");
+  if (btn) btn.disabled = !(box && box.checked);
+}
+async function showDisclaimerGate() {
+  const images = await loadSplashManifest();
+  const pick = pickSplashImage(images);
+  const gate = $("disclaimerGate");
+  const img = $("disclaimerHeroImg");
+  if (img) { img.src = pick.src; img.alt = pick.alt; }
+  if ($("disclaimerHero")) $("disclaimerHero").style.backgroundImage = "url('" + pick.src.replace(/'/g, "") + "')";
+  if (gate) {
+    gate.style.backgroundImage = "url('" + pick.src.replace(/'/g, "") + "')";
+    gate.dataset.splashId = pick.id;
+    gate.classList.remove("hidden");
+  }
+  if ($("launchSplash")) $("launchSplash").classList.add("fade");
+  if ($("disclaimerCheck")) $("disclaimerCheck").checked = false;
+  syncDisclaimerAgreeBtn();
+  applyLockSplash(pick);
+}
+function acceptDisclaimer() {
+  if (!$("disclaimerCheck") || !$("disclaimerCheck").checked) return;
+  try { localStorage.setItem(DISCLAIMER_KEY, DISCLAIMER_VERSION); } catch (_) {}
+  if ($("disclaimerGate")) $("disclaimerGate").classList.add("hidden");
+  initLaunchSplash(true);
+}
+function initDisclaimerGate() {
+  const box = $("disclaimerCheck"), btn = $("disclaimerAgree"), gate = $("disclaimerGate");
+  if (box) box.addEventListener("change", syncDisclaimerAgreeBtn);
+  if (btn) btn.addEventListener("click", acceptDisclaimer);
+  if (gate) {
+    gate.addEventListener("click", (e) => { e.stopPropagation(); });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!disclaimerGateOpen()) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+}
+async function initLaunchSplash(afterDisclaimer) {
+  if (!afterDisclaimer && !disclaimerAccepted()) {
+    await showDisclaimerGate();
+    return;
+  }
+  const images = await loadSplashManifest();
+  const pick = pickSplashImage(images);
+  const splash = $("launchSplash");
+  if (splash) {
+    splash.classList.remove("fade");
+    splash.removeAttribute("aria-hidden");
+    splash.style.backgroundImage = "url('" + pick.src.replace(/'/g, "") + "')";
+    splash.dataset.splashId = pick.id;
+    if (!splash.dataset.bound) {
+      splash.addEventListener("click", hideLaunchSplash);
+      splash.dataset.bound = "1";
+    }
+  }
+  applyLockSplash(pick);
+  launchSplashTimer = setTimeout(hideLaunchSplash, 1400);
+}
+function aboutOpen() {
+  const m = $("aboutModal");
+  return !!(m && !m.classList.contains("hidden"));
+}
+function appMenuOpen() {
+  const p = $("appMenuPanel");
+  return !!(p && !p.hidden);
+}
+function closeAppMenu() {
+  const p = $("appMenuPanel"), b = $("appMenuBtn");
+  if (p) p.hidden = true;
+  if (b) b.setAttribute("aria-expanded", "false");
+}
+function openAppMenu() {
+  const p = $("appMenuPanel"), b = $("appMenuBtn");
+  if (p) p.hidden = false;
+  if (b) b.setAttribute("aria-expanded", "true");
+}
+function toggleAppMenu() {
+  if (appMenuOpen()) closeAppMenu();
+  else openAppMenu();
+}
+function aboutLegendItems() {
+  const hex = (name, fallback) => {
+    try { const v = colorHex(name); return v && v !== "#999" ? v : fallback; } catch (_) { return fallback; }
+  };
+  return [
+    ["pin", hex("Green", "#2e9e4f"), "Green", "Family"],
+    ["pin", hex("Orange", "#f28c28"), "Orange", "Friends"],
+    ["pin", hex("Pink", "#e8559a"), "Pink", "National Park"],
+    ["pin", hex("Blue", "#2f6fdb"), "Blue", "Locations"],
+    ["pin", hex("Purple", "#6d28d9"), "Purple", "BTBT"],
+    ["sq", "", "Draft", "Amber square, work in progress"],
+    ["sa", "", "Stay-away", "Do not stop"],
+    ["tri", "", "Bridge Hazards", "FHWA low-clearance / weight-posted"],
+    ["line", "", "Approach Routes", "Highway-to-entrance, both directions"],
+    ["train", "", "Train Noise", "Active rail line nearby"],
+  ];
+}
+function fillAboutLegend(root) {
+  if (!root) return;
+  root.textContent = "";
+  aboutLegendItems().forEach(([kind, color, title, sub]) => {
+    const item = document.createElement("div");
+    item.className = "about-lgitem";
+    const icon = document.createElement("i");
+    icon.className = "about-lg " + kind;
+    if (kind === "pin") icon.style.setProperty("--c", color);
+    if (kind === "train") icon.textContent = "TRAIN";
+    const text = document.createElement("div");
+    const b = document.createElement("b"); b.textContent = title;
+    const s = document.createElement("span"); s.textContent = sub;
+    text.append(b, s);
+    item.append(icon, text);
+    root.append(item);
+  });
+}
+function aboutLiveCounts() {
+  if (!DATA) return { pins: 0, bridges: 0, routes: 0 };
+  const pins = allPins();
+  const seen = new Set();
+  let bridges = 0;
+  const consider = (p) => {
+    pinBridgeItems(p).forEach((it) => {
+      const id = String(it.nbi_structure_id || (it.lat + "," + it.lon));
+      if (!seen.has(id)) { seen.add(id); bridges += 1; }
+    });
+  };
+  pins.forEach(consider);
+  try { draftPins().forEach(consider); } catch (_) {}
+  let routes = 0;
+  pins.forEach((p) => { routes += accessApproachSegments(pinAccess(p)).length; });
+  return { pins: pins.length, bridges, routes };
+}
+function fillAboutLive() {
+  $("aboutVersion").textContent = UI_VERSION;
+  const c = aboutLiveCounts();
+  $("aboutPinCount").textContent = String(c.pins);
+  $("aboutBridgeCount").textContent = String(c.bridges);
+  $("aboutRouteCount").textContent = String(c.routes);
+  fillAboutLegend($("aboutRailLegendList"));
+  fillAboutLegend($("aboutHelpLegendList"));
+}
+function setAboutTab(name) {
+  const tabs = [
+    ["sources", "aboutTabSources", "aboutPanelSources"],
+    ["tech", "aboutTabTech", "aboutPanelTech"],
+    ["help", "aboutTabHelp", "aboutPanelHelp"],
+  ];
+  tabs.forEach(([key, tabId, panelId]) => {
+    const on = key === name;
+    $(tabId).classList.toggle("on", on);
+    $(tabId).setAttribute("aria-selected", String(on));
+    $(panelId).hidden = !on;
+  });
+}
+async function openAbout() {
+  closeAppMenu();
+  closeSettings();
+  const images = await loadSplashManifest();
+  const pick = pickSplashImage(images);
+  const img = $("aboutHeroImg");
+  img.src = pick.src;
+  img.alt = pick.alt;
+  $("aboutHero").style.backgroundImage = "url('" + pick.src.replace(/'/g, "") + "')";
+  $("aboutModal").dataset.splashId = pick.id;
+  $("aboutModal").dataset.splashSrc = pick.src;
+  fillAboutLive();
+  setAboutTab("sources");
+  $("aboutBackdrop").classList.remove("hidden");
+  $("aboutModal").classList.remove("hidden");
+  $("aboutModal").style.height = "";
+  document.documentElement.classList.add("about-open");
+  $("aboutClose").focus({ preventScroll: true });
+}
+function closeAbout() {
+  if (!aboutOpen()) return;
+  $("aboutModal").classList.add("hidden");
+  $("aboutBackdrop").classList.add("hidden");
+  document.documentElement.classList.remove("about-open");
+}
+function initAboutResize() {
+  const handle = $("aboutResize"), modal = $("aboutModal");
+  if (!handle || !modal) return;
+  let drag = null;
+  handle.addEventListener("pointerdown", (e) => {
+    if (window.innerWidth <= 720) return;
+    drag = { y: e.clientY, h: modal.getBoundingClientRect().height };
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const next = Math.max(520, Math.min(window.innerHeight - 16, drag.h + (e.clientY - drag.y)));
+    modal.style.height = next + "px";
+  });
+  const end = () => { drag = null; };
+  handle.addEventListener("pointerup", end);
+  handle.addEventListener("pointercancel", end);
+}
+function initAppChrome() {
+  $("appMenuBtn").addEventListener("click", (e) => { e.stopPropagation(); toggleAppMenu(); });
+  $("menuHelpAbout").addEventListener("click", () => { closeAppMenu(); openAbout(); });
+  $("menuSettings").addEventListener("click", () => { closeAppMenu(); openSettings(); });
+  $("reload").addEventListener("click", () => { closeAppMenu(); hardReload(); });
+  $("lock").addEventListener("click", () => { closeAppMenu(); lockNow("Locked."); });
+  $("aboutClose").addEventListener("click", closeAbout);
+  $("aboutBackdrop").addEventListener("click", closeAbout);
+  $("aboutTabSources").addEventListener("click", () => setAboutTab("sources"));
+  $("aboutTabTech").addEventListener("click", () => setAboutTab("tech"));
+  $("aboutTabHelp").addEventListener("click", () => setAboutTab("help"));
+  document.addEventListener("click", (e) => {
+    if (!appMenuOpen()) return;
+    if (e.target.closest && e.target.closest("#appMenu")) return;
+    closeAppMenu();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (aboutOpen()) { closeAbout(); e.stopPropagation(); return; }
+    if (appMenuOpen()) { closeAppMenu(); $("appMenuBtn").focus(); }
+  }, true);
+  initAboutResize();
+}
+
 /* ---------- boot ---------- */
 function hardReload() { location.replace(location.pathname + "?v=" + Date.now()); }
 document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
@@ -9592,9 +10169,10 @@ initRigWizard();
 syncFitLabels();
 $("expandAll").addEventListener("click", () => setAllOpen(true));
 $("collapseAll").addEventListener("click", () => setAllOpen(false));
-$("reload").addEventListener("click", hardReload);
 $("pinRefresh").addEventListener("click", hardReload);
-$("lock").addEventListener("click", () => lockNow("Locked."));
+initAppChrome();
+initDisclaimerGate();
+initLaunchSplash();
 $("dockMap").addEventListener("click", () => setPinsDrawer(false));
 $("dockFilters").addEventListener("click", () => { setPinsDrawer(true); $("filtersPanel").scrollIntoView({ behavior: "smooth", block: "start" }); });
 $("dockList").addEventListener("click", () => { setPinsDrawer(true); $("list").scrollIntoView({ behavior: "smooth", block: "start" }); });
