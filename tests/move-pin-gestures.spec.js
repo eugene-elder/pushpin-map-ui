@@ -56,7 +56,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
   return errors;
 }
 

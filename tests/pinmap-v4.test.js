@@ -1,0 +1,41 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
+const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+
+test("app.html and index.html ship Pin Map v2026.12.25.4 privacy, submissions, and train-horn UX", () => {
+  assert.equal(html, indexHtml);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.4"/);
+  assert.match(html, /Friends · Private/);
+  assert.match(html, /Private to your account only — never visible to other drivers/);
+  assert.match(html, /Place or Pin Name/);
+  assert.match(html, /Person or Relationship \(optional\)/);
+  assert.match(html, /id="personalPinTagFamily"/);
+  assert.match(html, /id="personalPinTagFriend"/);
+  assert.match(html, /id="personalPinTagVisited"/);
+  assert.match(html, /Enter coordinates manually/);
+  assert.match(html, /Use My Current Location/);
+  assert.match(html, /Use Current Map Center/);
+  assert.match(html, /Submit to shared HDT community map \(admin-reviewed\)/);
+  assert.match(html, /Pending Submissions/);
+  assert.match(html, /Reset train-horn alerts/);
+  assert.match(html, /pinmapTrainHornHeardPins/);
+  assert.match(html, /nominatim\.openstreetmap\.org/);
+  assert.match(html, /https:\/\/www\.usace\.army\.mil\/About\//);
+  assert.match(html, /https:\/\/highways\.dot\.gov\/about\/about-fhwa/);
+  assert.match(html, /https:\/\/osmfoundation\.org\//);
+  assert.doesNotMatch(html, /https:\/\/www\.fhwa\.dot\.gov\/about\//);
+  assert.doesNotMatch(html, /https:\/\/www\.openstreetmap\.org\/about/);
+  assert.doesNotMatch(html, /mainEntranceIcon/);
+  assert.doesNotMatch(html, /html: "Entrance"/);
+  assert.match(html, /park-entrance-dot/);
+  assert.match(html, /Park Entrance/);
+  assert.match(html, /Copy Email Invite/);
+  assert.match(html, /Copy Text Invite/);
+  assert.doesNotMatch(html, /Copy Link Only/);
+  assert.doesNotMatch(html, /Copy Invite Link/);
+});

@@ -120,7 +120,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -158,7 +158,8 @@ async function expectApproachOverlays(page) {
   await expect(park.locator(".approach-route-label", { hasText: "From I-24 Westbound (Exit 11)" })).toHaveCount(1);
   await expect(park.locator(".approach-route-label", { hasText: "From I-24 Eastbound (Exit 11)" })).toHaveCount(1);
   await expect(park.locator(".tight-turn-marker")).toHaveCount(1);
-  await expect(park.locator(".turn-entry-marker")).toHaveText("Entrance");
+  await expect(park.locator(".turn-entry-marker")).toHaveCount(0);
+  await expect(park.locator(".park-entrance-dot")).toHaveCount(0);
   await expect(park.locator("path.turn-pad")).toHaveCount(1);
   await page.evaluate(() => {
     parkOverlayGroup.eachLayer((layer) => {
@@ -209,7 +210,7 @@ async function expectFullscreenOverlay(page) {
   expect(metrics.bodyOverflow).toBe("hidden");
 }
 
-test.describe("Pin Map v2026.12.25.3 Approach Routes and Full Screen park map", () => {
+test.describe("Pin Map v2026.12.25.4 Approach Routes and Full Screen park map", () => {
   test("Approach Routes toggle draws both highway approaches without legacy loops or recommended_approach duplicates", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
     await openPin(page, "m32");
@@ -222,7 +223,8 @@ test.describe("Pin Map v2026.12.25.3 Approach Routes and Full Screen park map", 
     await page.locator("#turningOverlayToggle").click();
     await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet path.turn-pad")).toHaveCount(1);
-    await expect(page.locator("#parkLeaflet .turn-entry-marker")).toHaveText("Entrance");
+    await expect(page.locator("#parkLeaflet .turn-entry-marker")).toHaveCount(0);
+    await expect(page.locator("#parkLeaflet .park-entrance-dot")).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
     expect(errors, errors.join("\n")).toEqual([]);
   });

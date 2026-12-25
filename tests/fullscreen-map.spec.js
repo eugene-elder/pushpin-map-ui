@@ -76,7 +76,7 @@ async function boot(page, opts = {}) {
   if (opts.viewport) await page.setViewportSize(opts.viewport);
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: !!opts.keepDrawerClosed });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -289,9 +289,10 @@ test.describe("Full-screen interactive map", () => {
     await expect(page.locator("#mainLeaflet path.approach-route")).toHaveCount(2);
     await expect(page.locator("#mainLeaflet path.turn-pad")).toHaveCount(1);
     await expect(page.locator("#mainLeaflet .nearby-radius")).toHaveCount(1);
-    await expect(page.locator("#mainLeaflet .turn-entry-marker")).toHaveText("Entrance");
-    await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toHaveCount(0);
+    await expect(page.locator("#mainLeaflet .turn-entry-marker")).toHaveCount(0);
+    await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
+    await expect(page.locator("#parkLeaflet .park-entrance-dot")).toHaveCount(1);
 
     await page.locator("#pinDetailsClose").click();
     await page.locator("#mainTurningToggle").click();
@@ -300,7 +301,7 @@ test.describe("Full-screen interactive map", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("selected park hides its numbered pin while the Entrance pill is shown", async ({ page }) => {
+  test("selected park keeps its numbered pin and never shows an Entrance pill", async ({ page }) => {
     const errors = attachConsoleGuard(page);
     const sameSpot = JSON.parse(JSON.stringify(DATA));
     sameSpot.pins.pins[0].access_geometry.entrance_lat = sameSpot.pins.pins[0].lat;
@@ -311,9 +312,10 @@ test.describe("Full-screen interactive map", () => {
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
     await page.locator("#pinDetailsPanel .zoom-park-btn").click();
     await expect.poll(async () => Number(await page.locator("#mainLeaflet").getAttribute("data-zoom"))).toBeGreaterThanOrEqual(14);
-    await expect(page.locator("#mainLeaflet .turn-entry-marker")).toHaveText("Entrance");
-    await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toHaveCount(0);
+    await expect(page.locator("#mainLeaflet .turn-entry-marker")).toHaveCount(0);
+    await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
     await expect(page.locator('#mainLeaflet .mpin[data-key="m2"]')).toBeVisible();
+    await expect(page.locator("#parkLeaflet .park-entrance-dot")).toHaveCount(0);
 
     await page.locator("#mainTurningToggle").click();
     await expect(page.locator("#mainTurningToggle")).toHaveAttribute("aria-pressed", "false");
@@ -321,8 +323,8 @@ test.describe("Full-screen interactive map", () => {
     await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
 
     await page.locator("#mainTurningToggle").click();
-    await expect(page.locator("#mainLeaflet .turn-entry-marker")).toHaveText("Entrance");
-    await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toHaveCount(0);
+    await expect(page.locator("#mainLeaflet .turn-entry-marker")).toHaveCount(0);
+    await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
 
     await page.locator("#pinDetailsClose").click();
     await expect(page.locator("#pinDetailsPanel")).toBeHidden();
@@ -361,7 +363,7 @@ test.describe("Full-screen interactive map", () => {
       clip(details);
       const nodes = [
         ...document.querySelectorAll("#mainLeaflet path.approach-route, #mainLeaflet path.turn-pad, #mainLeaflet path.approach-line"),
-        document.querySelector("#mainLeaflet .turn-entry-marker"),
+        document.querySelector("#mainLeaflet .park-entrance-dot"),
       ].filter(Boolean);
       const boxes = nodes.map((n) => n.getBoundingClientRect());
       const geom = {
@@ -449,12 +451,12 @@ test.describe("Full-screen interactive map", () => {
       watched: {},
     });
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.3");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
     await expect(page.locator("#legendAllBtn")).toBeVisible();
     await expect(page.locator("#legendNoneBtn")).toBeVisible();
     const family = page.locator('#mapLegend button[data-legend="friend"]');
     await expect(family).toHaveAttribute("aria-pressed", "true");
-    await expect(family).toContainText("Friend (1)");
+    await expect(family).toContainText("Friends · Private (1)");
     await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
     await expect(page.locator('#mainLeaflet .mpin[data-key="m2"]')).toBeVisible();
     await expect(page.locator('#mainLeaflet .mpin[data-key="m3"]')).toBeVisible();
