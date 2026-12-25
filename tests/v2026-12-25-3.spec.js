@@ -32,11 +32,11 @@ const DATA = {
 };
 
 const DISCLAIMER_P1 =
-  'Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including FHWA, FRA, Esri, OpenStreetMap, USACE, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.';
+  'HDT Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including FHWA, FRA, Esri, OpenStreetMap, USACE, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.';
 const DISCLAIMER_P2 =
-  "You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.";
+  "You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on HDT Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate HDT Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.";
 const DISCLAIMER_P3 =
-  "By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.";
+  "By using HDT Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.";
 const DISCLAIMER_LINKS = [
   { name: "FHWA", href: "https://highways.dot.gov/about/about-fhwa" },
   { name: "FRA", href: "https://railroads.dot.gov/about-fra/about-fra" },
@@ -67,11 +67,11 @@ test("HTML shells keep disclaimer copy, official links, and versions in sync", a
   const app = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
   const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   expect(app).toBe(index);
-  expect(app).toContain('const UI_VERSION = "v2026.12.25.7"');
+  expect(app).toContain('const UI_VERSION = "v2026.12.25.8"');
   expect(app).toContain('const DISCLAIMER_VERSION = "2026-12-25.2"');
   expect(app.split("HDT RV community-maintained informational planning aid").length - 1).toBe(2);
   expect(app.split("dedicated RV or big-rig GPS routing").length - 1).toBe(2);
-  expect(app.split("Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving.").length - 1).toBe(2);
+  expect(app.split("Whenever possible, please have a passenger or navigator operate HDT Pin Map while the rig is moving.").length - 1).toBe(2);
   expect(app.split("Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.").length - 1).toBe(2);
   for (const link of DISCLAIMER_LINKS) {
     const snippet = `href="${link.href}" target="_blank" rel="noopener noreferrer">${link.name}</a>`;
@@ -98,13 +98,13 @@ for (const viewport of [
     expect(stored).toBe("2026-12-25.2");
 
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.7");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.8");
     await openAppMenu(page);
     await page.locator("#menuHelpAbout").click();
     await expect(page.locator("#aboutModal")).toBeVisible();
     await page.locator("#aboutDisclaimer").scrollIntoViewIfNeeded();
     await assertDisclaimerSurface(page, "#aboutDisclaimer");
-    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.7");
+    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.8");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 }
@@ -188,7 +188,7 @@ test("legend None then a Location Type still shows matching pins and stays synce
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockApi(page, LEGEND_DATA);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.7");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.8");
 
   const commercial = page.locator('#mapLegend button[data-legend="commercial_rv_park"]');
   const famcamp = page.locator('#mapLegend button[data-legend="military_famcamp"]');
@@ -488,7 +488,7 @@ test("zero-count legend pills stay hidden while dataset categories remain visibl
   await expect(page.locator('#mapLegend button[data-legend="overnight_parking"] .lg-label')).toHaveText("Overnight Lot / Casino");
   await expect(page.locator('#mapLegend button[data-legend="bestGuess"]')).toBeVisible();
   await expect(page.locator('#mapLegend button[data-legend="draft"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="StayAway"]')).toBeVisible();
+  await expect(page.locator('#mapLegend button[data-legend="StayAway"]')).toHaveCount(0);
   await expect(page.locator('#mapLegend button[data-legend="coe"]')).toBeVisible();
   await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toHaveCount(0);
   await expect(page.locator('#mapLegend button[data-legend="friend"]')).toHaveCount(0);
@@ -506,7 +506,7 @@ test("zero-count legend pills stay hidden while dataset categories remain visibl
   await expect(page.locator('#mapLegend button[data-legend="overnight_parking"]')).toBeVisible();
   await expect(page.locator('#mapLegend button[data-legend="bestGuess"]')).toBeVisible();
   await expect(page.locator('#mapLegend button[data-legend="draft"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="StayAway"]')).toBeVisible();
+  await expect(page.locator('#mapLegend button[data-legend="StayAway"]')).toHaveCount(0);
   await expect(page.locator('#mapLegend button[data-legend="coe"]')).toBeVisible();
   await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toHaveCount(0);
   expect(errors, errors.join("\n")).toEqual([]);

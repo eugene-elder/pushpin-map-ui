@@ -105,7 +105,7 @@ test("splash manifest lists the three bundled HDT photos", () => {
 });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`Pin Map v2026.12.25.7 ${viewport.name}`, () => {
+  test.describe(`HDT Pin Map v2026.12.25.8 ${viewport.name}`, () => {
     test("hamburger houses Help / About, Settings, Reload, and Lock", async ({ page }) => {
       const errors = await boot(page, viewport);
       await expect(page.locator("#appMenuBtn")).toBeVisible();
@@ -140,7 +140,7 @@ for (const viewport of VIEWPORTS) {
       await assertMaximized(page, viewport);
       const heroSrc = await page.locator("#aboutHeroImg").getAttribute("src");
       expect(heroSrc).toMatch(/splash\/hdt-(southwest-sunset|rocky-mountain-highway|lakeside-campground-dawn)\.jpg/);
-      await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.7");
+      await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.8");
       await expect(page.locator("#aboutPinCount")).toHaveText("1");
       await expect(page.locator("#aboutBridgeCount")).toHaveText("2");
       await expect(page.locator("#aboutRouteCount")).toHaveText("2");
@@ -154,17 +154,16 @@ for (const viewport of VIEWPORTS) {
       await expect(page.locator("#aboutTechRows")).toContainText("Python Swept-Path");
       await expect(page.locator("#aboutModal")).not.toContainText("Grok Bot");
       await page.locator("#aboutTabHelp").click();
-      await expect(page.locator("#aboutHelpLegendList .about-lgitem")).toHaveCount(10);
+      await expect(page.locator("#aboutHelpLegendList .about-lgitem")).toHaveCount(11);
       await expect(page.locator("#aboutHelpLegendList")).toContainText("Bridge Hazards");
-      await expect(page.locator(".about-wm-rail")).toBeVisible();
+      await expect(page.locator("#aboutHelpLegendList")).toContainText("Military FamCamp");
+      await expect(page.locator(".about-rail")).toHaveCount(0);
+      await expect(page.locator(".about-wm-rail")).toBeHidden();
       await expect(page.locator(".about-wm-main")).toBeVisible();
       const opacities = await page.evaluate(() => ({
-        rail: Number(getComputedStyle(document.querySelector(".about-wm-rail")).opacity),
         main: Number(getComputedStyle(document.querySelector(".about-wm-main")).opacity),
       }));
       if (viewport.width > 720) {
-        expect(opacities.rail).toBeGreaterThanOrEqual(0.16);
-        expect(opacities.rail).toBeLessThanOrEqual(0.20);
         expect(opacities.main).toBeGreaterThanOrEqual(0.18);
         expect(opacities.main).toBeLessThanOrEqual(0.22);
       }
@@ -207,8 +206,8 @@ for (const viewport of VIEWPORTS) {
       await expect(page.locator("#aboutDisclaimerTitle")).toBeVisible();
       await expect(page.locator("#aboutDisclaimerTitle")).toBeInViewport();
       await expect(page.locator("#aboutDisclaimerTitle")).toHaveText("Safety, Navigation & Liability Disclaimer (Use at Your Own Risk)");
-      await expect(page.locator("#aboutDisclaimer")).toContainText('Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied.');
-      await expect(page.locator("#aboutDisclaimer")).toContainText("Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving.");
+      await expect(page.locator("#aboutDisclaimer")).toContainText('HDT Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied.');
+      await expect(page.locator("#aboutDisclaimer")).toContainText("Whenever possible, please have a passenger or navigator operate HDT Pin Map while the rig is moving.");
       await assertDisclaimerCopy(page, "#aboutDisclaimer");
       await assertDisclaimerLinks(page, "#aboutDisclaimer");
       await expect(page.locator("#aboutDisclaimer")).toContainText("are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses");
@@ -259,9 +258,9 @@ for (const viewport of VIEWPORTS) {
 }
 
 const DISCLAIMER_TITLE = "Safety, Navigation & Liability Disclaimer (Use at Your Own Risk)";
-const DISCLAIMER_P1 = 'Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including FHWA, FRA, Esri, OpenStreetMap, USACE, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.';
-const DISCLAIMER_P2 = "You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.";
-const DISCLAIMER_P3 = "By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.";
+const DISCLAIMER_P1 = 'HDT Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including FHWA, FRA, Esri, OpenStreetMap, USACE, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.';
+const DISCLAIMER_P2 = "You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on HDT Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate HDT Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.";
+const DISCLAIMER_P3 = "By using HDT Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.";
 const DISCLAIMER_LINKS = [
   { name: "FHWA", href: "https://highways.dot.gov/about/about-fhwa" },
   { name: "FRA", href: "https://railroads.dot.gov/about-fra/about-fra" },

@@ -191,10 +191,10 @@ async function boot(page, opts) {
   return errors;
 }
 
-test.describe("Pin Map v2026.12.25.7", () => {
+test.describe("HDT Pin Map v2026.12.25.8", () => {
   test("multi-select Location Type, Status, and Source filters work with All/None", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.7");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.8");
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: All");
     await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: All");
     await expect(page.locator("#srcTriggerLabel")).toHaveText("Source: All");
@@ -228,7 +228,7 @@ test.describe("Pin Map v2026.12.25.7", () => {
     await page.locator("#statusTrigger").click();
     await page.locator("#statusClear").click();
     await page.locator('#statusOptions input[value="confirmed"]').check();
-    await page.locator('#statusOptions input[value="stay_away"]').check();
+    await expect(page.locator('#statusOptions input[value="stay_away"]')).toHaveCount(0);
     await expect(page.locator("#list")).toContainText("Train Noise Park");
     await expect(page.locator("#list")).toContainText("Steep Lot");
     await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();

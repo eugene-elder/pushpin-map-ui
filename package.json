@@ -2,8 +2,8 @@
   "name": "pushpin-map-ui",
   "private": true,
   "scripts": {
-    "test": "node --test tests/satellite-worker.test.js tests/pin-worker.test.js tests/train-horn.test.js tests/bridge-hazards-canvas.test.js tests/approach-routes.test.js tests/pinmap-v4.test.js tests/pinmap-v5.test.js tests/pinmap-v6.test.js tests/pinmap-v7.test.js && playwright test",
-    "test:worker": "node --test tests/satellite-worker.test.js tests/pin-worker.test.js tests/train-horn.test.js tests/bridge-hazards-canvas.test.js tests/approach-routes.test.js tests/pinmap-v4.test.js tests/pinmap-v5.test.js tests/pinmap-v6.test.js tests/pinmap-v7.test.js",
+    "test": "node --test tests/satellite-worker.test.js tests/pin-worker.test.js tests/train-horn.test.js tests/bridge-hazards-canvas.test.js tests/approach-routes.test.js tests/pinmap-v4.test.js tests/pinmap-v5.test.js tests/pinmap-v6.test.js tests/pinmap-v7.test.js tests/pinmap-v8.test.js && playwright test",
+    "test:worker": "node --test tests/satellite-worker.test.js tests/pin-worker.test.js tests/train-horn.test.js tests/bridge-hazards-canvas.test.js tests/approach-routes.test.js tests/pinmap-v4.test.js tests/pinmap-v5.test.js tests/pinmap-v6.test.js tests/pinmap-v7.test.js tests/pinmap-v8.test.js",
     "test:ui": "playwright test"
   },
   "devDependencies": {

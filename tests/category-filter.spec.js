@@ -195,10 +195,11 @@ test.describe("Location Type multi-select dropdown", () => {
     await page.locator("#catClear").click();
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: None");
     await expectCategoryChecks(page, []);
-    await expect(page.locator("#count")).toHaveText("0 of 6 pins");
+    await expect(page.locator("#count")).toHaveText("0 of 6 pins · 1 stay away");
     await expect(page.locator("#list")).not.toContainText("Family Camp");
-    await expect(page.locator("#list")).not.toContainText("Steep Lot");
-    await expect(page.locator(".mpin")).toHaveCount(0);
+    await expect(page.locator("#list")).toContainText("Steep Lot");
+    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
+    await expect(page.locator(".mpin")).toHaveCount(1);
 
     await catBox(page, "friend").check();
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: Friend");
@@ -245,7 +246,7 @@ test.describe("Location Type multi-select dropdown", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("Stay Away lives in Status and stays visible on the map when checked", async ({ page }) => {
+  test("Stay Away stays visible on the map and cannot be hidden from Status filters", async ({ page }) => {
     const errors = await boot(page);
     await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: All");
     await expect(page.locator("#count")).toContainText("6 of 6 pins");
@@ -254,26 +255,14 @@ test.describe("Location Type multi-select dropdown", () => {
 
     await page.locator("#statusTrigger").click();
     await expect(page.locator("#statusMenu")).toBeVisible();
-    await expect(page.locator("#statusOptions")).toContainText("Stay Away");
+    await expect(page.locator("#statusOptions")).not.toContainText("Stay Away");
+    await expect(page.locator('#statusOptions input[type=checkbox][value="stay_away"]')).toHaveCount(0);
     await page.locator("#statusClear").click();
     await page.locator('#statusOptions input[type=checkbox][value="confirmed"]').check();
-    await expect(page.locator("#list")).not.toContainText("Steep Lot");
-    await expect(page.locator('.mpin[data-key="s0"]')).toHaveCount(0);
-
-    await page.locator('#statusOptions input[type=checkbox][value="stay_away"]').check();
-    await expect(page.locator("#statusTriggerLabel")).toContainText("Status:");
-    await expect(page.locator("#count")).toContainText("1 stay away");
     await expect(page.locator("#list")).toContainText("Steep Lot");
     await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
     await expect(page.locator("#list")).toContainText("Family Camp");
-
-    await page.locator("#statusClear").click();
-    await page.locator('#statusOptions input[type=checkbox][value="stay_away"]').check();
-    await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: Stay Away");
-    await expect(page.locator("#count")).toContainText("1 stay away");
-    await expect(page.locator("#list")).toContainText("Steep Lot");
-    await expect(page.locator("#list")).not.toContainText("Family Camp");
-    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
+    await expect(page.locator('#mapLegend button[data-legend="StayAway"]')).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 

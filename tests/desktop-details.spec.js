@@ -196,10 +196,10 @@ test.describe("Desktop dockable pin details", () => {
     await expect(panel.locator("#pinDetailsClose")).toBeVisible();
 
     const cols = await panel.locator(".pin-details-cols").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
-    expect(cols).toBeGreaterThanOrEqual(3);
-    await expect(panel.locator(".pin-details-access > h3")).toHaveText("Access & Fit");
-    await expect(panel.locator(".pin-details-park > h3")).toHaveText("Park Info");
-    await expect(panel.locator(".pin-details-sat > h3")).toHaveText("Satellite");
+    expect(cols).toBeGreaterThanOrEqual(2);
+    await expect(panel.locator('.pin-details-access .pin-sec-h')).toContainText("Access & Fit");
+    await expect(panel.locator('.pin-details-park .pin-sec-h')).toContainText("Park Info");
+    await expect(panel.locator(".pin-details-sat > h3")).toHaveText("Satellite View");
     await expect(panel.getByRole("tab", { name: "Annotated Snapshot" })).toBeVisible();
     await expect(panel.getByRole("tab", { name: "Live Map" })).toBeVisible();
 
