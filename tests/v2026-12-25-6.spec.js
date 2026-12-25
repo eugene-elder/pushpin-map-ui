@@ -14,8 +14,8 @@ const {
 } = require("./helpers");
 
 const LABEL = "I am a veteran, active duty, or have authorized military base access (DoD/MWR)";
-const TIP = "Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly.";
-const HELP = "Why we ask: Checking this unlocks Military FamCamps and MWR RV parks on your map for eligible users (veterans, active duty, retirees, and authorized DoD cardholders). We never ask for military IDs or paperwork, and this setting is never shared publicly.";
+const TIP = "Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military Family Camps locations on your map and is never shared publicly.";
+const HELP = "Why we ask: Checking this unlocks Military Family Camps and MWR RV parks on your map for eligible users (veterans, active duty, retirees, and authorized DoD cardholders). We never ask for military IDs or paperwork, and this setting is never shared publicly.";
 
 const COMMERCIAL = {
   number: 70,
@@ -307,7 +307,7 @@ test("viewer can toggle Military FamCamp access in Settings and the map updates"
   await page.locator("#setVeteranCheck").check();
   await expect.poll(() => state.mePatches.length).toBe(1);
   expect(state.mePatches[0]).toEqual({ is_veteran: true });
-  await expect(page.locator("#setVeteranStatus")).toContainText("Military FamCamps are now on your map.");
+  await expect(page.locator("#setVeteranStatus")).toContainText("Military Family Camps are now on your map.");
   await page.locator("#setClose").click();
   await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m12"]')).toBeVisible();
@@ -348,11 +348,11 @@ test("admin always sees Military FamCamps and can toggle a tester from Admin / I
   await page.locator("#menuAdminInvites").click();
   await expect(page.locator("#adminInvitesModal")).toBeVisible();
   const row = page.locator('.admin-user-row[data-user-id="user-1"]');
-  await expect(row.locator(".admin-vet-badge")).toHaveText("Military FamCamps off");
+  await expect(row.locator(".admin-vet-badge")).toHaveText("Military Family Camps off");
   await row.locator(".admin-vet-toggle").check();
   await expect.poll(() => state.adminPatches.length).toBe(1);
   expect(state.adminPatches[0]).toEqual({ id: "user-1", body: { is_veteran: true } });
-  await expect(row.locator(".admin-vet-badge")).toHaveText("Military FamCamps on");
+  await expect(row.locator(".admin-vet-badge")).toHaveText("Military Family Camps on");
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -363,7 +363,7 @@ test("Help / About includes the Military FamCamps callout", async ({ page }) => 
   await openAppMenu(page);
   await page.locator("#menuHelpAbout").click();
   await expect(page.locator("#aboutFamcamp")).toBeVisible();
-  await expect(page.locator("#aboutFamcampTitle")).toHaveText("Military FamCamps (Veterans & Authorized DoD Access)");
+  await expect(page.locator("#aboutFamcampTitle")).toHaveText("Military Family Camps (Veterans & Authorized DoD Access)");
   await expect(page.locator("#aboutFamcamp")).toContainText("Army, Air Force, Navy, Marine Corps, Coast Guard, and Space Force");
   await expect(page.locator("#aboutFamcamp")).toContainText("We never ask for military IDs, service numbers, or documentation.");
   await expect(page.locator("#aboutFamcamp")).toContainText("your status is never shared publicly");
@@ -374,7 +374,7 @@ test("approved pushpin glyphs replace map numbers and keep numbers in Pin Detail
   const errors = attachConsoleGuard(page);
   await mockVeteranApi(page, { role: "admin", isVeteran: true });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.9");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
 
   const commercial = page.locator('#mainLeaflet .mpin[data-key="m70"]');
   await expect(commercial).toBeVisible();

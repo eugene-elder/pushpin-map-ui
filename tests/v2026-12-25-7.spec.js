@@ -165,7 +165,7 @@ test("My Visited Map renders 50 states, AK/HI insets, 13 provinces, and union pr
     personalPins: [VISITED_PIN],
   });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.9");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
   await openVisitedMap(page);
   await expect(page.locator("#visitedPrivacyBadge")).toContainText("Private to your account");
   await expect(page.locator("#visitedMapCaption")).toBeVisible();

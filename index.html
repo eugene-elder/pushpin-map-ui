@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.25.9</title>
+<title>HDT Pin Map · v2026.12.25.10</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.9"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.10"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -196,7 +196,7 @@
   .catdd-chevron { flex: none; width: 12px; height: 12px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
     transform: rotate(45deg) translateY(-2px); }
   .catdd-btn[aria-expanded=true] .catdd-chevron { transform: rotate(225deg) translateY(-1px); }
-  .catdd-menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 45; display: flex; flex-direction: column;
+  .catdd-menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 46; display: flex; flex-direction: column; pointer-events: auto;
     max-height: min(360px, 52vh); overflow: hidden; background: var(--card); color: var(--ink); border: 1.5px solid var(--line);
     border-radius: 14px; box-shadow: var(--shadow-lg); }
   .catdd-menu.drop-up { top: auto; bottom: calc(100% + 6px); }
@@ -557,10 +557,21 @@
   .drawer-head h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; margin: 0; }
   .drawer-head .iconbtn { border-radius: 50%; background: var(--card); }
   .drawer-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 16px 28px; }
-  .set-group { padding: 6px 16px 10px; margin: 0 0 16px; background: var(--card); border-radius: var(--r); border: 1px solid var(--line2); }
-  .set-group h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 10px 0 4px; font-weight: 800; }
+  .set-group { padding: 0; margin: 0 0 12px; background: var(--card); border-radius: var(--r); border: 1px solid var(--line2); }
+  .set-group h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; font-weight: 800; }
+  .set-sec-h {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    min-height: 48px; padding: 8px 14px; margin: 0; border: 0; border-radius: var(--r);
+    font-weight: 800; font-size: .82rem; text-align: left;
+    background: transparent; color: var(--ink); cursor: pointer;
+  }
+  .set-sec-h h3 { flex: 1 1 auto; }
+  .set-sec-chevron { flex: none; width: 1.1em; font-size: 1rem; line-height: 1; color: var(--muted); }
+  .set-sec-body { padding: 0 16px 10px; }
+  .set-group.collapsed .set-sec-body { display: none; }
+  .set-group.collapsed .set-sec-h { border-radius: var(--r); }
   .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; border-top: 1px solid var(--line2); }
-  .set-group h3 + .set-row, .set-hint + .set-row { border-top: 0; }
+  .set-sec-body > .set-row:first-child, .set-hint + .set-row { border-top: 0; }
   .set-row > label { flex: 1 1 auto; min-width: 0; font-weight: 600; }
   .set-row select { flex: 0 1 auto; width: 56%; background-color: var(--card2); }
   .set-row input[type=checkbox] { width: 28px; height: 28px; flex: none; margin: 0; accent-color: var(--act); }
@@ -727,7 +738,7 @@
   .set-row > .set-name { flex: 1 1 auto; }
   .set-name > label { min-width: 0; font-weight: 600; }
   .set-name.set-reset { gap: 8px; }
-  .set-name.set-reset #setReset, .set-name.set-reset #setRigReset, .set-name.set-reset #setWarnReset, .set-name.set-reset #setAckClear, .set-name.set-reset #setCabPreview { flex: 1 1 auto; width: auto; }
+  .set-name.set-reset #setReset, .set-name.set-reset #setRigReset, .set-name.set-reset #setWarnReset, .set-name.set-reset #setAckClear { flex: 1 1 auto; width: auto; }
   .set-info dt .info-i { margin: -10px 0 -10px -2px; vertical-align: middle; }
   .info-i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: -6px 0; border: 0; border-radius: 50%; background: transparent; color: var(--card); }
   .info-i > span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--card); font: italic 800 15px/1 Georgia, "Times New Roman", serif; }
@@ -880,6 +891,11 @@
   .park-map-pills button { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; font-weight: 800; }
   .park-map-pills button[aria-pressed=true] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
   .park-map-pills button:disabled { opacity: .55; cursor: not-allowed; }
+  #parkOpenGoogleMaps { display: none; align-items: center; justify-content: center; flex: none;
+    min-height: 44px; min-width: 44px; width: 44px; height: 44px; padding: 0; border-radius: 999px;
+    border: 1.5px solid var(--line); background: var(--card); text-decoration: none; }
+  #parkOpenGoogleMaps svg { display: block; width: 22px; height: 28px; }
+  #parkMapPanel.park-map-fullscreen #parkOpenGoogleMaps { display: inline-flex; }
   .park-map-rotate { display: flex; flex-wrap: wrap; gap: 8px; }
   .park-map-rotate button { min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; }
   #fitHazardsBtn { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; font-weight: 800; }
@@ -962,9 +978,12 @@
       border-radius: 22px 22px 0 0; }
   }
 
-  /* ---------- In-Truck Tablet Preview: desktop frame of the landscape cab tablet ---------- */
-  #setCabPreview { width: 100%; min-height: 52px; font-size: 1.05rem; font-weight: 800; }
-  #setCabPreview:disabled { opacity: .62; cursor: not-allowed; }
+  /* ---------- Admin Screen Preview: Desktop / Tablet / Phone frames that scale to the window ---------- */
+  #setScreenPreviewSwitch { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .set-name:has(#setScreenPreviewSwitch) { width: 100%; align-items: stretch; }
+  .set-name:has(#setScreenPreviewSwitch) #setScreenPreviewSwitch { flex: 1 1 auto; }
+  .screen-preview-opt { flex: 1 1 30%; min-height: 48px; min-width: 88px; font-weight: 800; }
+  .screen-preview-opt[aria-pressed="true"] { background: var(--act); color: var(--act-ink); border-color: var(--act-line); }
   html.cab-preview, html.cab-preview body { overflow: hidden; height: 100%; background: #07090f; }
   html.cab-preview #lockBox, html.cab-preview #app, html.cab-preview #rigAlert, html.cab-preview #pinDetailsPanel,
   html.cab-preview #settingsBackdrop, html.cab-preview #settingsDrawer, html.cab-preview #aboutBackdrop, html.cab-preview #aboutModal, html.cab-preview #launchSplash, html.cab-preview #appMenuPanel, html.cab-preview #disclaimerGate,
@@ -976,6 +995,8 @@
   .cab-preview-bar .cab-preview-title { flex: 1 1 220px; min-width: 0; font-weight: 900; font-size: 1.05rem; letter-spacing: .02em; color: #fff; }
   .cab-preview-bar .cab-preview-sub { display: block; font-size: .78rem; font-weight: 700; color: #ffb000; }
   .cab-preview-bar button { min-height: 48px; min-width: 48px; font-weight: 800; color: #0a0f1c; background: #fff; border: 2px solid #fff; }
+  .cab-preview-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cab-preview-modes button[aria-pressed="true"] { background: #ffb000; border-color: #ffb000; color: #2a1a00; }
   #cabPreviewTheme { background: #ffb000; border-color: #ffb000; color: #2a1a00; }
   #cabPreviewAlert { background: #c8102e; border-color: #ff8a80; color: #fff; }
   #cabPreviewExit { background: #fff; color: #0a0f1c; }
@@ -983,7 +1004,8 @@
   #cabTablet { flex: none; transform-origin: center center; }
   .cab-tablet-bezel { width: 1316px; height: 836px; padding: 18px; border-radius: 36px; background: linear-gradient(180deg, #2a3142, #121722);
     box-shadow: 0 0 0 3px #4b5568, 0 18px 50px rgba(0,0,0,.55), inset 0 0 0 2px #0b0e16; }
-  .cab-tablet-bezel iframe { display: block; width: 1280px; height: 800px; border: 0; border-radius: 18px; background: #000; }
+  html.cab-preview[data-screen-preview="phone"] .cab-tablet-bezel { border-radius: 42px; }
+  .cab-tablet-bezel iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 18px; background: #000; }
   html.cab-preview-frame, html.cab-preview-frame body { overflow-x: hidden; }
 
   /* ---------- Dockable pin details (>= 768px tablet/desktop). Phone layout stays on the map popup. ---------- */
@@ -1164,7 +1186,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.25.9) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.25.10) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1327,11 +1349,31 @@
   .tester-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
   .tester-field label { font-weight: 800; }
   .tester-field input, .tester-field select { width: 100%; min-height: 48px; font: inherit; font-size: 1.05rem; font-weight: 700; padding: 8px 12px; border-radius: 12px; box-sizing: border-box; }
-  #signInForm .tester-field input, #inviteBox .tester-field input { border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; }
+  #signInForm .tester-field input, #inviteBox .tester-field input,
+  #forgotPinForm .tester-field input, #resetPinForm .tester-field input { border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; }
   #adminInvitesModal .tester-field input, #adminInvitesModal .tester-field select,
   #personalPinModal .tester-field input, #personalPinModal .tester-field select { border: 1.5px solid var(--line); background: var(--card2); color: var(--ink); }
   #addPersonalPinBtn { width: 100%; min-height: 48px; margin: 0 0 10px; font-weight: 800; }
-  #signInSubmit, #inviteSubmit, #adminInviteSubmit, #personalPinSave { width: 100%; min-height: 52px; margin-top: 6px; font-weight: 900; background: #ffb000; color: #2a1a00; border-color: #c98400; }
+  #signInSubmit, #inviteSubmit, #adminInviteSubmit, #personalPinSave,
+  #forgotPinSubmit, #resetPinSubmit, #resetPinRequestNew { width: 100%; min-height: 52px; margin-top: 6px; font-weight: 900; background: #ffb000; color: #2a1a00; border-color: #c98400; }
+  #lockBox.forgot-mode #signInForm, #lockBox.forgot-mode #forgotPinLink, #lockBox.forgot-mode #switchAccount, #lockBox.forgot-mode #rememberedWelcome,
+  #lockBox.reset-mode #signInForm, #lockBox.reset-mode #forgotPinLink, #lockBox.reset-mode #switchAccount, #lockBox.reset-mode #rememberedWelcome { display: none; }
+  #forgotPinView, #resetPinView { text-align: left; }
+  .lock-help { margin: 0 0 14px; color: rgba(255,255,255,.86); font-weight: 700; line-height: 1.4; }
+  #forgotPinMsg, #resetPinMsg { min-height: 2.4em; margin-top: 10px; color: #fff; font-size: 1rem; font-weight: 600; }
+  #forgotPinMsg.err, #resetPinMsg.err { color: #fff; background: rgba(179,38,30,.88); border-radius: 12px; padding: 8px 12px; }
+  #forgotPinMsg.ok, #resetPinMsg.ok { color: #083016; background: rgba(220,243,228,.94); border-radius: 12px; padding: 8px 12px; }
+  #resetPinProblem { margin: 8px 0 4px; }
+  #resetPinProblemText { margin: 0 0 10px; font-weight: 700; line-height: 1.4; }
+  #setChangePinGroup input[type=password], #setAccountGroup input[type=password] { width: 100%; min-height: 48px; font: inherit; font-size: 1.15rem; font-weight: 800; letter-spacing: .12em;
+    color: var(--ink); background: var(--card2); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 8px 12px; box-sizing: border-box; }
+  #setAccountGroup input[type=email] { width: 100%; min-height: 48px; font: inherit; font-size: 1.05rem; font-weight: 700;
+    color: var(--ink); background: var(--card2); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 8px 12px; box-sizing: border-box; }
+  #setChangePinSubmit, #setChangeEmailSubmit { width: 100%; margin-top: 8px; min-height: 48px; font-weight: 800; }
+  #setChangePinStatus, #setChangeEmailStatus { min-height: 1.4em; margin: 8px 0 0; font-weight: 700; }
+  #setChangePinStatus.err, #setChangeEmailStatus.err { color: var(--stop); }
+  #setChangePinStatus.ok, #setChangeEmailStatus.ok { color: var(--go); }
+  #setAccountEmail { margin: 4px 0 10px; font-weight: 800; overflow-wrap: anywhere; }
   #inviteBox { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
     background: radial-gradient(120% 80% at 50% 0%, #1b5bd0 0%, #0b3d91 38%, #061a42 100%); color: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   #inviteBox.hidden { display: none !important; }
@@ -1601,7 +1643,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.25.9) ---------- */
+  /* ---------- My Visited Map (v2026.12.25.10) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -1699,9 +1741,35 @@
       <div class="tester-field"><label for="signInPin">PIN</label><input id="signInPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" /></div>
       <button type="submit" id="signInSubmit">Sign In</button>
     </form>
+    <button type="button" id="forgotPinLink" class="lock-link">Forgot PIN?</button>
     <button type="button" id="switchAccount" class="lock-link hidden">Switch account</button>
+    <div id="forgotPinView" class="hidden">
+      <p class="lock-welcome">Forgot PIN?</p>
+      <p class="lock-help">Enter the email for your account. We'll send a one-time reset link if we find it.</p>
+      <form id="forgotPinForm">
+        <div class="tester-field"><label for="forgotPinEmail">Email</label><input id="forgotPinEmail" type="email" autocomplete="username" inputmode="email" /></div>
+        <button type="submit" id="forgotPinSubmit">Email me a reset link</button>
+      </form>
+      <button type="button" id="forgotPinBack" class="lock-link">Back to sign in</button>
+      <div id="forgotPinMsg" class="small" role="status" aria-live="polite"></div>
+    </div>
+    <div id="resetPinView" class="hidden">
+      <p class="lock-welcome">Set a new PIN</p>
+      <p id="resetPinIdentity" class="lock-remembered-email hidden"></p>
+      <form id="resetPinForm">
+        <div class="tester-field"><label for="resetPinNew">New PIN</label><input id="resetPinNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" /></div>
+        <div class="tester-field"><label for="resetPinConfirm">Confirm New PIN</label><input id="resetPinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" /></div>
+        <button type="submit" id="resetPinSubmit">Save new PIN</button>
+      </form>
+      <div id="resetPinProblem" class="hidden">
+        <p id="resetPinProblemText"></p>
+        <button type="button" id="resetPinRequestNew">Request a new reset link</button>
+      </div>
+      <button type="button" id="resetPinBack" class="lock-link">Back to sign in</button>
+      <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
+    </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.25.9</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.25.10</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1719,11 +1787,11 @@
       <div class="veteran-check" id="inviteVeteranBlock">
         <div class="veteran-check-row">
           <input type="checkbox" id="inviteVeteranCheck"/>
-          <label class="veteran-check-label" for="inviteVeteranCheck" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly.">I am a veteran, active duty, or have authorized military base access (DoD/MWR)</label>
-          <button type="button" class="veteran-info-btn" id="inviteVeteranInfo" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly." aria-label="About Military FamCamp access" aria-expanded="false" aria-controls="inviteVeteranPop">i</button>
+          <label class="veteran-check-label" for="inviteVeteranCheck" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military Family Camps locations on your map and is never shared publicly.">I am a veteran, active duty, or have authorized military base access (DoD/MWR)</label>
+          <button type="button" class="veteran-info-btn" id="inviteVeteranInfo" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military Family Camps locations on your map and is never shared publicly." aria-label="About Military Family Camp access" aria-expanded="false" aria-controls="inviteVeteranPop">i</button>
         </div>
-        <p class="veteran-pop hidden" id="inviteVeteranPop" role="tooltip">Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly.</p>
-        <p class="veteran-help" id="inviteVeteranHelp">Why we ask: Checking this unlocks Military FamCamps and MWR RV parks on your map for eligible users (veterans, active duty, retirees, and authorized DoD cardholders). We never ask for military IDs or paperwork, and this setting is never shared publicly.</p>
+        <p class="veteran-pop hidden" id="inviteVeteranPop" role="tooltip">Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military Family Camps locations on your map and is never shared publicly.</p>
+        <p class="veteran-help" id="inviteVeteranHelp">Why we ask: Checking this unlocks Military Family Camps and MWR RV parks on your map for eligible users (veterans, active duty, retirees, and authorized DoD cardholders). We never ask for military IDs or paperwork, and this setting is never shared publicly.</p>
       </div>
       <button type="submit" id="inviteSubmit">Save PIN and Open Map</button>
     </form>
@@ -1750,7 +1818,7 @@
       </div>
       <div class="topactions">
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.25.9</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.25.10</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -1760,7 +1828,7 @@
             <button type="button" class="app-menu-item" role="menuitem" id="menuVisitedMap">My Visited Map</button>
             <button type="button" class="app-menu-item" role="menuitem" id="menuSettings" aria-haspopup="dialog" aria-controls="settingsDrawer">Settings</button>
             <button type="button" class="app-menu-item" role="menuitem" id="reload" aria-label="Reload" title="Reload data">Reload</button>
-            <button type="button" class="app-menu-item" role="menuitem" id="lock" aria-label="Lock" title="Lock">Lock</button>
+            <button type="button" class="app-menu-item" role="menuitem" id="lock" aria-label="Log out" title="Log out">Log out</button>
           </div>
         </div>
       </div>
@@ -1820,8 +1888,17 @@
             <div class="park-map-pills" role="group" aria-label="Park map layers">
               <button type="button" id="parkSatBtn" aria-pressed="true">Satellite</button>
               <button type="button" id="parkStreetBtn" aria-pressed="false">Street</button>
-              <button type="button" id="turningOverlayToggle" aria-pressed="true">Approach Routes</button>
+              <button type="button" id="turningOverlayToggle" aria-pressed="true" aria-label="Approach" title="Show or hide highway-to-entrance approach routes">Approach</button>
               <button type="button" id="parkMapFullscreenBtn" aria-pressed="false">Full Screen</button>
+              <a id="parkOpenGoogleMaps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" aria-label="Open in Google Maps" title="Open in Google Maps">
+                <svg viewBox="0 0 24 32" aria-hidden="true" focusable="false">
+                  <path fill="#34A853" d="M12 31.2S22.4 20.6 22.4 12.2C22.4 6.6 17.8 2 12 2v29.2z"/>
+                  <path fill="#FBBC04" d="M12 31.2S1.6 20.6 1.6 12.2C1.6 6.6 6.2 2 12 2v29.2z"/>
+                  <path fill="#EA4335" d="M12 2c5.6 0 10.4 4.5 10.4 10.2 0 2.3-.8 4.6-2.1 6.7L12 12.4V2z"/>
+                  <path fill="#4285F4" d="M12 2C6.4 2 1.6 6.5 1.6 12.2c0 2.3.8 4.6 2.1 6.7L12 12.4V2z"/>
+                  <circle cx="12" cy="12.2" r="3.5" fill="#fff"/>
+                </svg>
+              </a>
             </div>
             <div class="park-map-rotate" role="group" aria-label="Satellite rotation">
               <button type="button" id="parkRotateLeft" aria-label="Rotate left" title="Rotate left">Rotate left</button>
@@ -1972,7 +2049,7 @@
       <button type="button" id="addPersonalPinBtn" class="hidden">Add Personal Pin</button>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.25.9</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.25.10</span></div>
     </section>
   </div>
 
@@ -2049,26 +2126,52 @@
           <option value="xlarge">Extra large</option>
         </select></div>
     </div>
-    <div class="set-group" id="setCabPreviewGroup">
-      <h3>Desktop preview</h3>
-      <button type="button" id="setCabPreview">In-Truck Tablet Preview</button>
-      <p class="set-hint" id="setCabPreviewHint">Frames the app in a landscape cab-tablet viewport on desktop so you can check the in-cab layout without grabbing the tablet.</p>
-      <p class="set-hint hidden" id="setCabPreviewNote">This preview is for a desktop window larger than the cab tablet. On this screen the app is already phone- or tablet-sized.</p>
+    <div class="set-group hidden" id="setCabPreviewGroup">
+      <h3>Screen Preview</h3>
+      <div class="screen-preview-switch" id="setScreenPreviewSwitch" role="group" aria-label="Screen Preview">
+        <button type="button" class="screen-preview-opt" id="setPreviewDesktop" aria-pressed="true">Desktop</button>
+        <button type="button" class="screen-preview-opt" id="setPreviewTablet" aria-pressed="false">Tablet</button>
+        <button type="button" class="screen-preview-opt" id="setPreviewPhone" aria-pressed="false">Phone</button>
+      </div>
+      <p class="set-hint" id="setCabPreviewHint">Admin preview of the live app as Desktop, landscape Tablet, or portrait Phone. Frames scale to fit this browser window, including portrait desktop monitors.</p>
     </div>
     <div class="set-group" id="setProfileGroup">
       <h3>Profile</h3>
       <div class="veteran-check" id="setVeteranBlock">
         <div class="veteran-check-row">
           <input type="checkbox" id="setVeteranCheck"/>
-          <label class="veteran-check-label" for="setVeteranCheck" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly.">I am a veteran, active duty, or have authorized military base access (DoD/MWR)</label>
-          <button type="button" class="veteran-info-btn" id="setVeteranInfo" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly." aria-label="About Military FamCamp access" aria-expanded="false" aria-controls="setVeteranPop">i</button>
+          <label class="veteran-check-label" for="setVeteranCheck" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military Family Camps locations on your map and is never shared publicly.">I am a veteran, active duty, or have authorized military base access (DoD/MWR)</label>
+          <button type="button" class="veteran-info-btn" id="setVeteranInfo" title="Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military Family Camps locations on your map and is never shared publicly." aria-label="About Military Family Camp access" aria-expanded="false" aria-controls="setVeteranPop">i</button>
         </div>
-        <p class="veteran-pop hidden" id="setVeteranPop" role="tooltip">Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military FamCamps locations on your map and is never shared publicly.</p>
-        <p class="veteran-help" id="setVeteranHelp">Why we ask: Checking this unlocks Military FamCamps and MWR RV parks on your map for eligible users (veterans, active duty, retirees, and authorized DoD cardholders). We never ask for military IDs or paperwork, and this setting is strictly private and never shared publicly.</p>
-        <p class="set-hint hidden" id="setVeteranAdminNote">Admin always has Military FamCamp access enabled.</p>
-        <p class="set-hint hidden" id="setVeteranGuestNote">Guest access does not include Military FamCamps.</p>
+        <p class="veteran-pop hidden" id="setVeteranPop" role="tooltip">Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military Family Camps locations on your map and is never shared publicly.</p>
+        <p class="veteran-help" id="setVeteranHelp">Why we ask: Checking this unlocks Military Family Camps and MWR RV parks on your map for eligible users (veterans, active duty, retirees, and authorized DoD cardholders). We never ask for military IDs or paperwork, and this setting is strictly private and never shared publicly.</p>
+        <p class="set-hint hidden" id="setVeteranAdminNote">Admin always has Military Family Camp access enabled.</p>
+        <p class="set-hint hidden" id="setVeteranGuestNote">Guest access does not include Military Family Camps.</p>
         <p class="small" id="setVeteranStatus" role="status" aria-live="polite"></p>
       </div>
+    </div>
+    <div class="set-group hidden" id="setAccountGroup">
+      <h3>Account</h3>
+      <p class="set-hint" id="setAccountEmailLabel">Signed in as</p>
+      <p id="setAccountEmail"></p>
+      <p class="set-hint hidden" id="setAccountAdminNote">This built-in admin sign-in does not use an email address.</p>
+      <form id="setChangeEmailForm">
+        <div class="set-field"><label for="setChangeEmailNew">New Email</label><input id="setChangeEmailNew" type="email" autocomplete="email" inputmode="email" /></div>
+        <div class="set-field"><label for="setChangeEmailPin">Current PIN</label><input id="setChangeEmailPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" /></div>
+        <button type="submit" id="setChangeEmailSubmit">Update Email</button>
+      </form>
+      <p class="small" id="setChangeEmailStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="set-group hidden" id="setChangePinGroup">
+      <h3>Change PIN</h3>
+      <p class="set-hint">Update the PIN you use to sign in. Other devices will ask for the new PIN.</p>
+      <form id="setChangePinForm">
+        <div class="set-field"><label for="setChangePinCurrent">Current PIN</label><input id="setChangePinCurrent" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" /></div>
+        <div class="set-field"><label for="setChangePinNew">New PIN</label><input id="setChangePinNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" /></div>
+        <div class="set-field"><label for="setChangePinConfirm">Confirm New PIN</label><input id="setChangePinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" /></div>
+        <button type="submit" id="setChangePinSubmit">Update PIN</button>
+      </form>
+      <p class="small" id="setChangePinStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="set-group" id="setRigGroup">
       <h3>My Rig (HDT)</h3>
@@ -2346,7 +2449,7 @@
       <select id="editLocationType">
         <option value="commercial_rv_park">Commercial RV Park/Resort</option>
         <option value="public_campground">Public Campground</option>
-        <option value="military_famcamp">Military FamCamp</option>
+        <option value="military_famcamp">Military Family Camp</option>
         <option value="dispersed_public_land">Dispersed/Public Land</option>
         <option value="overnight_parking">Overnight Lot / Casino</option>
         <option value="host_club_stop">Host/Club Stop</option>
@@ -2401,8 +2504,13 @@
 </div>
 
 <div id="cabPreviewChrome" hidden>
-  <div class="cab-preview-bar" id="cabPreviewBar" role="toolbar" aria-label="In-Truck Tablet Preview">
-    <div class="cab-preview-title">In-Truck Tablet Preview<span class="cab-preview-sub">Landscape HDT-cab tablet · 1280×800</span></div>
+  <div class="cab-preview-bar" id="cabPreviewBar" role="toolbar" aria-label="Screen Preview">
+    <div class="cab-preview-title"><span id="cabPreviewTitle">Tablet Preview</span><span class="cab-preview-sub" id="cabPreviewSub">Landscape in-truck tablet · 1280×800</span></div>
+    <div class="cab-preview-modes" role="group" aria-label="Preview mode">
+      <button type="button" id="cabPreviewDesktop" aria-pressed="false">Desktop</button>
+      <button type="button" id="cabPreviewTablet" aria-pressed="true">Tablet</button>
+      <button type="button" id="cabPreviewPhone" aria-pressed="false">Phone</button>
+    </div>
     <button type="button" id="cabPreviewTheme">Sunlight / Night</button>
     <button type="button" id="cabPreviewAlert">Test Red Rig Alert</button>
     <button type="button" id="cabPreviewExit">Exit Preview</button>
@@ -2434,7 +2542,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.9</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.10</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2476,11 +2584,11 @@
         <div class="about-lglist" id="aboutHelpLegendList"></div>
       </div>
       <section class="about-famcamp" id="aboutFamcamp" aria-labelledby="aboutFamcampTitle">
-        <h3 id="aboutFamcampTitle">Military FamCamps (Veterans &amp; Authorized DoD Access)</h3>
-        <p>HDT Pin Map includes an optional <b>Military FamCamps</b> layer covering U.S. military installation campgrounds and MWR RV parks across all six branches (Army, Air Force, Navy, Marine Corps, Coast Guard, and Space Force).</p>
+        <h3 id="aboutFamcampTitle">Military Family Camps (Veterans &amp; Authorized DoD Access)</h3>
+        <p>HDT Pin Map includes an optional <b>Military Family Camps</b> layer covering U.S. military installation campgrounds and MWR RV parks across all six branches (Army, Air Force, Navy, Marine Corps, Coast Guard, and Space Force).</p>
         <p>Eligible users — veterans, active-duty and retired service members, and authorized DoD cardholders with military base access — can enable it during invite signup or anytime later in Settings.</p>
         <p>We never ask for military IDs, service numbers, or documentation.</p>
-        <p>This stays strictly private: Military FamCamp locations are shown only to eligible signed-in accounts, and your status is never shared publicly.</p>
+        <p>This stays strictly private: Military Family Camp locations are shown only to eligible signed-in accounts, and your status is never shared publicly.</p>
       </section>
       <section class="about-privacy" id="aboutPrivacy" aria-labelledby="aboutPrivacyTitle">
         <h3 id="aboutPrivacyTitle">Privacy, PIN Security &amp; Your Personal Pins</h3>
@@ -2604,7 +2712,7 @@
           <option value="overnight_parking">Overnight Lot / Casino</option>
           <option value="host_club_stop">Host / Club Stop</option>
           <option value="dispersed_public_land">Dispersed Land</option>
-          <option value="military_famcamp">Military FamCamp</option>
+          <option value="military_famcamp">Military Family Camp</option>
           <option value="other">Other</option>
         </select>
       </div>
@@ -2653,7 +2761,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.25.9";
+const UI_VERSION = "v2026.12.25.10";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -2683,7 +2791,7 @@ const STATUS_KEYS = STATUS_FILTERS.map(([v]) => v);
 const LOCATION_TYPES = [
   ["commercial_rv_park", "Commercial RV Park/Resort"],
   ["public_campground", "Public Campground"],
-  ["military_famcamp", "Military FamCamp"],
+  ["military_famcamp", "Military Family Camp"],
   ["dispersed_public_land", "Dispersed/Public Land"],
   ["overnight_parking", "Overnight Lot / Casino"],
   ["host_club_stop", "Host/Club Stop"],
@@ -3752,7 +3860,9 @@ function focusSignInField() {
   if (typeof disclaimerGateOpen === "function" && disclaimerGateOpen()) return;
   const splash = $("launchSplash");
   if (splash && !splash.classList.contains("fade")) return;
-  if (box.classList.contains("remembered") && $("signInPin")) $("signInPin").focus();
+  if (box.classList.contains("forgot-mode") && $("forgotPinEmail")) $("forgotPinEmail").focus();
+  else if (box.classList.contains("reset-mode") && $("resetPinForm") && !$("resetPinForm").classList.contains("hidden") && $("resetPinNew")) $("resetPinNew").focus();
+  else if (box.classList.contains("remembered") && $("signInPin")) $("signInPin").focus();
   else if ($("signInEmail") && $("signInEmailField") && !$("signInEmailField").classList.contains("hidden")) $("signInEmail").focus();
   else if ($("signInPin")) $("signInPin").focus();
 }
@@ -3772,8 +3882,10 @@ function showLock(msg, cls) {
   if (typeof closeAdminInvites === "function") closeAdminInvites();
   if (typeof closePersonalPinModal === "function") closePersonalPinModal();
   if (typeof showInviteBox === "function") showInviteBox(false);
+  if (typeof showSignInView === "function") showSignInView();
   clearSatelliteCache();
   DATA = null; WATCH = {};
+  if (typeof invalidatePinCaches === "function") invalidatePinCaches();
   COE = null; coeOn = false; coeLoading = null; coeSel = null;
   coeFilters.openOnly = false; coeFilters.pullThrough = false; coeFilters.padFt = 0;
   $("list").textContent = ""; $("app").classList.add("hidden"); $("lockBox").classList.remove("hidden");
@@ -4029,6 +4141,7 @@ async function load() {
     applyVeteranFromPayload(j);
     DATA = j.pins;
     PERSONAL_PINS = Array.isArray(j.personal_pins) ? j.personal_pins : [];
+    invalidatePinCaches();
     await hydrateUserPreferencesFromData(j);
     if (typeof syncVisitedMapFromAccount === "function") syncVisitedMapFromAccount();
     if (isGuest()) WATCH = loadGuestWatched();
@@ -4128,9 +4241,30 @@ function visibleLocationTypes() {
   return LOCATION_TYPES.filter(([k]) => k !== "military_famcamp" || canSeeFamCamps());
 }
 function visibleCategoryKeys() { return visibleLocationTypes().map(([k]) => k); }
+let allPinsCache = { data: null, personal: null, sort: null, role: null, fam: null, pins: null };
+let stayAwayCache = { data: null, pins: null };
+let draftPinsCache = { data: null, pins: null };
+let sourceKeysCache = { data: null, personal: null, role: null, fam: null, keys: null };
+function pinCacheRole() {
+  const s = typeof getSession === "function" ? getSession() : null;
+  return (s && s.role) || "";
+}
+function invalidatePinCaches() {
+  allPinsCache.pins = null;
+  stayAwayCache.pins = null;
+  draftPinsCache.pins = null;
+  sourceKeysCache.keys = null;
+}
 function allPins() {
+  const role = pinCacheRole();
+  const fam = typeof canSeeFamCamps === "function" ? canSeeFamCamps() : false;
+  if (allPinsCache.pins && allPinsCache.data === DATA && allPinsCache.personal === PERSONAL_PINS && allPinsCache.sort === sortMode && allPinsCache.role === role && allPinsCache.fam === fam) {
+    return allPinsCache.pins;
+  }
   const personal = typeof personalPins === "function" ? personalPins() : [];
-  return btbtPins().concat((DATA && DATA.pins) || []).concat(personal).filter(pinVisibleToViewer).sort(SORTS[sortMode] || (() => 0));
+  const pins = btbtPins().concat((DATA && DATA.pins) || []).concat(personal).filter(pinVisibleToViewer).sort(SORTS[sortMode] || (() => 0));
+  allPinsCache = { data: DATA, personal: PERSONAL_PINS, sort: sortMode, role, fam, pins };
+  return pins;
 }
 
 /* ---------- Draft-Pin Mode: pins.json's draft_pins, edited only by voice/chat through Site Builder; read-only here ---------- */
@@ -4141,11 +4275,14 @@ function coord(v) {
   return null;
 }
 function draftPins() {
+  if (draftPinsCache.pins && draftPinsCache.data === DATA) return draftPinsCache.pins;
   const raw = DATA && Array.isArray(DATA.draft_pins) ? DATA.draft_pins : [];
-  return raw.filter((d) => d && typeof d === "object" && !Array.isArray(d)).map((d, i) => Object.assign({}, d, {
+  const pins = raw.filter((d) => d && typeof d === "object" && !Array.isArray(d)).map((d, i) => Object.assign({}, d, {
     layer: "draft", key: "d" + i, draft_id: String(d.draft_id || "D1"),
     lat: coord(d.lat), lon: coord(d.lon), fit_verified: null,
   }));
+  draftPinsCache = { data: DATA, pins };
+  return pins;
 }
 function draftMatches(p) {
   if (!settings.showDrafts) return false;
@@ -4231,13 +4368,16 @@ function stayAwayClips(d) {
   return raw.map((v) => stayAwayClip(v, d)).filter(Boolean);
 }
 function stayAwayPins() {
+  if (stayAwayCache.pins && stayAwayCache.data === DATA) return stayAwayCache.pins;
   const raw = DATA && Array.isArray(DATA.stay_away) ? DATA.stay_away : [];
-  return raw.filter((d) => d && typeof d === "object" && !Array.isArray(d)).map((d, i) => Object.assign({}, d, {
+  const pins = raw.filter((d) => d && typeof d === "object" && !Array.isArray(d)).map((d, i) => Object.assign({}, d, {
     layer: "stay_away", key: "s" + i, id: String(d.id || "SA" + (i + 1)),
     lat: coord(d.lat), lon: coord(d.lon), fit_verified: null,
     warning_reason: strField(d.warning_reason, d.reason), caption_excerpt: strField(d.caption_excerpt, d.quote),
     source_channel: strField(d.source_channel), clips: stayAwayClips(d),
   }));
+  stayAwayCache = { data: DATA, pins };
+  return pins;
 }
 // Stay Away octagons stay off the whole-US view and appear once the map is zoomed in to a region.
 const STAY_AWAY_MIN_ZOOM = 3;
@@ -4438,8 +4578,15 @@ function unpoweredBlock(u) {
 }
 
 /* ---------- "New" uses YouTube publish dates for videos, and date_added only for records without a video ---------- */
+let todayCTCache = { value: "", at: 0 };
 function todayCT() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const now = Date.now();
+  if (todayCTCache.value && now - todayCTCache.at < 30000) return todayCTCache.value;
+  todayCTCache = {
+    value: new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()),
+    at: now,
+  };
+  return todayCTCache.value;
 }
 function dayNum(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ""));
@@ -4504,6 +4651,7 @@ function statusMatchesAny(p) {
   return filters.statuses.some((st) => st !== "stay_away" && statusMatches(p, st));
 }
 function pinSourceNames(p) {
+  if (p && Array.isArray(p._pinSourceNames)) return p._pinSourceNames;
   const names = [];
   const add = (v) => { const s = String(v || "").trim(); if (s && !names.includes(s)) names.push(s); };
   add(p && p.source_channel);
@@ -4512,15 +4660,23 @@ function pinSourceNames(p) {
   if (!names.length && p && (p.layer === "btbt" || p.color === "Purple" || /big truck big travels/i.test(String(p.meaning || "")))) add(SOURCE_BTBT);
   if (!names.length && p && /driver/i.test(String(p.origin || ""))) add(SOURCE_DRIVER);
   if (!names.length) add(SOURCE_WALL);
+  if (p) p._pinSourceNames = names;
   return names;
 }
 function allSourceKeys() {
+  const role = pinCacheRole();
+  const fam = typeof canSeeFamCamps === "function" ? canSeeFamCamps() : false;
+  if (sourceKeysCache.keys && sourceKeysCache.data === DATA && sourceKeysCache.personal === PERSONAL_PINS && sourceKeysCache.role === role && sourceKeysCache.fam === fam) {
+    return sourceKeysCache.keys;
+  }
   const names = [];
   const add = (v) => { const s = String(v || "").trim(); if (s && !names.includes(s)) names.push(s); };
   allPins().forEach((p) => pinSourceNames(p).forEach(add));
   stayAwayPins().forEach((p) => pinSourceNames(p).forEach(add));
   [SOURCE_BTBT, SOURCE_WALL, SOURCE_DRIVER].forEach(add);
-  return names.sort((a, b) => a.localeCompare(b));
+  const keys = names.sort((a, b) => a.localeCompare(b));
+  sourceKeysCache = { data: DATA, personal: PERSONAL_PINS, role, fam, keys };
+  return keys;
 }
 function sourceIsAll() { return filters.sources == null || (Array.isArray(filters.sources) && filters.sources.length === allSourceKeys().length); }
 function sourceIsNone() { return Array.isArray(filters.sources) && !filters.sources.length; }
@@ -5285,7 +5441,29 @@ function placeCatMenu() {
   if (mr.bottom > window.innerHeight - 4) menu.style.maxHeight = Math.max(140, window.innerHeight - mr.top - 8) + "px";
   if (mr.top < 4) menu.style.maxHeight = Math.max(140, mr.bottom - 8) + "px";
 }
+function closeOtherFilterMenus(except) {
+  if (except !== "cat") closeCatMenu();
+  if (except !== "src" && srcDropMenu) srcDropMenu.close();
+  if (except !== "status" && statusDropMenu) statusDropMenu.close();
+}
+function placeDropMenu(menu, btn) {
+  if (!menu || !btn || menu.classList.contains("hidden")) return;
+  menu.classList.remove("drop-up");
+  menu.style.maxHeight = "";
+  const r = btn.getBoundingClientRect();
+  const gap = 8;
+  const spaceBelow = window.innerHeight - r.bottom - gap;
+  const spaceAbove = r.top - gap;
+  const preferBelow = spaceBelow >= 200 || spaceBelow >= spaceAbove;
+  const room = Math.max(160, preferBelow ? spaceBelow : spaceAbove);
+  menu.style.maxHeight = Math.min(360, room) + "px";
+  if (!preferBelow) menu.classList.add("drop-up");
+  const mr = menu.getBoundingClientRect();
+  if (mr.bottom > window.innerHeight - 4) menu.style.maxHeight = Math.max(140, window.innerHeight - mr.top - 8) + "px";
+  if (mr.top < 4) menu.style.maxHeight = Math.max(140, mr.bottom - 8) + "px";
+}
 function openCatMenu() {
+  closeOtherFilterMenus("cat");
   $("catMenu").classList.remove("hidden");
   $("catDropdown").classList.add("open");
   $("catTrigger").setAttribute("aria-expanded", "true");
@@ -5298,14 +5476,20 @@ function closeCatMenu() {
   $("catTrigger").setAttribute("aria-expanded", "false");
   $("catMenu").classList.remove("drop-up");
 }
+let srcDropMenu = null, statusDropMenu = null;
 function bindDropMenu(ids) {
   const trigger = $(ids.trigger), menu = $(ids.menu), wrap = $(ids.wrap);
   const isOpen = () => !menu.classList.contains("hidden");
   const close = () => { menu.classList.add("hidden"); wrap.classList.remove("open"); trigger.setAttribute("aria-expanded", "false"); menu.classList.remove("drop-up"); };
-  const open = () => { menu.classList.remove("hidden"); wrap.classList.add("open"); trigger.setAttribute("aria-expanded", "true"); };
+  const open = () => {
+    closeOtherFilterMenus(ids.wrap === "srcDropdown" ? "src" : ids.wrap === "statusDropdown" ? "status" : "");
+    menu.classList.remove("hidden"); wrap.classList.add("open"); trigger.setAttribute("aria-expanded", "true");
+    placeDropMenu(menu, trigger);
+  };
   trigger.addEventListener("click", () => { if (isOpen()) close(); else open(); });
   document.addEventListener("pointerdown", (e) => { if (!isOpen()) return; if (wrap.contains(e.target)) return; close(); });
   document.addEventListener("keydown", (e) => { if (e.key !== "Escape" || !isOpen()) return; e.preventDefault(); close(); trigger.focus(); });
+  window.addEventListener("resize", () => { if (isOpen()) placeDropMenu(menu, trigger); });
   return { isOpen, close, open };
 }
 function fillCategoryChipOptions() {
@@ -5361,33 +5545,42 @@ function buildStatusMenu() {
     cb.addEventListener("change", () => toggleStatus(value, cb.checked));
     box.append(row);
   });
-  bindDropMenu({ trigger: "statusTrigger", menu: "statusMenu", wrap: "statusDropdown" });
+  statusDropMenu = bindDropMenu({ trigger: "statusTrigger", menu: "statusMenu", wrap: "statusDropdown" });
   $("statusAll").addEventListener("click", () => setStatuses(STATUS_KEYS));
   $("statusClear").addEventListener("click", () => setStatuses([]));
   syncStatusUi();
 }
 function buildSourceMenu() {
-  bindDropMenu({ trigger: "srcTrigger", menu: "srcMenu", wrap: "srcDropdown" });
+  srcDropMenu = bindDropMenu({ trigger: "srcTrigger", menu: "srcMenu", wrap: "srcDropdown" });
   $("srcAll").addEventListener("click", () => setSources(null));
   $("srcClear").addEventListener("click", () => setSources([]));
   fillSourceOptions();
+}
+function sourceOptionKeys() {
+  const box = $("srcOptions");
+  if (!box) return [];
+  return [...box.querySelectorAll("input[type=checkbox]")].map((cb) => cb.value);
 }
 function fillSourceOptions() {
   const box = $("srcOptions");
   if (!box) return;
   const keys = allSourceKeys();
-  box.textContent = "";
-  keys.forEach((name) => {
-    const row = el("label", { class: "catdd-opt" });
-    row.setAttribute("role", "option");
-    const cb = el("input", { type: "checkbox", value: name });
-    cb.autocomplete = "off";
-    cb.setAttribute("aria-label", name);
-    cb.checked = sourceIsAll() || (Array.isArray(filters.sources) && filters.sources.includes(name));
-    row.append(cb, el("span", { class: "catdd-name", text: name }), el("span", { class: "catdd-count", text: "" }));
-    cb.addEventListener("change", () => toggleSource(name, cb.checked));
-    box.append(row);
-  });
+  const current = sourceOptionKeys();
+  const same = current.length === keys.length && current.every((k, i) => k === keys[i]);
+  if (!same) {
+    box.textContent = "";
+    keys.forEach((name) => {
+      const row = el("label", { class: "catdd-opt" });
+      row.setAttribute("role", "option");
+      const cb = el("input", { type: "checkbox", value: name });
+      cb.autocomplete = "off";
+      cb.setAttribute("aria-label", name);
+      cb.checked = sourceIsAll() || (Array.isArray(filters.sources) && filters.sources.includes(name));
+      row.append(cb, el("span", { class: "catdd-name", text: name }), el("span", { class: "catdd-count", text: "" }));
+      cb.addEventListener("change", () => toggleSource(name, cb.checked));
+      box.append(row);
+    });
+  }
   syncSourceUi();
 }
 function setStatuses(next) {
@@ -5511,28 +5704,43 @@ function withFilterOverride(patch, fn) {
   try { return fn(); }
   finally { Object.assign(filters, saved); }
 }
+function statusCountMap(pins) {
+  const counts = { "": pins.length, confirmed: 0, "best guess": 0, "no verified fit": 0, new: 0 };
+  pins.forEach((p) => {
+    if (statusMatches(p, "confirmed")) counts.confirmed++;
+    if (statusMatches(p, "best guess")) counts["best guess"]++;
+    if (statusMatches(p, "no verified fit")) counts["no verified fit"]++;
+    if (statusMatches(p, "new")) counts.new++;
+  });
+  return counts;
+}
 function fillStatusCounts() {
   const pins = allPins();
   const labels = statusFitLabels();
+  const pinCounts = statusCountMap(pins);
   if ($("statusSel")) $("statusSel").querySelectorAll("option").forEach((o) => {
     const opt = STATUS_OPTIONS.find(([v]) => v === o.value);
     if (!opt) return;
     let label = opt[1] || newStatusLabel();
     if (o.value === "confirmed") label = labels.confirmed;
     if (o.value === "no verified fit") label = labels.nofit;
-    const n = o.value === "stay_away" ? stayAwayPins().length : pins.filter((p) => statusMatches(p, o.value)).length;
+    const n = o.value === "stay_away" ? stayAwayPins().length : (pinCounts[o.value] != null ? pinCounts[o.value] : pins.filter((p) => statusMatches(p, o.value)).length);
     o.textContent = label + " (" + n + ")";
   });
-  if ($("statusOptions")) $("statusOptions").querySelectorAll(".catdd-opt").forEach((row) => {
-    const cb = row.querySelector("input[type=checkbox]");
-    const value = cb.value;
-    let label = statusFilterLabel(value);
-    const name = row.querySelector(".catdd-name");
-    if (name) name.textContent = label;
-    const n = value === "stay_away" ? stayAwayPins().filter((p) => stayAwayMatches(p) || statusIsOn("stay_away")).length
-      : withFilterOverride({ statuses: STATUS_KEYS.slice() }, () => allPins().filter(pinMatches).filter((p) => statusMatches(p, value)).length);
-    row.querySelector(".catdd-count").textContent = "(" + n + ")";
-  });
+  if ($("statusOptions")) {
+    const stayN = stayAwayPins().filter((p) => stayAwayMatches(p) || statusIsOn("stay_away")).length;
+    const matching = withFilterOverride({ statuses: STATUS_KEYS.slice() }, () => allPins().filter(pinMatches));
+    const matchCounts = statusCountMap(matching);
+    $("statusOptions").querySelectorAll(".catdd-opt").forEach((row) => {
+      const cb = row.querySelector("input[type=checkbox]");
+      const value = cb.value;
+      let label = statusFilterLabel(value);
+      const name = row.querySelector(".catdd-name");
+      if (name) name.textContent = label;
+      const n = value === "stay_away" ? stayN : (matchCounts[value] != null ? matchCounts[value] : matching.filter((p) => statusMatches(p, value)).length);
+      row.querySelector(".catdd-count").textContent = "(" + n + ")";
+    });
+  }
   syncStatusUi();
 }
 function fillFitCounts() {
@@ -5563,23 +5771,34 @@ function fillSiteTypeCounts() {
   $("siteTypeAll").textContent = "All (" + counts[""] + ")";
   siteTypeBoxes().forEach((cb) => { cb.nextElementSibling.textContent = siteTypeLabel(cb.value) + " (" + counts[cb.value] + ")"; });
 }
+function tallySourceCounts(pins) {
+  const counts = new Map();
+  pins.forEach((p) => {
+    pinSourceNames(p).forEach((name) => counts.set(name, (counts.get(name) || 0) + 1));
+  });
+  return counts;
+}
 function fillChips() {
   withFilterOverride({ colors: visibleCategoryKeys().slice() }, () => {
     const pins = allPins().filter(pinMatches);
+    const typeCounts = new Map();
+    pins.forEach((p) => {
+      const key = pinLocationType(p);
+      typeCounts.set(key, (typeCounts.get(key) || 0) + 1);
+    });
     $("catOptions").querySelectorAll(".catdd-opt").forEach((row) => {
       const cb = row.querySelector("input[type=checkbox]");
-      const n = pins.filter((p) => pinLocationType(p) === cb.value).length;
-      row.querySelector(".catdd-count").textContent = "(" + n + ")";
+      row.querySelector(".catdd-count").textContent = "(" + (typeCounts.get(cb.value) || 0) + ")";
     });
   });
   syncCategoryUi();
   fillSourceOptions();
   if ($("srcOptions")) withFilterOverride({ sources: null }, () => {
+    const matchingPins = allPins().filter(pinMatches);
+    const counts = tallySourceCounts(matchingPins.concat(stayAwayPins()));
     $("srcOptions").querySelectorAll(".catdd-opt").forEach((row) => {
       const cb = row.querySelector("input[type=checkbox]");
-      const n = allPins().filter(pinMatches).filter((p) => pinSourceNames(p).includes(cb.value)).length
-        + stayAwayPins().filter((p) => pinSourceNames(p).includes(cb.value)).length;
-      row.querySelector(".catdd-count").textContent = "(" + n + ")";
+      row.querySelector(".catdd-count").textContent = "(" + (counts.get(cb.value) || 0) + ")";
     });
   });
 }
@@ -5587,21 +5806,44 @@ function legendCategoryOn(color) {
   if (color === "StayAway") return statusIsOn("stay_away");
   return categoryIsAll() || filters.colors.includes(color);
 }
-function legendCategoryCount(color) {
+function legendFilterCounts() {
   return withFilterOverride({ colors: visibleCategoryKeys().slice(), statuses: STATUS_KEYS.slice(), bestGuess: true }, () => {
-    if (color === "StayAway") return stayAwayPins().filter((p) => !filters.q || stayAwaySearchMatch(p)).length;
-    return allPins().filter(pinMatches).filter((p) => pinLocationType(p) === color).length;
+    const counts = new Map();
+    allPins().filter(pinMatches).forEach((p) => {
+      const key = pinLocationType(p);
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    counts.set("StayAway", stayAwayPins().filter((p) => !filters.q || stayAwaySearchMatch(p)).length);
+    return counts;
   });
+}
+function legendCategoryCount(color, counts) {
+  const map = counts || legendFilterCounts();
+  return map.get(color) || 0;
 }
 function legendBestGuessCount() {
   return withFilterOverride({ colors: visibleCategoryKeys().slice(), bestGuess: true }, () => allPins().filter(pinMatches).filter((p) => p.map_placement === "best guess").length);
 }
-function legendDatasetCount(color) {
-  if (color === "StayAway") return stayAwayPins().length;
-  return allPins().filter((p) => pinLocationType(p) === color).length;
+function legendDatasetCounts() {
+  const counts = new Map();
+  let bestGuess = 0;
+  allPins().forEach((p) => {
+    const key = pinLocationType(p);
+    counts.set(key, (counts.get(key) || 0) + 1);
+    if (p.map_placement === "best guess") bestGuess++;
+  });
+  counts.set("StayAway", stayAwayPins().length);
+  counts.set("bestGuess", bestGuess);
+  return counts;
 }
-function legendBestGuessDatasetCount() {
-  return allPins().filter((p) => p.map_placement === "best guess").length;
+function legendDatasetCount(color, counts) {
+  const map = counts || legendDatasetCounts();
+  if (color === "StayAway") return map.get("StayAway") || 0;
+  return map.get(color) || 0;
+}
+function legendBestGuessDatasetCount(counts) {
+  const map = counts || legendDatasetCounts();
+  return map.get("bestGuess") || 0;
 }
 function legendDraftDatasetCount() {
   return draftPins().length;
@@ -5651,8 +5893,10 @@ function fillLegend() {
   noneBtn.setAttribute("aria-pressed", String(categoryIsNone() && !coeOn));
   noneBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); setLegendAll(false); });
   ml.append(allBtn, noneBtn);
+  const datasetCounts = legendDatasetCounts();
+  const filterCounts = legendFilterCounts();
   visibleLocationTypes().forEach(([key, label]) => {
-    if (!legendDatasetCount(key)) return;
+    if (!legendDatasetCount(key, datasetCounts)) return;
     const privateFriends = key === "friend";
     const lock = privateFriends ? el("span", { class: "lg-private-lock" }) : null;
     if (lock) lock.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -5660,13 +5904,13 @@ function fillLegend() {
     ml.append(legendPill({
       key,
       label: privateFriends ? "Friends · Private" : label,
-      count: legendCategoryCount(key),
+      count: legendCategoryCount(key, filterCounts),
       on: legendCategoryOn(key),
       icon: privateFriends ? lock : glyph,
       onClick: () => toggleCategory(key, !legendCategoryOn(key)),
     }));
   });
-  if (legendBestGuessDatasetCount()) {
+  if (legendBestGuessDatasetCount(datasetCounts)) {
     ml.append(legendPill({
       key: "bestGuess",
       label: "Best-guess",
@@ -6250,6 +6494,7 @@ function mergeUpdatedPin(collection, number, updated, updates) {
   if (updates && updates.person == null) { next.person = null; if ("family_member" in next) next.family_member = null; }
   list[i] = next;
   DATA[key] = list;
+  invalidatePinCaches();
   return next;
 }
 function refreshAfterPinEdit() {
@@ -6421,6 +6666,7 @@ function storeMovedPin(collection, number, serverPin, updates, moved) {
   if ((key === "pins" || key === "btbt_pins") && list[i].number != null) next.number = list[i].number;
   list[i] = next;
   DATA[key] = list;
+  invalidatePinCaches();
   return next;
 }
 function movePinButton(p) {
@@ -6573,7 +6819,12 @@ function keepParkLeafletGestures() {
   if (!parkLeaflet) return;
   try { if (parkLeaflet.touchZoom) parkLeaflet.touchZoom.enable(); } catch (_) {}
   try { if (parkLeaflet.dragging) parkLeaflet.dragging.enable(); } catch (_) {}
-  try { if (parkLeaflet.doubleClickZoom) parkLeaflet.doubleClickZoom.enable(); } catch (_) {}
+  try {
+    if (parkLeaflet.doubleClickZoom) {
+      if (parkMapFullscreen) parkLeaflet.doubleClickZoom.enable();
+      else parkLeaflet.doubleClickZoom.disable();
+    }
+  } catch (_) {}
   try { if (parkLeaflet.scrollWheelZoom) parkLeaflet.scrollWheelZoom.enable(); } catch (_) {}
   try { if (parkLeaflet.boxZoom) parkLeaflet.boxZoom.enable(); } catch (_) {}
   try { if (parkLeaflet.keyboard) parkLeaflet.keyboard.enable(); } catch (_) {}
@@ -6758,6 +7009,7 @@ async function saveMovePin() {
       j = await api("/personal-pins/" + encodeURIComponent(state.number), { method: "PUT", body: Object.assign({}, state.pin, updates, { label: state.pin.place || state.pin.name || state.pin.label }) });
       if (!j || j.ok !== true) throw new ApiError(502, j || { error: "bad_save" });
       PERSONAL_PINS = PERSONAL_PINS.map((p) => String(p.id) === String(state.number) ? normalizePersonalPin(j.pin) : p);
+      invalidatePinCaches();
     } else {
       j = await api("/pin", { method: "POST", body: { collection: state.collection, number: state.number, updates, moved: !!moved } });
       if (!j || j.ok !== true) throw new ApiError(502, j || { error: "bad_save" });
@@ -6843,6 +7095,7 @@ function render() {
 function renderList() {
   if (!DATA) return;
   const list = $("list"); list.textContent = "";
+  const frag = document.createDocumentFragment();
   const hoverOnly = (!isDesktopDetails() && hoverPin && String(hoverPin).charAt(0) !== "c") ? hoverPin : null;
   const selectedKey = (isDesktopDetails() && detailsOpen && hoverPin && String(hoverPin).charAt(0) !== "c") ? hoverPin : null;
   const countBefore = $("count").textContent;
@@ -6850,12 +7103,12 @@ function renderList() {
   stayAwayPins().forEach((p) => {
     if (hoverOnly !== null ? p.key !== hoverOnly : !stayAwayMatches(p)) return;
     stays++;
-    list.append(stayAwayCard(p));
+    frag.append(stayAwayCard(p));
   });
   draftPins().forEach((p) => {
     if (hoverOnly !== null ? p.key !== hoverOnly : !draftMatches(p)) return;
     drafts++;
-    list.append(draftCard(p));
+    frag.append(draftCard(p));
   });
   const pins = allPins();
   pins.forEach((p) => {
@@ -6863,9 +7116,10 @@ function renderList() {
     shown++;
     const r = pinCard(p, hoverOnly !== null || (selectedKey !== null && pinKey(p) === selectedKey));
     nvid += r.nvid;
-    list.append(r.card);
+    frag.append(r.card);
   });
-  if (!sourceIsAll() && Array.isArray(filters.sources) && filters.sources.includes(SOURCE_BTBT) && !shown) list.append(el("div", { class: "panel muted btbt-empty", text: ((DATA.btbt_pins || []).length ? "No Big Truck Big Travels pins match the other filters." : "No Big Truck Big Travels pins yet.") }));
+  if (!sourceIsAll() && Array.isArray(filters.sources) && filters.sources.includes(SOURCE_BTBT) && !shown) frag.append(el("div", { class: "panel muted btbt-empty", text: ((DATA.btbt_pins || []).length ? "No Big Truck Big Travels pins match the other filters." : "No Big Truck Big Travels pins yet.") }));
+  list.append(frag);
   $("count").textContent = hoverOnly !== null ? countBefore : shown + " of " + pins.length + " pins" + (nvid ? " · " + nvid + " videos shown" : "") + (drafts ? " · " + plural(drafts, "draft") : "") + (stays ? " · " + stays + " stay away" : "");
   if ($("listHead")) $("listHead").textContent = "Matching Pins (" + (hoverOnly !== null ? shown + drafts + stays : shown + drafts + stays) + ")";
   if (typeof syncPinsDrawerUi === "function") syncPinsDrawerUi();
@@ -8186,7 +8440,7 @@ const SETTING_INFO = [
   ["#setWarnReset", "Reset Preferences", "Puts Warning Categories back to Alert and Sensitivity back to Standard. Rig dimensions and acknowledged warnings stay as they are."],
   ["#setAckClear", "Clear Acknowledged Warnings", "Clears every warning you dismissed on this device, so those Red and Amber cab alerts can show again. This is a personal local dismissal, not a public all-clear."],
   ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts (back on), list and startup choices, My Rig dimensions, warning preferences, and acknowledged warnings. Your pins, PIN and watched videos are not touched."],
-  ["#setCabPreview", "In-Truck Tablet Preview", "On a Windows desktop browser this frames the live app in a landscape cab-tablet viewport so you can check Sunlight, Night, Rig Safety Alerts, and turning-geometry overlays without grabbing the tablet. Escape or Exit Preview returns to the full window."],
+  ["#setScreenPreviewSwitch", "Screen Preview", "Admin only. Desktop shows the normal full window. Tablet frames the live app as a landscape in-truck tablet. Phone frames it as a portrait phone. The preview scales to fit this browser window, including portrait desktop monitors. Use Desktop, Exit Preview, or Escape to return to the full window."],
 ];
 let infoOpenBtn = null;
 function initSettingInfo() {
@@ -8211,7 +8465,7 @@ function initSettingInfo() {
       }
     });
     if (target.tagName === "DT") { target.append(b); continue; }
-    const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" || target.id === "setRigReset" || target.id === "setWarnReset" || target.id === "setAckClear" || target.id === "setCabPreview" ? " set-reset" : "") });
+    const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" || target.id === "setRigReset" || target.id === "setWarnReset" || target.id === "setAckClear" ? " set-reset" : "") });
     target.classList.remove("set-label");
     target.replaceWith(w);
     w.append(target, b);
@@ -8224,6 +8478,7 @@ function initSettingInfo() {
     closeInfo(); b.focus({ preventScroll: true });
   }, true);
   drawer.querySelector(".drawer-body").addEventListener("scroll", () => { if (infoOpenBtn) placeInfo(infoOpenBtn); }, { passive: true });
+  initSettingsSections();
   window.addEventListener("resize", () => closeInfo());
 }
 // One popover at a time, inside the drawer: below the glyph, or above it when there is no room, never past the drawer's edges.
@@ -8261,6 +8516,7 @@ function openSettings() {
   const d = $("settingsDrawer"), b = $("settingsBackdrop");
   syncSettingsForm();
   syncCabPreviewControls();
+  collapseAllSettingsSections();
   d.classList.remove("hidden"); b.classList.remove("hidden");
   void d.offsetWidth; // start from the off-screen position so the slide-in transition runs
   d.classList.add("open"); b.classList.add("open");
@@ -8355,11 +8611,61 @@ function initSettings() {
   });
 }
 
-/* ---------- In-Truck Tablet Preview ---------- */
-const CAB_TABLET_W = 1280, CAB_TABLET_H = 800, CAB_BEZEL = 18;
-function cabPreviewAvailable() {
-  return window.innerWidth >= 1400 && window.innerHeight >= 860;
+/* ---------- Settings collapsible sections ---------- */
+function settingsSectionBodyId(group, idx) {
+  return (group.id || ("setGroup" + idx)) + "Body";
 }
+function setSettingsSectionOpen(group, open) {
+  if (!group) return;
+  const btn = group.querySelector(":scope > .set-sec-h");
+  const chevron = btn && btn.querySelector(".set-sec-chevron");
+  group.classList.toggle("collapsed", !open);
+  group.classList.toggle("open", !!open);
+  if (btn) btn.setAttribute("aria-expanded", String(!!open));
+  if (chevron) chevron.textContent = open ? "▾" : "▸";
+}
+function toggleSettingsSection(group) {
+  setSettingsSectionOpen(group, group.classList.contains("collapsed"));
+}
+function collapseAllSettingsSections() {
+  document.querySelectorAll("#settingsDrawer .drawer-body > .set-group").forEach((group) => setSettingsSectionOpen(group, false));
+}
+function initSettingsSections() {
+  const body = document.querySelector("#settingsDrawer .drawer-body");
+  if (!body || body.dataset.sectionsReady === "1") return;
+  body.dataset.sectionsReady = "1";
+  body.querySelectorAll(":scope > .set-group").forEach((group, idx) => {
+    const h3 = group.querySelector(":scope > h3");
+    if (!h3) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "set-sec-h";
+    btn.setAttribute("aria-expanded", "false");
+    const bodyId = settingsSectionBodyId(group, idx);
+    btn.setAttribute("aria-controls", bodyId);
+    const chevron = document.createElement("span");
+    chevron.className = "set-sec-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    chevron.textContent = "▸";
+    h3.replaceWith(btn);
+    btn.append(chevron, h3);
+    const wrap = document.createElement("div");
+    wrap.className = "set-sec-body";
+    wrap.id = bodyId;
+    while (btn.nextSibling) wrap.append(btn.nextSibling);
+    group.append(wrap);
+    group.classList.add("collapsed");
+    btn.addEventListener("click", () => toggleSettingsSection(group));
+  });
+}
+
+/* ---------- Admin Screen Preview ---------- */
+const CAB_BEZEL = 18;
+const SCREEN_PREVIEW_FRAMES = {
+  tablet: { w: 1280, h: 800, title: "Tablet Preview", sub: "Landscape in-truck tablet · 1280×800", frameTitle: "In-cab landscape tablet preview" },
+  phone: { w: 390, h: 844, title: "Phone Preview", sub: "Portrait phone · 390×844", frameTitle: "Portrait phone preview" },
+};
+let screenPreviewMode = "desktop";
 function cabPreviewFrameWin() {
   const frame = $("cabPreviewFrame");
   try { return frame && frame.contentWindow; } catch (_) { return null; }
@@ -8369,52 +8675,95 @@ function postCabPreview(action, value) {
   if (!win) return;
   try { win.postMessage({ type: "cab-preview", action, value }, location.origin); } catch (_) {}
 }
+function currentScreenPreviewFrame() {
+  return SCREEN_PREVIEW_FRAMES[screenPreviewMode] || SCREEN_PREVIEW_FRAMES.tablet;
+}
+function applyScreenPreviewFrame() {
+  const spec = currentScreenPreviewFrame();
+  const frame = $("cabPreviewFrame"), bezel = document.querySelector(".cab-tablet-bezel");
+  const title = $("cabPreviewTitle"), sub = $("cabPreviewSub");
+  if (frame) {
+    frame.setAttribute("width", String(spec.w));
+    frame.setAttribute("height", String(spec.h));
+    frame.title = spec.frameTitle;
+  }
+  if (bezel) {
+    bezel.style.width = (spec.w + CAB_BEZEL * 2) + "px";
+    bezel.style.height = (spec.h + CAB_BEZEL * 2) + "px";
+  }
+  if (title) title.textContent = spec.title;
+  if (sub) sub.textContent = spec.sub;
+  document.documentElement.dataset.screenPreview = screenPreviewMode;
+}
 function fitCabPreview() {
   if (!document.documentElement.classList.contains("cab-preview")) return;
   const bar = $("cabPreviewBar"), tablet = $("cabTablet"), stage = $("cabPreviewStage");
   if (!bar || !tablet || !stage) return;
+  const spec = currentScreenPreviewFrame();
   const pad = 12;
-  const availW = Math.max(320, window.innerWidth - pad * 2);
-  const availH = Math.max(240, window.innerHeight - bar.offsetHeight - pad * 2);
-  const frameW = CAB_TABLET_W + CAB_BEZEL * 2, frameH = CAB_TABLET_H + CAB_BEZEL * 2;
+  const availW = Math.max(240, window.innerWidth - pad * 2);
+  const availH = Math.max(200, window.innerHeight - bar.offsetHeight - pad * 2);
+  const frameW = spec.w + CAB_BEZEL * 2, frameH = spec.h + CAB_BEZEL * 2;
   const scale = Math.min(availW / frameW, availH / frameH, 1);
   tablet.style.width = frameW + "px";
   tablet.style.height = frameH + "px";
   tablet.style.transform = "scale(" + scale + ")";
   stage.style.minHeight = Math.round(frameH * scale) + "px";
 }
-function syncCabPreviewControls() {
-  const group = $("setCabPreviewGroup"), btn = $("setCabPreview"), hint = $("setCabPreviewHint"), note = $("setCabPreviewNote");
-  if (!group || !btn) return;
-  if (inCabPreviewFrame()) { group.classList.add("hidden"); return; }
-  group.classList.remove("hidden");
-  const ok = cabPreviewAvailable();
-  btn.disabled = !ok;
-  hint.classList.toggle("hidden", !ok);
-  note.classList.toggle("hidden", ok);
+function syncScreenPreviewPressed() {
+  const mode = document.documentElement.classList.contains("cab-preview") ? screenPreviewMode : "desktop";
+  const pairs = [
+    ["setPreviewDesktop", "desktop"], ["setPreviewTablet", "tablet"], ["setPreviewPhone", "phone"],
+    ["cabPreviewDesktop", "desktop"], ["cabPreviewTablet", "tablet"], ["cabPreviewPhone", "phone"],
+  ];
+  for (const [id, value] of pairs) {
+    const btn = $(id);
+    if (btn) btn.setAttribute("aria-pressed", String(mode === value));
+  }
 }
-function enterCabPreview() {
-  if (inCabPreviewFrame() || !cabPreviewAvailable()) return;
+function syncCabPreviewControls() {
+  const group = $("setCabPreviewGroup");
+  if (!group) return;
+  if (inCabPreviewFrame() || !isAdmin()) { group.classList.add("hidden"); syncScreenPreviewPressed(); return; }
+  group.classList.remove("hidden");
+  syncScreenPreviewPressed();
+}
+function setScreenPreview(mode) {
+  if (inCabPreviewFrame()) return;
+  if (mode === "desktop") { exitCabPreview(); return; }
+  if (!isAdmin() || (mode !== "tablet" && mode !== "phone")) return;
+  const already = document.documentElement.classList.contains("cab-preview");
+  screenPreviewMode = mode;
   closeSettings();
   const chrome = $("cabPreviewChrome"), frame = $("cabPreviewFrame");
   document.documentElement.classList.add("cab-preview");
   chrome.hidden = false;
   chrome.classList.remove("hidden");
-  const url = location.pathname + "?cabPreview=1";
-  frame.src = url;
+  applyScreenPreviewFrame();
+  if (!already || !frame.getAttribute("src")) frame.src = location.pathname + "?cabPreview=1";
+  else postCabPreview("invalidate");
   fitCabPreview();
+  syncScreenPreviewPressed();
   $("cabPreviewExit").focus({ preventScroll: true });
 }
+function enterCabPreview() { setScreenPreview("tablet"); }
 function exitCabPreview() {
-  if (!document.documentElement.classList.contains("cab-preview")) return;
+  if (!document.documentElement.classList.contains("cab-preview")) {
+    screenPreviewMode = "desktop";
+    syncScreenPreviewPressed();
+    return;
+  }
   const chrome = $("cabPreviewChrome"), frame = $("cabPreviewFrame");
   document.documentElement.classList.remove("cab-preview");
+  delete document.documentElement.dataset.screenPreview;
+  screenPreviewMode = "desktop";
   chrome.hidden = true;
   frame.removeAttribute("src");
   settings = loadSettings();
   applyDisplay();
   applyProfilePhotoUi();
   syncSettingsForm();
+  syncCabPreviewControls();
   invalidateMapSize();
   requestAnimationFrame(() => { invalidateMapSize(); setTimeout(invalidateMapSize, 180); });
 }
@@ -8471,7 +8820,12 @@ function initCabPreview() {
     return;
   }
   syncCabPreviewControls();
-  $("setCabPreview").addEventListener("click", enterCabPreview);
+  $("setPreviewDesktop").addEventListener("click", () => setScreenPreview("desktop"));
+  $("setPreviewTablet").addEventListener("click", () => setScreenPreview("tablet"));
+  $("setPreviewPhone").addEventListener("click", () => setScreenPreview("phone"));
+  $("cabPreviewDesktop").addEventListener("click", () => setScreenPreview("desktop"));
+  $("cabPreviewTablet").addEventListener("click", () => setScreenPreview("tablet"));
+  $("cabPreviewPhone").addEventListener("click", () => setScreenPreview("phone"));
   $("cabPreviewTheme").addEventListener("click", toggleCabPreviewTheme);
   $("cabPreviewAlert").addEventListener("click", () => postCabPreview("red-alert"));
   $("cabPreviewExit").addEventListener("click", exitCabPreview);
@@ -8483,7 +8837,6 @@ function initCabPreview() {
   window.addEventListener("resize", () => {
     syncCabPreviewControls();
     if (!document.documentElement.classList.contains("cab-preview")) return;
-    if (!cabPreviewAvailable()) { exitCabPreview(); return; }
     fitCabPreview();
     postCabPreview("invalidate");
   });
@@ -8764,6 +9117,7 @@ function ensureParkLeaflet() {
   parkBridgeGroup = L.layerGroup().addTo(parkLeaflet);
   const stampZoom = () => { const el = $("parkLeaflet"); if (el && parkLeaflet) el.dataset.zoom = String(parkLeaflet.getZoom()); };
   parkLeaflet.on("zoom zoomend", stampZoom);
+  parkLeaflet.on("moveend zoomend", syncParkGoogleMapsLink);
   stampZoom();
   setParkBasemap(parkBasemap);
   return parkLeaflet;
@@ -8780,6 +9134,7 @@ function setParkBasemap(kind) {
   const attr = $("parkMapAttr");
   if (attr) attr.textContent = parkBasemap === "street" ? PARK_STREET_ATTR : PARK_SAT_ATTR;
   if (parkLeaflet) parkLeaflet.getContainer().dataset.basemap = parkBasemap;
+  syncParkGoogleMapsLink();
 }
 function clearParkOverlays() {
   if (parkOverlayGroup) {
@@ -8957,6 +9312,12 @@ function initTurningGeometry() {
   const fsBtn = $("parkMapFullscreenBtn"), fsExit = $("parkMapExitFullscreen");
   if (fsBtn) fsBtn.addEventListener("click", () => enterParkMapFullscreen());
   if (fsExit) fsExit.addEventListener("click", () => exitParkMapFullscreen());
+  const gmaps = $("parkOpenGoogleMaps");
+  if (gmaps) {
+    gmaps.addEventListener("pointerdown", syncParkGoogleMapsLink);
+    gmaps.addEventListener("click", syncParkGoogleMapsLink);
+  }
+  bindParkDetailDblclickFullscreen();
   window.addEventListener("resize", () => { if (parkMapFullscreen) invalidateParkLeafletSize(); });
   window.addEventListener("orientationchange", () => { if (parkMapFullscreen) invalidateParkLeafletSize(); });
   const fitHazards = $("fitHazardsBtn");
@@ -9145,6 +9506,37 @@ function persistDetailsFloat(panel) {
 function parkMapHome() {
   return $("mapPanel");
 }
+function parkGoogleMapsTarget() {
+  if (parkLeaflet) {
+    try {
+      const c = parkLeaflet.getCenter();
+      const z = parkLeaflet.getZoom();
+      if (c && Number.isFinite(c.lat) && Number.isFinite(c.lng)) return { lat: c.lat, lon: c.lng, zoom: z };
+    } catch (_) {}
+  }
+  const p = parkMapPin;
+  if (!p) return null;
+  const access = typeof pinAccess === "function" ? pinAccess(p) : null;
+  const eLat = access ? finiteNum(access.entrance_lat) : null;
+  const eLon = access ? finiteNum(access.entrance_lon) : null;
+  if (eLat != null && eLon != null) return { lat: eLat, lon: eLon, zoom: 17 };
+  if (typeof hasLatLon === "function" && hasLatLon(p)) return { lat: Number(p.lat), lon: Number(p.lon), zoom: 17 };
+  return null;
+}
+function parkGoogleMapsUrl() {
+  const t = parkGoogleMapsTarget();
+  if (!t) return "https://www.google.com/maps";
+  const lat = Number(t.lat).toFixed(6);
+  const lon = Number(t.lon).toFixed(6);
+  const zoom = Math.max(3, Math.min(21, Math.round(Number(t.zoom) || 17)));
+  if (parkBasemap === "satellite") return "https://www.google.com/maps/@" + lat + "," + lon + "," + zoom + "z/data=!3m1!1e3";
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lat + "," + lon);
+}
+function syncParkGoogleMapsLink() {
+  const a = $("parkOpenGoogleMaps");
+  if (!a) return;
+  a.href = parkGoogleMapsUrl();
+}
 function parkMapFullscreenOpen() {
   return !!parkMapFullscreen;
 }
@@ -9172,6 +9564,32 @@ function syncParkMapFullscreenUi() {
     else exit.setAttribute("hidden", "");
   }
 }
+function parkDetailDblclickIsInteractive(target) {
+  return !!(target && target.closest && target.closest("a, button, input, select, textarea, label, summary"));
+}
+function parkMapCanOpenFromDetailDblclick() {
+  const park = $("parkMapPanel");
+  return !!(parkMapPin && park && !park.classList.contains("hidden") && !parkMapFullscreen);
+}
+function onParkDetailDblclick(e) {
+  if (!parkMapCanOpenFromDetailDblclick()) return;
+  if (parkDetailDblclickIsInteractive(e.target)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  enterParkMapFullscreen();
+}
+function bindParkDetailDblclickFullscreen() {
+  const details = $("pinDetailsPanel");
+  const park = $("parkMapPanel");
+  if (details && details.dataset.parkFsDblclick !== "1") {
+    details.dataset.parkFsDblclick = "1";
+    details.addEventListener("dblclick", onParkDetailDblclick);
+  }
+  if (park && park.dataset.parkFsDblclick !== "1") {
+    park.dataset.parkFsDblclick = "1";
+    park.addEventListener("dblclick", onParkDetailDblclick, true);
+  }
+}
 function enterParkMapFullscreen() {
   const panel = $("parkMapPanel");
   if (!panel || panel.classList.contains("hidden") || parkMapFullscreen) return;
@@ -9180,6 +9598,7 @@ function enterParkMapFullscreen() {
   document.body.append(panel);
   parkMapFullscreen = true;
   syncParkMapFullscreenUi();
+  syncParkGoogleMapsLink();
   document.body.style.overflow = "hidden";
   invalidateParkLeafletSize();
   if (parkMapPin) fitParkMapView(parkMapPin);
@@ -9410,7 +9829,7 @@ function detailsParkInfo(p) {
     el("div", { text: "Status: " + st }),
     el("div", { text: "Site type: " + pinSiteTypes(p).map(siteTypeLabel).join(", ") }));
   if (pinLocationType(p) === "military_famcamp") {
-    col.append(el("div", { text: "Location type: Military FamCamp" }));
+    col.append(el("div", { text: "Location type: Military Family Camp" }));
     const branch = pinMilitaryBranch(p);
     if (branch) col.append(el("div", { class: "pin-branch", text: "Military branch: " + branch }));
   }
@@ -9568,10 +9987,10 @@ function detailsSatCol(p) {
   if (tabbed) {
     const tabs = el("div", { class: "sat-tabs", role: "tablist" });
     tabs.setAttribute("aria-label", "Satellite views");
-    const liveTab = el("button", { type: "button", class: "sat-tab", text: "Live Map", id: "satTabLive" });
+    const liveTab = el("button", { type: "button", class: "sat-tab", text: "Park Map", id: "satTabLive" });
     liveTab.setAttribute("role", "tab");
     liveTab.setAttribute("aria-controls", "pinDetailsLivePane");
-    const snapTab = el("button", { type: "button", class: "sat-tab", text: "Annotated Snapshot", id: "satTabSnapshot" });
+    const snapTab = el("button", { type: "button", class: "sat-tab", text: "Approach", id: "satTabSnapshot" });
     snapTab.setAttribute("role", "tab");
     snapTab.setAttribute("aria-controls", "pinDetailsSnapPane");
     liveTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); applyDetailsSatTab("live"); });
@@ -11391,7 +11810,7 @@ function aboutLegendItems() {
     ["pin", hex("Purple", "#6d28d9"), "Purple", "BTBT"],
     ["sq", "", "Draft", "Amber square, work in progress"],
     ["sa", "", "Stay-away", "STAY AWAY — Do not bring a 70+ ft rig"],
-    ["famcamp", "", "Military FamCamp", "Veteran and authorized DoD access"],
+    ["famcamp", "", "Military Family Camp", "Veteran and authorized DoD access"],
     ["tri", "", "Bridge Hazards", "FHWA low-clearance / weight-posted"],
     ["line", "", "Approach Routes", "Highway-to-entrance, both directions"],
     ["train", "", "Train Noise", "Active rail line nearby"],
@@ -11522,7 +11941,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.25.9 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.25.10 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -11803,6 +12222,348 @@ async function submitSignIn(ev) {
   }
   pinMsg("Please enter your email address and PIN.", "err");
 }
+const RESET_PIN_RE = /^\d{4,8}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FORGOT_PIN_SENT_MSG = "If an account exists for that email, we sent a one-time PIN reset link. Check your inbox (and spam folder) — the link expires in 15 minutes.";
+let resetToken = "";
+let resetInfo = null;
+function resetQueryToken() {
+  try { return new URLSearchParams(location.search).get("reset") || ""; } catch (_) { return ""; }
+}
+function stripResetFromUrl() {
+  try {
+    const u = new URL(location.href);
+    if (!u.searchParams.has("reset")) return;
+    u.searchParams.delete("reset");
+    const next = u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash;
+    history.replaceState({}, "", next);
+  } catch (_) {}
+}
+function lockMsg(id, t, cls) {
+  const m = $(id);
+  if (!m) return;
+  m.textContent = t || "";
+  m.className = "small " + (cls || "");
+}
+function retryWaitSec(body) {
+  const b = body || {};
+  const n = Number(b.retry_after_sec != null ? b.retry_after_sec : b.retry_after);
+  return Number.isFinite(n) && n > 0 ? n : 60;
+}
+function rateLimitWaitText(sec) {
+  return "Please wait " + fmtWait(sec) + " before requesting another reset link.";
+}
+function showSignInView() {
+  const box = $("lockBox");
+  if (box) {
+    box.classList.remove("forgot-mode");
+    box.classList.remove("reset-mode");
+  }
+  if ($("forgotPinView")) $("forgotPinView").classList.add("hidden");
+  if ($("resetPinView")) $("resetPinView").classList.add("hidden");
+  if ($("signInForm")) $("signInForm").classList.remove("hidden");
+  if ($("forgotPinLink")) $("forgotPinLink").classList.remove("hidden");
+  if ($("pinMsg")) $("pinMsg").classList.remove("hidden");
+  if (typeof renderSignInState === "function") renderSignInState();
+}
+function showForgotPinView(prefill) {
+  const box = $("lockBox");
+  if ($("inviteBox")) $("inviteBox").classList.add("hidden");
+  if (box) {
+    box.classList.remove("hidden");
+    box.classList.add("forgot-mode");
+    box.classList.remove("reset-mode");
+  }
+  if ($("app")) $("app").classList.add("hidden");
+  if ($("signInForm")) $("signInForm").classList.add("hidden");
+  if ($("forgotPinLink")) $("forgotPinLink").classList.add("hidden");
+  if ($("switchAccount")) $("switchAccount").classList.add("hidden");
+  if ($("rememberedWelcome")) $("rememberedWelcome").classList.add("hidden");
+  if ($("resetPinView")) $("resetPinView").classList.add("hidden");
+  if ($("forgotPinView")) $("forgotPinView").classList.remove("hidden");
+  if ($("pinMsg")) { $("pinMsg").textContent = ""; $("pinMsg").classList.add("hidden"); }
+  const remembered = typeof getRememberedUser === "function" ? getRememberedUser() : null;
+  const typed = (($("signInEmail") && $("signInEmail").value) || "").trim();
+  const email = String(prefill || typed || (remembered && remembered.email) || "").trim();
+  if ($("forgotPinEmail")) $("forgotPinEmail").value = email;
+  lockMsg("forgotPinMsg", "");
+  if ($("forgotPinEmail")) $("forgotPinEmail").focus();
+}
+function showResetPinView() {
+  const box = $("lockBox");
+  if ($("inviteBox")) $("inviteBox").classList.add("hidden");
+  if (box) {
+    box.classList.remove("hidden");
+    box.classList.add("reset-mode");
+    box.classList.remove("forgot-mode");
+  }
+  if ($("app")) $("app").classList.add("hidden");
+  if ($("signInForm")) $("signInForm").classList.add("hidden");
+  if ($("forgotPinLink")) $("forgotPinLink").classList.add("hidden");
+  if ($("switchAccount")) $("switchAccount").classList.add("hidden");
+  if ($("rememberedWelcome")) $("rememberedWelcome").classList.add("hidden");
+  if ($("forgotPinView")) $("forgotPinView").classList.add("hidden");
+  if ($("resetPinView")) $("resetPinView").classList.remove("hidden");
+  if ($("pinMsg")) { $("pinMsg").textContent = ""; $("pinMsg").classList.add("hidden"); }
+}
+function fillResetIdentity(info) {
+  const el = $("resetPinIdentity");
+  if (!el) return;
+  const user = info && info.user && typeof info.user === "object" ? info.user : {};
+  const name = String((info && (info.name || info.first_name)) || user.name || [user.first_name, user.last_name].filter(Boolean).join(" ") || "").trim();
+  const email = String((info && info.email) || user.email || "").trim();
+  const text = [name, email].filter(Boolean).join(" · ");
+  el.textContent = text;
+  el.classList.toggle("hidden", !text);
+}
+function showResetProblem(message) {
+  if ($("resetPinForm")) $("resetPinForm").classList.add("hidden");
+  if ($("resetPinProblem")) $("resetPinProblem").classList.remove("hidden");
+  if ($("resetPinProblemText")) $("resetPinProblemText").textContent = message;
+  if ($("resetPinIdentity")) $("resetPinIdentity").classList.add("hidden");
+  lockMsg("resetPinMsg", "");
+}
+function showResetForm() {
+  if ($("resetPinForm")) $("resetPinForm").classList.remove("hidden");
+  if ($("resetPinProblem")) $("resetPinProblem").classList.add("hidden");
+  if ($("resetPinNew")) $("resetPinNew").value = "";
+  if ($("resetPinConfirm")) $("resetPinConfirm").value = "";
+  lockMsg("resetPinMsg", "");
+}
+function backToSignInFromRecovery() {
+  resetToken = "";
+  resetInfo = null;
+  stripResetFromUrl();
+  showSignInView();
+  pinMsg("");
+  focusSignInField();
+}
+async function submitForgotPin(ev) {
+  if (ev) ev.preventDefault();
+  const email = (($("forgotPinEmail") && $("forgotPinEmail").value) || "").trim();
+  if (!EMAIL_RE.test(email)) { lockMsg("forgotPinMsg", "Please enter a valid email address.", "err"); return; }
+  lockMsg("forgotPinMsg", "Sending…");
+  if ($("forgotPinSubmit")) $("forgotPinSubmit").disabled = true;
+  try {
+    await api("/auth/forgot-pin", { method: "POST", body: { email }, noAuth: true });
+    lockMsg("forgotPinMsg", FORGOT_PIN_SENT_MSG, "ok");
+  } catch (e) {
+    const b = e.body || {};
+    if (e.status === 429) lockMsg("forgotPinMsg", rateLimitWaitText(retryWaitSec(b)), "err");
+    else if (e.status === 400 || b.error === "invalid_email") lockMsg("forgotPinMsg", "Please enter a valid email address.", "err");
+    else if (e.status === 0) lockMsg("forgotPinMsg", "Can't reach the service. Check your connection.", "err");
+    else lockMsg("forgotPinMsg", "Could not send a reset link. Try again in a moment.", "err");
+  } finally {
+    if ($("forgotPinSubmit")) $("forgotPinSubmit").disabled = false;
+  }
+}
+async function beginResetFlow() {
+  const token = resetQueryToken();
+  if (!token) return false;
+  resetToken = token;
+  showResetPinView();
+  showResetForm();
+  lockMsg("resetPinMsg", "Checking reset link…");
+  try {
+    const info = await api("/auth/reset-pin?token=" + encodeURIComponent(token), { noAuth: true });
+    resetInfo = info || {};
+    fillResetIdentity(resetInfo);
+    showResetForm();
+    if ($("resetPinNew")) $("resetPinNew").focus();
+  } catch (e) {
+    resetInfo = null;
+    const code = e && e.body && e.body.error;
+    if (e.status === 410 || code === "reset_expired") showResetProblem("This reset link expired after 15 minutes.");
+    else if (e.status === 0) {
+      showResetForm();
+      lockMsg("resetPinMsg", "Can't reach the service. Check your connection.", "err");
+    } else showResetProblem("This reset link has already been used or isn't valid anymore.");
+  }
+  return true;
+}
+async function submitResetPin(ev) {
+  if (ev) ev.preventDefault();
+  const pinVal = (($("resetPinNew") && $("resetPinNew").value) || "").trim();
+  const confirmVal = (($("resetPinConfirm") && $("resetPinConfirm").value) || "").trim();
+  if (!RESET_PIN_RE.test(pinVal)) { lockMsg("resetPinMsg", "Use a PIN with 4 to 8 digits.", "err"); return; }
+  if (pinVal !== confirmVal) { lockMsg("resetPinMsg", "The two PINs do not match.", "err"); return; }
+  lockMsg("resetPinMsg", "Saving…");
+  try {
+    const s = await api("/auth/reset-pin", { method: "POST", body: { token: resetToken || resetQueryToken(), pin: pinVal }, noAuth: true });
+    const email = String((resetInfo && (resetInfo.email || (resetInfo.user && resetInfo.user.email))) || "").trim();
+    const first = String((resetInfo && (resetInfo.first_name || resetInfo.name || (resetInfo.user && resetInfo.user.first_name))) || "").trim();
+    stripResetFromUrl();
+    resetToken = "";
+    if (s && s.token) {
+      setSession(s);
+      rememberFromSession(s, { email, first_name: first });
+      resetInfo = null;
+      showSignInView();
+      await load();
+      return;
+    }
+    if (email) saveRememberedUser({ mode: "user", email, first_name: first });
+    resetInfo = null;
+    if ($("signInEmail") && email) $("signInEmail").value = email;
+    showSignInView();
+    renderSignInState();
+    if (email && $("signInEmail")) $("signInEmail").value = email;
+    pinMsg("Your new PIN is saved. Sign in with your new PIN.");
+    if ($("signInPin")) $("signInPin").focus();
+  } catch (e) {
+    const code = e && e.body && e.body.error;
+    if (e.status === 410 || code === "reset_expired") showResetProblem("This reset link expired after 15 minutes.");
+    else if (code === "reset_invalid" || (e.status === 400 && code !== "bad_pin_format")) showResetProblem("This reset link has already been used or isn't valid anymore.");
+    else if (code === "bad_pin_format") lockMsg("resetPinMsg", "Use a PIN with 4 to 8 digits.", "err");
+    else if (e.status === 0) lockMsg("resetPinMsg", "Can't reach the service. Check your connection.", "err");
+    else lockMsg("resetPinMsg", "Could not save the new PIN. Try again.", "err");
+  }
+}
+function canChangePin() {
+  const s = getSession();
+  return !!(s && s.role === "viewer");
+}
+function sessionEmail() {
+  const s = getSession();
+  return String((s && s.user && s.user.email) || "").trim();
+}
+function canChangeEmail() {
+  return canChangePin() && !!sessionEmail();
+}
+function syncChangePinUi() {
+  const group = $("setChangePinGroup");
+  if (group) group.classList.toggle("hidden", !canChangePin());
+}
+function syncAccountUi() {
+  const group = $("setAccountGroup");
+  const form = $("setChangeEmailForm");
+  const note = $("setAccountAdminNote");
+  const emailEl = $("setAccountEmail");
+  const label = $("setAccountEmailLabel");
+  const guest = isGuest();
+  const admin = isAdmin();
+  const email = sessionEmail();
+  if (group) group.classList.toggle("hidden", guest || (!admin && !canChangeEmail()));
+  if (emailEl) emailEl.textContent = email;
+  if (label) label.classList.toggle("hidden", !email);
+  if (emailEl) emailEl.classList.toggle("hidden", !email);
+  if (form) form.classList.toggle("hidden", !canChangeEmail());
+  if (note) note.classList.toggle("hidden", !admin);
+}
+function changeEmailStatus(t, cls) {
+  const m = $("setChangeEmailStatus");
+  if (!m) return;
+  m.textContent = t || "";
+  m.className = "small " + (cls || "");
+}
+function applyChangedEmail(email) {
+  const next = String(email || "").trim();
+  if (!next) return;
+  const s = getSession();
+  if (s) {
+    const user = Object.assign({}, s.user || {}, { email: next });
+    setSession(Object.assign({}, s, { user }));
+  }
+  const remembered = getRememberedUser();
+  saveRememberedUser({
+    mode: "user",
+    email: next,
+    first_name: (remembered && remembered.first_name) || (s && s.user && s.user.first_name) || "",
+  });
+  if ($("signInEmail")) $("signInEmail").value = next;
+  syncAccountUi();
+}
+async function submitChangeEmail(ev) {
+  if (ev) ev.preventDefault();
+  if (!canChangeEmail()) return;
+  const newEmail = (($("setChangeEmailNew") && $("setChangeEmailNew").value) || "").trim();
+  const currentPin = (($("setChangeEmailPin") && $("setChangeEmailPin").value) || "").trim();
+  if (!EMAIL_RE.test(newEmail)) { changeEmailStatus("Please enter a valid email address.", "err"); return; }
+  if (!USER_PIN_RE.test(currentPin)) { changeEmailStatus("Enter your current PIN.", "err"); return; }
+  changeEmailStatus("Saving…");
+  try {
+    const j = await api("/auth/change-email", { method: "POST", body: { current_pin: currentPin, new_email: newEmail } });
+    const saved = String((j && (j.email || (j.user && j.user.email))) || newEmail).trim();
+    if (j && j.token) setSession(Object.assign({}, getSession() || {}, j));
+    applyChangedEmail(saved);
+    if ($("setChangeEmailNew")) $("setChangeEmailNew").value = "";
+    if ($("setChangeEmailPin")) $("setChangeEmailPin").value = "";
+    changeEmailStatus("Your email is updated. Use this email the next time you sign in.", "ok");
+  } catch (e) {
+    const code = e && e.body && e.body.error;
+    if (e.status === 401 && (code === "no_session" || code === "revoked" || code === "unauthorized")) {
+      lockNow(sessionRevokedMessage(e));
+      return;
+    }
+    if (e.status === 401 || code === "wrong_pin" || code === "bad_pin" || code === "invalid_credentials" || code === "invalid_pin") {
+      changeEmailStatus("That current PIN is not correct.", "err");
+      return;
+    }
+    if (e.status === 409 || code === "email_in_use") {
+      changeEmailStatus("That email is already used by another account.", "err");
+      return;
+    }
+    if (e.status === 400 || code === "invalid_email") {
+      changeEmailStatus("Please enter a valid email address.", "err");
+      return;
+    }
+    if (e.status === 403) { changeEmailStatus("This account cannot change its email here.", "err"); return; }
+    if (e.status === 0) { changeEmailStatus("Can't reach the service. Check your connection.", "err"); return; }
+    changeEmailStatus("Could not update the email. Try again.", "err");
+  }
+}
+function changePinStatus(t, cls) {
+  const m = $("setChangePinStatus");
+  if (!m) return;
+  m.textContent = t || "";
+  m.className = "small " + (cls || "");
+}
+function clearChangePinFields() {
+  ["setChangePinCurrent", "setChangePinNew", "setChangePinConfirm"].forEach((id) => { if ($(id)) $(id).value = ""; });
+}
+async function submitChangePin(ev) {
+  if (ev) ev.preventDefault();
+  if (!canChangePin()) return;
+  const currentPin = (($("setChangePinCurrent") && $("setChangePinCurrent").value) || "").trim();
+  const newPin = (($("setChangePinNew") && $("setChangePinNew").value) || "").trim();
+  const confirmPin = (($("setChangePinConfirm") && $("setChangePinConfirm").value) || "").trim();
+  if (!USER_PIN_RE.test(currentPin)) { changePinStatus("Enter your current PIN.", "err"); return; }
+  if (!RESET_PIN_RE.test(newPin)) { changePinStatus("Use a PIN with 4 to 8 digits.", "err"); return; }
+  if (newPin !== confirmPin) { changePinStatus("The two new PINs do not match.", "err"); return; }
+  changePinStatus("Saving…");
+  try {
+    const s = await api("/auth/change-pin", { method: "POST", body: { current_pin: currentPin, new_pin: newPin } });
+    clearChangePinFields();
+    if (s && s.token) setSession(Object.assign({}, getSession() || {}, s));
+    else {
+      try { await api("/auth/me"); }
+      catch (meErr) {
+        if (meErr && meErr.status === 401) {
+          lockNow("Your PIN is updated. Sign in with your new PIN.");
+          return;
+        }
+      }
+    }
+    changePinStatus("Your PIN is updated. Other devices will need the new PIN.", "ok");
+  } catch (e) {
+    const code = e && e.body && e.body.error;
+    if (e.status === 401 && (code === "no_session" || code === "revoked" || code === "unauthorized")) {
+      lockNow(sessionRevokedMessage(e));
+      return;
+    }
+    if (e.status === 401 || code === "bad_pin" || code === "wrong_pin" || code === "invalid_credentials" || code === "invalid_pin") {
+      changePinStatus("That current PIN is not correct.", "err");
+      return;
+    }
+    if (code === "bad_pin_format" || e.status === 400) {
+      changePinStatus(code === "bad_pin_format" ? "Use a PIN with 4 to 8 digits." : "Check the PINs and try again.", "err");
+      return;
+    }
+    if (e.status === 403) { changePinStatus("This account cannot change its PIN here.", "err"); return; }
+    if (e.status === 0) { changePinStatus("Can't reach the service. Check your connection.", "err"); return; }
+    changePinStatus("Could not update the PIN. Try again.", "err");
+  }
+}
 const PERSONAL_TAG_KEYS = ["family", "friend", "visited"];
 let personalPinLoc = { lat: null, lon: null, label: "" };
 function personalPinTags(p) {
@@ -12074,6 +12835,7 @@ async function savePersonalPinForm(ev) {
       saved = normalizePersonalPin(j.pin);
       PERSONAL_PINS = PERSONAL_PINS.concat([saved]);
     }
+    invalidatePinCaches();
     if (submitShared && saved) {
       try {
         await api("/submissions", { method: "POST", body: { pin: {
@@ -12111,6 +12873,7 @@ async function deletePersonalPin(p) {
   try {
     await api("/personal-pins/" + encodeURIComponent(p.id), { method: "DELETE" });
     PERSONAL_PINS = PERSONAL_PINS.filter((x) => String(x.id) !== String(p.id));
+    invalidatePinCaches();
     closePersonalPinModal();
     if (detailsOpen) closePinDetails();
     hideTip();
@@ -12221,7 +12984,7 @@ function renderAdminUsers(users) {
       el("div", { class: "small", text: u.email || "" }),
       badges,
       el("div", { class: "small", text: "Last active: " + fmtAdminWhen(u.last_login_at) }),
-      el("span", { class: "admin-vet-badge" + (isVet ? "" : " off"), text: isVet ? "Military FamCamps on" : "Military FamCamps off" })
+      el("span", { class: "admin-vet-badge" + (isVet ? "" : " off"), text: isVet ? "Military Family Camps on" : "Military Family Camps off" })
     );
     const vetRow = el("label", { class: "admin-vet-row" });
     const vetCb = el("input", { type: "checkbox" });
@@ -12229,9 +12992,9 @@ function renderAdminUsers(users) {
     vetCb.disabled = u.role === "admin";
     vetCb.dataset.userId = u.id;
     vetCb.className = "admin-vet-toggle";
-    vetCb.setAttribute("aria-label", "Military FamCamp access for " + name);
+    vetCb.setAttribute("aria-label", "Military Family Camp access for " + name);
     vetCb.addEventListener("change", () => toggleAdminUserVeteran(u, vetCb.checked));
-    vetRow.append(vetCb, el("span", { text: u.role === "admin" ? "Admin always has Military FamCamp access" : "Military FamCamp access" }));
+    vetRow.append(vetCb, el("span", { text: u.role === "admin" ? "Admin always has Military Family Camp access" : "Military Family Camp access" }));
     row.append(vetRow);
     const actions = el("div", { class: "admin-user-actions" });
     const reset = el("button", { type: "button", class: "reset-invite-btn", text: "Reset Invite" });
@@ -12510,10 +13273,10 @@ async function saveVeteranPreference(next) {
     const s = getSession();
     if (s) setSession(Object.assign({}, s, { is_veteran: !!j.is_veteran, veteran_attested_at: j.veteran_attested_at || null, user: j.user || s.user }));
     await load();
-    if (status) status.textContent = next ? "Military FamCamps are now on your map." : "Military FamCamps are now hidden.";
+    if (status) status.textContent = next ? "Military Family Camps are now on your map." : "Military Family Camps are now hidden.";
   } catch (e) {
     if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
-    if (status) status.textContent = e.status === 403 ? "Guest access cannot change this setting." : "Could not save Military FamCamp access.";
+    if (status) status.textContent = e.status === 403 ? "Guest access cannot change this setting." : "Could not save Military Family Camp access.";
     syncVeteranSettingsUi();
   }
 }
@@ -12524,10 +13287,10 @@ async function toggleAdminUserVeteran(user, next) {
     const updated = (j && j.user) || Object.assign({}, user, { is_veteran: !!next });
     adminUsersCache = adminUsersCache.map((u) => String(u.id) === String(user.id) ? Object.assign({}, u, updated) : u);
     renderAdminUsers(adminUsersCache);
-    $("adminInviteMsg").textContent = (updated.is_veteran ? "Military FamCamp access turned on for " : "Military FamCamp access turned off for ") + ([updated.first_name, updated.last_name].filter(Boolean).join(" ") || "this tester") + ".";
+    $("adminInviteMsg").textContent = (updated.is_veteran ? "Military Family Camp access turned on for " : "Military Family Camp access turned off for ") + ([updated.first_name, updated.last_name].filter(Boolean).join(" ") || "this tester") + ".";
   } catch (e) {
     if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
-    $("adminInviteMsg").textContent = "Could not update Military FamCamp access.";
+    $("adminInviteMsg").textContent = "Could not update Military Family Camp access.";
     renderAdminUsers(adminUsersCache);
   }
 }
@@ -12553,12 +13316,28 @@ function syncAccessUi() {
   const addBtn = $("addPersonalPinBtn");
   if (addBtn) addBtn.classList.toggle("hidden", !canManagePersonalPins());
   if (typeof syncVisitedMapUi === "function") syncVisitedMapUi();
+  if (typeof syncChangePinUi === "function") syncChangePinUi();
+  if (typeof syncAccountUi === "function") syncAccountUi();
   if (isReadOnlyShared()) setEditMode(false);
   if (!isAdmin()) { adminPendingCount = 0; syncAdminPendingBadges(); }
 }
 function initAccessUi() {
   if ($("signInForm")) $("signInForm").addEventListener("submit", submitSignIn);
   if ($("switchAccount")) $("switchAccount").addEventListener("click", switchAccount);
+  if ($("forgotPinLink")) $("forgotPinLink").addEventListener("click", () => showForgotPinView());
+  if ($("forgotPinForm")) $("forgotPinForm").addEventListener("submit", submitForgotPin);
+  if ($("forgotPinBack")) $("forgotPinBack").addEventListener("click", backToSignInFromRecovery);
+  if ($("resetPinForm")) $("resetPinForm").addEventListener("submit", submitResetPin);
+  if ($("resetPinBack")) $("resetPinBack").addEventListener("click", backToSignInFromRecovery);
+  if ($("resetPinRequestNew")) $("resetPinRequestNew").addEventListener("click", () => {
+    const email = String((resetInfo && (resetInfo.email || (resetInfo.user && resetInfo.user.email))) || "").trim();
+    resetToken = "";
+    resetInfo = null;
+    stripResetFromUrl();
+    showForgotPinView(email);
+  });
+  if ($("setChangePinForm")) $("setChangePinForm").addEventListener("submit", submitChangePin);
+  if ($("setChangeEmailForm")) $("setChangeEmailForm").addEventListener("submit", submitChangeEmail);
   renderSignInState();
   if ($("inviteForm")) $("inviteForm").addEventListener("submit", submitInvitePin);
   bindVeteranInfo("inviteVeteranInfo", "inviteVeteranPop");
@@ -12600,6 +13379,7 @@ function initAccessUi() {
 async function afterSplashReady() {
   if (disclaimerGateOpen()) return;
   if (inviteQueryToken()) { await beginInviteFlow(); return; }
+  if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
 /* ---------- boot ---------- */
@@ -12634,7 +13414,7 @@ $("dockFilters").addEventListener("click", () => { setPinsDrawer(true); $("filte
 $("dockList").addEventListener("click", () => { setPinsDrawer(true); $("list").scrollIntoView({ behavior: "smooth", block: "start" }); });
 renderSignInState();
 if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
-else if (!inviteQueryToken() && getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
+else if (!inviteQueryToken() && !resetQueryToken() && getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
 </script>
 </body>
 </html>

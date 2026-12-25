@@ -158,7 +158,7 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
   test("selecting a pin with approach routes, pads, and snapshot draws overlays on Satellite and Street", async ({ page }) => {
     const errors = await boot(page, [GEOM_PIN, PLAIN_PIN]);
     await tapPin(page, 1);
-    await expect(page.locator("#turningOverlayToggle")).toHaveText("Approach Routes");
+    await expect(page.locator("#turningOverlayToggle")).toHaveText("Approach");
     await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "satellite");
     await expectOverlays(page);
@@ -266,7 +266,7 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
     await mockApi(page, payload([PLAIN_PIN]));
     await unlock(page);
     await openSettings(page);
-    await page.locator("#setCabPreview").click();
+    await page.locator("#setPreviewTablet").click();
     await expect(page.locator("html")).toHaveClass(/cab-preview/);
     await expect(page.locator("#cabPreviewTurn")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /sample turning|test turning overlay/i })).toHaveCount(0);

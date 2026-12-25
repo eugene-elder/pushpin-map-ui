@@ -99,7 +99,7 @@ async function boot(page, pins, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.9");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
   return errors;
 }
 
@@ -116,23 +116,23 @@ async function leafletBox(page) {
 }
 
 test.describe("Tabbed satellite views in Pin Details", () => {
-  test("defaults to Live Map when route_segments exist and keeps Leaflet sharp after tab switches", async ({ page }) => {
+  test("defaults to Park Map when route_segments exist and keeps Leaflet sharp after tab switches", async ({ page }) => {
     const errors = await boot(page, [ROUTED_PIN, SNAPSHOT_ONLY_PIN, LIVE_ONLY_PIN], { viewport: { width: 1366, height: 1024 } });
     await openDesktopPin(page, "m1");
     const panel = page.locator("#pinDetailsPanel");
-    await expect(panel.getByRole("tab", { name: "Live Map" })).toBeVisible();
-    await expect(panel.getByRole("tab", { name: "Annotated Snapshot" })).toBeVisible();
+    await expect(panel.getByRole("tab", { name: "Park Map" })).toBeVisible();
+    await expect(panel.getByRole("tab", { name: "Approach" })).toBeVisible();
     await expect(panel.locator("#satTabLive")).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("#parkLeaflet")).toBeVisible();
     await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(1);
     await expect(panel.locator("#pinDetailsSnapPane")).toBeHidden();
 
-    await panel.getByRole("tab", { name: "Annotated Snapshot" }).click();
+    await panel.getByRole("tab", { name: "Approach" }).click();
     await expect(panel.locator("#satTabSnapshot")).toHaveAttribute("aria-selected", "true");
     await expect(panel.locator(".sat-snap-btn img")).toHaveAttribute("src", /turning-snapshot\.png/);
     await expect(page.locator("#parkLeaflet")).toBeHidden();
 
-    await panel.getByRole("tab", { name: "Live Map" }).click();
+    await panel.getByRole("tab", { name: "Park Map" }).click();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
     await expect.poll(async () => leafletBox(page)).toMatchObject({ width: expect.any(Number) });
     const live = await leafletBox(page);
@@ -143,7 +143,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("defaults to Annotated Snapshot when there is no traced path but a static preview exists", async ({ page }) => {
+  test("defaults to Approach when there is no traced path but a static preview exists", async ({ page }) => {
     const errors = await boot(page, [SNAPSHOT_ONLY_PIN], { viewport: { width: 1440, height: 900 } });
     await openDesktopPin(page, "m2");
     const panel = page.locator("#pinDetailsPanel");
@@ -153,13 +153,13 @@ test.describe("Tabbed satellite views in Pin Details", () => {
     await expect(page.locator("#parkTurnNote")).toBeHidden();
     await expect(page.locator("#parkLeaflet")).toBeHidden();
 
-    await panel.getByRole("tab", { name: "Live Map" }).click();
+    await panel.getByRole("tab", { name: "Park Map" }).click();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
     await expect(page.locator("#parkTurnNote")).toHaveText("No approach route yet");
     const live = await leafletBox(page);
     expect(live.width).toBeGreaterThan(80);
     expect(live.height).toBeGreaterThan(80);
-    await panel.getByRole("tab", { name: "Annotated Snapshot" }).click();
+    await panel.getByRole("tab", { name: "Approach" }).click();
     await expect(panel.locator(".sat-snap-btn")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -182,7 +182,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
       await panel.getByRole("button", { name: dock === "float" ? "Float" : dock[0].toUpperCase() + dock.slice(1) }).click();
       await expect(panel).toHaveAttribute("data-dock", dock);
       await expect(panel.locator("#satTabSnapshot")).toHaveAttribute("aria-selected", "true");
-      await panel.getByRole("tab", { name: "Live Map" }).click();
+      await panel.getByRole("tab", { name: "Park Map" }).click();
       await expect(page.locator("#parkLeaflet")).toBeVisible();
       const live = await leafletBox(page);
       expect(live.width).toBeGreaterThan(60);

@@ -105,8 +105,8 @@ test("splash manifest lists the three bundled HDT photos", () => {
 });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`HDT Pin Map v2026.12.25.9 ${viewport.name}`, () => {
-    test("hamburger houses Help / About, Settings, Reload, and Lock", async ({ page }) => {
+  test.describe(`HDT Pin Map v2026.12.25.10 ${viewport.name}`, () => {
+    test("hamburger houses Help / About, Settings, Reload, and Log out", async ({ page }) => {
       const errors = await boot(page, viewport);
       await expect(page.locator("#appMenuBtn")).toBeVisible();
       await expect(page.locator("#reload")).toHaveCount(1);
@@ -117,6 +117,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.locator("#menuSettings")).toBeVisible();
       await expect(page.locator("#reload")).toBeVisible();
       await expect(page.locator("#lock")).toBeVisible();
+      await expect(page.locator("#lock")).toHaveText("Log out");
       await page.keyboard.press("Escape");
       await expect(page.locator("#appMenuPanel")).toBeHidden();
       await openAppMenu(page);
@@ -140,7 +141,7 @@ for (const viewport of VIEWPORTS) {
       await assertMaximized(page, viewport);
       const heroSrc = await page.locator("#aboutHeroImg").getAttribute("src");
       expect(heroSrc).toMatch(/splash\/hdt-(southwest-sunset|rocky-mountain-highway|lakeside-campground-dawn)\.jpg/);
-      await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.9");
+      await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.10");
       await expect(page.locator("#aboutPinCount")).toHaveText("1");
       await expect(page.locator("#aboutBridgeCount")).toHaveText("2");
       await expect(page.locator("#aboutRouteCount")).toHaveText("2");
@@ -156,7 +157,7 @@ for (const viewport of VIEWPORTS) {
       await page.locator("#aboutTabHelp").click();
       await expect(page.locator("#aboutHelpLegendList .about-lgitem")).toHaveCount(11);
       await expect(page.locator("#aboutHelpLegendList")).toContainText("Bridge Hazards");
-      await expect(page.locator("#aboutHelpLegendList")).toContainText("Military FamCamp");
+      await expect(page.locator("#aboutHelpLegendList")).toContainText("Military Family Camp");
       await expect(page.locator(".about-rail")).toHaveCount(0);
       await expect(page.locator(".about-wm-rail")).toBeHidden();
       await expect(page.locator(".about-wm-main")).toBeVisible();

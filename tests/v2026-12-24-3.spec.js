@@ -120,7 +120,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.9");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -147,7 +147,7 @@ async function spyParkInvalidate(page) {
 
 async function expectApproachOverlays(page) {
   const park = page.locator("#parkLeaflet");
-  await expect(page.locator("#turningOverlayToggle")).toHaveText("Approach Routes");
+  await expect(page.locator("#turningOverlayToggle")).toHaveText("Approach");
   await expect(page.locator("#mainTurningToggle")).toHaveText("Approach Routes");
   await expect(park.locator("path.approach-route")).toHaveCount(2);
   await expect(park.locator("path.approach-route-a")).toHaveCount(1);
@@ -210,7 +210,7 @@ async function expectFullscreenOverlay(page) {
   expect(metrics.bodyOverflow).toBe("hidden");
 }
 
-test.describe("HDT Pin Map v2026.12.25.9 Approach Routes and Full Screen park map", () => {
+test.describe("HDT Pin Map v2026.12.25.10 Approach Routes and Full Screen park map", () => {
   test("Approach Routes toggle draws both highway approaches without legacy loops or recommended_approach duplicates", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
     await openPin(page, "m32");
@@ -239,6 +239,7 @@ test.describe("HDT Pin Map v2026.12.25.9 Approach Routes and Full Screen park ma
       await openPin(page, "m32");
       await expect(page.locator("#parkMapFullscreenBtn")).toBeVisible();
       await expect(page.locator("#parkMapFullscreenBtn")).toHaveText("Full Screen");
+      await expect(page.locator("#parkOpenGoogleMaps")).toBeHidden();
       const embedded = await page.locator("#parkLeaflet").boundingBox();
       expect(embedded.height).toBeLessThan(viewport.height * 0.7);
       await spyParkInvalidate(page);
@@ -246,6 +247,24 @@ test.describe("HDT Pin Map v2026.12.25.9 Approach Routes and Full Screen park ma
       await page.locator("#parkMapFullscreenBtn").click();
       await expect(page.locator("#parkMapPanel")).toHaveClass(/park-map-fullscreen/);
       await expect(page.locator("#parkMapExitFullscreen")).toBeVisible();
+      const gmaps = page.locator("#parkOpenGoogleMaps");
+      await expect(gmaps).toBeVisible();
+      await expect(gmaps).toHaveAttribute("aria-label", "Open in Google Maps");
+      await expect(gmaps).toHaveAttribute("title", "Open in Google Maps");
+      await expect(gmaps).toHaveAttribute("target", "_blank");
+      await expect(gmaps).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(gmaps.locator("svg")).toHaveCount(1);
+      await expect(gmaps).toHaveText("");
+      const gmapsBox = await gmaps.boundingBox();
+      expect(gmapsBox).toBeTruthy();
+      expect(gmapsBox.x).toBeGreaterThanOrEqual(0);
+      expect(gmapsBox.y).toBeGreaterThanOrEqual(0);
+      expect(gmapsBox.x + gmapsBox.width).toBeLessThanOrEqual(viewport.width + 1);
+      expect(gmapsBox.y + gmapsBox.height).toBeLessThanOrEqual(viewport.height + 1);
+      expect(gmapsBox.width).toBeGreaterThanOrEqual(44);
+      expect(gmapsBox.height).toBeGreaterThanOrEqual(44);
+      const gmapsHref = await gmaps.getAttribute("href");
+      expect(gmapsHref).toMatch(/^https:\/\/www\.google\.com\/maps\/@-?\d+\.\d+,-?\d+\.\d+,\d+z\/data=!3m1!1e3$/);
       await expectFullscreenOverlay(page);
       await expect.poll(async () => page.evaluate(() => window.__parkInvalidate)).toBeGreaterThan(0);
       const entered = await page.evaluate(() => window.__parkInvalidate);

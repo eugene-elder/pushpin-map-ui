@@ -56,7 +56,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.9");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
   return errors;
 }
 
@@ -196,7 +196,7 @@ test.describe("Move Pin pinch and double-click guards", () => {
     expect(handlers).toEqual({
       touchZoom: true,
       dragging: true,
-      doubleClickZoom: true,
+      doubleClickZoom: false,
       tap: true,
       optionTouchZoom: true,
       optionDragging: true,
