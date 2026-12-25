@@ -8,12 +8,12 @@ const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
 
-test("app.html and index.html ship Pin Map v2026.12.25.7 veteran FamCamp gate and glyph set", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.25.8 veteran FamCamp gate and glyph set", () => {
   assert.equal(html, indexHtml);
-  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.7"/);
-  assert.match(html, /<title>Pin Map · v2026\.12\.25\.7<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.25\.7/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.25\.7/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.8"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.25\.8<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.25\.8/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.25\.8/);
   assert.match(html, /id="inviteVeteranCheck"/);
   assert.match(html, /I am a veteran, active duty, or have authorized military base access \(DoD\/MWR\)/);
   assert.match(html, /Check this box if you are a veteran, active-duty\/retired military member, or authorized DoD cardholder with military base access\. It unlocks the Military FamCamps locations on your map and is never shared publicly\./);
@@ -25,6 +25,7 @@ test("app.html and index.html ship Pin Map v2026.12.25.7 veteran FamCamp gate an
   assert.match(html, /canSeeFamCamps/);
   assert.match(html, /#334155/);
   assert.match(html, /#fbbf24/);
-  assert.match(html, /M10 2\.5 12\.2 7\.2 17\.3 7\.8 13\.5 11\.3 14\.5 16\.4 10 13\.9 5\.5 16\.4 6\.5 11\.3 2\.7 7\.8 7\.8 7\.2 10 2\.5Z/);
+  assert.match(html, /M10 2\.6 11\.1 5\.1 13\.8 5\.4 11\.8 7\.2 12\.3 9\.8 10 8\.5 7\.7 9\.8 8\.2 7\.2 6\.2 5\.4 8\.9 5\.1 10 2\.6Z/);
+  assert.match(html, /M4\.5 12\.6 10 9\.6l5\.5 3v2\.3L10 11\.9l-5\.5 3v-2\.3Z/);
   assert.match(html, /stroke-dasharray="4\.5 3"/);
 });

@@ -270,7 +270,7 @@ async function openPersonalModal(page) {
 
 test("privacy labels appear in legend, Filters help, personal pin form, pin detail, and Help / About", async ({ page }) => {
   const { errors } = await bootAdmin(page, { personalPins: [PERSONAL_PIN] });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.7");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.8");
   await expect(page.locator('#mapLegend button[data-legend="friend"]')).toContainText("Friends · Private");
   await expect(page.locator('#mapLegend button[data-legend="friend"] .lg-private-lock')).toHaveCount(1);
 
@@ -559,15 +559,15 @@ test("admin invite result copies a personalized email and text invite", async ({
   const emailClip = await page.evaluate(() => navigator.clipboard.readText());
   expect(emailClip).toContain("Pat");
   expect(emailClip).toContain(inviteUrl);
-  expect(emailClip).toContain("70+ ft HDT/big-rig");
+  expect(emailClip).toContain("HDT Pin Map");
   expect(emailClip).toContain("48 hours");
-  expect(emailClip).toContain("never visible to the admin");
-  expect(emailClip).toContain("Email and Personal PIN");
+  expect(emailClip).toContain("one-way hashed");
+  expect(emailClip).toContain("email and personal PIN");
 
   await page.locator("#copyTextInviteBtn").click();
   await expect(page.locator("#copyTextInviteBtn")).toHaveText("Copied!");
   const textClip = await page.evaluate(() => navigator.clipboard.readText());
-  expect(textClip).toBe("Hi Pat, here's your personal invite to Pin Map (70+ ft HDT RV map). Open within 48 hrs to set your own private PIN: " + inviteUrl);
+  expect(textClip).toBe("Hi Pat, I'm inviting you to try HDT Pin Map — a free map built specifically for 70+ ft HDT/big-rig RVs (verified parks, bridge clearances, highway approaches, and your own private pins). Tap your personal 48-hr invite link below to pick your own private PIN (hashed so nobody can see it), then log in anytime with your email + PIN: " + inviteUrl);
   await expect(page.locator("#copyEmailInviteBtn")).toHaveText("Copy Email Invite", { timeout: 3000 });
   await expect(page.locator("#copyTextInviteBtn")).toHaveText("Copy Text Invite", { timeout: 3000 });
   expect(errors, errors.join("\n")).toEqual([]);

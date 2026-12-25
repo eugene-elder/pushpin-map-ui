@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.25.7</title>
-<meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.7"/>
+<title>HDT Pin Map · v2026.12.25.8</title>
+<meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.8"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1119,15 +1119,32 @@
     .pin-details-actions a.dirlink, .pin-details-actions a.coe-call, .pin-details-actions button {
       min-height: 48px; margin: 0;
     }
+    .pin-details-left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .leaflet-tooltip.stayaway-tip { background: #c8102e; color: #fff; border: 2px solid #000; font-weight: 900; }
     .pin-details-cols { display: grid; gap: 12px; }
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     }
     #pinDetailsPanel[data-dock="left"] .pin-details-cols,
     #pinDetailsPanel[data-dock="right"] .pin-details-cols,
     #pinDetailsPanel[data-dock="float"] .pin-details-cols { grid-template-columns: 1fr; }
     .pin-details-col { min-width: 0; background: var(--card2); border: 1px solid var(--line2); border-radius: 14px; padding: 10px 12px; }
     .pin-details-col h3 { margin: 0 0 8px; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .pin-sec { margin: 0 0 8px; border: 1px solid var(--line2); border-radius: 12px; background: var(--card); }
+    .pin-sec-h {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      min-height: 32px; padding: 4px 8px; margin: 0; border: 0; border-radius: 12px;
+      font-weight: 800; font-size: .82rem; text-align: left;
+      background: transparent; color: var(--ink);
+    }
+    .pin-sec-h .pin-sec-label { flex: 1 1 auto; }
+    .pin-sec-chevron { flex: none; width: 1.1em; font-size: 1rem; line-height: 1; }
+    .pin-sec-body { padding: 0 10px 10px; }
+    .pin-sec.collapsed .pin-sec-body { display: none; }
+    .pin-sec.collapsed .pin-sec-h { border-radius: 12px; }
+    .pin-sec.danger { border-color: var(--stop); background: var(--stop-bg); }
+    .pin-sec.danger .pin-sec-h { color: var(--stop); }
+    .pin-details-nearby, .pin-details-sat-open { margin: 0 0 8px; }
     #pinDetailsPanel #parkMapPanel { margin: 8px 0 0; }
     #pinDetailsPanel #parkLeaflet { height: 220px; }
     #pinDetailsPanel[data-dock="bottom"] #parkLeaflet { height: 200px; }
@@ -1151,7 +1168,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.25.7) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.25.8) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1359,7 +1376,15 @@
   .admin-user-row { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; margin: 0 0 10px; background: var(--card2); }
   .admin-user-name { font-weight: 900; }
   .admin-user-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .admin-user-actions button, .copy-invite-btn, #addPersonalPinBtn, .edit-personal-btn, .move-personal-btn, .delete-personal-btn { min-height: 44px; font-weight: 800; }
+  .admin-user-actions button, .copy-invite-btn, #addPersonalPinBtn, .edit-personal-btn, .move-personal-btn, .delete-personal-btn, .delete-user-btn { min-height: 44px; font-weight: 800; }
+  .delete-user-btn { background: #b3261e; color: #fff; border-color: #b3261e; }
+  .admin-role-badge { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 800; margin-right: 6px; }
+  .admin-role-badge.admin { background: #0b3d91; color: #fff; }
+  .admin-role-badge.tester { background: #e2e8f0; color: #0f172a; }
+  #adminSubmissionsPane:not(.hidden) { display: block; }
+  #adminSubmissionsList { min-height: 48px; }
+  .admin-sub-empty, .admin-sub-error, .admin-sub-loading { padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card2); font-weight: 700; }
+  .admin-sub-error { border-color: #b3261e; color: #b3261e; }
   .invite-link-box { margin-top: 10px; padding: 10px; border-radius: 12px; background: var(--card2); border: 1.5px solid var(--line); }
   .invite-link-url { display: block; overflow-wrap: anywhere; margin: 6px 0; font-size: .86rem; }
   .invite-copy-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -1445,15 +1470,20 @@
   .about-hero-copy p b { color: #ffc233; }
   .about-close { position: absolute; top: 12px; right: 12px; z-index: 3; width: 44px; height: 44px; border-radius: 50%;
     background: #f1f5f9; border: 1.5px solid #cbd5e1; color: #0f172a; font-size: 24px; font-weight: 700; }
-  .about-body { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: var(--about-rail) 1fr; overflow: hidden; overflow-x: hidden;
-    background: linear-gradient(to right, rgba(15,27,51,.84) 0 var(--about-rail), rgba(255,255,255,.80) var(--about-rail));
+  .about-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; overflow-x: hidden;
+    background: rgba(255,255,255,.80);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   .about-wm { position: absolute; z-index: 0; left: 50%; top: 50%; transform: translate(-50%,-50%); pointer-events: none; max-width: none; }
-  .about-wm-rail { opacity: .18; clip-path: inset(0 calc(100% - var(--about-rail)) 0 0); }
-  .about-wm-main { opacity: .20; clip-path: inset(0 0 0 var(--about-rail)); }
+  .about-wm-rail { display: none; }
+  .about-wm-main { opacity: .20; clip-path: none; }
   .about-rail, .about-main { position: relative; z-index: 1; min-height: 0; overflow: auto; }
-  .about-rail { background: transparent; color: #e6ecf5; padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 14px; }
-  .about-ver { display: flex; justify-content: space-between; align-items: center; border: 1.5px solid #2a3d68; border-radius: 10px; padding: 10px 14px; font-size: 14px; color: #a9b6cc; font-weight: 700; }
+  .about-statsbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 22px; border-bottom: 1.5px solid #e2e8f0; background: rgba(15,27,51,.92); color: #e6ecf5; }
+  .about-statsbar .about-ver { border-color: #2a3d68; padding: 6px 12px; min-width: 220px; gap: 10px; }
+  .about-statsbar .about-counts { display: flex; gap: 8px; flex: 1 1 auto; }
+  .about-statsbar .about-count { min-width: 92px; padding: 6px 10px; }
+  .about-statsbar .about-count b { font-size: 18px; }
+  .about-pv-main { margin: 12px 22px 0; }
+  .about-ver { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1.5px solid #2a3d68; border-radius: 10px; padding: 10px 14px; font-size: 14px; color: #a9b6cc; font-weight: 700; }
   .about-ver b { font-family: "Roboto Mono", ui-monospace, monospace; color: #fff; font-size: 15px; }
   .about-counts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .about-count { background: rgba(22,38,74,.80); border: 1.5px solid #2a3d68; border-radius: 10px; padding: 10px 6px; text-align: center; backdrop-filter: blur(4px); }
@@ -1475,10 +1505,12 @@
   .about-lg.sq { width: 22px; height: 22px; background: #ffb000; border: 2.5px solid #111; border-radius: 3px; }
   .about-lg.sa { width: 22px; height: 22px; background: #fff; border: 3px solid #c8102e; border-radius: 50%; position: relative; }
   .about-lg.sa:after { content: ""; position: absolute; left: 2px; right: 2px; top: 7px; height: 3px; background: #c8102e; transform: rotate(-45deg); }
+  .about-lg.famcamp { width: 22px; height: 28px; display: inline-flex; }
+  .about-lg.famcamp svg { width: 22px; height: 28px; display: block; }
   .about-lg.tri { width: 24px; height: 20px; background: #f5c400; clip-path: polygon(50% 0,100% 100%,0 100%); }
   .about-lg.line { width: 28px; height: 6px; border-radius: 3px; background: repeating-linear-gradient(90deg,#2563eb 0 9px,transparent 9px 13px); }
   .about-lg.train { font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .04em; padding: 3px 5px; border-radius: 5px; background: #374151; color: #f9fafb; border: 1px solid #9ca3af; }
-  .about-main { display: flex; flex-direction: column; background: transparent; }
+  .about-main { display: flex; flex-direction: column; background: transparent; flex: 1 1 auto; min-height: 0; }
   .about-mhead { display: flex; align-items: center; padding: 16px 22px 0; }
   .about-mhead h2 { margin: 0; font-size: 26px; font-weight: 900; color: #0f172a; }
   .about-tabs { display: flex; gap: 6px; margin: 12px 22px 0; border-bottom: 2px solid #e2e8f0; flex-wrap: wrap; }
@@ -1552,7 +1584,7 @@
   }
   #aboutResize { display: none; }
   @media (min-width: 721px) and (max-width: 1100px) {
-    #aboutModal { --about-rail: 300px; }
+    #aboutModal { --about-rail: 0px; }
   }
   @media (min-width: 721px) {
     #aboutModal { resize: vertical; min-height: 520px; max-height: calc(100dvh - 16px); height: calc(100dvh - 16px); }
@@ -1567,13 +1599,14 @@
     .about-wm-rail { opacity: .18; }
     .about-wm-main { opacity: .20; }
     .about-rail, .about-main { min-height: auto; flex: none; overflow: visible; }
-    .about-rail { background: rgba(15,27,51,.88); }
+    .about-statsbar { padding: 10px 12px; }
+    .about-pv-main { margin: 12px 12px 0; }
     #aboutModal .hrow { grid-template-columns: 64px 1fr; }
     #aboutModal .hr { grid-column: 1 / -1; }
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.25.7) ---------- */
+  /* ---------- My Visited Map (v2026.12.25.8) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -1633,10 +1666,10 @@
 </style>
 </head>
 <body>
-<div id="launchSplash" role="dialog" aria-label="Pin Map launch splash" aria-modal="true">
+<div id="launchSplash" role="dialog" aria-label="HDT Pin Map launch splash" aria-modal="true">
   <div class="launch-scrim"></div>
   <div class="launch-copy">
-    <h1>Pin Map</h1>
+    <h1>HDT Pin Map</h1>
     <div class="launch-tag">70+ ft HDT/big-rig</div>
     <p>Built for heavy-duty tractors and RV combinations over 70 ft</p>
   </div>
@@ -1648,15 +1681,15 @@
       <img id="disclaimerHeroImg" alt=""/>
       <div class="disclaimer-hero-scrim"></div>
       <div class="disclaimer-hero-copy">
-        <h1>Pin Map</h1>
+        <h1>HDT Pin Map</h1>
         <p>Built for 70+ ft Big-Rig RVs</p>
       </div>
     </div>
     <div class="disclaimer-body">
       <h2 id="disclaimerTitle">Safety, Navigation &amp; Liability Disclaimer (Use at Your Own Risk)</h2>
-      <p>Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including <a href="https://highways.dot.gov/about/about-fhwa" target="_blank" rel="noopener noreferrer">FHWA</a>, <a href="https://railroads.dot.gov/about-fra/about-fra" target="_blank" rel="noopener noreferrer">FRA</a>, <a href="https://www.esri.com/en-us/about/about-esri/overview" target="_blank" rel="noopener noreferrer">Esri</a>, <a href="https://osmfoundation.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.usace.army.mil/About/" target="_blank" rel="noopener noreferrer">USACE</a>, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.</p>
-      <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.</p>
-      <p>By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.</p>
+      <p>HDT Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including <a href="https://highways.dot.gov/about/about-fhwa" target="_blank" rel="noopener noreferrer">FHWA</a>, <a href="https://railroads.dot.gov/about-fra/about-fra" target="_blank" rel="noopener noreferrer">FRA</a>, <a href="https://www.esri.com/en-us/about/about-esri/overview" target="_blank" rel="noopener noreferrer">Esri</a>, <a href="https://osmfoundation.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.usace.army.mil/About/" target="_blank" rel="noopener noreferrer">USACE</a>, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.</p>
+      <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on HDT Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate HDT Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.</p>
+      <p>By using HDT Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.</p>
     </div>
     <div class="disclaimer-foot">
       <label class="disclaimer-check"><input type="checkbox" id="disclaimerCheck"/> I have read this disclaimer</label>
@@ -1667,7 +1700,7 @@
 <div id="lockBox">
   <div class="lock-card">
     <div class="lock-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#ffb000" stroke="none"/></svg></div>
-    <h1 class="lock-title">Pin Map</h1>
+    <h1 class="lock-title">HDT Pin Map</h1>
     <div class="lock-sub" id="lockHdt" title="70-foot-and-above HDT/big-rig">70+ ft HDT/big-rig</div>
     <div class="login-tabs" role="tablist" aria-label="Sign in method">
       <button type="button" class="on" id="loginTabAdmin" role="tab" aria-selected="true">Admin PIN</button>
@@ -1686,14 +1719,15 @@
     </div>
     </form>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.7</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.25.8</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
 
 <div id="inviteBox" class="hidden">
   <div class="invite-card">
-    <h1>Set Your Personal PIN</h1>
+    <h1>HDT Pin Map</h1>
+    <p class="invite-brand-sub">Set Your Personal PIN</p>
     <p>Welcome, <strong id="inviteName">Tester</strong></p>
     <p id="inviteEmail" class="small"></p>
     <p class="invite-note">Your PIN is one-way hashed on the server — neither the admin nor the server can ever read or recover it.</p>
@@ -1722,7 +1756,7 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#ffb000" stroke="none"/></svg></div>
         <div class="brand-text">
-          <h1 class="brand-name">Pin Map <span class="hdt-tag" id="hdtTag" title="Verified pins were checked to the 70+ ft HDT standard">70+ ft HDT/big-rig</span></h1>
+          <h1 class="brand-name">HDT Pin Map <span class="hdt-tag" id="hdtTag" title="Verified pins were checked to the 70+ ft HDT standard">70+ ft HDT/big-rig</span></h1>
           <div id="updated" role="status"></div>
           <span id="guestBadge" class="guest-badge hidden" title="You unlocked with the guest PIN. Pins stay read-only, and watched checkmarks stay on this device.">Guest (read-only)</span>
           <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="true" aria-label="Edit Mode is on. Tap to turn off.">Edit Mode ON</button>
@@ -1730,7 +1764,7 @@
       </div>
       <div class="topactions">
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.25.7</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.25.8</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -1865,7 +1899,6 @@
           <option value="best guess">Town unverified / awaiting review</option>
           <option value="no verified fit">No confirmed 70+ ft HDT/big-rig fit</option>
           <option value="new">New in the last seven days</option>
-          <option value="stay_away">Stay Away</option>
         </select>
         <div class="fsec-title" id="hdtFilterTitle" title="Filters for the 70-foot-and-above HDT/big-rig category">70+ ft HDT/big-rig filters</div>
         <div class="fgrid">
@@ -1944,7 +1977,7 @@
       <button type="button" id="addPersonalPinBtn" class="hidden">Add Personal Pin</button>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.7</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.25.8</span></div>
     </section>
   </div>
 
@@ -2168,7 +2201,6 @@
           <option value="best guess">Town unverified / awaiting review</option>
           <option value="no verified fit">No confirmed 70+ ft HDT/big-rig fit</option>
           <option value="new">New in the last seven days</option>
-          <option value="stay_away">Stay Away</option>
         </select></div>
       <div class="set-row"><label for="setStartFit" id="setStartFitLabel">70+ ft HDT/big-rig fit</label>
         <select id="setStartFit">
@@ -2210,7 +2242,7 @@
   </div>
   <div class="rig-wizard-body">
     <p class="rig-wizard-step" id="rigWizardStep">Step 1 of 4</p>
-    <p class="rig-wizard-lead" id="rigWizardLead">Enter the tractor and trailer lengths Pin Map uses for fit and turning checks. Saved to your private account.</p>
+    <p class="rig-wizard-lead" id="rigWizardLead">Enter the tractor and trailer lengths HDT Pin Map uses for fit and turning checks. Saved to your private account.</p>
     <p class="err hidden" id="wizError" role="alert"></p>
     <div class="wiz-step" data-step="1">
       <div class="wiz-field">
@@ -2397,37 +2429,33 @@
     <img id="aboutHeroImg" alt=""/>
     <div class="about-hero-scrim"></div>
     <div class="about-hero-copy">
-      <div class="about-kicker"><img src="pin-map-icon-v2.png" alt=""/><div><h1>Pin Map</h1><span>Help &amp; About</span></div></div>
+      <div class="about-kicker"><img src="pin-map-icon-v2.png" alt=""/><div><h1>HDT Pin Map</h1><span>Help &amp; About</span></div></div>
       <span class="eyebrow">Built for 70+ ft Big-Rig RVs</span>
       <h2>Heavy-duty tractors &amp; RV combinations over 70 ft</h2>
-      <p>Pin Map is built specifically for <b>big-rig RVs — heavy-duty tractors (HDTs) and RV combinations over 70 feet long</b>. It tackles the real constraints that car GPS and standard RV apps miss: <b>low bridges, weight limits, tight last-mile highway approaches, gatehouse clearances, and pull-through pad length</b>.</p>
+      <p>HDT Pin Map is built specifically for <b>big-rig RVs — heavy-duty tractors (HDTs) and RV combinations over 70 feet long</b>. It tackles the real constraints that car GPS and standard RV apps miss: <b>low bridges, weight limits, tight last-mile highway approaches, gatehouse clearances, and pull-through pad length</b>.</p>
     </div>
   </div>
   <div class="about-body">
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
-    <aside class="about-rail">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.7</b></div>
+    <div class="about-statsbar" id="aboutStatsBar">
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.8</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
         <div class="about-count"><b id="aboutRouteCount">–</b><span>Approach Routes</span></div>
       </div>
-      <div class="about-pv"><div class="tags"><span class="about-tag p">YOUR ACCOUNT</span><span class="about-tag s">SHARED DATA</span></div><b>Device vs. Shared Data:</b> Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync to your private account. Sign-in and display choices stay on this device. Public parks and Corps campgrounds are shared.</div>
-      <div class="about-legend" id="aboutRailLegend">
-        <h3>Quick Help · Map Legend</h3>
-        <div class="about-lglist" id="aboutRailLegendList"></div>
-      </div>
-    </aside>
+    </div>
+    <div class="about-pv about-pv-main"><div class="tags"><span class="about-tag p">YOUR ACCOUNT</span><span class="about-tag s">SHARED DATA</span></div><b>Device vs. Shared Data:</b> Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync to your private account. Sign-in and display choices stay on this device. Public parks and Corps campgrounds are shared.</div>
     <section class="about-main">
-      <div class="about-mhead"><h2 id="aboutTitle">About Pin Map</h2></div>
+      <div class="about-mhead"><h2 id="aboutTitle">About HDT Pin Map</h2></div>
       <div class="about-tabs" role="tablist" aria-label="About sections">
         <button type="button" class="about-tab on" role="tab" id="aboutTabSources" aria-selected="true" aria-controls="aboutPanelSources">Data Sources<small>6</small></button>
         <button type="button" class="about-tab" role="tab" id="aboutTabTech" aria-selected="false" aria-controls="aboutPanelTech">Technologies<small>6</small></button>
         <button type="button" class="about-tab" role="tab" id="aboutTabHelp" aria-selected="false" aria-controls="aboutPanelHelp">Quick Help</button>
       </div>
       <div class="about-panel" id="aboutPanelSources" role="tabpanel">
-        <div class="about-gh"><h3>Data Sources</h3><span>Where Pin Map’s maps, hazards, and park evidence come from</span></div>
+        <div class="about-gh"><h3>Data Sources</h3><span>Where HDT Pin Map’s maps, hazards, and park evidence come from</span></div>
         <div class="about-hrows" id="aboutSourceRows">
 <div class="hrow"><span class="badge pair"><svg class="bi" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="#000000" d="M11.63907.00273c-1.58143.03682-3.04264.4449-4.5349 1.06205-2.07095.87293-4.70641 2.88139-6.3117 6.6711-.37592 1.05578-1.8789 6.09024.79149 10.4125 2.16748 3.50692 4.95741 5.1768 8.37118 5.65348 3.407.47497 5.25533.06419 7.4101-.89245 5.03853-2.2369 8.88662-10.6343 5.03765-16.72016-1.51892-2.81012-5.49826-5.27459-9.85522-5.0841v.00203c-1.0304-.032-1.63648.10168-2.24524.22008-.18288-.04736-.52568.0027-.54516.39978 0 .21344.06847.37913.20393.4765.13463.09665 1.26407.93091 2.0938 1.81316-.39793.04416-.83039.11644-1.27404.20796-.4953-1.07017-2.08625-.09707-3.14374-.0545-.12362.0064-.24269.02388-.36546.03028-.116-.89409-.19886-1.82146-.17768-2.4734C8.46399.95065 11.11512.37795 12.91514.35002l.31498-.00807c.26416-.00253.28524-.21242.03635-.24634-.55902-.0764-1.10025-.10515-1.6274-.09288zm-.19181 1.53048c3.91137-.0172 7.3504 1.64094 8.92442 3.56977-.55965-.2912-1.76629-.7065-2.25735-.81572-.26503-.27008-.59885-.49013-.8884-.6764-.22862-.1456-.51429-.0915-.39575.16355.04487.0992.21919.26655.36142.4341-.83482-.2304-3.05425-.4063-4.11089-.30892-.69003-.77552-1.47719-1.71613-2.42292-2.34013.26453-.01646.5287-.0251.78947-.02625zm-4.85594.42603c-.01343.33869.07398 1.32823.18576 2.28158-.4826.04832-.96112.1076-1.43356.17768a10.2312 10.2312 0 0 0-2.63694 3.46074c-.09908-.89239-.15119-1.63544-.11307-2.09179 1.11167-1.55617 2.62028-3.07211 3.99781-3.82821Zm8.41763 2.64906c.48821.01708.98834.052 1.46587.10095-.85852.3072-1.23689 1.06143-1.65768 1.66172-.0086.0128-.02414.0228-.03432.03433a19.52175 19.52175 0 0 0-1.16503-1.7869c.4263-.02577.90295-.02717 1.39116-.0101zm-2.37446.12114a13.32749 13.32749 0 0 1 1.48 2.15236c-.68157.33021-1.59055.58218-1.96055 1.1105-.15324.22017-.1908.51855-.19585.84197a19.97303 19.97303 0 0 0-3.28305 1.0883c-.38355-1.12775-.71901-2.252-.951-3.25277 1.09728-1.04734 2.38035-1.21677 2.90952-1.6274a15.03184 15.03184 0 0 1 2.00093-.31296zm6.88917.634c.45127.17088 1.02885.40728 1.48606.6562.34713.43687 1.34084 1.41794 1.8717 4.16541.47752 2.47396-.05031 4.35392-.212 4.89834l-.16355.64005c-.116.43603-.50231 1.46609-.70467 1.8818.07706-.56134.14464-2.01894.12519-2.31187.13545.0416.4242-.12255.47246-.28671.04827-.16512-.4765-.41997-.4765-.41997a17.5617 17.5617 0 0 0-.14538-2.28562c.12023-.19489.24217-.38338.36748-.55526a10.22951 10.22951 0 0 0-.1575-1.3326c.10583.03456.20231.06196.27259.06259.23962.0032.23974-.1612.16354-.25239-.04912-.0592-.27844-.20134-.54515-.35536a10.17702 10.17702 0 0 0-2.35427-4.50461ZM1.86865 7.00497s.0517.8962.0949 1.55067c0 0-.66164.75067-.99946 1.34674.13463-1.22175.4228-1.85091.90456-2.89741Zm5.35263.2322c.19812 1.00074.4353 1.8284.7511 2.97817-1.18702.52323-3.28675 1.81816-4.21385 2.5158-.16765-.42503-.34209-1.02781-.49872-1.6476.21082-.62396.64191-1.06046 1.24982-1.1206 1.03971-.104 1.92998-1.65176 2.6632-2.6652.016-.0224.03322-.03914.04845-.06058zm-5.15274 2.2412.01413.11105c-.19472.7366-.31465 1.50207-.3392 2.2937.31328.3302.68222.87924 1.09031 1.44567-.26246.19488-.76785.54326-.88638.62794-.34714.24736-.34214.6363-.0949.85812.13632.12192.41646.07068.5189-.01013.30311-.24129.5554-.43255.90254-.65016.12701.33277.2466.63252.36344.9187-.14816.15904-.25318.3699-.28873.6764-.1143.99228.82833 1.76997 1.62336 1.99688.02976.0096.04997.01378.07874.0202.04233.06431.08029.1245.12519.18979-.41234.32006-.69452.64618-.8884.8985-.11179.1456-.23689.36469-.13529.40786.10413.04224.45398.0005.60977-.02826.39455-.07616.69856-.51352.97119-.67438.32766.45213.86082 1.03223 1.41539 1.59105.02463.10176.04676.20986.0747.29883.10583.34118.24894.67966.41998 1.01156.39877.18625.8147.33987 1.23972.4745a7.06464 7.06464 0 0 0-.52698.60979c-3.42563-1.07271-5.96304-3.96041-6.86898-6.9881a14.79562 14.79562 0 0 1-.55121-5.47984c.04742.0096.15677.06126.32103.01616.1143-.07872.52297-.3635.81168-.61583zm9.89157.18171c-.0066.28193-.03747.5502-.15345.76524-.16595.30976-.09014 1.20842.11307 1.50221.63923.9305 1.70123.41263 2.49964.74707.36661.15328.60998.40762.81572.71072-1.67133.10496-3.31108.49595-4.8317 1.19531C9.6219 12.92116 8.9476 10.7504 8.9476 10.7504v-.0021c.94828-.44874 1.9457-.81904 3.0125-1.0883ZM8.20257 11.0775c.42333 1.2624 1.02859 2.94991 1.44769 3.85244-.05927.0288-.12278.06248-.18374.09287a34.54682 34.54682 0 0 0-2.75607-.66023c-.84244-.1728-.87296-.1278-1.82123.14739-.13545.03904-.26553.075-.3917.11307a30.62419 30.62419 0 0 1-.37555-1.01763c1.21582-.93642 2.4406-1.72272 4.0806-2.5279Zm13.13626 1.9767c.05165.46314.08702.91557.10903 1.32453a7.83681 7.83681 0 0 0-.6562-.24835c.16594-.34458.3499-.71211.54717-1.07618zm-5.61108 1.17512c.16087.27936.34.55903.58554.80966.64093.6553-.372 1.59527-.08077 3.44862h-.0021c-.29971.032-.59767.06936-.86014.10903-.65194.1024-1.49203.32254-2.2735.6138-.44874-.71373-1.6503-2.44857-2.25736-3.75754 1.2209-.6003 2.92566-1.10421 4.88824-1.22357zm4.75498.55525c.35391.09984.68651.20722.97522.32507.03641.52157.03498 2.31123-.06663 3.18412-.1016.21409-.3635.58273-.53708.75717-.26416-.10657-.66046-.22014-1.07618-.31902.06605-.07968.13875-.15432.20393-.23624.22692-1.5206-.28641-2.0062.35536-3.39814zm-9.66947 2.3785c.48175.8111 1.05687 1.69252 1.50221 2.38254-.69342.33613-1.49939.85598-2.26139 1.4275.05248-.87802.07056-1.7466.24835-2.2089.24807-.64768.43971-1.12786.51083-1.60114zm8.54483 2.05342c.46313.05345.92549.13087 1.20742.20191-.62653.79249-1.49164 1.45313-2.41282 2.02718.01952-.34461.0334-.77986.04442-1.18117.41232-.32004.802-.66862 1.16098-1.04792zm-2.95192.01013c.09229.2896.21333.59656.37757.92677.16086.32343.34768.55909.5492.72082.07195-.0448.13884-.09663.20998-.14336-.0051.35559-.0153.71607-.03635 1.06407-.24215.16-1.41046.68857-1.86767.8359a19.83756 19.83756 0 0 1-2.06553-2.70962c.71459-.29985 1.81425-.56757 2.8328-.69458zm-3.62832 1.00148c.34036.5334 1.46049 2.1227 1.91006 2.63492-.81534.14208-1.95564.24903-2.85904.20999 0 0-1.35718-.89952-1.70008-1.24579.67987-.56474 1.78037-1.23506 2.64905-1.59912zM9.62198 22.2815c.39624.2624.81913.56327 1.15695.75716-.5207-.0592-1.13118-.07328-1.585-.22816.13124-.17183.26465-.38337.42805-.529Z"/></svg><svg class="bi" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#2C7AC3" d="M12 0a.84923.84923 0 0 0-.33766.07031l-8.5183 3.69444C2.1458 4.19776 1.4997 5.1816 1.4997 6.2697v13.2521l10.16264 4.40783c.21517.09333.46015.09407.67532.00073l8.5183-3.6959c.99824-.43301 1.64434-1.41685 1.64434-2.50495V4.47814L12.33766.06958C12.23007.02291 12.11516-.00005 12 0Zm0 4.83705c4.16294 0 7.53757 3.3746 7.53757 7.53757S16.163 19.91218 12 19.91218c-4.163 0-7.53757-3.37462-7.53757-7.53756S7.837 4.83705 12 4.83705zm-.3501 1.38871c-.89685-.02267-2.32742.2409-3.74645 1.6143.34958.55454.64544.97782.49 1.41801-.23127.65503-.5139.51378-1.07083.99466-.39567.34169.2067 1.01292-.31275 1.30595-.51945.29306-1.21315.6636-.94925 1.17557.2639.51196 1.4691.83013 1.95929 1.07522.49018.2451.92812.70605.6072 1.2371-.31403.51948-.53713 1.13083-.60134 1.60917 1.0549.94423 2.44706 1.51909 3.97423 1.51909 3.2928 0 5.81772-2.71048 5.96208-6.00017.04062-.92531-.93924-.93972-1.53447-.93972 0 0 .34061.92356.01831 1.43632-.3223.51278-.84968.76166-.83498 1.37699.01464.61533-.93743 1.5967-1.2598 1.9483-.32223.35163-.9228.74718-1.12796-.0586-.2051-.80579-.12596-1.47799.1084-2.04938.23442-.57136-.2174-.74707-.92068-.76174-.7032-.01463-1.0798-.10795-1.18656-1.19315-.08787-.89369 1.2429-1.84356 1.81426-1.84356.33406 0 1.45485.21963 1.50737-.34058.08056-.8593-.8204-1.04164-1.03934-1.60185C13.2877 7.58747 14.98596 6.60707 12 6.24993c-.10475-.01253-.22199-.02093-.3501-.02417z"/></svg></span><div class="hn">Esri / ArcGIS</div><div class="hr">High-resolution satellite imagery, street maps, and road labels for inspecting entrances and pads.</div></div>
 <div class="hrow"><span class="badge "><svg viewBox="0 0 48 48" width="42" height="42"><rect x="1" y="1" width="46" height="46" rx="10" fill="#0b3d91"/><path d="M24 6.5c-4.6 2.6-9.6 3.6-14.5 3.2.2 12.8 3.6 22.6 14.5 31.8 10.9-9.2 14.3-19 14.5-31.8-4.9.4-9.9-.6-14.5-3.2z" fill="#fff"/><path d="M24 9.2c-3.9 2-8 2.9-11.9 2.8.4 10.9 3.3 19.2 11.9 26.9 8.6-7.7 11.5-16 11.9-26.9-3.9.1-8-.8-11.9-2.8z" fill="#0b3d91"/><path d="M17 34c1.5-7 3.2-12.5 5-17.5h4c1.8 5 3.5 10.5 5 17.5h-3.2l-.8-4h-6l-.8 4z" fill="#fff"/><path d="M21.8 27h4.4l-1-4.6h-2.4z" fill="#0b3d91"/><rect x="23.2" y="17.5" width="1.6" height="3" fill="#fff"/></svg></span><div class="hn">FHWA National Bridge Inventory (U.S. DOT)</div><div class="hr">Official low-clearance and weight-posted bridge hazard data around every park.</div></div>
@@ -2438,7 +2466,7 @@
         </div>
       </div>
       <div class="about-panel" id="aboutPanelTech" role="tabpanel" hidden>
-        <div class="about-gh"><h3>Technologies Powering Pin Map</h3><span>The software stack behind the map</span></div>
+        <div class="about-gh"><h3>Technologies Powering HDT Pin Map</h3><span>The software stack behind the map</span></div>
         <div class="about-hrows" id="aboutTechRows">
 <div class="hrow"><span class="badge "><svg class="bi" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="#199900" d="M17.69 0c-.355.574-8.432 4.74-10.856 8.649-2.424 3.91-3.116 6.988-2.237 9.882.879 2.893 2.559 2.763 3.516 3.717.958.954 2.257 2.113 4.332 1.645 2.717-.613 5.335-2.426 6.638-7.508 1.302-5.082.448-9.533-.103-11.99A35.395 35.395 0 0 0 17.69 0zm-.138.858l-9.22 21.585-.574-.577Z"/></svg></span><div class="hn">Leaflet</div><div class="hr">Interactive full-screen map engine, canvas bridge-hazard layer, and approach-route overlays.</div></div>
 <div class="hrow"><span class="badge trio"><svg class="bi" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#E34F26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></svg><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#d4b800" d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></svg><svg class="bi" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#663399" d="M0 0v20.16A3.84 3.84 0 0 0 3.84 24h16.32A3.84 3.84 0 0 0 24 20.16V3.84A3.84 3.84 0 0 0 20.16 0Zm14.256 13.08c1.56 0 2.28 1.08 2.304 2.64h-1.608c.024-.288-.048-.6-.144-.84-.096-.192-.288-.264-.552-.264-.456 0-.696.264-.696.84-.024.576.288.888.768 1.08.72.288 1.608.744 1.92 1.296q.432.648.432 1.656c0 1.608-.912 2.592-2.496 2.592-1.656 0-2.4-1.032-2.424-2.688h1.68c0 .792.264 1.176.792 1.176.264 0 .456-.072.552-.24.192-.312.24-1.176-.048-1.512-.312-.408-.912-.6-1.32-.816q-.828-.396-1.224-.936c-.24-.36-.36-.888-.36-1.536 0-1.44.936-2.472 2.424-2.448m5.4 0c1.584 0 2.304 1.08 2.328 2.64h-1.608c0-.288-.048-.6-.168-.84-.096-.192-.264-.264-.528-.264-.48 0-.72.264-.72.84s.288.888.792 1.08c.696.288 1.608.744 1.92 1.296.264.432.408.984.408 1.656.024 1.608-.888 2.592-2.472 2.592-1.68 0-2.424-1.056-2.448-2.688h1.68c0 .744.264 1.176.792 1.176.264 0 .456-.072.552-.24.216-.312.264-1.176-.048-1.512-.288-.408-.888-.6-1.32-.816-.552-.264-.96-.576-1.2-.936s-.36-.888-.36-1.536c-.024-1.44.912-2.472 2.4-2.448m-11.031.018c.711-.006 1.419.198 1.839.63.432.432.672 1.128.648 1.992H9.336c.024-.456-.096-.792-.432-.96-.312-.144-.768-.048-.888.24-.12.264-.192.576-.168.864v3.504c0 .744.264 1.128.768 1.128a.65.65 0 0 0 .552-.264c.168-.24.192-.552.168-.84h1.776c.096 1.632-.984 2.712-2.568 2.688-1.536 0-2.496-.864-2.472-2.472v-4.032c0-.816.24-1.44.696-1.848.432-.408 1.146-.624 1.857-.63"/></svg></span><div class="hn">Progressive Web App (HTML5 / CSS / JS)</div><div class="hr">Installs directly to iPhone, iPad, or tablet home screen for fast on-the-road use.</div></div>
@@ -2454,7 +2482,7 @@
       </div>
       <section class="about-famcamp" id="aboutFamcamp" aria-labelledby="aboutFamcampTitle">
         <h3 id="aboutFamcampTitle">Military FamCamps (Veterans &amp; Authorized DoD Access)</h3>
-        <p>Pin Map includes an optional <b>Military FamCamps</b> layer covering U.S. military installation campgrounds and MWR RV parks across all six branches (Army, Air Force, Navy, Marine Corps, Coast Guard, and Space Force).</p>
+        <p>HDT Pin Map includes an optional <b>Military FamCamps</b> layer covering U.S. military installation campgrounds and MWR RV parks across all six branches (Army, Air Force, Navy, Marine Corps, Coast Guard, and Space Force).</p>
         <p>Eligible users — veterans, active-duty and retired service members, and authorized DoD cardholders with military base access — can enable it during invite signup or anytime later in Settings.</p>
         <p>We never ask for military IDs, service numbers, or documentation.</p>
         <p>This stays strictly private: Military FamCamp locations are shown only to eligible signed-in accounts, and your status is never shared publicly.</p>
@@ -2470,9 +2498,9 @@
       </section>
       <section class="about-disc" id="aboutDisclaimer" aria-labelledby="aboutDisclaimerTitle">
         <h3 id="aboutDisclaimerTitle">Safety, Navigation &amp; Liability Disclaimer (Use at Your Own Risk)</h3>
-        <p>Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including <a href="https://highways.dot.gov/about/about-fhwa" target="_blank" rel="noopener noreferrer">FHWA</a>, <a href="https://railroads.dot.gov/about-fra/about-fra" target="_blank" rel="noopener noreferrer">FRA</a>, <a href="https://www.esri.com/en-us/about/about-esri/overview" target="_blank" rel="noopener noreferrer">Esri</a>, <a href="https://osmfoundation.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.usace.army.mil/About/" target="_blank" rel="noopener noreferrer">USACE</a>, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.</p>
-        <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.</p>
-        <p>By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.</p>
+        <p>HDT Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including <a href="https://highways.dot.gov/about/about-fhwa" target="_blank" rel="noopener noreferrer">FHWA</a>, <a href="https://railroads.dot.gov/about-fra/about-fra" target="_blank" rel="noopener noreferrer">FRA</a>, <a href="https://www.esri.com/en-us/about/about-esri/overview" target="_blank" rel="noopener noreferrer">Esri</a>, <a href="https://osmfoundation.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.usace.army.mil/About/" target="_blank" rel="noopener noreferrer">USACE</a>, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.</p>
+        <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on HDT Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate HDT Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.</p>
+        <p>By using HDT Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.</p>
       </section>
     </section>
   </div>
@@ -2634,7 +2662,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.25.7";
+const UI_VERSION = "v2026.12.25.8";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -2658,7 +2686,6 @@ const STATUS_OPTIONS = [
   ["best guess", "Town unverified / awaiting review"],
   ["no verified fit", "No confirmed 70+ ft HDT/big-rig fit"],
   ["new", null], // label depends on the "Days shown as New" setting, see newStatusLabel()
-  ["stay_away", "Stay Away"],
 ];
 const STATUS_FILTERS = STATUS_OPTIONS.filter(([v]) => v);
 const STATUS_KEYS = STATUS_FILTERS.map(([v]) => v);
@@ -2773,7 +2800,7 @@ const ACK_KEY = "pinmapWarningAcks";
 const DEFAULT_SETTINGS = Object.freeze({
   satZoom: 19, mapZoom: 1, daysNew: 7, cardState: "remember", thumbSize: "medium",
   startStatus: "", startFit: "bigrig", startSiteTypes: Object.freeze([]), startVideos: false, startUnwatched: false,
-  theme: "auto", textSize: "normal", nearbyMi: 15, showDrafts: true,
+  theme: "auto", textSize: "normal", nearbyMi: 25, showDrafts: true,
   tractorLengthFt: 31, trailerLengthFt: 42, rigLengthFt: 72, rigWidthFt: 8.5, rigHeightInches: 159, kingpinToAxleCenterFt: 31,
   muteTrainHorn: false, trainHornAlert: true, hideTrainHornExplainer: false,
   grossCombinedWeightLbs: null, heaviestAxleWeightLbs: null,
@@ -4255,10 +4282,7 @@ function stayAwaySearchMatch(p) {
   return hay.includes(filters.q);
 }
 function stayAwayMatches(p) {
-  if (statusIsNone() || !statusIsOn("stay_away")) return false;
-  if (categoryIsNone()) return false;
-  if (p && p.location_type && !locationTypeMatches(p)) return false;
-  if (!sourceMatches(p)) return false;
+  // Stay-Away hazards stay on the map even when other filters are off.
   if (filters.q && !stayAwaySearchMatch(p)) return false;
   return true;
 }
@@ -4273,7 +4297,7 @@ function stayAwayIcon() {
 }
 function stayAwayBanner(p) {
   return el("span", { class: "sa-banner", role: "alert" },
-    el("span", { class: "sa-title" }, stayAwayIcon(), "Stay away — do not stop"),
+    el("span", { class: "sa-title" }, stayAwayIcon(), "STAY AWAY — Do not bring a 70+ ft rig"),
     el("span", { class: "sa-reason", text: p.warning_reason || "A video warned against stopping here." }));
 }
 function stayAwayQuote(p) {
@@ -4351,7 +4375,7 @@ const PIN_GLYPHS = {
   commercial_rv_park: '<path d="M3 14.5v-4a2 2 0 0 1 2-2h9.5l3 3.2V14.5h-1.2a2.1 2.1 0 0 1-4.1 0H8.3a2.1 2.1 0 0 1-4.1 0H3Zm3-4.2v2h3v-2H6Zm4.6 0v2h3.1l-1.3-2h-1.8Z" fill="#fff"/><circle cx="6.2" cy="15.2" r="1.35" fill="#fff"/><circle cx="14.3" cy="15.2" r="1.35" fill="#fff"/>',
   public_campground: '<path d="M10 2.5 5.4 8.5h2.3L4.2 13.5h3.1L6.6 15.5h6.8l-.7-2h3.1l-3.5-5h2.3L10 2.5Z" fill="#fff"/><rect x="9" y="15.2" width="2" height="2.6" rx="0.5" fill="#fff"/>',
   coe: '<path d="M3.5 16.5V7h2v2h1.7V7h2v2h1.6V7h2v2h1.7V7h2v9.5h-4.7v-3.3a1.8 1.8 0 0 0-3.6 0v3.3H3.5Z" fill="#fff"/>',
-  military_famcamp: '<path d="M10 2.5 12.2 7.2 17.3 7.8 13.5 11.3 14.5 16.4 10 13.9 5.5 16.4 6.5 11.3 2.7 7.8 7.8 7.2 10 2.5Z" fill="#fbbf24"/>',
+  military_famcamp: '<path d="M10 2.6 11.1 5.1 13.8 5.4 11.8 7.2 12.3 9.8 10 8.5 7.7 9.8 8.2 7.2 6.2 5.4 8.9 5.1 10 2.6Z" fill="#fbbf24"/><path d="M4.5 12.6 10 9.6l5.5 3v2.3L10 11.9l-5.5 3v-2.3Z" fill="#ffffff"/><path d="M4.5 15.8 10 12.8l5.5 3v2.1L10 15l-5.5 2.9v-2.1Z" fill="#ffffff"/>',
   dispersed_public_land: '<path d="M2.2 15.8 7.7 5.6l3.4 6 2.1-3.1 4.6 7.3H2.2Zm5.5-7.4-1.5 2.8 1.5-.8 1.5.8-1.5-2.8Z" fill="#fff"/>',
   overnight_parking: '<path d="M13.2 15.2A5.8 5.8 0 0 1 8.6 3.9a6.2 6.2 0 1 0 8.2 8.2 5.7 5.7 0 0 1-3.6 3.1Z" fill="#fff" stroke="#fff" stroke-width="0.6" stroke-linejoin="round"/><circle cx="14.5" cy="5.8" r="1.25" fill="#fde047"/>',
   host_club_stop: '<path d="M10 3.3 3.2 8.2v8.1h4.6v-4.2h4.4v4.2h4.6V8.2L10 3.3Zm0 2.8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" fill="#fff"/>',
@@ -5690,17 +5714,6 @@ function fillLegend() {
       onClick: () => updateSetting("showDrafts", !settings.showDrafts),
     }));
   }
-  if (legendDatasetCount("StayAway")) {
-    ml.append(legendPill({
-      key: "StayAway",
-      cls: "lg-stayaway",
-      label: "Stay-away",
-      count: legendCategoryCount("StayAway"),
-      on: legendCategoryOn("StayAway"),
-      icon: legendGlyphIcon("stay_away", "#dc2626"),
-      onClick: () => toggleStatus("stay_away", !legendCategoryOn("StayAway")),
-    }));
-  }
   ml.append(legendPill({
     key: "coe",
     cls: "lg-coe",
@@ -6661,7 +6674,28 @@ function focusMovePinOnMap(p) {
   }
   if (typeof panMainPinIfOffscreen === "function") panMainPinIfOffscreen(p);
 }
-function startMovePin(p) {
+function movePinParkName(p) {
+  if (!p) return "this pin";
+  return p.place || p.name || p.label || pinDetailsTitle(p) || "this pin";
+}
+function showMovePinConfirmBar() {
+  if (!movePinState) return;
+  const p = movePinState.pin;
+  $("movePinTitle").textContent = "Move " + movePinParkName(p) + " to this location?";
+  $("movePinHint").textContent = "Old: Lat " + fmtMoveCoord(movePinState.origLat) + " · Lon " + fmtMoveCoord(movePinState.origLon)
+    + "  →  New: Lat " + fmtMoveCoord(movePinState.lat) + " · Lon " + fmtMoveCoord(movePinState.lon);
+  $("movePinSave").disabled = false;
+  $("movePinSave").textContent = "Save";
+  $("movePinCancel").textContent = "Cancel";
+  showMovePinError("");
+  syncMovePinPreview();
+  $("movePinBar").classList.remove("hidden");
+  document.documentElement.classList.add("move-pin-open");
+  document.documentElement.classList.remove("move-pin-dragging");
+  syncMovePinMapSpace();
+}
+function startMovePin(p, opts) {
+  opts = opts || {};
   if (!canMovePin(p) || movePinSaving) return;
   if (movePinState) cancelMovePin();
   closeSettings();
@@ -6690,10 +6724,16 @@ function startMovePin(p) {
   $("movePinHint").textContent = "Drag the pin to move it, or tap anywhere on the map";
   $("movePinSave").disabled = false;
   $("movePinSave").textContent = "Save / Confirm";
+  $("movePinCancel").textContent = "Cancel";
   showMovePinError("");
   syncMovePinPreview();
-  $("movePinBar").classList.remove("hidden");
-  document.documentElement.classList.add("move-pin-open");
+  if (!opts.silent) {
+    $("movePinBar").classList.remove("hidden");
+    document.documentElement.classList.add("move-pin-open");
+  } else {
+    $("movePinBar").classList.add("hidden");
+    document.documentElement.classList.remove("move-pin-open");
+  }
   document.documentElement.classList.remove("move-pin-dragging");
   syncMovePinMapSpace();
   if (typeof mainLeaflet !== "undefined" && mainLeaflet) {
@@ -6746,7 +6786,7 @@ async function saveMovePin() {
       if (!j || j.ok !== true) throw new ApiError(502, j || { error: "bad_save" });
       PERSONAL_PINS = PERSONAL_PINS.map((p) => String(p.id) === String(state.number) ? normalizePersonalPin(j.pin) : p);
     } else {
-      j = await api("/pin", { method: "POST", body: { collection: state.collection, number: state.number, updates } });
+      j = await api("/pin", { method: "POST", body: { collection: state.collection, number: state.number, updates, moved: !!moved } });
       if (!j || j.ok !== true) throw new ApiError(502, j || { error: "bad_save" });
       storeMovedPin(state.collection, state.number, j.pin, updates, moved);
     }
@@ -6796,13 +6836,16 @@ function initMovePin() {
   bindMovePinAction($("movePinSave"), saveMovePin);
   $("movePinBar").addEventListener("click", (e) => e.stopPropagation());
   document.addEventListener("pointermove", (e) => {
+    if (editPinDrag && !editPinDrag.moved) moveEditPinDrag(e);
     if (movePinDrag && !movePinDrag.suppressClick) moveMovingPinPointer(e);
   });
   document.addEventListener("pointerup", (e) => {
-    if (movePinDrag && !movePinDrag.suppressClick) endMovingPinPointer(e);
+    if (editPinDrag) endEditPinDrag(e);
+    else if (movePinDrag && !movePinDrag.suppressClick) endMovingPinPointer(e);
   });
   document.addEventListener("pointercancel", (e) => {
-    if (movePinDrag && !movePinDrag.suppressClick) endMovingPinPointer(e);
+    if (editPinDrag) endEditPinDrag(e);
+    else if (movePinDrag && !movePinDrag.suppressClick) endMovingPinPointer(e);
   });
 }
 
@@ -7133,7 +7176,7 @@ function radiusButtons(onPick) {
 function nearbyBlock(p) {
   const mi = settings.nearbyMi, hits = nearbyPins(p, mi);
   const box = el("div", { class: "nearby" });
-  box.append(el("div", { class: "nb-head" }, el("span", { class: "tsec", text: "Nearby sites" }),
+  box.append(el("div", { class: "nb-head" }, el("span", { class: "tsec", text: "Nearby Locations" }),
     el("span", { class: "nb-count", text: hits.length ? plural(hits.length, "pin") + " within " + mi + " mi" : "" })));
   const radius = el("div", { class: "nb-radius", role: "group" }, ...radiusButtons((v) => updateSetting("nearbyMi", v)));
   radius.setAttribute("aria-label", "Nearby sites radius");
@@ -7975,7 +8018,12 @@ function applySetting(key) {
   else if (key === "daysNew") { if (DATA) { fillStatusCounts(); render(); } syncSettingsForm(); }
   else if (key === "cardState") { if (settings.cardState !== "remember") setAllOpen(settings.cardState === "expanded"); }
   else if (key === "thumbSize") sizeThumbs(document.querySelectorAll("#list .vid"));
-  else if (key === "nearbyMi") { syncNearbySetting(); refreshNearby(); }
+  else if (key === "nearbyMi") {
+    syncNearbySetting();
+    refreshNearby();
+    if (typeof refreshOpenPinDetails === "function") refreshOpenPinDetails();
+    if (typeof renderMainLeafletOverlays === "function") renderMainLeafletOverlays();
+  }
   else if (key === "showDrafts") { syncDraftToggle(); $("setShowDrafts").checked = settings.showDrafts; if (DATA) render(); }
   else if (key === "trainHornAlert" || key === "muteTrainHorn" || key === "hideTrainHornExplainer") {
     if (key === "trainHornAlert") { settings.muteTrainHorn = !settings.trainHornAlert; saveSettings(); }
@@ -8138,7 +8186,7 @@ function closeFilterInfo() {
 /* ---------- Settings info glyphs ---------- */
 // [element the glyph sits next to, setting name, plain-English explanation]
 const SETTING_INFO = [
-  ['label[for="setEditMode"]', "Edit Mode", "Edit Mode stays off every time the app opens so a tap in the cab cannot change a pin. Turn it on to show Edit and Move Pin. Pins never drag on the normal map. Tap Move Pin, then press and drag the highlighted pin, or tap a new spot on the map. There is no Add Pin button yet."],
+  ['label[for="setEditMode"]', "Edit Mode", "Edit Mode stays off every time the app opens so a tap in the cab cannot change a pin. Turn it on to show Edit and Move Pin. With Edit Mode on, press and drag a pin on the map, then Save or Cancel. You can still tap Move Pin in Pin Detail. There is no Add Pin button yet."],
   ['label[for="setTheme"]', "Theme", "Sunlight is a high-contrast light look that stays readable on a tablet in direct sun. Night is a dark look for after sundown. Match device follows your tablet or phone's own light or dark mode."],
   ['label[for="setSatZoom"]', "Satellite View zoom", "How close Google Maps starts when you tap Satellite View. 15 shows the whole area around a pin; 21 is close enough to see single sites and whether a 70+ ft rig can make the turn-in. A pin is always dropped on the exact spot."],
   ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
@@ -9333,7 +9381,7 @@ function renderDetailsWarnings(p, host) {
 }
 function detailsParkInfo(p) {
   const col = el("div", { class: "pin-details-col pin-details-park" });
-  col.append(el("h3", { text: "Park Info" }));
+  
   if (isCoePark(p)) {
     col.append(el("div", { class: "row", style: "gap:8px;margin:0 0 8px" },
       el("span", { class: "coe-status " + coeStatusClass(p.status), text: p.status_label || titleCase(p.status) }),
@@ -9406,12 +9454,10 @@ function detailsParkInfo(p) {
     col.append(ul);
   }
   if (p.notes) col.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
-  if (!isDraft(p) && !isStayAwayPin(p) && !isCoePark(p)) col.append(nearbyBlock(p));
   return col;
 }
 function detailsAccessCol(p) {
   const col = el("div", { class: "pin-details-col pin-details-access" });
-  col.append(el("h3", { text: "Access & Fit" }));
   if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p) && !(typeof isPersonalPin === "function" && isPersonalPin(p))) {
     col.append(el("div", { class: "thdt" }, ...hdtChips(p), rigSafetyBadge(p)));
     col.append(hdtBlock(p));
@@ -9420,12 +9466,84 @@ function detailsAccessCol(p) {
   } else {
     const badge = rigSafetyBadge(p); if (badge) col.append(badge);
   }
+  return col;
+}
+function detailsApproachCol(p) {
+  const col = el("div", { class: "pin-details-col pin-details-approach" });
   const accessCard = accessGeometryCard(p);
   if (accessCard) {
     const sat = accessCard.querySelector(".sat-snap");
     if (sat) sat.remove();
+    const heading = accessCard.querySelector(".access-card h3");
+    if (heading) heading.remove();
     col.append(accessCard);
+  } else {
+    col.append(el("div", { class: "small", text: "No approach route listed yet." }));
   }
+  return col;
+}
+let detailsSectionOpen = Object.create(null);
+function detailsSectionDanger(p, key) {
+  if (!p) return false;
+  if (key === "weight") {
+    return detailsWarningItems(p).some((item) => {
+      const sev = String((item && (item.display || item.severity)) || "");
+      return sev === "danger";
+    });
+  }
+  if (key === "fit") {
+    if (isStayAwayPin(p) || isDraft(p) || isCoePark(p)) return false;
+    try { return hdtFit(p).cls === "stop"; } catch (_) { return false; }
+  }
+  if (key === "approach") {
+    const access = pinAccess(p);
+    const status = String((access && access.status) || "").toLowerCase();
+    return /fail|danger|closed|avoid|no/.test(status);
+  }
+  if (key === "park") return isStayAwayPin(p) || isCoePark(p);
+  return false;
+}
+function detailsSectionIsOpen(key, danger) {
+  if (Object.prototype.hasOwnProperty.call(detailsSectionOpen, key)) return !!detailsSectionOpen[key];
+  return !!danger;
+}
+function wrapPinSection(key, title, contentNode, extraClass) {
+  const danger = detailsSectionDanger(detailsPin, key);
+  const open = detailsSectionIsOpen(key, danger);
+  const wrap = el("div", { class: "pin-sec pin-details-col " + (extraClass || "") + (open ? " open" : " collapsed") + (danger ? " danger" : "") });
+  wrap.dataset.section = key;
+  const btn = el("button", { type: "button", class: "pin-sec-h" });
+  btn.setAttribute("aria-expanded", String(open));
+  btn.setAttribute("aria-label", title);
+  btn.append(
+    el("span", { class: "pin-sec-chevron", "aria-hidden": "true", text: open ? "▾" : "▸" }),
+    el("span", { class: "pin-sec-label", text: title })
+  );
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    detailsSectionOpen[key] = !detailsSectionIsOpen(key, danger);
+    if (detailsPin) fillPinDetails(detailsPin);
+  });
+  const body = el("div", { class: "pin-sec-body" });
+  if (contentNode) {
+    if (contentNode.classList && contentNode.classList.contains("pin-details-col")) {
+      while (contentNode.firstChild) body.append(contentNode.firstChild);
+    } else body.append(contentNode);
+  }
+  wrap.append(btn, body);
+  return wrap;
+}
+function detailsWeightCol(p) {
+  const col = el("div", { class: "pin-details-col pin-details-weight" });
+  const items = detailsWarningItems(p);
+  if (!items.length) col.append(el("div", { class: "small", text: "No weight, bridge, or clearance warnings listed for this stop." }));
+  else items.forEach((item) => {
+    col.append(el("div", {
+      class: "pin-weight-card sev-" + (item.display || item.severity || "warning"),
+      text: item.headline || item.category || "Warning",
+    }));
+  });
   return col;
 }
 let detailsSatTab = "live";
@@ -9470,7 +9588,7 @@ function detailsSatCol(p) {
   const hasLive = pinHasLiveSatMap(p);
   const tabbed = hasSnap && hasLive;
   detailsSatTab = defaultDetailsSatTab(p);
-  col.append(el("h3", { text: tabbed ? "Satellite" : (hasSnap && !hasLive ? "Annotated Satellite Preview" : "Park view") }));
+  col.append(el("h3", { text: "Satellite View" }));
   if (tabbed) {
     const tabs = el("div", { class: "sat-tabs", role: "tablist" });
     tabs.setAttribute("aria-label", "Satellite views");
@@ -9537,14 +9655,29 @@ function fillPinDetails(p) {
   if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p) && !(typeof isPersonalPin === "function" && isPersonalPin(p))) {
     appendPinDetailLead(body, p);
     appendPinFacts(body, p, { skipHookups: true });
+    renderDetailsWarnings(p, body);
   } else if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
     appendPinFacts(body, p, { skipHookups: true });
   } else {
     const verified = rigVerifiedLine(p); if (verified) body.append(verified);
+    if (isCoePark(p)) renderDetailsWarnings(p, body);
   }
-  renderDetailsWarnings(p, body);
+  const left = el("div", { class: "pin-details-left" });
+  left.append(
+    wrapPinSection("weight", "Weight Limit", detailsWeightCol(p), "pin-details-weight"),
+    wrapPinSection("fit", "Access & Fit", detailsAccessCol(p), "pin-details-access"),
+    wrapPinSection("approach", "Access & Approach", detailsApproachCol(p), "pin-details-approach"),
+    wrapPinSection("park", "Park Info", detailsParkInfo(p), "pin-details-park")
+  );
+  if (!isDraft(p) && !isStayAwayPin(p) && !isCoePark(p)) {
+    const nearby = el("div", { class: "pin-details-col pin-details-nearby pin-details-nearby-open" });
+    nearby.append(el("h3", { text: "Nearby Locations" }), nearbyBlock(p));
+    left.append(nearby);
+  }
   const cols = el("div", { class: "pin-details-cols" });
-  cols.append(detailsAccessCol(p), detailsParkInfo(p), detailsSatCol(p));
+  const sat = detailsSatCol(p);
+  sat.classList.add("pin-details-sat-open");
+  cols.append(left, sat);
   body.append(cols);
   const actions = el("div", { class: "pin-details-actions tip-actions" });
   const call = callButton(p); if (call) actions.append(call);
@@ -9580,6 +9713,7 @@ function openPinDetails(p) {
   maybePlayTrainHorn(p);
   detailsWarnActive = null;
   detailsWarnSectionOpen = false;
+  detailsSectionOpen = Object.create(null);
   safetyPin = (!isDraft(p) && !isStayAwayPin(p)) ? p : null;
   hoverPin = pinKey(p);
   detailLocked = true;
@@ -9606,6 +9740,7 @@ function closePinDetails() {
   lastHornPinKey = null;
   detailsWarnActive = null;
   detailsWarnSectionOpen = false;
+  detailsSectionOpen = Object.create(null);
   hoverPin = null;
   detailLocked = false;
   tipPin = null;
@@ -9814,7 +9949,7 @@ function showRigWizardStep(step) {
     ? "Saved to your private account."
     : "Saved on this device.";
   const leads = [
-    "Enter the tractor and trailer lengths Pin Map uses for fit and turning checks. " + savedWhere,
+    "Enter the tractor and trailer lengths HDT Pin Map uses for fit and turning checks. " + savedWhere,
     "Set the combined length and rig height used for fit labels and bridge clearance. " + savedWhere,
     "Enter pin-to-rear distance for swept-path turning checks. " + savedWhere,
     "Add a photo of you or your rig (optional). Saved locally on this device.",
@@ -10483,6 +10618,9 @@ function bindLeafletPin(marker, p) {
     const node = marker.getElement() && marker.getElement().querySelector(".mpin");
     pinClick(node || marker.getElement(), p);
   });
+  if (typeof isStayAwayPin === "function" && isStayAwayPin(p)) {
+    try { marker.bindTooltip("STAY AWAY — Do not bring a 70+ ft rig", { direction: "top", className: "stayaway-tip", opacity: 0.96 }); } catch (_) {}
+  }
   marker.on("mouseover", () => {
     if (movePinState || isTouchLike() || isDesktopDetails()) return;
     const node = marker.getElement() && marker.getElement().querySelector(".mpin");
@@ -10500,6 +10638,51 @@ function bindMovingLeafletMarker(marker, p) {
   const handle = (icon && icon.querySelector(".mpin")) || icon;
   bindMovingPinHandle(handle, p);
   if (icon && icon !== handle) bindMovingPinHandle(icon, p);
+}
+let editPinDrag = null;
+function bindEditModePinDrag(marker, p) {
+  if (!marker || !editModeOn || !canMovePin(p) || movePinState) return;
+  const icon = marker.getElement();
+  const handle = (icon && icon.querySelector(".mpin")) || icon;
+  if (!handle || handle.dataset.editDragBound === "1") return;
+  handle.dataset.editDragBound = "1";
+  handle.style.touchAction = "none";
+  handle.addEventListener("pointerdown", (e) => {
+    if (!editModeOn || movePinSaving || movePinState || !canMovePin(p)) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    editPinDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pin: p, handle };
+    try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+    pauseMainMapDrag();
+  });
+}
+function moveEditPinDrag(e) {
+  if (!editPinDrag || editPinDrag.id !== e.pointerId) return;
+    if (!editPinDrag.moved && Math.abs(e.clientX - editPinDrag.x) + Math.abs(e.clientY - editPinDrag.y) > 4) {
+    editPinDrag.moved = true;
+    startMovePin(editPinDrag.pin, { silent: true });
+    const marker = movingLeafletMarker();
+    const handle = marker && marker.getElement() && (marker.getElement().querySelector(".mpin") || marker.getElement());
+    beginMovingPinPointer(e, handle || editPinDrag.handle);
+  }
+  if (editPinDrag.moved && movePinState) placeMovingPinFromDrag(e.clientX, e.clientY);
+}
+function endEditPinDrag(e) {
+  if (!editPinDrag || (e && e.pointerId != null && editPinDrag.id !== e.pointerId)) return;
+  const dragged = !!editPinDrag.moved;
+  const pin = editPinDrag.pin;
+  const handle = editPinDrag.handle;
+  editPinDrag = null;
+  resumeMainMapDrag();
+  if (dragged && movePinState) {
+    if (e) placeMovingPinFromDrag(e.clientX, e.clientY);
+    if (movePinDrag && !movePinDrag.suppressClick) endMovingPinPointer(e);
+    showMovePinConfirmBar();
+    movePinDrag = { suppressClick: true };
+    return;
+  }
+  try { if (handle && handle.releasePointerCapture && e && e.pointerId != null) handle.releasePointerCapture(e.pointerId); } catch (_) {}
 }
 function entranceOffsetMeters(p, entranceLat, entranceLon) {
   if (!p || !hasLatLon(p) || entranceLat == null || entranceLon == null) return null;
@@ -10542,15 +10725,19 @@ function renderMainLeafletPins() {
       draggable: false,
       pane: "mainPinPane",
       riseOnHover: true,
-      title: p.place || p.name || "",
+      title: (typeof isStayAwayPin === "function" && isStayAwayPin(p)) ? "STAY AWAY — Do not bring a 70+ ft rig" : (p.place || p.name || ""),
       zIndexOffset: moving ? 1600 : 800,
     });
     bindLeafletPin(marker, p);
     mainPinGroup.addLayer(marker);
     mainPinMarkers.set(pinKey(p), marker);
     bindMovingLeafletMarker(marker, p);
+    bindEditModePinDrag(marker, p);
     const node = marker.getElement() && marker.getElement().querySelector(".mpin");
-    if (node) node.dataset.key = pinKey(p);
+    if (node) {
+      node.dataset.key = pinKey(p);
+      if (typeof isStayAwayPin === "function" && isStayAwayPin(p)) node.title = "STAY AWAY — Do not bring a 70+ ft rig";
+    }
   });
 }
 function bridgeHazardCanvasAnchor(rec) {
@@ -11203,7 +11390,8 @@ function aboutLegendItems() {
     ["pin", hex("Blue", "#2f6fdb"), "Blue", "Locations"],
     ["pin", hex("Purple", "#6d28d9"), "Purple", "BTBT"],
     ["sq", "", "Draft", "Amber square, work in progress"],
-    ["sa", "", "Stay-away", "Do not stop"],
+    ["sa", "", "Stay-away", "STAY AWAY — Do not bring a 70+ ft rig"],
+    ["famcamp", "", "Military FamCamp", "Veteran and authorized DoD access"],
     ["tri", "", "Bridge Hazards", "FHWA low-clearance / weight-posted"],
     ["line", "", "Approach Routes", "Highway-to-entrance, both directions"],
     ["train", "", "Train Noise", "Active rail line nearby"],
@@ -11219,6 +11407,7 @@ function fillAboutLegend(root) {
     icon.className = "about-lg " + kind;
     if (kind === "pin") icon.style.setProperty("--c", color);
     if (kind === "train") icon.textContent = "TRAIN";
+    if (kind === "famcamp") icon.innerHTML = pushpinSvgMarkup(null, { kind: "military_famcamp", fill: "#334155" });
     const text = document.createElement("div");
     const b = document.createElement("b"); b.textContent = title;
     const s = document.createElement("span"); s.textContent = sub;
@@ -11250,7 +11439,6 @@ function fillAboutLive() {
   $("aboutPinCount").textContent = String(c.pins);
   $("aboutBridgeCount").textContent = String(c.bridges);
   $("aboutRouteCount").textContent = String(c.routes);
-  fillAboutLegend($("aboutRailLegendList"));
   fillAboutLegend($("aboutHelpLegendList"));
 }
 function setAboutTab(name) {
@@ -11334,7 +11522,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.25.7 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.25.8 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const USER_PIN_RE = /^\d{4,12}$/;
@@ -11852,14 +12040,15 @@ function inviteFirstName(name) {
 }
 function inviteEmailText(firstName, url) {
   const name = inviteFirstName(firstName);
-  return "Hi " + name + ",\n\n"
-    + "You're invited to Pin Map, a free map for 70+ ft HDT/big-rig RVs.\n\n"
-    + "Open this one-time link within 48 hours to set your own private PIN. Your PIN is never visible to the admin.\n\n"
-    + "After that, log in with your Email and Personal PIN.\n\n"
-    + url;
+  return "Subject: You're invited to test HDT Pin Map (70+ ft HDT / Big-Rig RV Map)\n\n"
+    + "Hi " + name + ",\n\n"
+    + "I'm inviting you to try HDT Pin Map, a free map app built specifically for 70+ ft heavy-duty tractor (HDT) and big-rig RV combinations. It tracks verified big-rig campgrounds, bridge clearance and weight hazards, two-direction highway-to-entrance approach routes, and arrival videos — plus lets you save your own private Family, Friend, and Visited spots that only you can see.\n\n"
+    + "How to get started: Open your personal one-time invite link below within 48 hours to create your own private PIN (it's one-way hashed on the server, so nobody — not even me — can see it). After that, you'll sign in anytime using your email and personal PIN.\n\n"
+    + url + "\n\n"
+    + "Thanks for taking a look — let me know what you think!";
 }
 function inviteTextMessage(firstName, url) {
-  return "Hi " + inviteFirstName(firstName) + ", here's your personal invite to Pin Map (70+ ft HDT RV map). Open within 48 hrs to set your own private PIN: " + url;
+  return "Hi " + inviteFirstName(firstName) + ", I'm inviting you to try HDT Pin Map — a free map built specifically for 70+ ft HDT/big-rig RVs (verified parks, bridge clearances, highway approaches, and your own private pins). Tap your personal 48-hr invite link below to pick your own private PIN (hashed so nobody can see it), then log in anytime with your email + PIN: " + url;
 }
 function flashCopiedButton(btn, label) {
   btn.textContent = "Copied!";
@@ -11908,11 +12097,17 @@ function renderAdminUsers(users) {
     row.dataset.userId = u.id;
     const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "Tester";
     const isVet = u.role === "admin" ? true : !!u.is_veteran;
+    const badges = el("div", { class: "admin-user-badges" });
+    if (u.role === "admin") badges.append(el("span", { class: "admin-role-badge admin", text: "Admin" }));
+    else {
+      badges.append(el("span", { class: "admin-role-badge tester", text: "Tester" }));
+      badges.append(el("span", { class: "admin-role-badge tester", text: "Read-Only" }));
+    }
+    badges.append(el("span", { class: statusBadgeClass(u.status), text: statusBadgeText(u.status) }));
     row.append(
       el("div", { class: "admin-user-name", text: name }),
       el("div", { class: "small", text: u.email || "" }),
-      el("div", { class: "small", text: (u.role === "admin" ? "Admin" : "Read-Only Tester") }),
-      el("span", { class: statusBadgeClass(u.status), text: statusBadgeText(u.status) }),
+      badges,
       el("div", { class: "small", text: "Last active: " + fmtAdminWhen(u.last_login_at) }),
       el("span", { class: "admin-vet-badge" + (isVet ? "" : " off"), text: isVet ? "Military FamCamps on" : "Military FamCamps off" })
     );
@@ -11931,7 +12126,9 @@ function renderAdminUsers(users) {
     reset.addEventListener("click", () => resetAdminInvite(u.id));
     const revoke = el("button", { type: "button", class: "revoke-user-btn", text: "Revoke" });
     revoke.addEventListener("click", () => revokeAdminUser(u));
-    actions.append(reset, revoke);
+    const del = el("button", { type: "button", class: "delete-user-btn", text: "Delete" });
+    del.addEventListener("click", () => deleteAdminUser(u));
+    actions.append(reset, revoke, del);
     row.append(actions);
     list.append(row);
   });
@@ -11988,7 +12185,12 @@ function renderAdminSubmissions(rows) {
     return rank(a.status) - rank(b.status) || String(b.created_at || "").localeCompare(String(a.created_at || ""));
   });
   if (!items.length) {
-    list.append(el("div", { class: "small", text: "No submissions in this list." }));
+    const status = adminSubmissionFilter || "pending";
+    const empty = status === "pending" ? "No pending submissions — all caught up!"
+      : status === "approved" ? "No approved submissions in this list."
+      : status === "rejected" ? "No rejected submissions in this list."
+      : "No submissions in this list.";
+    list.append(el("div", { class: "admin-sub-empty", text: empty }));
     return;
   }
   items.forEach((s) => {
@@ -12026,13 +12228,35 @@ function renderAdminSubmissions(rows) {
     list.append(row);
   });
 }
+function submissionsFromPayload(j) {
+  if (!j) return [];
+  if (Array.isArray(j)) return j;
+  if (Array.isArray(j.submissions)) return j.submissions;
+  if (Array.isArray(j.items)) return j.items;
+  if (Array.isArray(j.rows)) return j.rows;
+  return [];
+}
+function showAdminSubmissionsMessage(text, kind) {
+  const list = $("adminSubmissionsList");
+  if (!list) return;
+  list.textContent = "";
+  list.append(el("div", { class: kind === "error" ? "admin-sub-error" : kind === "loading" ? "admin-sub-loading" : "admin-sub-empty", text: text }));
+}
 async function loadAdminSubmissions() {
+  const pane = $("adminSubmissionsPane");
+  if (pane) { pane.classList.remove("hidden"); pane.hidden = false; }
   const status = ($("adminSubmissionFilter") && $("adminSubmissionFilter").value) || adminSubmissionFilter || "pending";
   adminSubmissionFilter = status;
-  const j = await api("/admin/submissions?status=" + encodeURIComponent(status));
-  adminPendingCount = Number(j.pending_count != null ? j.pending_count : 0) || 0;
-  syncAdminPendingBadges();
-  renderAdminSubmissions(j.submissions || []);
+  showAdminSubmissionsMessage("Loading submissions…", "loading");
+  try {
+    const j = await api("/admin/submissions?status=" + encodeURIComponent(status));
+    adminPendingCount = Number(j && j.pending_count != null ? j.pending_count : 0) || 0;
+    syncAdminPendingBadges();
+    renderAdminSubmissions(submissionsFromPayload(j));
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    showAdminSubmissionsMessage("Could not load submissions. Try again.", "error");
+  }
 }
 async function reviewAdminSubmission(id, action) {
   try {
@@ -12094,6 +12318,24 @@ async function revokeAdminUser(u) {
   } catch (e) {
     if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
     $("adminInviteMsg").textContent = "Could not revoke that tester.";
+  }
+}
+async function deleteAdminUser(u) {
+  const name = [u.first_name, u.last_name].filter(Boolean).join(" ") || "this tester";
+  const email = u.email || "no email";
+  if (!window.confirm("Permanently delete " + name + " (" + email + ")? This removes their account, invite links, and personal pins.")) return;
+  try {
+    const j = await api("/admin/users/" + encodeURIComponent(u.id), { method: "DELETE" });
+    if (j && j.ok === false) throw new ApiError(502, j);
+    $("adminInviteMsg").textContent = "Deleted " + name + ".";
+    await loadAdminUsers();
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    const code = e.body && e.body.error;
+    $("adminInviteMsg").textContent = code === "cannot_delete_self" ? "You cannot delete your own admin account."
+      : code === "user_not_found" ? "That tester was already removed."
+      : "Could not delete that tester.";
+    await loadAdminUsers().catch(() => {});
   }
 }
 async function resetAdminInvite(id) {
@@ -12239,13 +12481,9 @@ function initAccessUi() {
   if ($("adminTabInvites")) $("adminTabInvites").addEventListener("click", () => setAdminTab("invites"));
   if ($("adminTabSubmissions")) $("adminTabSubmissions").addEventListener("click", async () => {
     setAdminTab("submissions");
-    try { await loadAdminSubmissions(); }
-    catch (e) {
-      if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
-      if ($("adminSubmissionsList")) $("adminSubmissionsList").textContent = "Could not load submissions.";
-    }
+    await loadAdminSubmissions();
   });
-  if ($("adminSubmissionFilter")) $("adminSubmissionFilter").addEventListener("change", () => loadAdminSubmissions().catch(() => {}));
+  if ($("adminSubmissionFilter")) $("adminSubmissionFilter").addEventListener("change", () => { loadAdminSubmissions(); });
 }
 async function afterSplashReady() {
   if (disclaimerGateOpen()) return;
