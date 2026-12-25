@@ -89,7 +89,7 @@ test.describe("In-Truck Tablet Preview", () => {
     await page.keyboard.press("Escape");
     await expect(page.locator("html")).not.toHaveClass(/cab-preview/);
     await expect(page.locator("#app")).toBeVisible();
-    await expect(page.locator("#settingsBtn")).toBeVisible();
+    await expect(page.locator("#appMenuBtn")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });

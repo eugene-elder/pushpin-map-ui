@@ -27,20 +27,20 @@ async function makePhotoFile(page, color, name) {
 }
 
 async function expectGearIcon(page) {
-  await expect(page.locator("#settingsBtn")).toHaveAttribute("aria-label", "Settings");
-  await expect(page.locator("#settingsBtn")).toHaveAttribute("title", "Settings");
-  await expect(page.locator("#settingsBtnGear")).toBeVisible();
-  await expect(page.locator("#settingsBtnPhoto")).toBeHidden();
-  await expect(page.locator("#settingsBtn")).not.toHaveClass(/has-photo/);
+  await expect(page.locator("#appMenuBtn")).toHaveAttribute("aria-label", "Menu");
+  await expect(page.locator("#appMenuBtn")).toHaveAttribute("title", "Menu");
+  await expect(page.locator("#appMenuHamburger")).toBeVisible();
+  await expect(page.locator("#appMenuBtnPhoto")).toBeHidden();
+  await expect(page.locator("#appMenuBtn")).not.toHaveClass(/has-photo/);
 }
 
 async function expectAvatar(page) {
-  await expect(page.locator("#settingsBtn")).toHaveAttribute("aria-label", "Settings");
-  await expect(page.locator("#settingsBtn")).toHaveAttribute("title", "Settings");
-  await expect(page.locator("#settingsBtn")).toHaveClass(/has-photo/);
-  await expect(page.locator("#settingsBtnGear")).toBeHidden();
-  await expect(page.locator("#settingsBtnPhoto")).toBeVisible();
-  const src = await page.locator("#settingsBtnPhoto").getAttribute("src");
+  await expect(page.locator("#appMenuBtn")).toHaveAttribute("aria-label", "Menu");
+  await expect(page.locator("#appMenuBtn")).toHaveAttribute("title", "Menu");
+  await expect(page.locator("#appMenuBtn")).toHaveClass(/has-photo/);
+  await expect(page.locator("#appMenuHamburger")).toBeHidden();
+  await expect(page.locator("#appMenuBtnPhoto")).toBeVisible();
+  const src = await page.locator("#appMenuBtnPhoto").getAttribute("src");
   expect(src).toMatch(/^data:image\/(jpeg|webp);base64,/);
   expect(src.length).toBeLessThan(42000);
   const stored = await page.evaluate(() => localStorage.getItem("pinmapProfilePhoto"));
@@ -127,7 +127,8 @@ test.describe("User profile photo", () => {
     await page.locator("#setClose").click();
     await expect(page.locator("#settingsDrawer")).toBeHidden();
     await expectAvatar(page);
-    await page.locator("#settingsBtn").click();
+    await page.locator("#appMenuBtn").click();
+    await page.locator("#menuSettings").click();
     await expect(page.locator("#settingsDrawer.open")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -164,12 +165,12 @@ test.describe("User profile photo", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("phone layout keeps the header avatar and Settings photo controls usable", async ({ page }) => {
+  test("phone layout keeps the header menu photo and Settings photo controls usable", async ({ page }) => {
     const errors = attachConsoleGuard(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await mockApi(page);
     await unlock(page);
-    await expect(page.locator("#settingsBtn")).toBeVisible();
+    await expect(page.locator("#appMenuBtn")).toBeVisible();
     await openSettings(page);
     await page.locator("#setProfilePhoto").scrollIntoViewIfNeeded();
     await page.locator("#setProfileFile").setInputFiles(await makePhotoFile(page, "#00838f", "phone.png"));
@@ -177,7 +178,7 @@ test.describe("User profile photo", () => {
     await expect(page.locator("#setProfileChoose")).toBeVisible();
     await expect(page.locator("#setProfileRemove")).toBeVisible();
     await assertNoHorizontalOverflow(page);
-    const box = await page.locator("#settingsBtn").boundingBox();
+    const box = await page.locator("#appMenuBtn").boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(48);
     expect(box.height).toBeGreaterThanOrEqual(48);
     expect(errors, errors.join("\n")).toEqual([]);
