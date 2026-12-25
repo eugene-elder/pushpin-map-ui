@@ -242,7 +242,7 @@ test("referrer policy and version ship in both HTML shells", async ({ page }) =>
   await page.goto("/app.html");
   await expect(page.locator('meta[name="referrer"]')).toHaveAttribute("content", "strict-origin-when-cross-origin");
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.6");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.7");
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -263,7 +263,7 @@ test("iPhone Admin PIN screen keeps the version and Refresh reachable", async ({
 });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`Pin Map v2026.12.25.6 ${viewport.name}`, () => {
+  test.describe(`Pin Map v2026.12.25.7 ${viewport.name}`, () => {
     test("admin can invite, copy, list, revoke, and reset a tester", async ({ page }) => {
       const errors = attachConsoleGuard(page);
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -271,7 +271,7 @@ for (const viewport of VIEWPORTS) {
       page.on("dialog", (d) => d.accept());
       await mockPinmap(page, { role: "admin", users: [] });
       await unlock(page, { keepDrawerClosed: true });
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.6");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.7");
 
       await openAppMenu(page);
       await expect(page.locator("#menuAdminInvites")).toBeVisible();
