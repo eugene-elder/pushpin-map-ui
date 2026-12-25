@@ -105,7 +105,7 @@ test("splash manifest lists the three bundled HDT photos", () => {
 });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`Pin Map v2026.12.25.2 ${viewport.name}`, () => {
+  test.describe(`Pin Map v2026.12.25.3 ${viewport.name}`, () => {
     test("hamburger houses Help / About, Settings, Reload, and Lock", async ({ page }) => {
       const errors = await boot(page, viewport);
       await expect(page.locator("#appMenuBtn")).toBeVisible();
@@ -140,7 +140,7 @@ for (const viewport of VIEWPORTS) {
       await assertMaximized(page, viewport);
       const heroSrc = await page.locator("#aboutHeroImg").getAttribute("src");
       expect(heroSrc).toMatch(/splash\/hdt-(southwest-sunset|rocky-mountain-highway|lakeside-campground-dawn)\.jpg/);
-      await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.2");
+      await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.3");
       await expect(page.locator("#aboutPinCount")).toHaveText("1");
       await expect(page.locator("#aboutBridgeCount")).toHaveText("2");
       await expect(page.locator("#aboutRouteCount")).toHaveText("2");
@@ -206,8 +206,10 @@ for (const viewport of VIEWPORTS) {
       await expect(page.locator("#aboutDisclaimerTitle")).toBeVisible();
       await expect(page.locator("#aboutDisclaimerTitle")).toBeInViewport();
       await expect(page.locator("#aboutDisclaimerTitle")).toHaveText("Safety, Navigation & Liability Disclaimer (Use at Your Own Risk)");
-      await expect(page.locator("#aboutDisclaimer")).toContainText('Pin Map is a free, community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied.');
-      await expect(page.locator("#aboutDisclaimer")).toContainText("Do not interact with this app while driving.");
+      await expect(page.locator("#aboutDisclaimer")).toContainText('Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied.');
+      await expect(page.locator("#aboutDisclaimer")).toContainText("Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving.");
+      await assertDisclaimerCopy(page, "#aboutDisclaimer");
+      await assertDisclaimerLinks(page, "#aboutDisclaimer");
       await expect(page.locator("#aboutDisclaimer")).toContainText("are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses");
       if (viewport.name === "desktop" || viewport.name === "iPhone") {
         await page.screenshot({ path: path.join(SHOT_DIR, `about-disclaimer-${viewport.name}.png`), fullPage: false });
@@ -256,15 +258,33 @@ for (const viewport of VIEWPORTS) {
 }
 
 const DISCLAIMER_TITLE = "Safety, Navigation & Liability Disclaimer (Use at Your Own Risk)";
-const DISCLAIMER_P1 = 'Pin Map is a free, community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including FHWA, FRA, Esri, OpenStreetMap, USACE, and user/video reports) may be incomplete, delayed, or inaccurate.';
-const DISCLAIMER_P2 = "You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, commercial truck routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Do not interact with this app while driving.";
+const DISCLAIMER_P1 = 'Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including FHWA, FRA, Esri, OpenStreetMap, USACE, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.';
+const DISCLAIMER_P2 = "You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.";
 const DISCLAIMER_P3 = "By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.";
+const DISCLAIMER_LINKS = [
+  { name: "FHWA", href: "https://www.fhwa.dot.gov/about/" },
+  { name: "FRA", href: "https://railroads.dot.gov/about-fra/about-fra" },
+  { name: "Esri", href: "https://www.esri.com/en-us/about/about-esri/overview" },
+  { name: "OpenStreetMap", href: "https://www.openstreetmap.org/about" },
+  { name: "USACE", href: "https://www.usace.army.mil/About/" },
+];
 
 async function assertDisclaimerCopy(page, root) {
   await expect(page.locator(root)).toContainText(DISCLAIMER_TITLE);
   await expect(page.locator(root)).toContainText(DISCLAIMER_P1);
   await expect(page.locator(root)).toContainText(DISCLAIMER_P2);
   await expect(page.locator(root)).toContainText(DISCLAIMER_P3);
+}
+
+async function assertDisclaimerLinks(page, root) {
+  for (const link of DISCLAIMER_LINKS) {
+    const loc = page.locator(`${root} a`, { hasText: new RegExp("^" + link.name + "$") });
+    await expect(loc).toHaveCount(1);
+    await expect(loc).toBeVisible();
+    await expect(loc).toHaveAttribute("href", link.href);
+    await expect(loc).toHaveAttribute("target", "_blank");
+    await expect(loc).toHaveAttribute("rel", "noopener noreferrer");
+  }
 }
 
 for (const viewport of [
@@ -278,6 +298,7 @@ for (const viewport of [
     await page.goto("/app.html");
     await expect(page.locator("#disclaimerGate")).toBeVisible();
     await assertDisclaimerCopy(page, "#disclaimerGate");
+    await assertDisclaimerLinks(page, "#disclaimerGate");
     const hero = await page.locator("#disclaimerHeroImg").getAttribute("src");
     expect(hero).toMatch(/splash\/hdt-/);
     await expect(page.locator("#disclaimerAgree")).toBeDisabled();
@@ -292,7 +313,7 @@ for (const viewport of [
     await page.locator("#disclaimerAgree").click();
     await expect(page.locator("#disclaimerGate")).toBeHidden();
     const stored = await page.evaluate(() => localStorage.getItem("pinmapDisclaimerVersion"));
-    expect(stored).toBe("2026-12-25");
+    expect(stored).toBe("2026-12-25.2");
     await page.reload();
     await expect(page.locator("#disclaimerGate")).toBeHidden();
     await page.evaluate(() => localStorage.removeItem("pinmapDisclaimerVersion"));

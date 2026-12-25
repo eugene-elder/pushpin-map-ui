@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.25.2</title>
+<title>Pin Map · v2026.12.25.3</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.2"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.3"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1130,7 +1130,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.25.2) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.25.3) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1441,6 +1441,8 @@
   .about-disc h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 900; color: #3f2a00; }
   .about-disc p { margin: 0 0 10px; }
   .about-disc p:last-child { margin-bottom: 0; }
+  .about-disc a { color: #0b3d91; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+  .about-disc a:hover, .about-disc a:focus { color: #082c6b; }
   .about-main { overflow: auto; }
 
   /* ---------- First-run Safety & Liability gate ---------- */
@@ -1459,6 +1461,8 @@
   .disclaimer-body { padding: 18px 20px 8px; overflow: auto; }
   .disclaimer-body h2 { margin: 0 0 12px; font-size: 1.2rem; line-height: 1.3; font-weight: 900; color: #0f172a; }
   .disclaimer-body p { margin: 0 0 12px; font-size: .98rem; line-height: 1.5; color: #1e293b; }
+  .disclaimer-body a { color: #0b3d91; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+  .disclaimer-body a:hover, .disclaimer-body a:focus { color: #082c6b; }
   .disclaimer-foot { flex: none; padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid #e2e8f0; background: #f8fafc; }
   .disclaimer-check { display: flex; align-items: flex-start; gap: 10px; font-weight: 700; color: #0f172a; margin-bottom: 10px; }
   .disclaimer-check input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
@@ -1523,8 +1527,8 @@
     </div>
     <div class="disclaimer-body">
       <h2 id="disclaimerTitle">Safety, Navigation &amp; Liability Disclaimer (Use at Your Own Risk)</h2>
-      <p>Pin Map is a free, community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including FHWA, FRA, Esri, OpenStreetMap, USACE, and user/video reports) may be incomplete, delayed, or inaccurate.</p>
-      <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, commercial truck routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Do not interact with this app while driving.</p>
+      <p>Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including <a href="https://www.fhwa.dot.gov/about/" target="_blank" rel="noopener noreferrer">FHWA</a>, <a href="https://railroads.dot.gov/about-fra/about-fra" target="_blank" rel="noopener noreferrer">FRA</a>, <a href="https://www.esri.com/en-us/about/about-esri/overview" target="_blank" rel="noopener noreferrer">Esri</a>, <a href="https://www.openstreetmap.org/about" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.usace.army.mil/About/" target="_blank" rel="noopener noreferrer">USACE</a>, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.</p>
+      <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.</p>
       <p>By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.</p>
     </div>
     <div class="disclaimer-foot">
@@ -1555,7 +1559,7 @@
     </div>
     </form>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1589,7 +1593,7 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.25.2</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.25.3</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -1800,7 +1804,7 @@
       <button type="button" id="addPersonalPinBtn" class="hidden">Add Personal Pin</button>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.2</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.3</span></div>
     </section>
   </div>
 
@@ -2248,7 +2252,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <aside class="about-rail">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.2</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.3</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2301,8 +2305,8 @@
       </section>
       <section class="about-disc" id="aboutDisclaimer" aria-labelledby="aboutDisclaimerTitle">
         <h3 id="aboutDisclaimerTitle">Safety, Navigation &amp; Liability Disclaimer (Use at Your Own Risk)</h3>
-        <p>Pin Map is a free, community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including FHWA, FRA, Esri, OpenStreetMap, USACE, and user/video reports) may be incomplete, delayed, or inaccurate.</p>
-        <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, commercial truck routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Do not interact with this app while driving.</p>
+        <p>Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including <a href="https://www.fhwa.dot.gov/about/" target="_blank" rel="noopener noreferrer">FHWA</a>, <a href="https://railroads.dot.gov/about-fra/about-fra" target="_blank" rel="noopener noreferrer">FRA</a>, <a href="https://www.esri.com/en-us/about/about-esri/overview" target="_blank" rel="noopener noreferrer">Esri</a>, <a href="https://www.openstreetmap.org/about" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.usace.army.mil/About/" target="_blank" rel="noopener noreferrer">USACE</a>, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.</p>
+        <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.</p>
         <p>By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.</p>
       </section>
     </section>
@@ -2366,7 +2370,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.25.2";
+const UI_VERSION = "v2026.12.25.3";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -10097,7 +10101,7 @@ function zoomParkButton(p) {
 
 
 /* ---------- Rotating HDT splash + hamburger + Option C About ---------- */
-const DISCLAIMER_VERSION = "2026-12-25";
+const DISCLAIMER_VERSION = "2026-12-25.2";
 const DISCLAIMER_KEY = "pinmapDisclaimerVersion";
 const SPLASH_LAST_KEY = "pinmapLastSplashId";
 const SPLASH_FALLBACK = [
@@ -10381,7 +10385,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.25.2 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.25.3 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const USER_PIN_RE = /^\d{4,12}$/;

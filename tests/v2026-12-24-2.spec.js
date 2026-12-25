@@ -61,7 +61,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.2");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.3");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -101,7 +101,7 @@ async function openPin(page, key) {
   await page.locator('.mpin[data-key="' + key + '"]').click({ force: true });
 }
 
-test.describe("Pin Map v2026.12.25.2 mobile and Pin Detail UI", () => {
+test.describe("Pin Map v2026.12.25.3 mobile and Pin Detail UI", () => {
   for (const width of [375, 430]) {
     test(`iPhone ${width}px legend pills keep labels and counts inside the pill backgrounds`, async ({ page }) => {
       const errors = await boot(page, { width, height: 812 });
