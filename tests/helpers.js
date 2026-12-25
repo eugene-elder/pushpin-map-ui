@@ -55,9 +55,15 @@ async function mockApi(page, data, coe, opts) {
   });
   await page.route("https://pinmap-service.eugene-elder.workers.dev/**", async (route) => {
     const url = route.request().url();
-    if (url.endsWith("/unlock")) {
+    if (url.endsWith("/unlock") || url.endsWith("/auth/login")) {
+      const reqBody = route.request().postDataJSON() || {};
       const body = { token: "test-token", expires_at: Date.now() + 12 * 60 * 60 * 1000 };
-      if (role) body.role = role;
+      if (url.endsWith("/auth/login")) {
+        body.role = "viewer";
+        body.user = { id: "user-1", first_name: "Pat", last_name: "Driver", email: reqBody.email || null, role: "viewer" };
+      } else if (role) {
+        body.role = role;
+      }
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -149,9 +155,10 @@ async function dismissLaunchSplash(page) {
 
 async function enterPin(page, digits) {
   await dismissLaunchSplash(page);
-  for (const d of String(digits || "1234")) {
-    await page.locator("#pad button", { hasText: new RegExp("^" + d + "$") }).click();
-  }
+  const pin = page.locator("#signInPin");
+  await pin.waitFor({ state: "visible" });
+  await pin.fill(String(digits || "1234"));
+  await page.locator("#signInSubmit").click();
 }
 
 async function dismissRigWizardIfOpen(page) {

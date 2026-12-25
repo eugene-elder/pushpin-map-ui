@@ -165,9 +165,11 @@ test("My Visited Map renders 50 states, AK/HI insets, 13 provinces, and union pr
     personalPins: [VISITED_PIN],
   });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.8");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.9");
   await openVisitedMap(page);
   await expect(page.locator("#visitedPrivacyBadge")).toContainText("Private to your account");
+  await expect(page.locator("#visitedMapCaption")).toBeVisible();
+  await expect(page.locator("#visitedMapCaption")).toHaveText("Your digital RV sticker map — track every state and province your rig has rolled through. Zoom in and tap any state to place or peel off its sticker.");
   await expect(page.locator("#visitedMapCounter")).toHaveText("2 of 50 States · 1 of 13 Provinces Visited");
   await expect(page.locator('#visitedRegionPills [data-region="West"]')).toHaveText("West 1/13");
   await expect(page.locator('#visitedRegionPills [data-region="Midwest"]')).toHaveText("Midwest 0/12");
@@ -189,13 +191,13 @@ test("My Visited Map renders 50 states, AK/HI insets, 13 provinces, and union pr
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
-test("Quick Catch-Up tap toggles a state and PATCHes visited_states", async ({ page }) => {
+test("tapping a state toggles its sticker and PATCHes visited_states", async ({ page }) => {
   const errors = attachConsoleGuard(page);
   const state = await mockVisitedApi(page, { prefs: { visited_states: ["TX"] } });
   await unlock(page, { keepDrawerClosed: true });
   await openVisitedMap(page);
-  await page.locator("#visitedCatchUpBtn").click();
-  await expect(page.locator("#visitedCatchUpBtn")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#visitedStateCard")).toHaveCount(0);
+  await expect(page.locator("#visitedCatchUpBtn")).toHaveCount(0);
   await page.locator('#visitedMapSvg .vm-shape[data-code="CO"]').click();
   await expect(page.locator('#visitedMapSvg .vm-shape[data-code="CO"]')).toHaveClass(/visited/);
   await expect(page.locator("#visitedMapCounter")).toHaveText("2 of 50 States · 0 of 13 Provinces Visited");
@@ -207,20 +209,24 @@ test("Quick Catch-Up tap toggles a state and PATCHes visited_states", async ({ p
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
-test("tapping a filled state lists private visited stops and Open on Map returns to the pin", async ({ page }) => {
+test("a state with a logged stop stays stickered and the map fills the modal", async ({ page }) => {
   const errors = attachConsoleGuard(page);
   await mockVisitedApi(page, { prefs: { visited_states: [] }, personalPins: [VISITED_PIN] });
   await unlock(page, { keepDrawerClosed: true });
   await openVisitedMap(page);
-  await page.locator('#visitedMapSvg .vm-shape[data-code="CO"]').click();
-  await expect(page.locator("#visitedStateCard")).toBeVisible();
-  await expect(page.locator("#visitedStateName")).toHaveText("Colorado");
-  await expect(page.locator("#visitedStateStops")).toContainText("Garden of the Gods Camp");
-  await expect(page.locator("#visitedStateStops")).toContainText("Aug 2026");
-  await expect(page.locator("#visitedStateStops")).toContainText("Trip photos (coming soon)");
-  await page.locator("#visitedStateStops .visited-open-map").click();
-  await expect(page.locator("#visitedMapView")).toBeHidden();
-  await expect(page.locator("#mainLeaflet")).toBeVisible();
+  await expect(page.locator('#visitedMapSvg .vm-shape[data-code="CO"]')).toHaveClass(/visited/);
+  await expect(page.locator("#visitedStateCard")).toHaveCount(0);
+  const layout = await page.evaluate(() => {
+    const body = document.querySelector(".visited-map-body");
+    const stage = document.querySelector(".visited-map-stage");
+    return {
+      bodyW: body.getBoundingClientRect().width,
+      stageW: stage.getBoundingClientRect().width,
+      cols: getComputedStyle(body).gridTemplateColumns,
+    };
+  });
+  expect(layout.stageW).toBeGreaterThan(layout.bodyW * 0.98);
+  expect(layout.cols.split(" ").length).toBe(1);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -281,7 +287,6 @@ test("guest preview never calls /preferences or /personal-pins", async ({ page }
   await expect(page.locator("#guestBadge")).toHaveText("Guest (read-only)");
   await openVisitedMap(page);
   await expect(page.locator("#visitedGuestNote")).toBeVisible();
-  await page.locator("#visitedCatchUpBtn").click({ force: true });
   await page.locator('#visitedMapSvg .vm-shape[data-code="TX"]').click();
   await page.locator("#visitedMapClose").click();
   await expect(page.locator("#visitedMapView")).toBeHidden();

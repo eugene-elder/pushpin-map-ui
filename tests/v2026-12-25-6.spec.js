@@ -288,10 +288,9 @@ test("viewer can toggle Military FamCamp access in Settings and the map updates"
   const state = await mockVeteranApi(page, { role: "viewer", isVeteran: false });
   await page.goto("/app.html");
   await dismissLaunchSplash(page);
-  await page.locator("#loginTabTester").click();
-  await page.locator("#testerEmail").fill("pat.driver@example.com");
-  await page.locator("#testerPin").fill("2468");
-  await page.locator("#testerSubmit").click();
+  await page.locator("#signInEmail").fill("pat.driver@example.com");
+  await page.locator("#signInPin").fill("2468");
+  await page.locator("#signInSubmit").click();
   await page.locator("#app").waitFor({ state: "visible" });
   await dismissRigWizardIfOpen(page);
   await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toHaveCount(0);
@@ -375,7 +374,7 @@ test("approved pushpin glyphs replace map numbers and keep numbers in Pin Detail
   const errors = attachConsoleGuard(page);
   await mockVeteranApi(page, { role: "admin", isVeteran: true });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.8");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.9");
 
   const commercial = page.locator('#mainLeaflet .mpin[data-key="m70"]');
   await expect(commercial).toBeVisible();
@@ -426,10 +425,9 @@ test("veteran viewer sees FamCamp legend and filter while COE stays available", 
   await mockVeteranApi(page, { role: "viewer", isVeteran: true });
   await page.goto("/app.html");
   await dismissLaunchSplash(page);
-  await page.locator("#loginTabTester").click();
-  await page.locator("#testerEmail").fill("pat.driver@example.com");
-  await page.locator("#testerPin").fill("2468");
-  await page.locator("#testerSubmit").click();
+  await page.locator("#signInEmail").fill("pat.driver@example.com");
+  await page.locator("#signInPin").fill("2468");
+  await page.locator("#signInSubmit").click();
   await page.locator("#app").waitFor({ state: "visible" });
   await dismissRigWizardIfOpen(page);
   await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toBeVisible();

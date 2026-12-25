@@ -50,12 +50,17 @@
   NAME_TO_CODE["washington, d.c."] = "DC";
 
   let visitedStates = [];
-  let displayMode = "sticker";
-  let catchUpOn = false;
-  let selectedCode = null;
   let overlayOn = false;
   let overlayLayer = null;
   let built = false;
+  const VISITED_BASE = { x: 0, y: 0, w: 1000, h: 780 };
+  const VISITED_MAX_ZOOM = 8;
+  let visitedView = { x: 0, y: 0, w: 1000, h: 780 };
+  let visitedPointers = new Map();
+  let visitedDrag = null;
+  let visitedPinch = null;
+  let visitedSuppressTap = false;
+  let visitedZoomBound = false;
 
   function $(id) { return document.getElementById(id); }
   function guest() { return typeof isGuest === "function" && isGuest(); }
@@ -75,14 +80,6 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
   }
 
-  function formatMonth(ym) {
-    const m = /^(\d{4})-(\d{2})$/.exec(String(ym || ""));
-    if (!m) return "";
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const idx = Number(m[2]) - 1;
-    return (months[idx] || m[2]) + " " + m[1];
-  }
-
   function pinIsVisited(p) {
     if (!p) return false;
     const tags = typeof personalPinTags === "function" ? personalPinTags(p) : (p.tags || []);
@@ -98,12 +95,6 @@
     const list = typeof personalPins === "function" ? personalPins() : [];
     return list.filter((p) => pinIsVisited(p));
   }
-
-  function stopsInState(code) {
-    return visitedPersonalPins().filter((p) => pinStateCode(p) === code);
-  }
-
-  function stopCount(code) { return stopsInState(code).length; }
 
   function visitedUnion() {
     const set = new Set();
@@ -126,17 +117,8 @@
     return { us, ca, regions, set };
   }
 
-  function heatColor(n) {
-    if (n <= 0) return "#f3d2a2";
-    if (n === 1) return "#f0b27a";
-    if (n === 2) return "#e08a4f";
-    if (n <= 4) return "#c2410c";
-    return "#7f1d1d";
-  }
-
   function fillFor(code, visited) {
     if (!visited) return "#d5dbe3";
-    if (displayMode === "heat") return heatColor(stopCount(code));
     return STICKER[code] || "#0f766e";
   }
 
@@ -335,17 +317,11 @@
       const visited = isVisited(code);
       path.classList.toggle("visited", visited);
       path.classList.toggle("unvisited", !visited);
-      path.classList.toggle("selected", selectedCode === code);
       path.setAttribute("fill", fillFor(code, visited));
     });
     svg.querySelectorAll(".vm-label").forEach((lab) => {
       lab.classList.toggle("visited", isVisited(lab.getAttribute("data-code")));
     });
-    svg.querySelectorAll(".vm-selected-ring").forEach((n) => n.remove());
-    if (selectedCode && DATA.shapes[selectedCode]) {
-      const ring = svgEl("path", { d: DATA.shapes[selectedCode].d, class: "vm-shape selected-ring vm-selected-ring" });
-      svg.append(ring);
-    }
   }
 
   function buildSvg() {
@@ -400,85 +376,18 @@
     built = true;
   }
 
-  function renderStateCard() {
-    const card = $("visitedStateCard");
-    if (!card) return;
-    if (!selectedCode) {
-      card.classList.add("hidden");
-      card.hidden = true;
-      return;
-    }
-    const shape = DATA.shapes[selectedCode] || { name: selectedCode };
-    const stops = stopsInState(selectedCode);
-    const visited = isVisited(selectedCode);
-    $("visitedStateName").textContent = shape.name || selectedCode;
-    if (!visited) $("visitedStateMeta").textContent = "Not marked visited yet.";
-    else if (!stops.length) $("visitedStateMeta").textContent = "Marked visited (no stops logged yet)";
-    else $("visitedStateMeta").textContent = stops.length + (stops.length === 1 ? " visited stop" : " visited stops");
-    const toggle = $("visitedStateToggleBtn");
-    if (toggle) {
-      const inCatchUp = visitedStates.includes(selectedCode);
-      toggle.textContent = inCatchUp ? "Remove State Sticker" : "Mark State Visited";
-      toggle.disabled = guest();
-      toggle.classList.toggle("hidden", guest());
-    }
-    const host = $("visitedStateStops");
-    host.textContent = "";
-    stops.forEach((pin) => {
-      const row = document.createElement("div");
-      row.className = "visited-stop";
-      const title = document.createElement("b");
-      title.textContent = pin.place || pin.name || "Visited stop";
-      row.append(title);
-      const when = formatMonth(pin.visited_date);
-      if (when) {
-        const d = document.createElement("div");
-        d.textContent = when;
-        row.append(d);
-      }
-      const tags = typeof personalPinTags === "function" ? personalPinTags(pin) : (pin.tags || []);
-      if (tags && tags.length) {
-        const t = document.createElement("div");
-        t.textContent = tags.map((x) => String(x).charAt(0).toUpperCase() + String(x).slice(1)).join(" · ");
-        row.append(t);
-      }
-      const soon = document.createElement("span");
-      soon.className = "visited-photo-soon";
-      soon.textContent = "Trip photos (coming soon)";
-      row.append(soon);
-      const open = document.createElement("button");
-      open.type = "button";
-      open.className = "visited-open-map";
-      open.textContent = "Open on Map";
-      open.addEventListener("click", () => openVisitedStopOnMap(pin));
-      row.append(open);
-      host.append(row);
-    });
-    card.classList.remove("hidden");
-    card.hidden = false;
-  }
-
   function renderVisitedMap() {
     buildSvg();
     renderSummary();
     paintShapes();
-    renderStateCard();
     const guestNote = $("visitedGuestNote");
     if (guestNote) {
       guestNote.classList.toggle("hidden", !guest());
       guestNote.hidden = !guest();
     }
-    const catchBtn = $("visitedCatchUpBtn");
-    if (catchBtn) {
-      catchBtn.setAttribute("aria-pressed", String(catchUpOn));
-      catchBtn.textContent = catchUpOn ? "Tap States to Toggle" : "Quick Catch-Up Mode";
-      catchBtn.disabled = guest();
-    }
-    if ($("visitedModeSticker")) $("visitedModeSticker").setAttribute("aria-pressed", String(displayMode === "sticker"));
-    if ($("visitedModeHeat")) $("visitedModeHeat").setAttribute("aria-pressed", String(displayMode === "heat"));
   }
 
-  async function toggleCatchUpState(code) {
+  async function toggleVisitedState(code) {
     if (!canSaveVisited()) return;
     if (visitedStates.includes(code)) visitedStates = visitedStates.filter((c) => c !== code);
     else visitedStates = visitedStates.concat([code]);
@@ -486,10 +395,140 @@
     await persistVisitedStates();
   }
 
+  function visitedZoomLevel() { return VISITED_BASE.w / visitedView.w; }
+
+  function syncVisitedZoomButtons() {
+    const z = visitedZoomLevel();
+    if ($("visitedZoomIn")) $("visitedZoomIn").disabled = z >= VISITED_MAX_ZOOM - 0.001;
+    if ($("visitedZoomOut")) $("visitedZoomOut").disabled = z <= 1.001;
+  }
+
+  function setVisitedView(next) {
+    const svg = $("visitedMapSvg");
+    const w = Math.min(VISITED_BASE.w, Math.max(VISITED_BASE.w / VISITED_MAX_ZOOM, next.w));
+    const h = w * VISITED_BASE.h / VISITED_BASE.w;
+    const x = Math.min(VISITED_BASE.w - w, Math.max(0, next.x));
+    const y = Math.min(VISITED_BASE.h - h, Math.max(0, next.y));
+    visitedView = { x, y, w, h };
+    if (svg) svg.setAttribute("viewBox", x + " " + y + " " + w + " " + h);
+    syncVisitedZoomButtons();
+  }
+
+  function resetVisitedView() {
+    setVisitedView(VISITED_BASE);
+  }
+
+  function clientToVisited(svg, clientX, clientY) {
+    const r = svg.getBoundingClientRect();
+    if (!r.width || !r.height) return [visitedView.x + visitedView.w / 2, visitedView.y + visitedView.h / 2];
+    return [
+      visitedView.x + (clientX - r.left) / r.width * visitedView.w,
+      visitedView.y + (clientY - r.top) / r.height * visitedView.h,
+    ];
+  }
+
+  function zoomVisitedBy(factor, cx, cy) {
+    const w = visitedView.w / factor;
+    const h = w * VISITED_BASE.h / VISITED_BASE.w;
+    if (cx === undefined) { cx = visitedView.x + visitedView.w / 2; cy = visitedView.y + visitedView.h / 2; }
+    setVisitedView({
+      x: cx - (cx - visitedView.x) * (w / visitedView.w),
+      y: cy - (cy - visitedView.y) * (h / visitedView.h),
+      w,
+    });
+  }
+
+  function bindVisitedZoom() {
+    const svg = $("visitedMapSvg");
+    const stage = document.querySelector(".visited-map-stage");
+    if (!svg || !stage || visitedZoomBound) return;
+    visitedZoomBound = true;
+    const TAP_PX = 6;
+    if ($("visitedZoomIn")) $("visitedZoomIn").addEventListener("click", () => zoomVisitedBy(1.35));
+    if ($("visitedZoomOut")) $("visitedZoomOut").addEventListener("click", () => zoomVisitedBy(1 / 1.35));
+    if ($("visitedZoomReset")) $("visitedZoomReset").addEventListener("click", resetVisitedView);
+    stage.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const pt = clientToVisited(svg, e.clientX, e.clientY);
+      zoomVisitedBy(e.deltaY < 0 ? 1.18 : 1 / 1.18, pt[0], pt[1]);
+    }, { passive: false });
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.target.closest && e.target.closest(".visited-map-zoom")) return;
+      visitedPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (visitedPointers.size >= 2) {
+        const pts = Array.from(visitedPointers.values());
+        const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
+        visitedPinch = {
+          dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+          view: { ...visitedView },
+          mid: clientToVisited(svg, midX, midY),
+        };
+        visitedDrag = null;
+        visitedSuppressTap = true;
+        return;
+      }
+      visitedDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, view: { ...visitedView }, moved: false };
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!visitedPointers.has(e.pointerId)) return;
+      visitedPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (visitedPointers.size >= 2) {
+        const pts = Array.from(visitedPointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
+        if (!visitedPinch) {
+          visitedPinch = { dist, view: { ...visitedView }, mid: clientToVisited(svg, midX, midY) };
+        }
+        if (visitedPinch.dist > 0) {
+          const factor = dist / visitedPinch.dist;
+          const w = visitedPinch.view.w / factor;
+          const h = w * VISITED_BASE.h / VISITED_BASE.w;
+          const r = svg.getBoundingClientRect();
+          const nx = r.width ? (midX - r.left) / r.width : 0.5;
+          const ny = r.height ? (midY - r.top) / r.height : 0.5;
+          setVisitedView({
+            x: visitedPinch.mid[0] - nx * w,
+            y: visitedPinch.mid[1] - ny * h,
+            w,
+          });
+        }
+        visitedDrag = null;
+        visitedSuppressTap = true;
+        return;
+      }
+      if (!visitedDrag || visitedDrag.id !== e.pointerId) return;
+      const dx = e.clientX - visitedDrag.x, dy = e.clientY - visitedDrag.y;
+      if (!visitedDrag.moved && Math.hypot(dx, dy) > TAP_PX) {
+        visitedDrag.moved = true;
+        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      if (!visitedDrag.moved || visitedZoomLevel() <= 1.001) return;
+      svg.classList.add("visited-panning");
+      const r = svg.getBoundingClientRect();
+      setVisitedView({
+        x: visitedDrag.view.x - dx / r.width * visitedDrag.view.w,
+        y: visitedDrag.view.y - dy / r.height * visitedDrag.view.h,
+        w: visitedDrag.view.w,
+      });
+    });
+    const endPointer = (e) => {
+      visitedPointers.delete(e.pointerId);
+      if ((visitedDrag && visitedDrag.moved) || visitedPinch) {
+        visitedSuppressTap = true;
+        setTimeout(() => { visitedSuppressTap = false; }, 40);
+      }
+      visitedDrag = null;
+      if (visitedPointers.size < 2) visitedPinch = null;
+      if (!visitedPointers.size) svg.classList.remove("visited-panning");
+    };
+    stage.addEventListener("pointerup", endPointer);
+    stage.addEventListener("pointercancel", endPointer);
+    syncVisitedZoomButtons();
+  }
+
   function onShapeTap(code) {
-    selectedCode = code;
-    if (catchUpOn && canSaveVisited()) toggleCatchUpState(code);
-    else renderVisitedMap();
+    if (visitedSuppressTap) { visitedSuppressTap = false; return; }
+    toggleVisitedState(code);
   }
 
   function openVisitedMap() {
@@ -500,6 +539,8 @@
     view.hidden = false;
     view.setAttribute("aria-hidden", "false");
     renderVisitedMap();
+    bindVisitedZoom();
+    resetVisitedView();
   }
 
   function closeVisitedMap() {
@@ -508,17 +549,6 @@
     view.classList.add("hidden");
     view.hidden = true;
     view.setAttribute("aria-hidden", "true");
-  }
-
-  function openVisitedStopOnMap(pin) {
-    closeVisitedMap();
-    if (!pin) return;
-    if (typeof flyToMainPin === "function") flyToMainPin(pin, 12);
-    if (typeof isDesktopDetails === "function" && isDesktopDetails() && typeof openPinDetails === "function") openPinDetails(pin);
-    else if (typeof showTip === "function") {
-      const g = document.querySelector('#mainLeaflet .mpin[data-key="' + (typeof pinKey === "function" ? pinKey(pin) : "") + '"]');
-      showTip(g, pin);
-    }
   }
 
   function renderVisitedStatesOverlay() {
@@ -573,17 +603,6 @@
   function initVisitedMap() {
     fillStateSelect();
     if ($("visitedMapClose")) $("visitedMapClose").addEventListener("click", closeVisitedMap);
-    if ($("visitedModeSticker")) $("visitedModeSticker").addEventListener("click", () => { displayMode = "sticker"; renderVisitedMap(); });
-    if ($("visitedModeHeat")) $("visitedModeHeat").addEventListener("click", () => { displayMode = "heat"; renderVisitedMap(); });
-    if ($("visitedCatchUpBtn")) $("visitedCatchUpBtn").addEventListener("click", () => {
-      if (guest()) return;
-      catchUpOn = !catchUpOn;
-      renderVisitedMap();
-    });
-    if ($("visitedStateToggleBtn")) $("visitedStateToggleBtn").addEventListener("click", () => {
-      if (!selectedCode || guest()) return;
-      toggleCatchUpState(selectedCode);
-    });
     if ($("visitedStatesToggle")) $("visitedStatesToggle").addEventListener("click", () => {
       if (guest()) return;
       overlayOn = !overlayOn;
@@ -594,6 +613,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && $("visitedMapView") && !$("visitedMapView").classList.contains("hidden")) closeVisitedMap();
     });
+    bindVisitedZoom();
     syncVisitedMapUi();
   }
 

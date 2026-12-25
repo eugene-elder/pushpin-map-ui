@@ -217,7 +217,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const state = await mockV8(page, opts);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.8");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.9");
   return { errors, state };
 }
 
@@ -239,7 +239,7 @@ test("HDT Pin Map branding appears on lock, topbar, Help / About, disclaimer, vi
   const errors = attachConsoleGuard(page);
   await mockV8(page);
   await page.goto("/app.html");
-  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.25.8");
+  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.25.9");
   await dismissLaunchSplash(page);
   await expect(page.locator(".lock-title")).toHaveText("HDT Pin Map");
   await page.screenshot({ path: "/opt/cursor/artifacts/hdt-lock-branding.png", fullPage: false });
@@ -259,6 +259,8 @@ test("HDT Pin Map branding appears on lock, topbar, Help / About, disclaimer, vi
   await page.locator("#menuVisitedMap").click();
   await expect(page.locator("#visitedMapView")).toBeVisible();
   await expect(page.locator("#visitedMapTitle")).toHaveText("My Visited Map");
+  await expect(page.locator("#visitedMapCaption")).toBeVisible();
+  await expect(page.locator("#visitedMapCaption")).toHaveText("Your digital RV sticker map — track every state and province your rig has rolled through. Zoom in and tap any state to place or peel off its sticker.");
   await page.locator("#visitedMapClose").click();
 
   await page.goto("/app.html?invite=fresh-invite-token-abcdefghijklmnopqrstuvwxyz");
@@ -316,7 +318,7 @@ test("Help / About is full width with stats, Device vs Shared Data, and one Map 
   await expect(page.locator("#aboutModal")).toBeVisible();
   await expect(page.locator(".about-rail")).toHaveCount(0);
   await expect(page.locator("#aboutStatsBar")).toBeVisible();
-  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.8");
+  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.9");
   await expect(page.locator("#aboutPinCount")).toBeVisible();
   await expect(page.locator("#aboutBridgeCount")).toBeVisible();
   await expect(page.locator("#aboutRouteCount")).toBeVisible();
