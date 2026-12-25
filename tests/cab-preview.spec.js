@@ -7,14 +7,15 @@ const {
   assertNoHorizontalOverflow,
 } = require("./helpers");
 
-async function enterPreview(page) {
+async function enterPreview(page, mode) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockApi(page);
   await unlock(page);
   await openSettings(page);
-  await expect(page.locator("#setCabPreview")).toBeEnabled();
+  await expect(page.locator("#setCabPreviewGroup")).toBeVisible();
+  await expect(page.locator("#setPreviewTablet")).toBeEnabled();
   await expect(page.locator("#setCabPreviewHint")).toBeVisible();
-  await page.locator("#setCabPreview").click();
+  await page.locator(mode === "phone" ? "#setPreviewPhone" : "#setPreviewTablet").click();
   await expect(page.locator("html")).toHaveClass(/cab-preview/);
   await expect(page.locator("#cabPreviewChrome")).toBeVisible();
   const frame = page.frameLocator("#cabPreviewFrame");
@@ -22,14 +23,15 @@ async function enterPreview(page) {
   return frame;
 }
 
-test.describe("In-Truck Tablet Preview", () => {
-  test("enters from Settings on desktop, toggles Sunlight/Night, opens a red rig alert, and exits cleanly", async ({ page }) => {
+test.describe("Admin Screen Preview", () => {
+  test("enters Tablet from Settings on desktop, toggles Sunlight/Night, opens a red rig alert, and exits cleanly", async ({ page }) => {
     const errors = attachConsoleGuard(page);
-    const frame = await enterPreview(page);
+    const frame = await enterPreview(page, "tablet");
 
     await expect(page.locator("#cabPreviewTheme")).toHaveText("Sunlight / Night");
     await expect(page.locator("#cabPreviewAlert")).toHaveText("Test Red Rig Alert");
     await expect(page.locator("#cabPreviewExit")).toHaveText("Exit Preview");
+    await expect(page.locator("#cabPreviewTitle")).toHaveText("Tablet Preview");
 
     const tablet = await page.locator("#cabPreviewFrame").evaluate((el) => ({
       width: el.getAttribute("width"),
@@ -85,32 +87,64 @@ test.describe("In-Truck Tablet Preview", () => {
 
   test("Escape exits preview and restores the full desktop window", async ({ page }) => {
     const errors = attachConsoleGuard(page);
-    await enterPreview(page);
+    await enterPreview(page, "tablet");
     await page.keyboard.press("Escape");
     await expect(page.locator("html")).not.toHaveClass(/cab-preview/);
     await expect(page.locator("#app")).toBeVisible();
     await expect(page.locator("#appMenuBtn")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
+
+  test("switches Tablet and Phone from the preview bar and returns with Desktop", async ({ page }) => {
+    const errors = attachConsoleGuard(page);
+    await enterPreview(page, "tablet");
+    await page.locator("#cabPreviewPhone").click();
+    await expect(page.locator("html")).toHaveAttribute("data-screen-preview", "phone");
+    await expect(page.locator("#cabPreviewTitle")).toHaveText("Phone Preview");
+    await expect(page.locator("#cabPreviewFrame")).toHaveAttribute("width", "390");
+    await expect(page.locator("#cabPreviewFrame")).toHaveAttribute("height", "844");
+    await page.locator("#cabPreviewTablet").click();
+    await expect(page.locator("html")).toHaveAttribute("data-screen-preview", "tablet");
+    await expect(page.locator("#cabPreviewFrame")).toHaveAttribute("width", "1280");
+    await page.locator("#cabPreviewDesktop").click();
+    await expect(page.locator("html")).not.toHaveClass(/cab-preview/);
+    await expect(page.locator("#app")).toBeVisible();
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
 });
 
 for (const viewport of [
-  { name: "desktop", width: 1440, height: 900 },
-  { name: "tablet", width: 1366, height: 1024 },
+  { name: "landscape desktop", width: 1440, height: 900 },
+  { name: "portrait desktop", width: 900, height: 1400 },
+  { name: "tablet window", width: 1366, height: 1024 },
   { name: "iPhone", width: 390, height: 844 },
 ]) {
-  test(`${viewport.name}: no console errors or horizontal overflow, preview stays desktop-only`, async ({ page }) => {
+  test(`${viewport.name}: admin Screen Preview stays enabled and fits the window`, async ({ page }) => {
     const errors = attachConsoleGuard(page);
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await mockApi(page);
     await unlock(page);
     await openSettings(page);
-    if (viewport.width >= 1400 && viewport.height >= 860) {
-      await expect(page.locator("#setCabPreview")).toBeEnabled();
-    } else {
-      await expect(page.locator("#setCabPreview")).toBeDisabled();
-      await expect(page.locator("#setCabPreviewNote")).toBeVisible();
-    }
+    await expect(page.locator("#setCabPreviewGroup")).toBeVisible();
+    await expect(page.locator("#setPreviewDesktop")).toBeEnabled();
+    await expect(page.locator("#setPreviewTablet")).toBeEnabled();
+    await expect(page.locator("#setPreviewPhone")).toBeEnabled();
+    await page.locator("#setPreviewTablet").click();
+    await expect(page.locator("html")).toHaveClass(/cab-preview/);
+    const tabletBox = await page.locator("#cabTablet").boundingBox();
+    expect(tabletBox).toBeTruthy();
+    expect(tabletBox.x).toBeGreaterThanOrEqual(-1);
+    expect(tabletBox.y).toBeGreaterThanOrEqual(-1);
+    expect(tabletBox.x + tabletBox.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(tabletBox.y + tabletBox.height).toBeLessThanOrEqual(viewport.height + 1);
+    await page.locator("#cabPreviewPhone").click();
+    await expect(page.locator("#cabPreviewFrame")).toHaveAttribute("width", "390");
+    const phoneBox = await page.locator("#cabTablet").boundingBox();
+    expect(phoneBox).toBeTruthy();
+    expect(phoneBox.x + phoneBox.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(phoneBox.y + phoneBox.height).toBeLessThanOrEqual(viewport.height + 1);
+    await page.locator("#cabPreviewDesktop").click();
+    await expect(page.locator("#app")).toBeVisible();
     await assertNoHorizontalOverflow(page);
     expect(errors, errors.join("\n")).toEqual([]);
   });

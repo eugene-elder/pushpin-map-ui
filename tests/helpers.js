@@ -216,7 +216,17 @@ async function clickLock(page) {
   await page.locator("#lock").click();
 }
 
-async function openSettings(page) {
+async function expandSettingsSections(page) {
+  const headers = page.locator("#settingsDrawer .set-group:not(.hidden) > .set-sec-h");
+  const n = await headers.count();
+  for (let i = 0; i < n; i++) {
+    const header = headers.nth(i);
+    if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
+  }
+}
+
+async function openSettings(page, opts) {
+  opts = opts || {};
   if (await page.locator("#appMenuBtn").isVisible()) {
     await openAppMenu(page);
     await page.locator("#menuSettings").click();
@@ -224,6 +234,7 @@ async function openSettings(page) {
     await page.locator("#dockSettings").click();
   }
   await page.locator("#settingsDrawer.open").waitFor({ state: "visible" });
+  if (opts.expand !== false) await expandSettingsSections(page);
 }
 
 function attachConsoleGuard(page) {
@@ -301,6 +312,7 @@ module.exports = {
   clickLock,
   dismissRigWizardIfOpen,
   openSettings,
+  expandSettingsSections,
   openPinsDrawer,
   closePinsDrawer,
   useOutlineMap,
