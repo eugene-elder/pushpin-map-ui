@@ -174,6 +174,10 @@
   .searchbox svg { position: absolute; left: 14px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
   #q { width: 100%; min-height: 54px; padding-left: 46px; font-size: 1.05rem; font-weight: 500; border-radius: 14px; background: var(--card2); }
   .fsec-title { font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 16px 2px 8px; }
+  .filter-head { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  .filter-head.fsec-title { margin: 16px 2px 8px; }
+  .filter-head .fsec-title, .filter-head .flabel { margin: 0; }
+  #filterInfoPop { position: fixed; z-index: 80; }
   .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(0,0,0,.35); flex: none; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { min-height: 48px; padding: 6px 16px; border-radius: 999px; background: var(--chip); display: inline-flex; align-items: center; font-size: .95rem; }
@@ -817,8 +821,13 @@
   .rig-cat-pill { background: var(--ink); color: var(--card); }
   .rig-src-pill { background: var(--card); color: var(--ink2); border: 1.5px solid var(--line); }
   .maplegend .lg-coe { color: #0f3f3c; border-color: #0f766e; font-weight: 800; }
+  .maplegend .lg-coe[aria-pressed="true"] { background: #0f766e; color: #fff; border-color: #0f766e; opacity: 1; filter: none; }
   html[data-theme=night] .maplegend .lg-coe { color: #99f6e4; }
-  @media (prefers-color-scheme: dark) { html[data-theme=auto] .maplegend .lg-coe { color: #99f6e4; } }
+  html[data-theme=night] .maplegend .lg-coe[aria-pressed="true"] { background: #14b8a6; color: #042f2e; border-color: #5eead4; }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme=auto] .maplegend .lg-coe { color: #99f6e4; }
+    html[data-theme=auto] .maplegend .lg-coe[aria-pressed="true"] { background: #14b8a6; color: #042f2e; border-color: #5eead4; }
+  }
 
   /* ---------- Rig Safety Alert: cab-readable slide-in (right on tablet, bottom sheet on iPhone) ---------- */
   .rig-badge { font-size: .78rem; letter-spacing: .03em; }
@@ -1730,12 +1739,12 @@
         </select>
         <div class="fsec-title" id="hdtFilterTitle" title="Filters for the 70-foot-and-above HDT/big-rig category">70+ ft HDT/big-rig filters</div>
         <div class="fgrid">
-          <label class="ftile hdt"><span class="flabel" id="fitFilterLabel">70+ ft HDT/big-rig fit</span>
+          <div class="ftile hdt"><span class="flabel" id="fitFilterLabel">70+ ft HDT/big-rig fit</span>
             <select id="fitSel" aria-label="Filter by big rig fit" title="Verified pins were checked to the 70+ ft HDT standard. Show All, Verified, or Unverified." autocomplete="off">
               <option value="">All</option>
               <option value="bigrig" selected>70+ ft HDT/big-rig verified</option>
               <option value="unverified">Unverified</option>
-            </select></label>
+            </select></div>
           <label class="ftile"><span class="flabel">Sort by</span>
             <select id="btbtSort" aria-label="Sort the pin list" title="Sort the displayed pin list">
               <option value="newest">Newest video</option>
@@ -1753,6 +1762,7 @@
             <label class="st-opt"><input type="checkbox" value="unknown" autocomplete="off"/><span class="st-label">Unknown</span></label>
           </div>
         </div>
+        <div class="fsec-title" id="hookTitle">Hookups</div>
         <div class="hook-filters" id="hookFilters">
           <div class="ftile sitetile"><span class="flabel" id="hookElectricTitle">Hookups · Electric</span>
             <div class="sitetypes" id="hookElectricBox" role="group" aria-labelledby="hookElectricTitle">
@@ -2166,7 +2176,7 @@
         <option value="public_campground">Public Campground</option>
         <option value="military_famcamp">Military FamCamp</option>
         <option value="dispersed_public_land">Dispersed/Public Land</option>
-        <option value="overnight_parking">Overnight Parking</option>
+        <option value="overnight_parking">Overnight Lot / Casino</option>
         <option value="host_club_stop">Host/Club Stop</option>
         <option value="friend">Friend</option>
       </select></div>
@@ -2403,7 +2413,7 @@ const LOCATION_TYPES = [
   ["public_campground", "Public Campground"],
   ["military_famcamp", "Military FamCamp"],
   ["dispersed_public_land", "Dispersed/Public Land"],
-  ["overnight_parking", "Overnight Parking"],
+  ["overnight_parking", "Overnight Lot / Casino"],
   ["host_club_stop", "Host/Club Stop"],
   ["friend", "Friend"],
 ];
@@ -4293,6 +4303,13 @@ function syncCoeUi() {
   const n = COE ? (COE.plotted_count || coeParks().length) : 0;
   b.setAttribute("aria-pressed", String(coeOn));
   b.querySelector("span").textContent = COE ? "COE Parks (" + n + ")" : "COE Parks";
+  const legendCoe = document.querySelector('#mapLegend button[data-legend="coe"]');
+  if (legendCoe) {
+    legendCoe.setAttribute("aria-pressed", String(coeOn));
+    const count = legendCoe.querySelector(".lg-count");
+    if (count) count.textContent = " (" + n + ")";
+    legendCoe.setAttribute("aria-label", "COE Parks (" + n + ")");
+  }
   $("coeFilters").classList.toggle("hidden", !coeOn);
   $("coeOpenOnly").setAttribute("aria-pressed", String(coeFilters.openOnly));
   $("coePullThru").setAttribute("aria-pressed", String(coeFilters.pullThrough));
@@ -4328,7 +4345,9 @@ async function toggleCoeLayer() {
     return;
   }
   const b = $("showCoe");
+  const legendCoe = document.querySelector('#mapLegend button[data-legend="coe"]');
   b.disabled = true;
+  if (legendCoe) legendCoe.disabled = true;
   setMsg("Loading COE parks…");
   try {
     await loadCoeParks();
@@ -4338,7 +4357,11 @@ async function toggleCoeLayer() {
   } catch (e) {
     if (authFailed(e)) { lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again."); return; }
     setMsg(e.status === 0 ? "Can't reach the service." : "Could not load COE parks (" + (e.status || "error") + ").", "err");
-  } finally { b.disabled = false; }
+  } finally {
+    b.disabled = false;
+    const legendAfter = document.querySelector('#mapLegend button[data-legend="coe"]');
+    if (legendAfter) legendAfter.disabled = false;
+  }
 }
 function setCoePad(ft) {
   coeFilters.padFt = coeFilters.padFt === ft ? 0 : ft;
@@ -4533,9 +4556,17 @@ function syncCategoryUi() {
     if (row) row.setAttribute("aria-selected", String(cb.checked));
   });
 }
+function restoreStatusesIfLocationTypeOn() {
+  if (!filters.colors.length || filters.statuses.length) return;
+  filters.statuses = STATUS_KEYS.slice();
+  filters.status = "";
+  filters.bestGuess = true;
+  syncStatusUi();
+}
 function setCategoryColors(next) {
   const want = new Set(next);
   filters.colors = CATEGORY_KEYS.filter((k) => want.has(k));
+  restoreStatusesIfLocationTypeOn();
   syncCategoryUi();
   render();
 }
@@ -4869,6 +4900,19 @@ function legendCategoryCount(color) {
 function legendBestGuessCount() {
   return withFilterOverride({ colors: CATEGORY_KEYS.slice(), bestGuess: true }, () => allPins().filter(pinMatches).filter((p) => p.map_placement === "best guess").length);
 }
+function legendDatasetCount(color) {
+  if (color === "StayAway") return stayAwayPins().length;
+  return allPins().filter((p) => pinLocationType(p) === color).length;
+}
+function legendBestGuessDatasetCount() {
+  return allPins().filter((p) => p.map_placement === "best guess").length;
+}
+function legendDraftDatasetCount() {
+  return draftPins().length;
+}
+function legendCoeCount() {
+  return COE ? (COE.plotted_count || coeParks().length) : 0;
+}
 function legendPill(opts) {
   const b = el("button", { type: "button", class: "lg-pill" + (opts.cls ? " " + opts.cls : "") });
   b.dataset.legend = opts.key;
@@ -4882,13 +4926,17 @@ function legendPill(opts) {
   return b;
 }
 function setLegendAll(on) {
-  filters.bestGuess = !!on;
-  if (on) updateSetting("showDrafts", true);
-  else updateSetting("showDrafts", false);
-  filters.statuses = on ? STATUS_KEYS.slice() : [];
-  filters.status = "";
-  syncStatusUi();
-  setCategoryColors(on ? CATEGORY_KEYS : []);
+  if (on) {
+    filters.bestGuess = true;
+    updateSetting("showDrafts", true);
+    filters.statuses = STATUS_KEYS.slice();
+    filters.status = "";
+    syncStatusUi();
+    setCategoryColors(CATEGORY_KEYS);
+    return;
+  }
+  setCategoryColors([]);
+  if (coeOn) toggleCoeLayer();
 }
 function fillLegend() {
   $("updated").textContent = "Last updated: " + fmtTime(DATA.updated_at);
@@ -4904,10 +4952,11 @@ function fillLegend() {
   allBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); setLegendAll(true); });
   const noneBtn = el("button", { type: "button", class: "lg-none", text: "None" });
   noneBtn.id = "legendNoneBtn";
-  noneBtn.setAttribute("aria-pressed", String(categoryIsNone() && statusIsNone() && !settings.showDrafts && filters.bestGuess === false));
+  noneBtn.setAttribute("aria-pressed", String(categoryIsNone() && !coeOn));
   noneBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); setLegendAll(false); });
   ml.append(allBtn, noneBtn);
   LOCATION_TYPES.forEach(([key, label]) => {
+    if (!legendDatasetCount(key)) return;
     ml.append(legendPill({
       key,
       label,
@@ -4916,43 +4965,47 @@ function fillLegend() {
       onClick: () => toggleCategory(key, !legendCategoryOn(key)),
     }));
   });
-  ml.append(legendPill({
-    key: "bestGuess",
-    label: "Best-guess",
-    count: legendBestGuessCount(),
-    on: filters.bestGuess !== false,
-    icon: el("i", { class: "ringkey" }),
-    onClick: () => { filters.bestGuess = filters.bestGuess === false; render(); },
-  }));
-  ml.append(legendPill({
-    key: "draft",
-    cls: "lg-draft",
-    label: "Draft",
-    count: draftPins().length,
-    on: !!settings.showDrafts,
-    icon: el("i", { class: "draftkey" }),
-    onClick: () => updateSetting("showDrafts", !settings.showDrafts),
-  }));
-  ml.append(legendPill({
-    key: "StayAway",
-    cls: "lg-stayaway",
-    label: "Stay-away",
-    count: legendCategoryCount("StayAway"),
-    on: legendCategoryOn("StayAway"),
-    icon: stayAwayIcon(),
-    onClick: () => toggleStatus("stay_away", !legendCategoryOn("StayAway")),
-  }));
-  if (coeOn && COE) {
+  if (legendBestGuessDatasetCount()) {
     ml.append(legendPill({
-      key: "coe",
-      cls: "lg-coe",
-      label: "COE Parks",
-      count: visibleCoeParks().length,
-      on: true,
-      icon: el("i", { class: "coekey" }),
-      onClick: () => toggleCoeLayer(),
+      key: "bestGuess",
+      label: "Best-guess",
+      count: legendBestGuessCount(),
+      on: filters.bestGuess !== false,
+      icon: el("i", { class: "ringkey" }),
+      onClick: () => { filters.bestGuess = filters.bestGuess === false; render(); },
     }));
   }
+  if (legendDraftDatasetCount()) {
+    ml.append(legendPill({
+      key: "draft",
+      cls: "lg-draft",
+      label: "Draft",
+      count: legendDraftDatasetCount(),
+      on: !!settings.showDrafts,
+      icon: el("i", { class: "draftkey" }),
+      onClick: () => updateSetting("showDrafts", !settings.showDrafts),
+    }));
+  }
+  if (legendDatasetCount("StayAway")) {
+    ml.append(legendPill({
+      key: "StayAway",
+      cls: "lg-stayaway",
+      label: "Stay-away",
+      count: legendCategoryCount("StayAway"),
+      on: legendCategoryOn("StayAway"),
+      icon: stayAwayIcon(),
+      onClick: () => toggleStatus("stay_away", !legendCategoryOn("StayAway")),
+    }));
+  }
+  ml.append(legendPill({
+    key: "coe",
+    cls: "lg-coe",
+    label: "COE Parks",
+    count: legendCoeCount(),
+    on: !!coeOn,
+    icon: el("i", { class: "coekey" }),
+    onClick: () => toggleCoeLayer(),
+  }));
 }
 
 /* ---------- Google Maps links ---------- */
@@ -7224,6 +7277,117 @@ function resetSettings() {
   syncSettingsForm();
   refreshRigSafety();
 }
+
+/* ---------- Filters drawer info glyphs ---------- */
+const FILTER_INFO = [
+  ["#catTitle", "Location Type", "Type of property: commercial RV park, public campground, overnight lot/casino, host/club stop, or your personal pins."],
+  ["#siteTypeTitle", "Overnight Site Type", "How the stop is used overnight: full RV park, dry/boondock camping, or other/unknown."],
+  ["#fitFilterLabel", "Big-Rig Fit", "Verified means 70+ ft HDT fit is backed by video, park specs, or driver confirmation—not a guess."],
+  ["#statusTitle", "Status", "Shows how pin coordinates and placement confidence were verified, plus Draft and Stay-away flags."],
+  ["#srcTitle", "Source / YouTube Channel", "Filter stops by the 70+ ft HDT YouTube creators or sources that covered them."],
+  ["#hookTitle", "Hookups", "Filters parks with confirmed electric, water, or sewer info; parks marked Unknown are hidden when a specific hookup is chosen."],
+];
+let filterInfoOpenBtn = null;
+let filterInfoPinned = false;
+let filterInfoHideTimer = 0;
+function initFilterInfo() {
+  const drawer = $("pinsDrawer");
+  if (!drawer || $("filterInfoPop")) return;
+  const pop = el("div", { class: "info-pop hidden", id: "filterInfoPop" });
+  pop.setAttribute("role", "tooltip");
+  pop.setAttribute("aria-live", "polite");
+  document.body.append(pop);
+  const hoverOk = window.matchMedia("(hover: hover) and (pointer: fine)");
+  for (const [sel, title, text] of FILTER_INFO) {
+    const target = drawer.querySelector(sel);
+    if (!target) continue;
+    const b = el("button", { type: "button", class: "info-i" }, el("span", { text: "i" }));
+    b.id = sel.slice(1) + "Info";
+    b.setAttribute("data-filter-info", title);
+    b.setAttribute("aria-label", "About " + title);
+    b.setAttribute("aria-expanded", "false");
+    b.setAttribute("aria-controls", "filterInfoPop");
+    const head = el("div", { class: "filter-head" + (target.classList.contains("fsec-title") ? " fsec-title" : "") });
+    if (target.classList.contains("fsec-title")) target.classList.remove("fsec-title");
+    target.replaceWith(head);
+    head.append(target, b);
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (filterInfoOpenBtn === b && filterInfoPinned) closeFilterInfo();
+      else openFilterInfo(b, title, text, true);
+    });
+    b.addEventListener("mouseenter", () => {
+      if (!hoverOk.matches) return;
+      clearTimeout(filterInfoHideTimer);
+      openFilterInfo(b, title, text, false);
+    });
+    b.addEventListener("mouseleave", () => {
+      if (!hoverOk.matches || filterInfoPinned) return;
+      clearTimeout(filterInfoHideTimer);
+      filterInfoHideTimer = setTimeout(() => { if (!filterInfoPinned) closeFilterInfo(); }, 160);
+    });
+  }
+  pop.addEventListener("mouseenter", () => {
+    if (!hoverOk.matches || filterInfoPinned) return;
+    clearTimeout(filterInfoHideTimer);
+  });
+  pop.addEventListener("mouseleave", () => {
+    if (!hoverOk.matches || filterInfoPinned) return;
+    clearTimeout(filterInfoHideTimer);
+    filterInfoHideTimer = setTimeout(() => { if (!filterInfoPinned) closeFilterInfo(); }, 160);
+  });
+  document.addEventListener("click", (e) => {
+    if (!filterInfoOpenBtn) return;
+    if (pop.contains(e.target) || filterInfoOpenBtn.contains(e.target)) return;
+    closeFilterInfo();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !filterInfoOpenBtn) return;
+    const b = filterInfoOpenBtn;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeFilterInfo();
+    b.focus({ preventScroll: true });
+  }, true);
+  drawer.addEventListener("scroll", () => { if (filterInfoOpenBtn) placeFilterInfo(filterInfoOpenBtn); }, { passive: true });
+  window.addEventListener("resize", () => closeFilterInfo());
+}
+function openFilterInfo(b, title, text, pinned) {
+  closeFilterInfo();
+  const pop = $("filterInfoPop");
+  pop.textContent = "";
+  pop.append(el("strong", { text: title }), el("p", { text }));
+  b.setAttribute("aria-expanded", "true");
+  filterInfoOpenBtn = b;
+  filterInfoPinned = !!pinned;
+  placeFilterInfo(b);
+}
+function placeFilterInfo(b) {
+  const pop = $("filterInfoPop"), r = b.getBoundingClientRect(), m = 12;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  if (r.bottom < 8 || r.top > vh - 8) { closeFilterInfo(); return; }
+  const w = Math.min(320, vw - 2 * m);
+  pop.style.width = w + "px";
+  pop.classList.remove("hidden", "above");
+  const cx = r.left + r.width / 2, left = Math.max(m, Math.min(vw - w - m, cx - w / 2)), h = pop.offsetHeight;
+  let top = r.bottom + 6;
+  if (top + h > vh - m && r.top - 6 - h >= m) { top = r.top - 6 - h; pop.classList.add("above"); }
+  pop.style.left = left + "px";
+  pop.style.top = Math.max(m, Math.min(vh - h - m, top)) + "px";
+  pop.style.setProperty("--ax", Math.max(16, Math.min(w - 16, cx - left)) + "px");
+}
+function closeFilterInfo() {
+  clearTimeout(filterInfoHideTimer);
+  filterInfoHideTimer = 0;
+  if (!filterInfoOpenBtn) return;
+  filterInfoOpenBtn.setAttribute("aria-expanded", "false");
+  filterInfoOpenBtn = null;
+  filterInfoPinned = false;
+  const pop = $("filterInfoPop");
+  if (pop) pop.classList.add("hidden");
+}
+
 /* ---------- Settings info glyphs ---------- */
 // [element the glyph sits next to, setting name, plain-English explanation]
 const SETTING_INFO = [
@@ -9378,6 +9542,7 @@ function syncPinsDrawerUi() {
 }
 function setPinsDrawer(open) {
   pinsDrawerOpen = !!open;
+  if (!pinsDrawerOpen) closeFilterInfo();
   syncPinsDrawerUi();
   const backdrop = $("pinsDrawerBackdrop");
   if (backdrop) {
@@ -10881,6 +11046,7 @@ initMainMapUi();
 initSettings();
 bindProfilePhotoControls();
 initSettingInfo();
+initFilterInfo();
 initEditPin();
 initMovePin();
 initRigAlert();

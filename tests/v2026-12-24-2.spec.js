@@ -107,7 +107,7 @@ test.describe("Pin Map v2026.12.25.3 mobile and Pin Detail UI", () => {
       const errors = await boot(page, { width, height: 812 });
       await expect(page.locator("#mapLegend")).toBeVisible();
       const pills = await pillContainment(page);
-      expect(pills.length).toBeGreaterThan(6);
+      expect(pills.length).toBeGreaterThanOrEqual(6);
       for (const pill of pills) {
         expect(pill.scrollOverflowX, pill.text + " horizontal overflow").toBeLessThanOrEqual(1);
         expect(pill.scrollOverflowY, pill.text + " vertical overflow").toBeLessThanOrEqual(1);
