@@ -78,6 +78,13 @@ async function mockApi(page, data, coe, opts) {
         body: JSON.stringify(coe),
       });
     }
+    if (url.includes("/admin/submissions")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ submissions: [], pending_count: 0 }),
+      });
+    }
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
   });
 }

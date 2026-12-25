@@ -99,7 +99,7 @@ async function boot(page, pins, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
   return errors;
 }
 

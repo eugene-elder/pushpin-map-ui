@@ -147,6 +147,7 @@ async function mockPinmap(page, opts) {
       return json(200, dataPayload(state.role, state.role === "guest" ? [] : state.personalPins));
     }
     if (path === "/admin/users" && method === "GET") return json(200, { users: state.users });
+    if (path === "/admin/submissions" && method === "GET") return json(200, { submissions: [], pending_count: 0 });
     if (path === "/admin/invites" && method === "POST") {
       const body = req.postDataJSON() || {};
       const user = {
@@ -230,7 +231,7 @@ test("referrer policy and version ship in both HTML shells", async ({ page }) =>
   await page.goto("/app.html");
   await expect(page.locator('meta[name="referrer"]')).toHaveAttribute("content", "strict-origin-when-cross-origin");
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -251,7 +252,7 @@ test("iPhone Admin PIN screen keeps the version and Refresh reachable", async ({
 });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`Pin Map v2026.12.25.3 ${viewport.name}`, () => {
+  test.describe(`Pin Map v2026.12.25.4 ${viewport.name}`, () => {
     test("admin can invite, copy, list, revoke, and reset a tester", async ({ page }) => {
       const errors = attachConsoleGuard(page);
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -259,7 +260,7 @@ for (const viewport of VIEWPORTS) {
       page.on("dialog", (d) => d.accept());
       await mockPinmap(page, { role: "admin", users: [] });
       await unlock(page, { keepDrawerClosed: true });
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.3");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
 
       await openAppMenu(page);
       await expect(page.locator("#menuAdminInvites")).toBeVisible();
@@ -276,8 +277,11 @@ for (const viewport of VIEWPORTS) {
       await page.locator("#adminInviteSubmit").click();
       await expect(page.locator("#adminInviteResult")).toBeVisible();
       await expect(page.locator(".invite-link-url")).toContainText("?invite=");
-      await page.locator(".copy-invite-btn").click();
-      await expect(page.locator(".copy-invite-note")).toHaveText("Copied.");
+      await expect(page.locator("#copyEmailInviteBtn")).toHaveText("Copy Email Invite");
+      await expect(page.locator("#copyTextInviteBtn")).toHaveText("Copy Text Invite");
+      await expect(page.getByRole("button", { name: "Copy Link Only" })).toHaveCount(0);
+      await page.locator("#copyEmailInviteBtn").click();
+      await expect(page.locator("#copyEmailInviteBtn")).toHaveText("Copied!");
 
       await expect(page.locator("#adminUsersList")).toContainText("Pat Driver");
       await expect(page.locator("#adminUsersList")).toContainText("pat.driver@example.com");
@@ -288,8 +292,8 @@ for (const viewport of VIEWPORTS) {
       await expect(page.locator("#adminUsersList")).toContainText("Revoked");
       await page.locator(".reset-invite-btn").click();
       await expect(page.locator(".invite-link-url")).toContainText("reset-invite-token");
-      await page.locator(".copy-invite-btn").click();
-      await expect(page.locator(".copy-invite-note")).toHaveText("Copied.");
+      await page.locator("#copyTextInviteBtn").click();
+      await expect(page.locator("#copyTextInviteBtn")).toHaveText("Copied!");
       await expect(page.locator("#adminUsersList")).toContainText("Invited");
       expect(errors, errors.join("\n")).toEqual([]);
     });
@@ -374,8 +378,10 @@ for (const viewport of VIEWPORTS) {
       await page.locator("#addPersonalPinBtn").click();
       await expect(page.locator("#personalPinModal")).toBeVisible();
       await page.locator("#personalPinLabel").fill("Brother Shop");
+      await page.locator("#personalPinManualCoords").locator("summary").click();
       await page.locator("#personalPinLat").fill("31.4");
       await page.locator("#personalPinLon").fill("-99.4");
+      await page.locator("#personalPinLon").dispatchEvent("change");
       await page.locator("#personalPinSave").click();
       await expect(page.locator("#personalPinModal")).toBeHidden();
       await expect(page.locator("#list")).toContainText("Brother Shop");

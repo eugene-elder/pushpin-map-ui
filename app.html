@@ -7,13 +7,13 @@
 <meta http-equiv="Pragma" content="no-cache"/>
 <meta http-equiv="Expires" content="0"/>
 <meta name="robots" content="noindex,nofollow"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://pinmap-service.eugene-elder.workers.dev; frame-src 'self'; base-uri 'none'; form-action 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://pinmap-service.eugene-elder.workers.dev https://nominatim.openstreetmap.org; frame-src 'self'; base-uri 'none'; form-action 'none'"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Pin Map · v2026.12.25.3</title>
+<title>Pin Map · v2026.12.25.4</title>
 <meta name="apple-mobile-web-app-title" content="Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.3"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.4"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -911,7 +911,8 @@
   .leaflet-container { font: inherit; background: #1b2336; }
   .turn-pad-label { background: #0a0f1c; color: #fff; border: 2px solid #fff; border-radius: 8px; font-weight: 900; font-size: 12px; padding: 2px 6px; box-shadow: 0 1px 4px rgba(0,0,0,.45); text-align: center; line-height: 16px; }
   .turn-pad-label::before { display: none; }
-  .turn-entry-marker { background: #0b3d91; color: #fff; border: 2px solid #fff; border-radius: 999px; font-weight: 900; font-size: 11px; padding: 2px 7px; white-space: nowrap; text-align: center; line-height: 16px; box-sizing: border-box; }
+  .park-entrance-dot { background: transparent; border: 0; }
+  .park-entrance-dot i { display: block; width: 10px; height: 10px; border-radius: 50%; background: #0b3d91; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(11,61,145,.45); box-sizing: border-box; }
   .access-card { margin: 10px 0; padding: 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card2); }
   .access-card h3 { margin: 0 0 8px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .access-status { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: .82rem; border: 1.5px solid var(--line); }
@@ -949,6 +950,13 @@
   .train-horn-foot { padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line2); background: var(--card); }
   #trainHornExplainerOk { width: 100%; min-height: 52px; font-size: 1.12rem; font-weight: 900; background: var(--act); color: var(--act-ink); border-color: var(--act-line); }
   #setTrainHornExplainerReset { width: 100%; min-height: 48px; margin-top: 8px; font-weight: 800; }
+  .train-tracks-btn, .train-tracks-ind { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 12px; border: 1.5px solid #9a3412; background: #7c2d12; color: #fff7ed; }
+  .train-tracks-btn[aria-pressed="false"], .train-tracks-ind.heard { background: #fff7ed; color: #7c2d12; border-color: #c2410c; }
+  .train-tracks-btn svg, .train-tracks-ind svg { width: 26px; height: 26px; display: block; }
+  .train-tracks-ind { width: 28px; height: 28px; min-width: 28px; min-height: 28px; border-radius: 8px; pointer-events: none; }
+  .train-tracks-ind svg { width: 18px; height: 18px; }
+  .pin-details-title-row { display: flex; align-items: center; gap: 8px; }
+  .pin-details-title-row .tt { flex: 1 1 auto; }
   @media (max-width: 600px) {
     #trainHornExplainer { top: auto; left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-height: 94vh; max-height: 94dvh;
       border-radius: 22px 22px 0 0; }
@@ -1139,7 +1147,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.25.3) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.25.4) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1330,7 +1338,32 @@
   .admin-user-actions button, .copy-invite-btn, #addPersonalPinBtn, .edit-personal-btn, .move-personal-btn, .delete-personal-btn { min-height: 44px; font-weight: 800; }
   .invite-link-box { margin-top: 10px; padding: 10px; border-radius: 12px; background: var(--card2); border: 1.5px solid var(--line); }
   .invite-link-url { display: block; overflow-wrap: anywhere; margin: 6px 0; font-size: .86rem; }
+  .invite-copy-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .invite-copy-actions .copy-invite-btn { flex: 1 1 160px; }
   .personal-pin-label { margin: 6px 0; font-weight: 800; color: var(--ink2); }
+  .personal-privacy-banner { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #1e293b; color: #f8fafc; font-weight: 800; line-height: 1.35; }
+  .personal-tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .personal-tag-row label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; font-weight: 800; background: var(--card2); }
+  .personal-tag-row input { width: 22px; height: 22px; accent-color: var(--act); }
+  .personal-loc-methods { display: grid; gap: 8px; margin: 0 0 10px; }
+  .personal-loc-search { display: flex; gap: 8px; }
+  .personal-loc-search input { flex: 1 1 auto; min-height: 48px; }
+  .personal-loc-search button, #personalPinUseGps, #personalPinUseMap { min-height: 48px; font-weight: 800; }
+  #personalPinSearchResults { display: grid; gap: 6px; margin: 0 0 10px; }
+  #personalPinSearchResults button { width: 100%; min-height: 44px; text-align: left; font-weight: 700; }
+  #personalPinLocReadout { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--card2); border: 1.5px solid var(--line); font-weight: 700; }
+  #personalPinManualCoords { margin: 0 0 12px; }
+  #personalPinManualCoords summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+  .personal-submit-box { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card2); }
+  .personal-submit-box label { display: flex; align-items: flex-start; gap: 10px; font-weight: 800; }
+  .personal-submit-box input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--act); flex: none; }
+  .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .admin-tabs button { min-height: 44px; font-weight: 800; }
+  .admin-tabs button.on { background: var(--act); color: var(--act-ink); border-color: var(--act-line); }
+  .admin-sub-row { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; margin: 0 0 10px; background: var(--card2); }
+  .admin-sub-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .admin-sub-actions button { min-height: 44px; font-weight: 800; }
+  .lg-private-lock { width: 14px; height: 14px; flex: none; }
   #inviteBox .small, #inviteEmail, #inviteMsg { color: rgba(255,255,255,.92); }
   #inviteMsg.err { color: #fff; background: rgba(179,38,30,.88); border-radius: 12px; padding: 8px 12px; }
   details.pin.personal > summary.pinhead { align-items: flex-start; }
@@ -1351,8 +1384,12 @@
 
   /* ---------- Top-bar hamburger ---------- */
   .app-menu { position: relative; flex: none; }
-  #appMenuBtn { min-width: 48px; width: 48px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  #appMenuBtn { position: relative; min-width: 48px; width: 48px; height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
     color: #fff; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); font-size: 1.45rem; line-height: 1; }
+  .menu-count-badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+    background: #b3261e; color: #fff; font-size: .72rem; font-weight: 900; line-height: 20px; text-align: center; }
+  .menu-count-badge.hidden, .menu-count-badge[hidden] { display: none !important; }
+  .app-menu-item .menu-count-badge { position: static; margin-left: auto; }
   #appMenuBtn.has-photo { overflow: hidden; border-radius: 50%; }
   #appMenuBtnPhoto { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; background: rgba(255,255,255,.18); }
   #appMenuPanel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 80; min-width: 220px; padding: 8px;
@@ -1536,7 +1573,7 @@
     </div>
     <div class="disclaimer-body">
       <h2 id="disclaimerTitle">Safety, Navigation &amp; Liability Disclaimer (Use at Your Own Risk)</h2>
-      <p>Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including <a href="https://www.fhwa.dot.gov/about/" target="_blank" rel="noopener noreferrer">FHWA</a>, <a href="https://railroads.dot.gov/about-fra/about-fra" target="_blank" rel="noopener noreferrer">FRA</a>, <a href="https://www.esri.com/en-us/about/about-esri/overview" target="_blank" rel="noopener noreferrer">Esri</a>, <a href="https://www.openstreetmap.org/about" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.usace.army.mil/About/" target="_blank" rel="noopener noreferrer">USACE</a>, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.</p>
+      <p>Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including <a href="https://highways.dot.gov/about/about-fhwa" target="_blank" rel="noopener noreferrer">FHWA</a>, <a href="https://railroads.dot.gov/about-fra/about-fra" target="_blank" rel="noopener noreferrer">FRA</a>, <a href="https://www.esri.com/en-us/about/about-esri/overview" target="_blank" rel="noopener noreferrer">Esri</a>, <a href="https://osmfoundation.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.usace.army.mil/About/" target="_blank" rel="noopener noreferrer">USACE</a>, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.</p>
       <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.</p>
       <p>By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.</p>
     </div>
@@ -1568,7 +1605,7 @@
     </div>
     </form>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">Pin Map <span class="js-ver">v2026.12.25.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1602,12 +1639,12 @@
         </div>
       </div>
       <div class="topactions">
-        <span class="ver-label js-ver" id="uiVer">v2026.12.25.3</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.25.4</span>
         <div class="app-menu" id="appMenu">
-          <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/></button>
+          <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
             <button type="button" class="app-menu-item" role="menuitem" id="menuHelpAbout">Help / About</button>
-            <button type="button" class="app-menu-item hidden" role="menuitem" id="menuAdminInvites">Admin / Invites</button>
+            <button type="button" class="app-menu-item hidden" role="menuitem" id="menuAdminInvites">Admin / Invites<span id="menuAdminPendingBadge" class="menu-count-badge hidden" hidden></span></button>
             <button type="button" class="app-menu-item hidden" role="menuitem" id="menuAddPersonalPin">Add Personal Pin</button>
             <button type="button" class="app-menu-item" role="menuitem" id="menuSettings" aria-haspopup="dialog" aria-controls="settingsDrawer">Settings</button>
             <button type="button" class="app-menu-item" role="menuitem" id="reload" aria-label="Reload" title="Reload data">Reload</button>
@@ -1814,7 +1851,7 @@
       <button type="button" id="addPersonalPinBtn" class="hidden">Add Personal Pin</button>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.3</span></div>
+      <div class="ver-footer">Pin Map <span class="js-ver">v2026.12.25.4</span></div>
     </section>
   </div>
 
@@ -1872,9 +1909,9 @@
     <div class="set-group">
       <h3>Audio</h3>
       <div class="set-row"><label for="setTrainHornAlert">Play train-horn alert sound</label><input type="checkbox" id="setTrainHornAlert"/></div>
-      <p class="set-hint">When a pin is flagged for train noise, opening it plays a short train-horn clip. Turn this off to mute the sound, and turn it back on here anytime. Saved on this device.</p>
-      <button type="button" id="setTrainHornExplainerReset">Show train-horn popup again</button>
-      <p class="set-hint" id="setTrainHornExplainerHint">The first time a train-flagged stop plays the horn, a short popup explains why. Use this if you hid that popup.</p>
+      <p class="set-hint">When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved on this device.</p>
+      <button type="button" id="setTrainHornExplainerReset">Reset train-horn alerts</button>
+      <p class="set-hint" id="setTrainHornExplainerHint">Clears the parks you already heard and brings back the first-time train-horn explanation.</p>
     </div>
     <div class="set-group">
       <h3>Display</h3>
@@ -2262,7 +2299,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <aside class="about-rail">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.3</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.4</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2311,11 +2348,11 @@
         <h3 id="aboutPrivacyTitle">Privacy, PIN Security &amp; Your Personal Pins</h3>
         <p><b>Personal PIN Security:</b> Your PIN is one-way hashed on the server — neither the administrator nor the server can ever read or recover your PIN.</p>
         <p><b>Account Info:</b> Your first name, last name, and email are stored only for invite access and account management (no ads, no tracking, never shared or sold).</p>
-        <p><b>Your Private Family &amp; Friends Pins:</b> Any personal/Family &amp; Friends pins you add belong strictly to your account (Personal — Only visible to you), sync automatically across your phone, tablet, and computer, and are never visible to other drivers or mixed into the shared HDT map.</p>
+        <p><b>Your Private Family &amp; Friends Pins:</b> Any personal, Family, or Friend pins you add belong strictly to your account (Personal — Only visible to you), sync automatically across your phone, tablet, and computer, and are never visible to other drivers. Family and Friend pins cannot be submitted to the shared community map. A Visited-only public stop can be sent for admin review, but your personal pin still stays private in your account.</p>
       </section>
       <section class="about-disc" id="aboutDisclaimer" aria-labelledby="aboutDisclaimerTitle">
         <h3 id="aboutDisclaimerTitle">Safety, Navigation &amp; Liability Disclaimer (Use at Your Own Risk)</h3>
-        <p>Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including <a href="https://www.fhwa.dot.gov/about/" target="_blank" rel="noopener noreferrer">FHWA</a>, <a href="https://railroads.dot.gov/about-fra/about-fra" target="_blank" rel="noopener noreferrer">FRA</a>, <a href="https://www.esri.com/en-us/about/about-esri/overview" target="_blank" rel="noopener noreferrer">Esri</a>, <a href="https://www.openstreetmap.org/about" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.usace.army.mil/About/" target="_blank" rel="noopener noreferrer">USACE</a>, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.</p>
+        <p>Pin Map is a free, HDT RV community-maintained informational planning aid provided "as is" with no warranties of any kind, express or implied. Road conditions, bridge clearances, weight postings, construction, weather, park layouts, tree overhang, and property rules change without notice, and third-party public datasets (including <a href="https://highways.dot.gov/about/about-fhwa" target="_blank" rel="noopener noreferrer">FHWA</a>, <a href="https://railroads.dot.gov/about-fra/about-fra" target="_blank" rel="noopener noreferrer">FRA</a>, <a href="https://www.esri.com/en-us/about/about-esri/overview" target="_blank" rel="noopener noreferrer">Esri</a>, <a href="https://osmfoundation.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, <a href="https://www.usace.army.mil/About/" target="_blank" rel="noopener noreferrer">USACE</a>, and user/video reports) may be incomplete, delayed, or inaccurate. Links to third-party sources are provided for identification only and do not imply endorsement or guarantee accuracy.</p>
         <p>You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.</p>
         <p>By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.</p>
       </section>
@@ -2332,6 +2369,11 @@
     <button type="button" id="adminInvitesClose" aria-label="Close Admin and Invites">×</button>
   </div>
   <div class="admin-invites-body">
+    <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+      <button type="button" class="on" role="tab" id="adminTabInvites" aria-selected="true" aria-controls="adminInvitesPane">Invites / Users</button>
+      <button type="button" role="tab" id="adminTabSubmissions" aria-selected="false" aria-controls="adminSubmissionsPane">Pending Submissions<span id="adminTabPendingBadge" class="menu-count-badge hidden" hidden></span></button>
+    </div>
+    <div id="adminInvitesPane">
     <form id="adminInviteForm">
       <h3>Invite a Tester</h3>
       <div class="admin-invite-grid">
@@ -2348,6 +2390,19 @@
     <div id="adminInviteResult" class="hidden"></div>
     <h3>Testers</h3>
     <div id="adminUsersList"></div>
+    </div>
+    <div id="adminSubmissionsPane" class="hidden">
+      <p class="small">Approving records the stop as approved for review and import. It does not yet add the stop to the shared map, and it never changes the submitter's personal pin.</p>
+      <div class="tester-field"><label for="adminSubmissionFilter">Show</label>
+        <select id="adminSubmissionFilter">
+          <option value="pending" selected>Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+      <div id="adminSubmissionsList"></div>
+    </div>
   </div>
 </div>
 
@@ -2358,19 +2413,53 @@
     <button type="button" id="personalPinCancel" aria-label="Close personal pin form">×</button>
   </div>
   <form id="personalPinForm" class="personal-pin-body">
-    <p class="personal-pin-label">Personal — Only visible to you</p>
+    <p class="personal-privacy-banner" id="personalPinPrivacyBanner">Private to your account only — never visible to other drivers</p>
     <div class="personal-pin-grid">
-      <div class="tester-field"><label for="personalPinLabel">Name</label><input id="personalPinLabel" type="text" maxlength="200" /></div>
-      <div class="tester-field"><label for="personalPinPerson">Family or friend</label><input id="personalPinPerson" type="text" maxlength="160" /></div>
-      <div class="tester-field"><label for="personalPinRegion">State or area</label><input id="personalPinRegion" type="text" maxlength="160" /></div>
-      <div class="tester-field"><label for="personalPinColor">Color</label>
-        <select id="personalPinColor"><option value="Green">Family (Green)</option><option value="Orange">Friends (Orange)</option></select>
-      </div>
-      <div class="tester-field"><label for="personalPinLat">Latitude</label><input id="personalPinLat" type="text" inputmode="decimal" /></div>
-      <div class="tester-field"><label for="personalPinLon">Longitude</label><input id="personalPinLon" type="text" inputmode="decimal" /></div>
+      <div class="tester-field"><label for="personalPinLabel">Place or Pin Name</label><input id="personalPinLabel" type="text" maxlength="200" /></div>
+      <div class="tester-field"><label for="personalPinPerson">Person or Relationship (optional)</label><input id="personalPinPerson" type="text" maxlength="160" placeholder="e.g., Sister, Bob &amp; Sue" /></div>
+      <div class="tester-field"><label for="personalPinRegion">State / Area</label><input id="personalPinRegion" type="text" maxlength="160" /></div>
     </div>
+    <div class="personal-tag-row" role="group" aria-label="Pin tags">
+      <label for="personalPinTagFamily"><input type="checkbox" id="personalPinTagFamily" value="family"/> Family</label>
+      <label for="personalPinTagFriend"><input type="checkbox" id="personalPinTagFriend" value="friend"/> Friend</label>
+      <label for="personalPinTagVisited"><input type="checkbox" id="personalPinTagVisited" value="visited"/> Visited</label>
+    </div>
+    <div class="personal-loc-methods">
+      <div class="tester-field"><label for="personalPinSearch">Search for an address or place</label>
+        <div class="personal-loc-search">
+          <input id="personalPinSearch" type="search" maxlength="200" autocomplete="off" enterkeyhint="search"/>
+          <button type="button" id="personalPinSearchBtn">Search</button>
+        </div>
+      </div>
+      <div id="personalPinSearchResults"></div>
+      <button type="button" id="personalPinUseGps">Use My Current Location</button>
+      <button type="button" id="personalPinUseMap">Use Current Map Center</button>
+    </div>
+    <div id="personalPinLocReadout" class="hidden" hidden></div>
+    <details id="personalPinManualCoords">
+      <summary>Enter coordinates manually</summary>
+      <div class="personal-pin-grid">
+        <div class="tester-field"><label for="personalPinLat">Latitude</label><input id="personalPinLat" type="text" inputmode="decimal" /></div>
+        <div class="tester-field"><label for="personalPinLon">Longitude</label><input id="personalPinLon" type="text" inputmode="decimal" /></div>
+      </div>
+    </details>
     <div class="tester-field"><label for="personalPinNotes">Notes</label><input id="personalPinNotes" type="text" maxlength="4000" /></div>
-    <button type="button" id="personalPinUseMap">Use current map center</button>
+    <div class="personal-submit-box" id="personalPinSubmitBox">
+      <label for="personalPinSubmitShared"><input type="checkbox" id="personalPinSubmitShared"/> <span>Submit to shared HDT community map (admin-reviewed)</span></label>
+      <p class="small" id="personalPinSubmitHint">Only submit public RV parks or stops. Your personal pin stays private in your account either way.</p>
+      <p class="small hidden" id="personalPinSubmitLock">Family and Friend pins are always private and cannot be submitted to the shared map.</p>
+      <div class="tester-field hidden" id="personalPinPublicTypeWrap"><label for="personalPinPublicType">Location Type</label>
+        <select id="personalPinPublicType">
+          <option value="commercial_rv_park" selected>Commercial RV Park</option>
+          <option value="public_campground">Public Campground</option>
+          <option value="overnight_parking">Overnight Lot / Casino</option>
+          <option value="host_club_stop">Host / Club Stop</option>
+          <option value="dispersed_public_land">Dispersed Land</option>
+          <option value="military_famcamp">Military FamCamp</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
     <button type="submit" id="personalPinSave">Save Personal Pin</button>
     <button type="button" id="personalPinDelete" class="hidden">Delete Personal Pin</button>
     <div id="personalPinMsg" class="small" role="status"></div>
@@ -2380,7 +2469,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.25.3";
+const UI_VERSION = "v2026.12.25.4";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -3528,6 +3617,7 @@ async function load() {
     document.documentElement.classList.add("app-ready");
     if (mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
     setMsg(""); armAutoLock();
+    if (typeof isAdmin === "function" && isAdmin() && typeof refreshAdminPendingCount === "function") refreshAdminPendingCount();
     if (firstLoad) maybeOpenRigWizard();
   } catch (e) {
     if (authFailed(e)) { lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again."); return; }
@@ -3801,7 +3891,7 @@ function pinHasSiteType(p, types) {
   return pinSiteTypes(p).some((k) => types.includes(k));
 }
 function siteTypeBadges(p) { return pinSiteTypes(p).map((k) => el("span", { class: "badge b-site", text: siteTypeLabel(k) })); }
-function colorHex(name) { if (VIDEO_LAYER_COLORS[name]) return VIDEO_LAYER_COLORS[name]; const l = ((DATA && DATA.legend) || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
+function colorHex(name) { if (name === "Visited") return "#7c3aed"; if (VIDEO_LAYER_COLORS[name]) return VIDEO_LAYER_COLORS[name]; const l = ((DATA && DATA.legend) || []).find((x) => x.color === name); return l ? l.hex : "#999"; }
 const statusClass = (s) => /^auto /.test(s || "") ? "b-auto" : s === "confirmed" ? "b-confirmed" : s === "best guess" ? "b-best" : "b-nofit";
 const isWatched = (v) => !!(WATCH[v.id] && WATCH[v.id].watched);
 // Count = parks (primary + alternates) + HDT videos.
@@ -3873,6 +3963,13 @@ function newBadge() { return el("span", { class: "badge b-new", text: "New", tit
 /* ---------- filtering ---------- */
 function pinLocationType(p) {
   const raw = String((p && p.location_type) || "").trim();
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
+    const tags = typeof personalPinTags === "function" ? personalPinTags(p) : [];
+    if (tags.includes("family") || tags.includes("friend") || raw === "friend" || raw === "family") return "friend";
+    if (LOCATION_TYPE_KEYS.includes(raw) && raw !== "friend") return raw;
+    if (raw === "other" || raw === "dispersed_land") return raw === "dispersed_land" ? "dispersed_public_land" : "commercial_rv_park";
+    return "friend";
+  }
   if (LOCATION_TYPE_KEYS.includes(raw)) return raw;
   if (!p) return "commercial_rv_park";
   if (p.color === "Orange" || p.color === "Green" || /friend|family/i.test(String(p.meaning || ""))) return "friend";
@@ -4034,8 +4131,65 @@ function callButton(p) {
 const TRAIN_NOISE_FALLBACK = "Trains run nearby — expect railroad and horn noise.";
 const TRAIN_HORN_EXPLAINER_FALLBACK = "Active railroad tracks run nearby; drivers report frequent train noise.";
 const TRAIN_HORN_SRC = "assets/train-horn.mp3";
+const TRAIN_HORN_HEARD_KEY = "pinmapTrainHornHeardPins";
 let trainHornAudio = null, lastHornPinKey = null, trainHornExplainerOpen = false;
 function trainHornEnabled() { return settings.trainHornAlert !== false && settings.muteTrainHorn !== true; }
+function loadTrainHornHeardPins() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(TRAIN_HORN_HEARD_KEY) || "[]");
+    if (Array.isArray(raw)) return raw.map(String);
+    if (raw && typeof raw === "object") return Object.keys(raw).filter((k) => raw[k]);
+  } catch (_) {}
+  return [];
+}
+function saveTrainHornHeardPins(keys) {
+  try { localStorage.setItem(TRAIN_HORN_HEARD_KEY, JSON.stringify(Array.from(new Set((keys || []).map(String))))); } catch (_) {}
+}
+function trainHornPinHeard(key) { return loadTrainHornHeardPins().includes(String(key)); }
+function markTrainHornHeard(key) {
+  const keys = loadTrainHornHeardPins();
+  if (!keys.includes(String(key))) keys.push(String(key));
+  saveTrainHornHeardPins(keys);
+}
+function unmarkTrainHornHeard(key) {
+  saveTrainHornHeardPins(loadTrainHornHeardPins().filter((k) => k !== String(key)));
+}
+function resetTrainHornAlerts() {
+  try { localStorage.removeItem(TRAIN_HORN_HEARD_KEY); } catch (_) {}
+  updateSetting("hideTrainHornExplainer", false);
+  lastHornPinKey = null;
+  syncTrainHornExplainerControls();
+}
+const TRAIN_TRACKS_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v18M16 3v18M5 7h14M5 12h14M5 17h14"/></svg>';
+function trainTracksIndicator(p) {
+  if (!p || p.train_noise !== true) return null;
+  const heard = trainHornPinHeard(typeof pinKey === "function" ? pinKey(p) : String(p.number || ""));
+  const n = el("span", { class: "train-tracks-ind" + (heard ? " heard" : "") });
+  n.innerHTML = TRAIN_TRACKS_SVG;
+  n.title = "Train tracks nearby";
+  n.setAttribute("aria-label", "Train tracks nearby");
+  return n;
+}
+function trainTracksToggle(p) {
+  if (!p || p.train_noise !== true) return null;
+  const key = typeof pinKey === "function" ? pinKey(p) : String(p.number || "");
+  const heard = trainHornPinHeard(key);
+  const b = el("button", { type: "button", class: "train-tracks-btn" });
+  b.innerHTML = TRAIN_TRACKS_SVG;
+  b.setAttribute("aria-pressed", heard ? "false" : "true");
+  const label = heard ? "Train tracks nearby — tap to re-enable horn for this park" : "Train tracks nearby — horn armed, tap to mute for this park";
+  b.setAttribute("aria-label", label);
+  b.title = label;
+  b.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (trainHornPinHeard(key)) unmarkTrainHornHeard(key);
+    else markTrainHornHeard(key);
+    if (detailsPin && pinKey(detailsPin) === key) fillPinDetails(detailsPin);
+    if (DATA) renderList();
+  });
+  return b;
+}
 function playTrainHorn() {
   if (!trainHornEnabled()) return false;
   try {
@@ -4052,9 +4206,19 @@ function playTrainHorn() {
 function maybePlayTrainHorn(p) {
   if (!p || p.train_noise !== true) return;
   const key = typeof pinKey === "function" ? pinKey(p) : String(p.number || p.key || "");
-  if (lastHornPinKey === key) return;
+  if (trainHornPinHeard(key)) return;
+  if (!trainHornEnabled()) return;
   lastHornPinKey = key;
+  markTrainHornHeard(key);
   if (playTrainHorn()) maybeShowTrainHornExplainer(p);
+  if (detailsPin && pinKey(detailsPin) === key) {
+    const host = $("pinDetailsBody");
+    if (host) {
+      const old = host.querySelector(".train-tracks-btn");
+      const next = trainTracksToggle(p);
+      if (old && next) old.replaceWith(next);
+    }
+  }
 }
 function stripTrainNoiseNote(note) {
   let s = String(note || "");
@@ -4082,10 +4246,8 @@ function syncTrainHornExplainerControls() {
   if (play) play.checked = trainHornEnabled();
   if (hide) hide.checked = !!settings.hideTrainHornExplainer;
   const reset = $("setTrainHornExplainerReset"), hint = $("setTrainHornExplainerHint");
-  if (reset) reset.disabled = !settings.hideTrainHornExplainer;
-  if (hint) hint.textContent = settings.hideTrainHornExplainer
-    ? "The train-horn popup is hidden. Show it again if you want the explanation on the next train-flagged stop."
-    : "The first time a train-flagged stop plays the horn, a short popup explains why. Use this if you hid that popup.";
+  if (reset) reset.disabled = false;
+  if (hint) hint.textContent = "Clears the parks you already heard and brings back the first-time train-horn explanation.";
 }
 function closeTrainHornExplainer() {
   const modal = $("trainHornExplainer"), back = $("trainHornBackdrop");
@@ -4127,8 +4289,8 @@ function initTrainHornExplainer() {
   });
   const reset = $("setTrainHornExplainerReset");
   if (reset) reset.addEventListener("click", () => {
-    updateSetting("hideTrainHornExplainer", false);
-    syncTrainHornExplainerControls();
+    resetTrainHornAlerts();
+    if (DATA) render();
   });
 }
 function trainNoiseNote(p) {
@@ -4957,11 +5119,15 @@ function fillLegend() {
   ml.append(allBtn, noneBtn);
   LOCATION_TYPES.forEach(([key, label]) => {
     if (!legendDatasetCount(key)) return;
+    const privateFriends = key === "friend";
+    const lock = privateFriends ? el("span", { class: "lg-private-lock" }) : null;
+    if (lock) lock.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     ml.append(legendPill({
       key,
-      label,
+      label: privateFriends ? "Friends · Private" : label,
       count: legendCategoryCount(key),
       on: legendCategoryOn(key),
+      icon: lock,
       onClick: () => toggleCategory(key, !legendCategoryOn(key)),
     }));
   });
@@ -5234,6 +5400,7 @@ function pinHead(p) {
       pinHasNew(p) ? newBadge() : null,
       personal ? el("span", { class: "badge b-private", text: "Personal" }) : privateBadge(p),
       personal ? null : trainNoiseBadge(p),
+      personal ? null : trainTracksIndicator(p),
       !personal && p.status ? el("span", { class: "badge " + statusClass(p.status), text: p.status }) : null));
 }
 function primaryBlock(p, body) {
@@ -6655,7 +6822,10 @@ function showTip(g, p) {
   const parks = pinParks(p).map((x) => x.name).filter(Boolean);
   const vids = pinVideos(p);
   const st = p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : "";
-  t.append(el("div", { class: "tt", text: (typeof isPersonalPin === "function" && isPersonalPin(p) ? "P" : (p.label || p.number)) + ". " + (p.place || "") }));
+  const tipTitle = el("div", { class: "pin-details-title-row" });
+  tipTitle.append(el("div", { class: "tt", text: (typeof isPersonalPin === "function" && isPersonalPin(p) ? "P" : (p.label || p.number)) + ". " + (p.place || "") }));
+  const tipTracks = trainTracksToggle(p); if (tipTracks) tipTitle.append(tipTracks);
+  t.append(tipTitle);
   if (typeof isPersonalPin === "function" && isPersonalPin(p)) t.append(personalLabelNode());
   const who = personTipRow(p); if (who) t.append(who);
   t.append(el("div", null, el("span", { class: "dot", style: "background:" + colorHex(p.color) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
@@ -7280,7 +7450,7 @@ function resetSettings() {
 
 /* ---------- Filters drawer info glyphs ---------- */
 const FILTER_INFO = [
-  ["#catTitle", "Location Type", "Type of property: commercial RV park, public campground, overnight lot/casino, host/club stop, or your personal pins."],
+  ["#catTitle", "Location Type", "Type of property: commercial RV park, public campground, overnight lot/casino, host/club stop, or your personal pins. Friends / Personal pins are strictly private to your own account and never shown to anyone else."],
   ["#siteTypeTitle", "Overnight Site Type", "How the stop is used overnight: full RV park, dry/boondock camping, or other/unknown."],
   ["#fitFilterLabel", "Big-Rig Fit", "Verified means 70+ ft HDT fit is backed by video, park specs, or driver confirmation—not a guess."],
   ["#statusTitle", "Status", "Shows how pin coordinates and placement confidence were verified, plus Draft and Stay-away flags."],
@@ -8019,7 +8189,7 @@ function clearParkOverlays() {
     parkOverlayGroup.clearLayers();
   }
   document.querySelectorAll("#parkLeaflet .leaflet-tooltip-pane, #parkLeaflet .leaflet-marker-pane").forEach((pane) => {
-    pane.querySelectorAll(".turn-pad-label, .turn-entry-marker").forEach((n) => n.remove());
+    pane.querySelectorAll(".turn-pad-label, .turn-entry-marker, .park-entrance-dot").forEach((n) => n.remove());
   });
 }
 function parkMapHasApproachOverlay(p) {
@@ -8104,9 +8274,11 @@ function drawParkOverlays(p) {
   const hasRoutes = segments.length > 0 || fallback.length >= 2;
   syncTurningOverlayControl(hasRoutes);
   const entranceLat = finiteNum(access.entrance_lat), entranceLon = finiteNum(access.entrance_lon);
-  if (entranceLat != null && entranceLon != null) {
-    const icon = L.divIcon({ className: "turn-entry-marker", html: "Entrance", iconSize: [72, 22], iconAnchor: [36, 11] });
-    parkOverlayGroup.addLayer(L.marker([entranceLat, entranceLon], { icon, keyboard: false, title: "Park entrance" }));
+  if (shouldShowParkEntranceDot(p, entranceLat, entranceLon)) {
+    const icon = L.divIcon({ className: "park-entrance-dot", html: "<i></i>", iconSize: [10, 10], iconAnchor: [5, 5] });
+    const marker = L.marker([entranceLat, entranceLon], { icon, keyboard: false, title: "Park Entrance" });
+    marker.bindTooltip("Park Entrance", { direction: "top", opacity: 0.92 });
+    parkOverlayGroup.addLayer(marker);
   }
   drawParkPads(access);
   drawParkBridgeHazards(p);
@@ -8764,7 +8936,10 @@ function fillPinDetails(p) {
   if (!body || !p) return;
   holdParkMap();
   body.textContent = "";
-  body.append(el("div", { class: "pin-details-title tt", text: pinDetailsTitle(p) }));
+  const titleRow = el("div", { class: "pin-details-title-row" });
+  titleRow.append(el("div", { class: "pin-details-title tt", text: pinDetailsTitle(p) }));
+  const tracks = trainTracksToggle(p); if (tracks) titleRow.append(tracks);
+  body.append(titleRow);
   const loc = pinDetailsLocation(p);
   if (loc) body.append(el("div", { class: "pin-details-loc", text: loc }));
   if (typeof isPersonalPin === "function" && isPersonalPin(p)) body.append(personalLabelNode());
@@ -9718,15 +9893,22 @@ function bindMovingLeafletMarker(marker, p) {
   bindMovingPinHandle(handle, p);
   if (icon && icon !== handle) bindMovingPinHandle(icon, p);
 }
+function entranceOffsetMeters(p, entranceLat, entranceLon) {
+  if (!p || !hasLatLon(p) || entranceLat == null || entranceLon == null) return null;
+  const toRad = (d) => d * Math.PI / 180;
+  const dLat = toRad(entranceLat - p.lat), dLon = toRad(entranceLon - p.lon);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(p.lat)) * Math.cos(toRad(entranceLat)) * Math.sin(dLon / 2) ** 2;
+  return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function shouldShowParkEntranceDot(p, entranceLat, entranceLon) {
+  const meters = entranceOffsetMeters(p, entranceLat, entranceLon);
+  return meters != null && meters > 30;
+}
 function pinHasEntrancePill(p) {
-  if (!p || !mainTurningOn) return false;
-  const access = pinAccess(p) || {};
-  return finiteNum(access.entrance_lat) != null && finiteNum(access.entrance_lon) != null;
+  return false;
 }
 function selectedPinHidesMarker() {
-  if (movePinState) return false;
-  const selected = typeof selectedMainPin === "function" ? selectedMainPin() : null;
-  return !!(selected && pinHasEntrancePill(selected) && mainMapIsLeaflet());
+  return false;
 }
 function syncMainPinMarkers() {
   if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet()) renderMainLeafletPins();
@@ -9953,9 +10135,6 @@ function selectedMainPin() {
   if (parkMapPin) return parkMapPin;
   return null;
 }
-function mainEntranceIcon() {
-  return L.divIcon({ className: "turn-entry-marker", html: "Entrance", iconSize: [72, 22], iconAnchor: [36, 11] });
-}
 function renderMainLeafletOverlays() {
   if (!mainLeaflet || !mainOverlayGroup) return;
   mainOverlayGroup.clearLayers();
@@ -9974,11 +10153,6 @@ function renderMainLeafletOverlays() {
   if (mainTurningOn) {
     pins.forEach((p) => {
       const access = pinAccess(p) || {};
-      const entranceLat = finiteNum(access.entrance_lat), entranceLon = finiteNum(access.entrance_lon);
-      if (entranceLat != null && entranceLon != null) {
-        const icon = mainEntranceIcon();
-        mainOverlayGroup.addLayer(L.marker([entranceLat, entranceLon], { icon, keyboard: false, pane: "mainOverlayPane", title: "Park entrance" }));
-      }
       accessRouteSegments(access).forEach((seg, index) => {
         drawApproachSegmentOnGroup(mainOverlayGroup, mainLeaflet, seg, index, "mainOverlayPane");
       });
@@ -10550,7 +10724,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.25.3 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.25.4 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const USER_PIN_RE = /^\d{4,12}$/;
@@ -10717,12 +10891,40 @@ async function submitTesterLogin(ev) {
     else pinMsg("Something went wrong (" + (e.status || "error") + ").", "err");
   } finally { busy = false; }
 }
+const PERSONAL_TAG_KEYS = ["family", "friend", "visited"];
+let personalPinLoc = { lat: null, lon: null, label: "" };
+function personalPinTags(p) {
+  const raw = Array.isArray(p && p.tags) ? p.tags : [];
+  const tags = [];
+  raw.forEach((t) => {
+    const k = String(t || "").trim().toLowerCase();
+    if (PERSONAL_TAG_KEYS.includes(k) && !tags.includes(k)) tags.push(k);
+  });
+  if (tags.length) return tags;
+  const color = String((p && p.color) || "");
+  const loc = String((p && p.location_type) || "");
+  if (color === "Orange" || /friend/i.test(String((p && p.meaning) || ""))) return ["friend"];
+  if (color === "Visited" || color === "Purple") return ["visited"];
+  if (loc && loc !== "friend" && loc !== "family") return ["visited"];
+  return ["family"];
+}
+function personalPinColorFromTags(tags) {
+  if ((tags || []).includes("family")) return "Green";
+  if ((tags || []).includes("friend")) return "Orange";
+  return "Visited";
+}
+function personalPinIsPrivateOnly(tags, locationType) {
+  const t = tags || [];
+  return t.includes("family") || t.includes("friend") || locationType === "friend" || locationType === "family";
+}
 function normalizePersonalPin(raw) {
   if (!raw || typeof raw !== "object") return null;
   const id = String(raw.id || "");
   if (!id) return null;
-  const color = ["Green", "Orange", "Purple", "Blue", "Pink"].includes(raw.color) ? raw.color : "Green";
+  const tags = personalPinTags(raw);
+  const color = personalPinColorFromTags(tags);
   const place = String(raw.place || raw.label || raw.name || "Personal pin").trim() || "Personal pin";
+  const locationType = raw.location_type || (personalPinIsPrivateOnly(tags, raw.location_type) ? "friend" : "friend");
   return Object.assign({}, raw, {
     id,
     layer: "personal",
@@ -10733,9 +10935,10 @@ function normalizePersonalPin(raw) {
     place,
     label: "P",
     name: place,
+    tags,
     color,
-    meaning: color === "Orange" ? "Friends" : "Family",
-    location_type: raw.location_type || "friend",
+    meaning: color === "Orange" ? "Friends" : color === "Visited" ? "Visited" : "Family",
+    location_type: locationType,
     lat: coord(raw.lat),
     lon: coord(raw.lon),
     status: raw.status || "",
@@ -10780,51 +10983,202 @@ function closePersonalPinModal() {
   if (b) b.classList.add("hidden");
   personalPinEditing = null;
 }
+function selectedPersonalTags() {
+  const tags = [];
+  if ($("personalPinTagFamily") && $("personalPinTagFamily").checked) tags.push("family");
+  if ($("personalPinTagFriend") && $("personalPinTagFriend").checked) tags.push("friend");
+  if ($("personalPinTagVisited") && $("personalPinTagVisited").checked) tags.push("visited");
+  return tags;
+}
+function setPersonalPinLocation(lat, lon, label) {
+  personalPinLoc = { lat: Number(lat), lon: Number(lon), label: label || "" };
+  if ($("personalPinLat")) $("personalPinLat").value = Number.isFinite(personalPinLoc.lat) ? String(personalPinLoc.lat) : "";
+  if ($("personalPinLon")) $("personalPinLon").value = Number.isFinite(personalPinLoc.lon) ? String(personalPinLoc.lon) : "";
+  const readout = $("personalPinLocReadout");
+  if (!readout) return;
+  if (!Number.isFinite(personalPinLoc.lat) || !Number.isFinite(personalPinLoc.lon)) {
+    readout.textContent = "";
+    readout.classList.add("hidden");
+    readout.hidden = true;
+    return;
+  }
+  const place = personalPinLoc.label ? personalPinLoc.label + " · " : "";
+  readout.textContent = "Chosen location: " + place + personalPinLoc.lat.toFixed(5) + ", " + personalPinLoc.lon.toFixed(5);
+  readout.classList.remove("hidden");
+  readout.hidden = false;
+}
+function clearPersonalPinLocation() {
+  personalPinLoc = { lat: null, lon: null, label: "" };
+  if ($("personalPinLat")) $("personalPinLat").value = "";
+  if ($("personalPinLon")) $("personalPinLon").value = "";
+  if ($("personalPinSearch")) $("personalPinSearch").value = "";
+  if ($("personalPinSearchResults")) $("personalPinSearchResults").textContent = "";
+  if ($("personalPinManualCoords")) $("personalPinManualCoords").open = false;
+  setPersonalPinLocation(NaN, NaN, "");
+}
+function syncPersonalSubmitUi() {
+  const tags = selectedPersonalTags();
+  const locked = personalPinIsPrivateOnly(tags, tags.includes("family") || tags.includes("friend") ? "friend" : "");
+  const box = $("personalPinSubmitShared");
+  const hint = $("personalPinSubmitHint");
+  const lock = $("personalPinSubmitLock");
+  const typeWrap = $("personalPinPublicTypeWrap");
+  if (box) {
+    if (locked) box.checked = false;
+    box.disabled = locked;
+  }
+  if (hint) hint.classList.toggle("hidden", locked);
+  if (lock) lock.classList.toggle("hidden", !locked);
+  const showType = !locked && box && box.checked && tags.includes("visited") && !tags.includes("family") && !tags.includes("friend");
+  if (typeWrap) typeWrap.classList.toggle("hidden", !showType);
+}
+function nominatimState(hit) {
+  const addr = hit && hit.address ? hit.address : {};
+  return String(addr.state || addr.region || addr.county || hit.display_name || "").trim();
+}
+async function searchPersonalPinPlace() {
+  const q = (($("personalPinSearch") && $("personalPinSearch").value) || "").trim();
+  const host = $("personalPinSearchResults");
+  if (host) host.textContent = "";
+  if (!q) { $("personalPinMsg").textContent = "Enter an address or place to search."; return; }
+  $("personalPinMsg").textContent = "Searching…";
+  try {
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1&q=" + encodeURIComponent(q), {
+      headers: { Accept: "application/json" },
+    });
+    if (!r.ok) throw new Error("search_failed");
+    const rows = await r.json();
+    if (!Array.isArray(rows) || !rows.length) {
+      $("personalPinMsg").textContent = "No matching places found. Try a fuller address, or use your location or the map center.";
+      return;
+    }
+    $("personalPinMsg").textContent = "";
+    rows.forEach((hit) => {
+      const btn = el("button", { type: "button", text: hit.display_name || (hit.lat + ", " + hit.lon) });
+      btn.addEventListener("click", () => {
+        setPersonalPinLocation(Number(hit.lat), Number(hit.lon), hit.display_name || "");
+        if ($("personalPinRegion") && !($("personalPinRegion").value || "").trim()) {
+          const state = nominatimState(hit);
+          if (state) $("personalPinRegion").value = state;
+        }
+        if (host) host.textContent = "";
+      });
+      if (host) host.append(btn);
+    });
+  } catch (_) {
+    $("personalPinMsg").textContent = "Could not search right now. Check your connection, or use your location or the map center.";
+  }
+}
+function usePersonalPinGps() {
+  if (!navigator.geolocation || !navigator.geolocation.getCurrentPosition) {
+    $("personalPinMsg").textContent = "This device cannot share its current location. Search for a place or use the map center.";
+    return;
+  }
+  $("personalPinMsg").textContent = "Waiting for your location…";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      setPersonalPinLocation(pos.coords.latitude, pos.coords.longitude, "Your current location");
+      $("personalPinMsg").textContent = "";
+    },
+    (err) => {
+      if (err && err.code === 1) $("personalPinMsg").textContent = "Location permission was denied. Allow location for this site, or pick another way to set the pin.";
+      else $("personalPinMsg").textContent = "Could not read your current location. Search for a place or use the map center.";
+    },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
+  );
+}
+function applyManualPersonalCoords() {
+  const latRaw = $("personalPinLat") ? String($("personalPinLat").value || "").trim() : "";
+  const lonRaw = $("personalPinLon") ? String($("personalPinLon").value || "").trim() : "";
+  if (!latRaw || !lonRaw) return;
+  const lat = Number(latRaw);
+  const lon = Number(lonRaw);
+  if (Number.isFinite(lat) && Number.isFinite(lon)) setPersonalPinLocation(lat, lon, "Entered coordinates");
+}
 function openPersonalPinModal(pin) {
   if (!canManagePersonalPins()) return;
   personalPinEditing = pin || null;
   closeAppMenu();
-  const center = mapCenterLatLon();
   $("personalPinTitle").textContent = pin ? "Edit Personal Pin" : "Add Personal Pin";
   $("personalPinLabel").value = pin ? (pin.place || pin.name || "") : "";
   $("personalPinPerson").value = pin && pin.person ? pin.person : "";
   $("personalPinRegion").value = pin && pin.region ? pin.region : "";
   $("personalPinNotes").value = pin && pin.notes ? pin.notes : "";
-  $("personalPinLat").value = pin && Number.isFinite(pin.lat) ? String(pin.lat) : String(center.lat);
-  $("personalPinLon").value = pin && Number.isFinite(pin.lon) ? String(pin.lon) : String(center.lon);
-  $("personalPinColor").value = pin && pin.color === "Orange" ? "Orange" : "Green";
+  const tags = pin ? personalPinTags(pin) : ["family"];
+  if ($("personalPinTagFamily")) $("personalPinTagFamily").checked = tags.includes("family");
+  if ($("personalPinTagFriend")) $("personalPinTagFriend").checked = tags.includes("friend");
+  if ($("personalPinTagVisited")) $("personalPinTagVisited").checked = tags.includes("visited");
+  if ($("personalPinSubmitShared")) $("personalPinSubmitShared").checked = false;
+  if ($("personalPinPublicType")) $("personalPinPublicType").value = "commercial_rv_park";
+  clearPersonalPinLocation();
+  if (pin && Number.isFinite(pin.lat) && Number.isFinite(pin.lon)) setPersonalPinLocation(pin.lat, pin.lon, pin.place || "");
   $("personalPinDelete").classList.toggle("hidden", !pin);
   $("personalPinMsg").textContent = "";
+  syncPersonalSubmitUi();
   $("personalPinBackdrop").classList.remove("hidden");
   $("personalPinModal").classList.remove("hidden");
   $("personalPinLabel").focus();
 }
 function personalPinFormBody() {
+  applyManualPersonalCoords();
+  const tags = selectedPersonalTags();
+  const visitedOnly = tags.includes("visited") && !tags.includes("family") && !tags.includes("friend");
+  const submitShared = visitedOnly && $("personalPinSubmitShared") && $("personalPinSubmitShared").checked;
+  const publicType = ($("personalPinPublicType") && $("personalPinPublicType").value) || "commercial_rv_park";
   return {
     label: ($("personalPinLabel").value || "").trim(),
     place: ($("personalPinLabel").value || "").trim(),
     person: ($("personalPinPerson").value || "").trim(),
     region: ($("personalPinRegion").value || "").trim(),
     notes: ($("personalPinNotes").value || "").trim(),
-    lat: Number($("personalPinLat").value),
-    lon: Number($("personalPinLon").value),
-    color: $("personalPinColor").value === "Orange" ? "Orange" : "Green",
+    lat: personalPinLoc.lat == null ? NaN : Number(personalPinLoc.lat),
+    lon: personalPinLoc.lon == null ? NaN : Number(personalPinLoc.lon),
+    tags,
+    color: personalPinColorFromTags(tags),
+    location_type: submitShared ? publicType : "friend",
   };
 }
 async function savePersonalPinForm(ev) {
   if (ev) ev.preventDefault();
+  const tags = selectedPersonalTags();
+  if (!tags.length) { $("personalPinMsg").textContent = "Check at least one tag: Family, Friend, or Visited."; return; }
   const body = personalPinFormBody();
-  if (!body.label) { $("personalPinMsg").textContent = "Enter a name for this pin."; return; }
-  if (!Number.isFinite(body.lat) || !Number.isFinite(body.lon)) { $("personalPinMsg").textContent = "Enter a valid map location."; return; }
+  if (!body.label) { $("personalPinMsg").textContent = "Enter a place or pin name."; return; }
+  if (!Number.isFinite(body.lat) || !Number.isFinite(body.lon)) { $("personalPinMsg").textContent = "Choose a location before saving. Search for a place, use your current location, use the map center, or enter coordinates manually."; return; }
+  const submitShared = body.location_type !== "friend" && $("personalPinSubmitShared") && $("personalPinSubmitShared").checked;
   $("personalPinMsg").textContent = "Saving…";
   try {
+    let saved = null;
     if (personalPinEditing && personalPinEditing.id) {
       const j = await api("/personal-pins/" + encodeURIComponent(personalPinEditing.id), { method: "PUT", body });
-      const next = normalizePersonalPin(j.pin);
-      PERSONAL_PINS = PERSONAL_PINS.map((p) => String(p.id) === String(next.id) ? next : p);
+      saved = normalizePersonalPin(j.pin);
+      PERSONAL_PINS = PERSONAL_PINS.map((p) => String(p.id) === String(saved.id) ? saved : p);
     } else {
       const j = await api("/personal-pins", { method: "POST", body });
-      PERSONAL_PINS = PERSONAL_PINS.concat([normalizePersonalPin(j.pin)]);
+      saved = normalizePersonalPin(j.pin);
+      PERSONAL_PINS = PERSONAL_PINS.concat([saved]);
+    }
+    if (submitShared && saved) {
+      try {
+        await api("/submissions", { method: "POST", body: { pin: {
+          place: saved.place, lat: saved.lat, lon: saved.lon, location_type: body.location_type,
+          state: saved.region, region: saved.region, notes: saved.notes, address: "", phone: saved.phone || "",
+          website: saved.website || "", hookups: saved.hookups || null, tags: saved.tags, personal_pin_id: saved.id,
+        } } });
+        closePersonalPinModal();
+        render();
+        setMsg("Saved to your personal pins and submitted for admin review.", "ok");
+        return;
+      } catch (subErr) {
+        if (authFailed(subErr)) { lockNow(sessionRevokedMessage(subErr)); return; }
+        closePersonalPinModal();
+        render();
+        const code = subErr.body && subErr.body.error;
+        setMsg(code === "too_many_pending_submissions" ? "Personal pin saved, but you already have too many stops waiting for review."
+          : code === "friend_pins_private_only" ? "Personal pin saved. Family and Friend pins cannot be submitted to the shared map."
+          : "Personal pin saved, but the shared-map submission could not be sent.", "err");
+        return;
+      }
     }
     closePersonalPinModal();
     render();
@@ -10874,7 +11228,27 @@ function fmtAdminWhen(v) {
   if (Number.isNaN(d.getTime())) return String(v);
   return d.toLocaleString();
 }
-function showInviteLink(token, hostId) {
+function inviteFirstName(name) {
+  const first = String(name || "").trim();
+  return first || "there";
+}
+function inviteEmailText(firstName, url) {
+  const name = inviteFirstName(firstName);
+  return "Hi " + name + ",\n\n"
+    + "You're invited to Pin Map, a free map for 70+ ft HDT/big-rig RVs.\n\n"
+    + "Open this one-time link within 48 hours to set your own private PIN. Your PIN is never visible to the admin.\n\n"
+    + "After that, log in with your Email and Personal PIN.\n\n"
+    + url;
+}
+function inviteTextMessage(firstName, url) {
+  return "Hi " + inviteFirstName(firstName) + ", here's your personal invite to Pin Map (70+ ft HDT RV map). Open within 48 hrs to set your own private PIN: " + url;
+}
+function flashCopiedButton(btn, label) {
+  btn.textContent = "Copied!";
+  clearTimeout(btn._copiedTimer);
+  btn._copiedTimer = setTimeout(() => { btn.textContent = label; }, 1800);
+}
+function showInviteLink(token, hostId, firstName) {
   const host = $(hostId);
   if (!host) return;
   host.textContent = "";
@@ -10883,14 +11257,22 @@ function showInviteLink(token, hostId) {
   const box = el("div", { class: "invite-link-box" });
   box.append(el("div", { class: "small", text: "One-time invite link (good for 48 hours)" }));
   const code = el("code", { class: "invite-link-url", text: url });
-  const copy = el("button", { type: "button", class: "copy-invite-btn", text: "Copy Invite Link" });
+  const actions = el("div", { class: "invite-copy-actions" });
+  const emailBtn = el("button", { type: "button", class: "copy-invite-btn", id: "copyEmailInviteBtn", text: "Copy Email Invite" });
+  const textBtn = el("button", { type: "button", class: "copy-invite-btn", id: "copyTextInviteBtn", text: "Copy Text Invite" });
   const note = el("div", { class: "small copy-invite-note", text: "" });
-  copy.addEventListener("click", async () => {
-    const ok = await copyText(url);
-    note.textContent = ok ? "Copied." : "Copy failed. Select the link and copy it yourself.";
-    copy.textContent = ok ? "Copied" : "Copy Invite Link";
+  emailBtn.addEventListener("click", async () => {
+    const ok = await copyText(inviteEmailText(firstName, url));
+    if (ok) { note.textContent = ""; flashCopiedButton(emailBtn, "Copy Email Invite"); }
+    else note.textContent = "Copy failed. Select the link and copy it yourself.";
   });
-  box.append(code, copy, note);
+  textBtn.addEventListener("click", async () => {
+    const ok = await copyText(inviteTextMessage(firstName, url));
+    if (ok) { note.textContent = ""; flashCopiedButton(textBtn, "Copy Text Invite"); }
+    else note.textContent = "Copy failed. Select the link and copy it yourself.";
+  });
+  actions.append(emailBtn, textBtn);
+  box.append(code, actions, note);
   host.append(box);
   host.classList.remove("hidden");
 }
@@ -10928,6 +11310,109 @@ async function loadAdminUsers() {
   const j = await api("/admin/users");
   renderAdminUsers(j.users || []);
 }
+let adminPendingCount = 0;
+let adminSubmissionFilter = "pending";
+function setMenuBadge(node, count) {
+  if (!node) return;
+  const n = Number(count) || 0;
+  node.textContent = n > 0 ? String(n) : "";
+  node.classList.toggle("hidden", n <= 0);
+  node.hidden = n <= 0;
+}
+function syncAdminPendingBadges() {
+  const n = isAdmin() ? adminPendingCount : 0;
+  setMenuBadge($("appMenuPendingBadge"), n);
+  setMenuBadge($("menuAdminPendingBadge"), n);
+  setMenuBadge($("adminTabPendingBadge"), n);
+  const menuBtn = $("appMenuBtn");
+  if (menuBtn) menuBtn.setAttribute("aria-label", n > 0 ? "Menu, " + n + " pending submissions" : "Menu");
+}
+async function refreshAdminPendingCount() {
+  if (!isAdmin()) { adminPendingCount = 0; syncAdminPendingBadges(); return; }
+  try {
+    const j = await api("/admin/submissions?status=pending");
+    adminPendingCount = Number(j.pending_count != null ? j.pending_count : ((j.submissions || []).filter((s) => s.status === "pending").length)) || 0;
+    syncAdminPendingBadges();
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+  }
+}
+function setAdminTab(which) {
+  const invites = which !== "submissions";
+  if ($("adminTabInvites")) { $("adminTabInvites").classList.toggle("on", invites); $("adminTabInvites").setAttribute("aria-selected", String(invites)); }
+  if ($("adminTabSubmissions")) { $("adminTabSubmissions").classList.toggle("on", !invites); $("adminTabSubmissions").setAttribute("aria-selected", String(!invites)); }
+  if ($("adminInvitesPane")) $("adminInvitesPane").classList.toggle("hidden", !invites);
+  if ($("adminSubmissionsPane")) $("adminSubmissionsPane").classList.toggle("hidden", invites);
+}
+function submissionPlace(s) {
+  const pin = (s && s.pin) || {};
+  return String((s && s.place) || pin.place || pin.label || "Submitted stop");
+}
+function renderAdminSubmissions(rows) {
+  const list = $("adminSubmissionsList");
+  if (!list) return;
+  list.textContent = "";
+  const items = Array.isArray(rows) ? rows.slice() : [];
+  items.sort((a, b) => {
+    const rank = (s) => s === "pending" ? 0 : s === "approved" ? 1 : 2;
+    return rank(a.status) - rank(b.status) || String(b.created_at || "").localeCompare(String(a.created_at || ""));
+  });
+  if (!items.length) {
+    list.append(el("div", { class: "small", text: "No submissions in this list." }));
+    return;
+  }
+  items.forEach((s) => {
+    const pin = s.pin || {};
+    const lat = s.lat != null ? s.lat : pin.lat;
+    const lon = s.lon != null ? s.lon : pin.lon;
+    const row = el("div", { class: "admin-sub-row" });
+    row.dataset.submissionId = s.id;
+    row.append(
+      el("div", { class: "admin-user-name", text: submissionPlace(s) }),
+      el("div", { class: "small", text: locationTypeLabel(s.location_type || pin.location_type || "") }),
+      el("div", { class: "small", text: [s.submitter_name, s.submitter_email].filter(Boolean).join(" · ") }),
+      el("div", { class: "small", text: Number.isFinite(Number(lat)) && Number.isFinite(Number(lon)) ? (Number(lat).toFixed(5) + ", " + Number(lon).toFixed(5)) : "No coordinates" }),
+      el("div", { class: "small", text: pin.notes || s.notes || "" }),
+      el("div", { class: "small", text: "Submitted: " + fmtAdminWhen(s.created_at) }),
+      el("span", { class: statusBadgeClass(s.status === "approved" ? "active" : s.status === "rejected" ? "revoked" : "invited"), text: s.status === "approved" ? "Approved" : s.status === "rejected" ? "Rejected" : "Pending" })
+    );
+    const actions = el("div", { class: "admin-sub-actions" });
+    if (Number.isFinite(Number(lat)) && Number.isFinite(Number(lon))) {
+      const jump = el("button", { type: "button", class: "jump-sub-btn", text: "Jump on map" });
+      jump.addEventListener("click", () => {
+        closeAdminInvites();
+        flyToMainPin({ lat: Number(lat), lon: Number(lon) }, 14);
+      });
+      actions.append(jump);
+    }
+    if (s.status === "pending") {
+      const approve = el("button", { type: "button", class: "approve-sub-btn", text: "Approve" });
+      approve.addEventListener("click", () => reviewAdminSubmission(s.id, "approve"));
+      const reject = el("button", { type: "button", class: "reject-sub-btn", text: "Reject" });
+      reject.addEventListener("click", () => reviewAdminSubmission(s.id, "reject"));
+      actions.append(approve, reject);
+    }
+    row.append(actions);
+    list.append(row);
+  });
+}
+async function loadAdminSubmissions() {
+  const status = ($("adminSubmissionFilter") && $("adminSubmissionFilter").value) || adminSubmissionFilter || "pending";
+  adminSubmissionFilter = status;
+  const j = await api("/admin/submissions?status=" + encodeURIComponent(status));
+  adminPendingCount = Number(j.pending_count != null ? j.pending_count : 0) || 0;
+  syncAdminPendingBadges();
+  renderAdminSubmissions(j.submissions || []);
+}
+async function reviewAdminSubmission(id, action) {
+  try {
+    await api("/admin/submissions/" + encodeURIComponent(id) + "/" + action, { method: "POST", body: {} });
+    await loadAdminSubmissions();
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    if ($("adminSubmissionsList")) $("adminSubmissionsList").prepend(el("div", { class: "small", text: "Could not update that submission." }));
+  }
+}
 async function openAdminInvites() {
   if (!isAdmin()) return;
   closeAppMenu();
@@ -10936,11 +11421,13 @@ async function openAdminInvites() {
   $("adminInviteMsg").textContent = "";
   $("adminInviteResult").classList.add("hidden");
   $("adminInviteResult").textContent = "";
+  setAdminTab("invites");
   try { await loadAdminUsers(); }
   catch (e) {
     if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
     $("adminUsersList").textContent = "Could not load testers.";
   }
+  try { await refreshAdminPendingCount(); } catch (_) {}
 }
 async function submitAdminInvite(ev) {
   if (ev) ev.preventDefault();
@@ -10953,8 +11440,8 @@ async function submitAdminInvite(ev) {
   $("adminInviteMsg").textContent = "Sending invite…";
   try {
     const j = await api("/admin/invites", { method: "POST", body });
-    $("adminInviteMsg").textContent = "Invite ready. Copy the link and send it to the tester.";
-    showInviteLink(j.invite_token, "adminInviteResult");
+    $("adminInviteMsg").textContent = "Invite ready. Copy the email or text invite and send it to the tester.";
+    showInviteLink(j.invite_token, "adminInviteResult", body.first_name);
     $("inviteFirstName").value = "";
     $("inviteLastName").value = "";
     $("inviteEmailField").value = "";
@@ -10982,8 +11469,9 @@ async function revokeAdminUser(u) {
 async function resetAdminInvite(id) {
   try {
     const j = await api("/admin/users/" + encodeURIComponent(id) + "/reset-invite", { method: "POST", body: {} });
-    $("adminInviteMsg").textContent = "New invite ready. Copy the fresh 48-hour link.";
-    showInviteLink(j.invite_token, "adminInviteResult");
+    const user = (j.user && j.user.first_name) ? j.user : adminUsersCache.find((u) => String(u.id) === String(id));
+    $("adminInviteMsg").textContent = "New invite ready. Copy the email or text invite.";
+    showInviteLink(j.invite_token, "adminInviteResult", user && user.first_name);
     await loadAdminUsers();
   } catch (e) {
     if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
@@ -11010,6 +11498,7 @@ function syncAccessUi() {
   const addBtn = $("addPersonalPinBtn");
   if (addBtn) addBtn.classList.toggle("hidden", !canManagePersonalPins());
   if (isReadOnlyShared()) setEditMode(false);
+  if (!isAdmin()) { adminPendingCount = 0; syncAdminPendingBadges(); }
 }
 function initAccessUi() {
   if ($("loginTabAdmin")) $("loginTabAdmin").addEventListener("click", () => setLoginMode("admin"));
@@ -11029,9 +11518,27 @@ function initAccessUi() {
   if ($("personalPinDelete")) $("personalPinDelete").addEventListener("click", () => { if (personalPinEditing) deletePersonalPin(personalPinEditing); });
   if ($("personalPinUseMap")) $("personalPinUseMap").addEventListener("click", () => {
     const c = mapCenterLatLon();
-    $("personalPinLat").value = String(c.lat);
-    $("personalPinLon").value = String(c.lon);
+    setPersonalPinLocation(c.lat, c.lon, "Current map center");
+    $("personalPinMsg").textContent = "";
   });
+  if ($("personalPinUseGps")) $("personalPinUseGps").addEventListener("click", usePersonalPinGps);
+  if ($("personalPinSearchBtn")) $("personalPinSearchBtn").addEventListener("click", searchPersonalPinPlace);
+  if ($("personalPinSearch")) $("personalPinSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); searchPersonalPinPlace(); } });
+  ["personalPinTagFamily", "personalPinTagFriend", "personalPinTagVisited", "personalPinSubmitShared"].forEach((id) => {
+    if ($(id)) $(id).addEventListener("change", syncPersonalSubmitUi);
+  });
+  if ($("personalPinLat")) $("personalPinLat").addEventListener("change", applyManualPersonalCoords);
+  if ($("personalPinLon")) $("personalPinLon").addEventListener("change", applyManualPersonalCoords);
+  if ($("adminTabInvites")) $("adminTabInvites").addEventListener("click", () => setAdminTab("invites"));
+  if ($("adminTabSubmissions")) $("adminTabSubmissions").addEventListener("click", async () => {
+    setAdminTab("submissions");
+    try { await loadAdminSubmissions(); }
+    catch (e) {
+      if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+      if ($("adminSubmissionsList")) $("adminSubmissionsList").textContent = "Could not load submissions.";
+    }
+  });
+  if ($("adminSubmissionFilter")) $("adminSubmissionFilter").addEventListener("change", () => loadAdminSubmissions().catch(() => {}));
 }
 async function afterSplashReady() {
   if (disclaimerGateOpen()) return;

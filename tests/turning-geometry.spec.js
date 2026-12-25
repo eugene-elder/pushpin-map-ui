@@ -150,7 +150,8 @@ async function expectOverlays(page) {
   await expect(map.locator("path.turn-pad")).toHaveCount(2);
   await expect(map.locator(".turn-pad-label", { hasText: "72 ft PT" })).toHaveCount(1);
   await expect(map.locator(".turn-pad-label", { hasText: "55 ft BI" })).toHaveCount(1);
-  await expect(map.locator(".turn-entry-marker")).toHaveText("Entrance");
+  await expect(map.locator(".turn-entry-marker")).toHaveCount(0);
+  await expect(map.locator(".park-entrance-dot")).toHaveCount(1);
 }
 
 test.describe("RV Park Highway Approach Routes Visualization", () => {
@@ -186,7 +187,8 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
     await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet path.turn-pad")).toHaveCount(2);
-    await expect(page.locator("#parkLeaflet .turn-entry-marker")).toHaveText("Entrance");
+    await expect(page.locator("#parkLeaflet .turn-entry-marker")).toHaveCount(0);
+    await expect(page.locator("#parkLeaflet .park-entrance-dot")).toHaveCount(1);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -231,7 +233,7 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
     await expect(card.locator(".access-preview-btn")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /preview sample/i })).toHaveCount(0);
     await expect(page.locator("#parkMapPanel")).toBeVisible();
-    await expect(page.locator("#parkLeaflet .turn-entry-marker")).toBeVisible();
+    await expect(page.locator("#parkLeaflet .park-entrance-dot")).toBeVisible();
     await expect(page.locator("#parkTurnNote")).toHaveText("No approach route yet");
     await expect(page.locator("#turningOverlayToggle")).toBeDisabled();
     await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(0);

@@ -38,10 +38,10 @@ const DISCLAIMER_P2 =
 const DISCLAIMER_P3 =
   "By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.";
 const DISCLAIMER_LINKS = [
-  { name: "FHWA", href: "https://www.fhwa.dot.gov/about/" },
+  { name: "FHWA", href: "https://highways.dot.gov/about/about-fhwa" },
   { name: "FRA", href: "https://railroads.dot.gov/about-fra/about-fra" },
   { name: "Esri", href: "https://www.esri.com/en-us/about/about-esri/overview" },
-  { name: "OpenStreetMap", href: "https://www.openstreetmap.org/about" },
+  { name: "OpenStreetMap", href: "https://osmfoundation.org/" },
   { name: "USACE", href: "https://www.usace.army.mil/About/" },
 ];
 
@@ -67,7 +67,7 @@ test("HTML shells keep disclaimer copy, official links, and versions in sync", a
   const app = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
   const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   expect(app).toBe(index);
-  expect(app).toContain('const UI_VERSION = "v2026.12.25.3"');
+  expect(app).toContain('const UI_VERSION = "v2026.12.25.4"');
   expect(app).toContain('const DISCLAIMER_VERSION = "2026-12-25.2"');
   expect(app.split("HDT RV community-maintained informational planning aid").length - 1).toBe(2);
   expect(app.split("dedicated RV or big-rig GPS routing").length - 1).toBe(2);
@@ -98,13 +98,13 @@ for (const viewport of [
     expect(stored).toBe("2026-12-25.2");
 
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.3");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
     await openAppMenu(page);
     await page.locator("#menuHelpAbout").click();
     await expect(page.locator("#aboutModal")).toBeVisible();
     await page.locator("#aboutDisclaimer").scrollIntoViewIfNeeded();
     await assertDisclaimerSurface(page, "#aboutDisclaimer");
-    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.3");
+    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.4");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 }
@@ -188,7 +188,7 @@ test("legend None then a Location Type still shows matching pins and stays synce
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockApi(page, LEGEND_DATA);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.4");
 
   const commercial = page.locator('#mapLegend button[data-legend="commercial_rv_park"]');
   const famcamp = page.locator('#mapLegend button[data-legend="military_famcamp"]');
@@ -516,7 +516,7 @@ const FILTER_HELP = [
   {
     id: "catTitleInfo",
     title: "Location Type",
-    text: "Type of property: commercial RV park, public campground, overnight lot/casino, host/club stop, or your personal pins.",
+    text: "Type of property: commercial RV park, public campground, overnight lot/casino, host/club stop, or your personal pins. Friends / Personal pins are strictly private to your own account and never shown to anyone else.",
   },
   {
     id: "siteTypeTitleInfo",

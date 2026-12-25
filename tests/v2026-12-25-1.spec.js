@@ -105,7 +105,7 @@ test("splash manifest lists the three bundled HDT photos", () => {
 });
 
 for (const viewport of VIEWPORTS) {
-  test.describe(`Pin Map v2026.12.25.3 ${viewport.name}`, () => {
+  test.describe(`Pin Map v2026.12.25.4 ${viewport.name}`, () => {
     test("hamburger houses Help / About, Settings, Reload, and Lock", async ({ page }) => {
       const errors = await boot(page, viewport);
       await expect(page.locator("#appMenuBtn")).toBeVisible();
@@ -140,7 +140,7 @@ for (const viewport of VIEWPORTS) {
       await assertMaximized(page, viewport);
       const heroSrc = await page.locator("#aboutHeroImg").getAttribute("src");
       expect(heroSrc).toMatch(/splash\/hdt-(southwest-sunset|rocky-mountain-highway|lakeside-campground-dawn)\.jpg/);
-      await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.3");
+      await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.4");
       await expect(page.locator("#aboutPinCount")).toHaveText("1");
       await expect(page.locator("#aboutBridgeCount")).toHaveText("2");
       await expect(page.locator("#aboutRouteCount")).toHaveText("2");
@@ -198,7 +198,8 @@ for (const viewport of VIEWPORTS) {
       await expect(page.locator("#aboutPrivacy")).toContainText("Your PIN is one-way hashed on the server — neither the administrator nor the server can ever read or recover your PIN.");
       await expect(page.locator("#aboutPrivacy")).toContainText("Your first name, last name, and email are stored only for invite access and account management (no ads, no tracking, never shared or sold).");
       await expect(page.locator("#aboutPrivacy")).toContainText("Personal — Only visible to you");
-      await expect(page.locator("#aboutPrivacy")).toContainText("never visible to other drivers or mixed into the shared HDT map");
+      await expect(page.locator("#aboutPrivacy")).toContainText("never visible to other drivers");
+      await expect(page.locator("#aboutPrivacy")).toContainText("cannot be submitted to the shared community map");
       if (viewport.name === "desktop" || viewport.name === "iPhone") {
         await page.screenshot({ path: path.join(SHOT_DIR, `about-privacy-${viewport.name}.png`), fullPage: false });
       }
@@ -262,10 +263,10 @@ const DISCLAIMER_P1 = 'Pin Map is a free, HDT RV community-maintained informatio
 const DISCLAIMER_P2 = "You are solely responsible for the safe operation of your vehicle and trailer at all times. Never rely on Pin Map as a substitute for official highway signage, dedicated RV or big-rig GPS routing, local laws, physical inspection of entrances and clearances, or your own judgment as the driver. Whenever possible, please have a passenger or navigator operate Pin Map while the rig is moving. While the tablet layout is designed for quick glances and simple one-tap controls in line with voluntary NHTSA driver-distraction guidelines, always follow applicable state hands-free laws and pull safely off the road before searching, typing, or reading detailed park notes.";
 const DISCLAIMER_P3 = "By using Pin Map, you assume all risks of travel, routing, parking, and maneuvering, and agree that the creator, contributors, and maintainers are not liable for any personal injury, death, property damage, vehicle or rig damage, towing costs, fines, or other losses arising from your use of or reliance on this application or its data.";
 const DISCLAIMER_LINKS = [
-  { name: "FHWA", href: "https://www.fhwa.dot.gov/about/" },
+  { name: "FHWA", href: "https://highways.dot.gov/about/about-fhwa" },
   { name: "FRA", href: "https://railroads.dot.gov/about-fra/about-fra" },
   { name: "Esri", href: "https://www.esri.com/en-us/about/about-esri/overview" },
-  { name: "OpenStreetMap", href: "https://www.openstreetmap.org/about" },
+  { name: "OpenStreetMap", href: "https://osmfoundation.org/" },
   { name: "USACE", href: "https://www.usace.army.mil/About/" },
 ];
 
