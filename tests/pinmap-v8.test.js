@@ -9,10 +9,10 @@ const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
 const version = JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8"));
 
-test("app.html and index.html ship HDT Pin Map v2026.12.26.1", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.26.2", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.26.1");
+  assert.equal(version.version, "v2026.12.26.2");
   assert.match(html, /const UI_VERSION = "v2026\.12\.26\.1"/);
   assert.match(html, /<title>HDT Pin Map · v2026\.12\.26\.1<\/title>/);
   assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.26\.1/);

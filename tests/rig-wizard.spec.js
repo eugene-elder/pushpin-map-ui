@@ -69,14 +69,23 @@ test.describe("First-Run Rig Setup Wizard", () => {
     await page.locator("#wizNext").click();
     await expect(page.locator("#rigWizardStep")).toHaveText("Step 2 of 4");
     await expect(page.locator("#wizCombined")).toHaveValue("72");
+    await expect(page.locator("#wizCombined")).not.toHaveValue("");
     await expect(page.locator("#wizHeightFt")).toHaveValue("13");
     await expect(page.locator("#wizHeightIn")).toHaveValue("3");
+    await expect(page.locator("#wizError")).toBeHidden();
     await page.locator("#wizBack").click();
     await expect(page.locator("#rigWizardStep")).toHaveText("Step 1 of 4");
     await page.locator("#wizNext").click();
     await page.locator("#wizNext").click();
     await expect(page.locator("#rigWizardStep")).toHaveText("Step 3 of 4");
+    await expect(page.locator('label[for="wizPinRear"]')).toHaveText("Kingpin to trailer axle center (ft)");
+    await expect(page.locator("#rigWizardLead")).toContainText("Enter kingpin to trailer axle center distance for swept-path turning checks.");
+    await expect(page.locator('button[aria-label="About kingpin to trailer axle center"]')).toHaveAttribute(
+      "data-tip",
+      "Measure from the kingpin to the midpoint between two trailer axles, or to the center axle on a 3-axle rig. Used for swept-path turning checks. Default 31 ft."
+    );
     await expect(page.locator("#wizPinRear")).toHaveValue("31");
+    await expect(page.locator("#wizError")).toBeHidden();
     await page.locator("#wizNext").click();
     await expect(page.locator("#rigWizardStep")).toHaveText("Step 4 of 4");
     await expect(page.locator("#wizPhotoChoose")).toBeVisible();
@@ -143,9 +152,49 @@ test.describe("First-Run Rig Setup Wizard", () => {
     await expect(page.locator("#wizHeightFt")).toHaveValue("12");
     await expect(page.locator("#wizHeightIn")).toHaveValue("6");
     await page.locator("#wizNext").click();
+    await expect(page.locator('label[for="wizPinRear"]')).toHaveText("Kingpin to trailer axle center (ft)");
     await expect(page.locator("#wizPinRear")).toHaveValue("28.5");
     await page.locator("#wizNext").click();
     await expect(page.locator("#rigWizardStep")).toHaveText("Step 4 of 4");
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("fresh first run advances Step 1 to 4 with default lengths and no blank-field snags", async ({ page }) => {
+    const errors = await bootWizard(page);
+    await expect(page.locator("#wizTractor")).toHaveValue("31");
+    await expect(page.locator("#wizTrailer")).toHaveValue("42");
+    await page.locator("#wizNext").click();
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 2 of 4");
+    await expect(page.locator("#wizCombined")).toHaveValue("72");
+    await expect(page.locator("#wizError")).toBeHidden();
+    await page.locator("#wizNext").click();
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 3 of 4");
+    await expect(page.locator('label[for="wizPinRear"]')).toHaveText("Kingpin to trailer axle center (ft)");
+    await expect(page.locator("#wizPinRear")).toHaveValue("31");
+    await expect(page.locator("#wizError")).toBeHidden();
+    await page.locator("#wizNext").click();
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 4 of 4");
+    await expect(page.locator("#wizSave")).toBeVisible();
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("shows a visible Step 2 or Step 3 validation error when a required length is blank", async ({ page }) => {
+    const errors = await bootWizard(page);
+    await page.locator("#wizNext").click();
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 2 of 4");
+    await page.locator("#wizCombined").fill("");
+    await page.locator("#wizNext").click();
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 2 of 4");
+    await expect(page.locator("#wizError")).toBeVisible();
+    await expect(page.locator("#wizError")).toHaveText("Enter a combined length from 1 to 200 ft.");
+    await page.locator("#wizCombined").fill("72");
+    await page.locator("#wizNext").click();
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 3 of 4");
+    await page.locator("#wizPinRear").fill("");
+    await page.locator("#wizNext").click();
+    await expect(page.locator("#rigWizardStep")).toHaveText("Step 3 of 4");
+    await expect(page.locator("#wizError")).toBeVisible();
+    await expect(page.locator("#wizError")).toHaveText("Enter a kingpin to trailer axle center distance from 0.1 to 80 ft.");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
