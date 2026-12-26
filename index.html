@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.25.11</title>
+<title>HDT Pin Map · v2026.12.25.12</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.11"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.12"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1195,6 +1195,15 @@
     .pin-sec.collapsed .pin-sec-h { border-radius: 12px; }
     .pin-sec.danger { border-color: var(--stop); background: var(--stop-bg); }
     .pin-sec.danger .pin-sec-h { color: var(--stop); }
+    .pin-details-videos .vhead { margin: 4px 0 2px; }
+    .pin-details-videos .vid:first-of-type { border-top: 0; }
+    .pin-details-videos-empty { margin: 2px 0 0; }
+    html[data-theme=night] .pin-details-videos .vid label { background: #1b2740; }
+    html[data-theme=night] .pin-details-videos .vid a.thumb { background: #1b2740; }
+    @media (prefers-color-scheme: dark) {
+      html[data-theme=auto] .pin-details-videos .vid label { background: #1b2740; }
+      html[data-theme=auto] .pin-details-videos .vid a.thumb { background: #1b2740; }
+    }
     .pin-details-nearby, .pin-details-sat-open { margin: 0 0 8px; }
     #pinDetailsPanel #parkMapPanel { margin: 8px 0 0; }
     #pinDetailsPanel #parkLeaflet { height: 220px; }
@@ -1219,7 +1228,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.25.11) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.25.12) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1706,7 +1715,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.25.11) ---------- */
+  /* ---------- My Visited Map (v2026.12.25.12) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -1832,7 +1841,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.25.11</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.25.12</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1881,7 +1890,7 @@
       </div>
       <div class="topactions">
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.25.11</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.25.12</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2104,7 +2113,7 @@
         </select></label>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.25.11</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.25.12</span></div>
     </section>
   </div>
 
@@ -2592,7 +2601,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.11</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.12</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2811,7 +2820,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.25.11";
+const UI_VERSION = "v2026.12.25.12";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -10435,11 +10444,6 @@ function detailsParkInfo(p) {
       if (cv.interior_loop_note) box.append(el("div", { class: "small", text: cv.interior_loop_note }));
     }
     col.append(box);
-    const vids = pinVideos(p);
-    if (vids.length) {
-      col.append(el("div", { class: "tsec", text: "HDT videos" }));
-      vids.forEach((v) => col.append(videoRow(v)));
-    }
     return col;
   }
   if (isDraft(p)) {
@@ -10474,14 +10478,22 @@ function detailsParkInfo(p) {
     parks.slice(0, 6).forEach((n, i) => ul.append(el("li", { text: n + (i === 0 ? " (primary)" : "") })));
     col.append(ul);
   }
-  const vids = pinVideos(p);
-  col.append(el("div", { class: "tsec", text: vids.length ? plural(vids.length, "video") + " (" + vids.filter((v) => !isWatched(v)).length + " unwatched)" : "No videos yet" }));
-  if (vids.length) {
-    const ul = el("ul");
-    vids.slice(0, 4).forEach((v) => ul.append(el("li", { text: v.title || v.id })));
-    col.append(ul);
-  }
   if (p.notes) col.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
+  return col;
+}
+function detailsVideoSource(p) {
+  if (!p) return p;
+  const hv = Array.isArray(p.hdt_videos) ? p.hdt_videos : [];
+  const ov = Array.isArray(p.other_videos) ? p.other_videos : [];
+  if (hv.length || ov.length) return p;
+  const vids = pinVideos(p);
+  if (!vids.length) return p;
+  return Object.assign({}, p, { hdt_videos: vids });
+}
+function detailsVideosCol(p) {
+  const col = el("div", { class: "pin-details-col pin-details-videos" });
+  const nvid = videosBlock(detailsVideoSource(p), col);
+  if (!nvid) col.append(el("div", { class: "small pin-details-videos-empty", text: "No videos yet" }));
   return col;
 }
 function detailsAccessCol(p) {
@@ -10533,6 +10545,7 @@ function detailsSectionDanger(p, key) {
 }
 function detailsSectionIsOpen(key, danger) {
   if (Object.prototype.hasOwnProperty.call(detailsSectionOpen, key)) return !!detailsSectionOpen[key];
+  if (key === "videos") return pinVideos(detailsPin).length > 0;
   return !!danger;
 }
 function wrapPinSection(key, title, contentNode, extraClass) {
@@ -10703,6 +10716,7 @@ function fillPinDetails(p) {
   }
   const left = el("div", { class: "pin-details-left" });
   left.append(
+    wrapPinSection("videos", "Videos", detailsVideosCol(p), "pin-details-videos"),
     wrapPinSection("weight", "Weight Limit", detailsWeightCol(p), "pin-details-weight"),
     wrapPinSection("fit", "Access & Fit", detailsAccessCol(p), "pin-details-access"),
     wrapPinSection("approach", "Access & Approach", detailsApproachCol(p), "pin-details-approach"),
@@ -12616,7 +12630,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.25.11 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.25.12 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";

@@ -271,7 +271,7 @@ async function openPersonalModal(page) {
 
 test("privacy labels appear in legend, Filters help, personal pin form, pin detail, and Help / About", async ({ page }) => {
   const { errors } = await bootAdmin(page, { personalPins: [PERSONAL_PIN] });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.12");
   await expect(page.locator('#mapLegend button[data-legend="friend"]')).toContainText("Friends · Private");
   await expect(page.locator('#mapLegend button[data-legend="friend"] .lg-private-lock')).toHaveCount(1);
 
