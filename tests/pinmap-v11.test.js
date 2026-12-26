@@ -9,21 +9,21 @@ const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
 const version = JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8"));
 
-test("app.html and index.html ship HDT Pin Map v2026.12.26.3 zoom scaling, clustering, and admin zoom readout", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.26.4 zoom scaling, clustering, and admin zoom readout", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.26.3");
-  assert.match(html, /const UI_VERSION = "v2026\.12\.26\.3"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.26\.3<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.26\.3/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.26\.3/);
+  assert.equal(version.version, "v2026.12.26.4");
+  assert.match(html, /const UI_VERSION = "v2026\.12\.26\.4"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.26\.4<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.26\.4/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.26\.4/);
   assert.match(html, /function pinVisualScale/);
   assert.match(html, /function pinClusteringOn/);
   assert.match(html, /function clusterScreenItems/);
   assert.match(html, /function zoomIntoPinCluster/);
   assert.match(html, /function updateAdminZoomReadout/);
   assert.match(html, /id="adminZoomReadout"/);
-  assert.match(html, /PIN_CLUSTER_RADIUS_PX = 40/);
+  assert.match(html, /PIN_CLUSTER_RADIUS_PX = 58/);
   assert.match(html, /PIN_DETAIL_ZOOM = 8/);
   assert.match(html, /PIN_CLUSTER_ZOOM = 6\.5/);
   assert.match(html, /transform-origin: 50% 100%/);

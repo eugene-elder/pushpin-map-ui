@@ -375,8 +375,9 @@ test("approved pushpin glyphs replace map numbers and keep numbers in Pin Detail
   const errors = attachConsoleGuard(page);
   await mockVeteranApi(page, { role: "admin", isVeteran: true });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.4");
 
+  await revealMapPin(page, "m70");
   const commercial = page.locator('#mainLeaflet .mpin[data-key="m70"]');
   await expect(commercial).toBeVisible();
   await expect(commercial).toHaveAttribute("data-glyph", "commercial_rv_park");
@@ -384,17 +385,20 @@ test("approved pushpin glyphs replace map numbers and keep numbers in Pin Detail
   await expect(commercial.locator("svg.pushpin path.head")).toHaveAttribute("fill", "#2563eb");
   await expect(commercial.locator(".pin-num")).toBeHidden();
 
+  await revealMapPin(page, "m12");
   const fam = page.locator('#mainLeaflet .mpin[data-key="m12"]');
   await expect(fam).toHaveAttribute("data-glyph", "military_famcamp");
   await expect(fam).toHaveAttribute("data-fill", "#334155");
   await expect(fam.locator("svg.pushpin path.head")).toHaveAttribute("fill", "#334155");
   await expect(fam.locator('svg.pushpin path[fill="#fbbf24"]')).toHaveCount(1);
 
+  await revealMapPin(page, "b90");
   const btbt = page.locator('#mainLeaflet .mpin[data-key="b90"]');
   await expect(btbt).toHaveAttribute("data-glyph", "dispersed_public_land");
   await expect(btbt).toHaveAttribute("data-fill", "#6d28d9");
   await expect(btbt.locator("svg.pushpin path.head")).toHaveAttribute("fill", "#6d28d9");
 
+  await revealMapPin(page, "m8");
   const guess = page.locator('#mainLeaflet .mpin[data-key="m8"]');
   await expect(guess.locator("svg.pushpin circle.ring")).toHaveAttribute("stroke", "#f59e0b");
   await expect(guess.locator("svg.pushpin circle.ring")).toHaveAttribute("stroke-dasharray", "4.5 3");
@@ -408,13 +412,15 @@ test("approved pushpin glyphs replace map numbers and keep numbers in Pin Detail
   await expect(page.locator('#mainLeaflet .mpin[data-glyph="coe"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-glyph="coe"] svg.pushpin path.head')).toHaveAttribute("fill", "#0f766e");
 
-  await commercial.click();
+  await revealMapPin(page, "m70");
+  await page.locator('#mainLeaflet .mpin[data-key="m70"]').click();
   const details = detailsRoot(page);
   await expect(details).toBeVisible();
   await expect(details).toContainText("70");
   await expect(details).toContainText("Lakeside RV Resort");
 
-  await fam.click();
+  await revealMapPin(page, "m12");
+  await page.locator('#mainLeaflet .mpin[data-key="m12"]').click();
   await expect(detailsRoot(page)).toContainText("12");
   await expect(detailsRoot(page)).toContainText("Lackland FamCamp");
   await expect(detailsRoot(page)).toContainText("Air Force");

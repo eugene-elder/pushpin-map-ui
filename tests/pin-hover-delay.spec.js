@@ -84,9 +84,15 @@ async function boot(page, viewport) {
 
 async function pinCenter(page, key) {
   await revealMapPin(page, key);
+  await page.waitForFunction((pinKey) => {
+    const el = document.querySelector('.mpin[data-key="' + pinKey + '"]');
+    return !!(el && el.isConnected);
+  }, key);
+  await page.waitForTimeout(180);
   const marker = page.locator(`.mpin[data-key="${key}"]`);
-  await marker.scrollIntoViewIfNeeded();
-  const box = await marker.boundingBox();
+  await marker.waitFor({ state: "visible" });
+  const visual = await marker.locator("svg.pushpin").boundingBox();
+  const box = visual || await marker.boundingBox();
   if (!box) throw new Error("Missing pin " + key);
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }

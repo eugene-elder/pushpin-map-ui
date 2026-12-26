@@ -219,7 +219,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const state = await mockV8(page, opts);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.4");
   return { errors, state };
 }
 
@@ -241,7 +241,7 @@ test("HDT Pin Map branding appears on lock, topbar, Help / About, disclaimer, vi
   const errors = attachConsoleGuard(page);
   await mockV8(page);
   await page.goto("/app.html");
-  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.26.3");
+  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.26.4");
   await dismissLaunchSplash(page);
   await expect(page.locator(".lock-title")).toHaveText("HDT Pin Map");
   await page.screenshot({ path: "/opt/cursor/artifacts/hdt-lock-branding.png", fullPage: false });
@@ -325,7 +325,7 @@ test("Help / About is full width with stats, Device vs Shared Data, and one Map 
   await expect(page.locator("#aboutModal")).toBeVisible();
   await expect(page.locator(".about-rail")).toHaveCount(0);
   await expect(page.locator("#aboutStatsBar")).toBeVisible();
-  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.26.3");
+  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.26.4");
   await expect(page.locator("#aboutPinCount")).toBeVisible();
   await expect(page.locator("#aboutBridgeCount")).toBeVisible();
   await expect(page.locator("#aboutRouteCount")).toBeVisible();
@@ -436,13 +436,16 @@ test("Edit Mode lets an admin drag a pin on the main map, cancel snaps back, and
     if (pin && window.mainLeaflet) mainLeaflet.setView([pin.lat, pin.lon], 16, { animate: false });
   });
   await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
+  await page.waitForTimeout(180);
   await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
   await expect(page.locator("#pinDetailsPanel")).toBeVisible();
   await expect(page.locator("#pinDetailsPanel")).toContainText("Quiet Dock Park");
   await page.locator("#pinDetailsClose").click();
+  await page.waitForTimeout(180);
 
   const pin = page.locator('#mainLeaflet .mpin[data-key="m1"]');
-  const box = await pin.boundingBox();
+  await expect(pin).toBeVisible();
+  const box = await pin.locator("svg.pushpin").boundingBox() || await pin.boundingBox();
   const cx = box.x + box.width / 2;
   const cy = box.y + box.height / 2;
   await page.mouse.move(cx, cy);

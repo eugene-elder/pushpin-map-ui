@@ -4,6 +4,8 @@ const {
   attachConsoleGuard,
   revealMapPin,
   openPinsDrawer,
+  mockApi,
+  dismissLaunchSplash,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -227,7 +229,166 @@ async function readMetrics(page, client) {
   };
 }
 
+async function injectDashlaneLikeUi(page) {
+  await page.evaluate(() => {
+    const host = document.createElement("div");
+    host.id = "dashlane-sim";
+    host.setAttribute("data-dashlane-rid", "sim");
+    const shadow = host.attachShadow({ mode: "open" });
+    shadow.innerHTML = "<style>:host{all:initial} .wrap{position:fixed;right:12px;bottom:12px;z-index:2147483647;background:#0b1f3a;color:#fff;padding:8px 10px;border-radius:8px;font:12px sans-serif}</style><div class='wrap'>Dashlane</div>";
+    document.documentElement.append(host);
+    const pin = document.getElementById("signInPin");
+    if (pin) {
+      pin.setAttribute("data-dashlane-rid", "pin");
+      pin.dispatchEvent(new Event("focus", { bubbles: true }));
+    }
+  });
+}
+
 test.describe("HDT Pin Map memory bounds", () => {
+  test("pre-login sign-in stays light while focusing PIN and simulating Dashlane", async ({ page }) => {
+    test.setTimeout(60000);
+    const errors = attachConsoleGuard(page);
+    const fetches = { tiles: 0 };
+    await page.route(/tile\.openstreetmap\.org|server\.arcgisonline\.com/, async (route) => {
+      fetches.tiles += 1;
+      await route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG });
+    });
+    await mockApi(page);
+    const client = await page.context().newCDPSession(page);
+    await client.send("Performance.enable");
+    await client.send("HeapProfiler.enable");
+
+    await page.goto("/app.html");
+    await dismissLaunchSplash(page);
+    await expect(page.locator("#signInPin")).toBeVisible();
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.4");
+    expect(await page.evaluate(() => typeof mainLeaflet === "undefined" || !mainLeaflet)).toBe(true);
+    expect(fetches.tiles).toBe(0);
+
+    const before = await readMetrics(page, client);
+    await page.locator("#signInPin").click();
+    await page.locator("#signInPin").fill("2468");
+    await injectDashlaneLikeUi(page);
+    await page.waitForTimeout(4000);
+    const after = await readMetrics(page, client);
+    expect(await page.evaluate(() => typeof mainLeaflet === "undefined" || !mainLeaflet)).toBe(true);
+    expect(fetches.tiles).toBe(0);
+    expect(after.heap).toBeLessThan(before.heap + 12 * 1024 * 1024);
+    expect(after.nodes).toBeLessThan(before.nodes + 250);
+    expect(after.listeners).toBeLessThan(before.listeners + 80);
+    expect(after.canvases).toBe(before.canvases);
+    expect(await page.locator("#mainLeaflet canvas").count()).toBe(0);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("double-click zoom stays under 300ms and does not rebuild the pin list", async ({ page }) => {
+    test.setTimeout(90000);
+    const errors = attachConsoleGuard(page);
+    const fetches = { data: 0, geometry: 0, satellite: 0, tiles: 0, prefs: 0, coe: 0 };
+    await mockFullScaleApi(page, fetches);
+    const client = await page.context().newCDPSession(page);
+    await client.send("Performance.enable");
+    await client.send("HeapProfiler.enable");
+    await unlock(page, { keepDrawerClosed: true });
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.4");
+    await page.evaluate(() => { mainLeaflet.setView([39.5, -98.35], 4, { animate: false }); });
+    await page.waitForTimeout(180);
+    const afterLogin = await readMetrics(page, client);
+
+    const zoomRuns = [];
+    for (let i = 0; i < 6; i++) {
+      const elapsed = await page.evaluate(async () => {
+        window.__listRenders = 0;
+        if (!window.__listWrapped) {
+          const orig = renderList;
+          renderList = function () {
+            window.__listRenders += 1;
+            return orig.apply(this, arguments);
+          };
+          window.__listWrapped = true;
+        }
+        const start = performance.now();
+        const next = Math.min(11, mainLeaflet.getZoom() + 1);
+        await new Promise((resolve) => {
+          mainLeaflet.once("zoomend", () => {
+            const waitRefresh = () => {
+              if (mainLeafletRenderedZoom === mainLeaflet.getZoom()) resolve();
+              else setTimeout(waitRefresh, 8);
+            };
+            waitRefresh();
+          });
+          mainLeaflet.setZoom(next, { animate: false });
+        });
+        return { ms: performance.now() - start, listRenders: window.__listRenders, zoom: mainLeaflet.getZoom() };
+      });
+      zoomRuns.push(elapsed);
+      expect(elapsed.ms).toBeLessThan(300);
+      expect(elapsed.listRenders).toBe(0);
+    }
+
+    await page.evaluate(() => {
+      window.__dblZoomMs = null;
+      document.getElementById("mainLeaflet").addEventListener("dblclick", () => {
+        const start = performance.now();
+        const waitDone = () => {
+          if (mainLeafletRenderedZoom === mainLeaflet.getZoom() && mainLeaflet.getZoom() >= 5) {
+            window.__dblZoomMs = performance.now() - start;
+            return;
+          }
+          if (performance.now() - start > 2000) {
+            window.__dblZoomMs = performance.now() - start;
+            return;
+          }
+          setTimeout(waitDone, 8);
+        };
+        waitDone();
+      }, true);
+    });
+    await page.evaluate(() => { mainLeaflet.setView([39.5, -98.35], 4, { animate: false }); });
+    await page.waitForTimeout(180);
+    await page.evaluate(() => {
+      window.__dblZoomMs = null;
+      window.__dblZoomFrom = mainLeaflet.getZoom();
+      document.getElementById("mainLeaflet").addEventListener("dblclick", () => {
+        const start = performance.now();
+        const from = window.__dblZoomFrom;
+        const waitDone = () => {
+          if (mainLeaflet.getZoom() > from && mainLeafletRenderedZoom === mainLeaflet.getZoom()) {
+            window.__dblZoomMs = performance.now() - start;
+            return;
+          }
+          if (performance.now() - start > 2000) {
+            window.__dblZoomMs = performance.now() - start;
+            return;
+          }
+          setTimeout(waitDone, 8);
+        };
+        waitDone();
+      }, true);
+    });
+    const box = await page.locator("#mainLeaflet").boundingBox();
+    await page.mouse.dblclick(box.x + box.width * 0.55, box.y + box.height * 0.5);
+    await expect.poll(() => page.evaluate(() => window.__dblZoomMs)).not.toBeNull();
+    expect(await page.evaluate(() => window.__dblZoomMs)).toBeLessThan(300);
+
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(() => {
+        mainLeaflet.setZoom(Math.max(4, mainLeaflet.getZoom() - 1), { animate: false });
+      });
+      await page.waitForTimeout(160);
+    }
+
+    await page.waitForTimeout(800);
+    const afterZoom = await readMetrics(page, client);
+    expect(afterZoom.heap).toBeLessThan(afterLogin.heap + 30 * 1024 * 1024);
+    expect(afterZoom.nodes).toBeLessThan(afterLogin.nodes + 2500);
+    expect(afterZoom.listeners).toBeLessThan(afterLogin.listeners + 1500);
+    expect(afterZoom.cards).toBe(PIN_COUNT);
+    expect(zoomRuns.every((run) => run.ms < 300)).toBe(true);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
   test("full-scale login, Rig Setup idle, and repeated map interactions stay bounded", async ({ page }) => {
     test.setTimeout(120000);
     const errors = attachConsoleGuard(page);
@@ -241,7 +402,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     const loginStarted = Date.now();
     await unlock(page, { keepWizard: true, keepDrawerClosed: true });
     await expect(page.locator("#rigWizard")).toBeVisible();
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.3");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.4");
     expect(Date.now() - loginStarted).toBeLessThan(15000);
 
     await page.locator("#wizNext").click();
