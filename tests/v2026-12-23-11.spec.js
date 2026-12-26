@@ -132,10 +132,10 @@ async function dismissExplainer(page) {
   await expect(modal).toBeHidden();
 }
 
-test.describe("HDT Pin Map v2026.12.26.2", () => {
+test.describe("HDT Pin Map v2026.12.26.3", () => {
   test("train-horn.mp3 loads with the chosen SHA-256 and old WAV synth is gone", async ({ page, request }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.2");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.3");
     const res = await request.get("/assets/train-horn.mp3");
     expect(res.status()).toBe(200);
     const body = await res.body();

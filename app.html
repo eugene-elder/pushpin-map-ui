@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.26.2</title>
+<title>HDT Pin Map · v2026.12.26.3</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.26.2"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.26.3"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1228,7 +1228,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.26.2) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.26.3) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1715,7 +1715,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.26.2) ---------- */
+  /* ---------- My Visited Map (v2026.12.26.3) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -1841,7 +1841,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.26.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.26.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1890,7 +1890,7 @@
       </div>
       <div class="topactions">
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.26.2</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.26.3</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2113,7 +2113,7 @@
         </select></label>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.26.2</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.26.3</span></div>
     </section>
   </div>
 
@@ -2601,7 +2601,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.26.2</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.26.3</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2820,7 +2820,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.26.2";
+const UI_VERSION = "v2026.12.26.3";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4246,6 +4246,16 @@ async function ensurePinGeometry(p, collectionHint) {
   return p;
 }
 let pinGeometryUiBusy = false;
+function pinListShowsHydratedPin(p) {
+  if (!p) return false;
+  const key = typeof pinKey === "function" ? pinKey(p) : "";
+  if (hoverPin && String(hoverPin) === String(key)) return true;
+  if (detailsOpen && detailsPin && typeof pinKey === "function" && pinKey(detailsPin) === key) return true;
+  const openKey = typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number;
+  if (typeof OPEN !== "undefined" && OPEN && OPEN.has(openKey)) return true;
+  const card = document.querySelector('#list details.pin[data-pin="' + String(openKey) + '"]');
+  return !!(card && card.open);
+}
 function refreshHydratedPinUi(p) {
   if (!p || pinGeometryUiBusy) return;
   pinGeometryUiBusy = true;
@@ -4262,7 +4272,9 @@ function refreshHydratedPinUi(p) {
     if (typeof drawBridgeHazards === "function") drawBridgeHazards();
     if (typeof renderMainLeafletOverlays === "function") renderMainLeafletOverlays();
     if (typeof drawParkBridgeHazards === "function" && parkMapPin && pinKey(parkMapPin) === pinKey(p)) drawParkBridgeHazards(p);
-    if (DATA && typeof renderList === "function") renderList();
+    // Rebuild the pin list only when this pin is actually on screen. Hydrating every
+    // card and re-rendering the full list after each pin is what ballooned memory.
+    if (DATA && typeof renderList === "function" && pinListShowsHydratedPin(p)) renderList();
   } finally {
     pinGeometryUiBusy = false;
   }
@@ -4270,8 +4282,10 @@ function refreshHydratedPinUi(p) {
 function hydratePinGeometryForUi(p, collectionHint) {
   if (!p || !pinNeedsGeometry(p)) return Promise.resolve(p);
   return ensurePinGeometry(p, collectionHint).then((hydrated) => {
-    refreshHydratedPinUi(hydrated || p);
-    return hydrated || p;
+    const next = hydrated || p;
+    // A geometry payload that still carries lite flags must not re-enter the UI refresh loop.
+    if (!pinNeedsGeometry(next)) refreshHydratedPinUi(next);
+    return next;
   }).catch(() => p);
 }
 async function fetchLiteOrFull(litePath, fullPath) {
@@ -7479,7 +7493,9 @@ function render() {
 // Hovering or tapping a map pin replaces the list with that pin's own card, opened (same code path).
 function renderList() {
   if (!DATA) return;
-  const list = $("list"); list.textContent = "";
+  const list = $("list");
+  releaseListMedia(list);
+  list.textContent = "";
   const frag = document.createDocumentFragment();
   const hoverOnly = (!isDesktopDetails() && hoverPin && String(hoverPin).charAt(0) !== "c") ? hoverPin : null;
   const selectedKey = (isDesktopDetails() && detailsOpen && hoverPin && String(hoverPin).charAt(0) !== "c") ? hoverPin : null;
@@ -8018,7 +8034,7 @@ function selectPin(q) {
   const t = $("mapTip");
   if (t.contains(document.activeElement) || document.activeElement === document.body) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
 }
-function hideTip() { cancelPinHoverLeave(); const t = $("mapTip"); if (t) { t.classList.add("hidden"); t.classList.remove("tip-draft", "tip-stayaway", "tip-coe", "actions-away"); t.textContent = ""; t.style.width = ""; t.style.height = ""; t.scrollTop = 0; } if (isDesktopDetails() && detailsOpen) { highlightDetailsPin(detailsPin); return; } if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } coeSel = null; drawCoeLayer(); }
+function hideTip() { cancelPinHoverLeave(); const t = $("mapTip"); if (t) { releaseSatPreviewObservers(t); t.classList.add("hidden"); t.classList.remove("tip-draft", "tip-stayaway", "tip-coe", "actions-away"); t.textContent = ""; t.style.width = ""; t.style.height = ""; t.scrollTop = 0; } if (isDesktopDetails() && detailsOpen) { highlightDetailsPin(detailsPin); return; } if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } coeSel = null; drawCoeLayer(); }
 function resetDetailActionBar(scroller) {
   if (!scroller) return;
   scroller.classList.remove("actions-away");
@@ -9669,11 +9685,29 @@ function fitApproachSatPreview(wrap) {
   const scale = Math.min(w / sw, h / sh);
   stage.style.transform = "translate(-50%, -50%) scale(" + scale + ")";
 }
+function releaseSatPreviewObservers(root) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll(".sat-approach-preview").forEach((wrap) => {
+    if (!wrap._satPreviewObserver) return;
+    try { wrap._satPreviewObserver.disconnect(); } catch (_) {}
+    wrap._satPreviewObserver = null;
+  });
+}
+function releaseListMedia(list) {
+  if (!list) return;
+  releaseSatPreviewObservers(list);
+  if (thumbSizer) list.querySelectorAll(".vid").forEach((row) => { try { thumbSizer.unobserve(row); } catch (_) {} });
+}
 function observeApproachSatPreview(wrap) {
   if (!wrap) return;
   fitApproachSatPreview(wrap);
+  if (wrap._satPreviewObserver) {
+    try { wrap._satPreviewObserver.disconnect(); } catch (_) {}
+    wrap._satPreviewObserver = null;
+  }
   if (typeof ResizeObserver === "function") {
     const ro = new ResizeObserver(() => fitApproachSatPreview(wrap));
+    wrap._satPreviewObserver = ro;
     ro.observe(wrap);
   } else {
     requestAnimationFrame(() => fitApproachSatPreview(wrap));
@@ -9742,6 +9776,72 @@ function hideSatSnap(box) {
   box.classList.add("hidden");
   box.setAttribute("hidden", "");
 }
+function satThumbHostReady(box) {
+  if (!box || !box.isConnected) return false;
+  if (box.closest("#pinDetailsPanel") || box.closest("#mapTip") || box.closest("#satLightbox")) return true;
+  const card = box.closest("details");
+  if (card) return !!card.open;
+  return false;
+}
+function loadSatThumbMedia(box, btn, img, status, p) {
+  if (!box || box.dataset.satMedia === "ready" || box.dataset.satMedia === "loading") return;
+  box.dataset.satMedia = "loading";
+  if (pinNeedsGeometry(p)) {
+    hydratePinGeometryForUi(p).then(() => {
+      if (!box.isConnected) return;
+      box.dataset.satMedia = "";
+      if (!pinNeedsGeometry(p)) loadSatThumbMedia(box, btn, img, status, p);
+      else {
+        btn.classList.remove("loading");
+        btn.disabled = false;
+      }
+    }).catch(() => {
+      if (!box.isConnected) return;
+      box.dataset.satMedia = "";
+      btn.classList.remove("loading");
+      btn.disabled = false;
+    });
+    return;
+  }
+  if (pinHasApproachRoutes(p)) {
+    const preview = buildApproachSatPreview(p, 640, 400);
+    if (preview) {
+      if (img && img.parentNode) img.remove();
+      btn.insertBefore(preview, status);
+      btn.classList.remove("loading");
+      btn.disabled = false;
+      status.classList.add("hidden");
+      box.dataset.satMedia = "ready";
+      return;
+    }
+  }
+  const ref = pinSatelliteRef(p);
+  const filename = satelliteFilename(ref);
+  if (filename) {
+    btn.classList.add("loading");
+    btn.disabled = true;
+    status.classList.remove("hidden");
+    resolveSatelliteSrc(ref).then((src) => {
+      if (!box.isConnected) return;
+      if (!src) { hideSatSnap(box); return; }
+      img.src = src;
+      btn.classList.remove("loading");
+      btn.disabled = false;
+      status.classList.add("hidden");
+      box.dataset.satMedia = "ready";
+    }).catch(() => hideSatSnap(box));
+    return;
+  }
+  status.classList.add("hidden");
+  resolveSatelliteSrc(ref).then((src) => {
+    if (!box.isConnected) return;
+    if (!src) { hideSatSnap(box); return; }
+    img.src = src;
+    btn.classList.remove("loading");
+    btn.disabled = false;
+    box.dataset.satMedia = "ready";
+  }).catch(() => hideSatSnap(box));
+}
 function bindSatThumb(box, btn, img, status, p) {
   const caption = snapshotCaption(p);
   let clickTimer = 0;
@@ -9766,38 +9866,35 @@ function bindSatThumb(box, btn, img, status, p) {
     openApproachParkMapFullscreen(p);
   });
   img.addEventListener("error", () => hideSatSnap(box));
-  if (pinNeedsGeometry(p)) hydratePinGeometryForUi(p);
-  if (pinHasApproachRoutes(p)) {
-    const preview = buildApproachSatPreview(p, 640, 400);
-    if (preview) {
-      img.remove();
-      btn.insertBefore(preview, status);
-      btn.classList.remove("loading");
-      btn.disabled = false;
-      status.classList.add("hidden");
+  btn.classList.add("loading");
+  btn.disabled = true;
+  status.classList.remove("hidden");
+  let armTries = 0;
+  const arm = () => {
+    if (!box.isConnected) {
+      if (++armTries < 8) requestAnimationFrame(arm);
       return;
     }
-  }
-  const ref = pinSatelliteRef(p);
-  const filename = satelliteFilename(ref);
-  if (filename) {
-    btn.classList.add("loading");
-    btn.disabled = true;
-    status.classList.remove("hidden");
-    resolveSatelliteSrc(ref).then((src) => {
-      if (!src) { hideSatSnap(box); return; }
-      img.src = src;
-      btn.classList.remove("loading");
-      btn.disabled = false;
-      status.classList.add("hidden");
-    }).catch(() => hideSatSnap(box));
-    return;
-  }
-  status.classList.add("hidden");
-  resolveSatelliteSrc(ref).then((src) => {
-    if (!src) { hideSatSnap(box); return; }
-    img.src = src;
-  }).catch(() => hideSatSnap(box));
+    if (satThumbHostReady(box)) {
+      loadSatThumbMedia(box, btn, img, status, p);
+      return;
+    }
+    const card = box.closest("details");
+    if (card && !card._satThumbToggleBound) {
+      card._satThumbToggleBound = true;
+      card.addEventListener("toggle", () => {
+        if (!card.open) return;
+        card.querySelectorAll(".sat-snap").forEach((snap) => {
+          const snapBtn = snap.querySelector(".sat-snap-btn");
+          const snapImg = snap.querySelector("img");
+          const snapStatus = snap.querySelector(".sat-snap-status");
+          if (snapBtn && snapImg && snapStatus) loadSatThumbMedia(snap, snapBtn, snapImg, snapStatus, p);
+        });
+      });
+    }
+  };
+  // Bind happens before the thumb is inserted into the card/details panel, so wait a frame.
+  requestAnimationFrame(arm);
 }
 function accessGeometryCard(p) {
   const access = pinAccess(p);
@@ -9861,6 +9958,7 @@ function closeSatLightbox() {
   box.classList.add("hidden");
   $("satLightboxImg").removeAttribute("src");
   $("satLightboxImg").style.display = "";
+  releaseSatPreviewObservers(box);
   const preview = box.querySelector(".sat-approach-preview");
   if (preview) preview.remove();
   return true;
@@ -10805,6 +10903,7 @@ function fillPinDetails(p) {
   const body = $("pinDetailsBody");
   if (!body || !p) return;
   holdParkMap();
+  releaseSatPreviewObservers(body);
   body.textContent = "";
   const titleRow = el("div", { class: "pin-details-title-row" });
   titleRow.append(el("div", { class: "pin-details-title tt", text: pinDetailsTitle(p) }));
@@ -10929,6 +11028,12 @@ function closePinDetails() {
     panel.classList.add("hidden");
     panel.setAttribute("hidden", "");
     panel.setAttribute("aria-hidden", "true");
+  }
+  holdParkMap();
+  const detailsBody = $("pinDetailsBody");
+  if (detailsBody) {
+    releaseSatPreviewObservers(detailsBody);
+    detailsBody.textContent = "";
   }
   document.documentElement.classList.remove("details-dock-bottom", "details-dock-left", "details-dock-right", "details-dock-float");
   if (typeof mainLeaflet !== "undefined" && mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
@@ -12787,7 +12892,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.26.2 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.26.3 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
