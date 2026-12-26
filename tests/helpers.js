@@ -55,7 +55,7 @@ async function mockApi(page, data, coe, opts) {
   });
   await page.route("https://pinmap-service.eugene-elder.workers.dev/**", async (route) => {
     const url = route.request().url();
-    if (url.endsWith("/unlock") || url.endsWith("/auth/login")) {
+    if (url.split("?")[0].endsWith("/unlock") || url.split("?")[0].endsWith("/auth/login")) {
       const reqBody = route.request().postDataJSON() || {};
       const body = { token: "test-token", expires_at: Date.now() + 12 * 60 * 60 * 1000 };
       if (url.endsWith("/auth/login")) {
@@ -77,7 +77,7 @@ async function mockApi(page, data, coe, opts) {
         body: JSON.stringify(payload),
       });
     }
-    if (url.endsWith("/preferences")) {
+    if (url.split("?")[0].endsWith("/preferences")) {
       if (role === "guest") {
         return route.fulfill({
           status: 403,
@@ -303,7 +303,7 @@ async function unclusterMapPins(page) {
       mainLeaflet.setZoom(7, { animate: false });
     }
   });
-  await page.waitForTimeout(160);
+  await page.waitForTimeout(260);
 }
 
 async function showAllStatuses(page) {

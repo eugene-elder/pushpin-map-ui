@@ -66,21 +66,22 @@ async function mockCategoryApi(page) {
   await mockApi(page);
   await page.route("https://pinmap-service.eugene-elder.workers.dev/**", async (route) => {
     const url = route.request().url();
-    if (url.endsWith("/unlock")) {
+    const path = url.split("?")[0];
+    if (path.endsWith("/unlock") || path.endsWith("/auth/login")) {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({ token: "test-token", expires_at: Date.now() + 12 * 60 * 60 * 1000 }),
       });
     }
-    if (url.endsWith("/data")) {
+    if (path.endsWith("/data")) {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(DATA),
       });
     }
-    if (url.endsWith("/preferences")) {
+    if (path.endsWith("/preferences")) {
       return route.fulfill({
         status: 200,
         contentType: "application/json",

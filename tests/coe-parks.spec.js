@@ -174,7 +174,7 @@ async function boot(page, opts = {}) {
   page.on("request", (req) => {
     const url = req.url();
     if (url.includes("/coe_parks")) fetches.coe += 1;
-    if (url.endsWith("/data")) fetches.data += 1;
+    if (url.split("?")[0].endsWith("/data")) fetches.data += 1;
   });
   await mockApi(page, PINS, COE);
   await unlock(page);

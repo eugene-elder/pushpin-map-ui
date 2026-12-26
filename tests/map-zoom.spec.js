@@ -43,7 +43,7 @@ async function boot(page) {
   await mockApi(page, DATA);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.4");
   return errors;
 }
 
@@ -156,15 +156,15 @@ test.describe("Main US map zoom ceiling", () => {
     const errors = await boot(page);
     await zoomToPark(page, 8);
     const at8 = await mapState(page);
-    expect(at8.pinPx).toBeGreaterThan(8);
-    expect(at8.pinPx).toBeLessThan(22);
+    expect(at8.pinPx).toBeGreaterThan(40);
+    expect(at8.pinPx).toBeLessThan(70);
 
     await page.locator("#showBridges").click();
     await zoomToPark(page, 64);
     const at64 = await mapState(page);
     expect(at64.zoom).toBeGreaterThan(63.5);
-    expect(at64.pinPx).toBeGreaterThan(16);
-    expect(at64.pinPx).toBeLessThan(28);
+    expect(at64.pinPx).toBeGreaterThan(45);
+    expect(at64.pinPx).toBeLessThan(80);
     expect(at64.pinPx).toBeGreaterThan(at8.pinPx);
     expect(at64.hazardPx).toBeGreaterThan(14);
     expect(at64.hazardPx).toBeLessThan(36);

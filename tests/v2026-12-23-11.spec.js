@@ -132,10 +132,10 @@ async function dismissExplainer(page) {
   await expect(modal).toBeHidden();
 }
 
-test.describe("HDT Pin Map v2026.12.26.3", () => {
+test.describe("HDT Pin Map v2026.12.26.4", () => {
   test("train-horn.mp3 loads with the chosen SHA-256 and old WAV synth is gone", async ({ page, request }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.3");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.4");
     const res = await request.get("/assets/train-horn.mp3");
     expect(res.status()).toBe(200);
     const body = await res.body();
@@ -279,6 +279,7 @@ test.describe("HDT Pin Map v2026.12.26.3", () => {
     await expect(page.locator("#mainLeaflet .approach-arrow")).toHaveCount(0);
 
     await page.evaluate(() => mainLeaflet.setView([31.0, -99.0], 14));
+    await expect.poll(() => page.locator("#mainLeaflet .approach-arrow").count()).toBeGreaterThanOrEqual(2);
     const zoomed = await page.evaluate(() => {
       const arrows = [...document.querySelectorAll("#mainLeaflet .approach-arrow span")];
       return {
