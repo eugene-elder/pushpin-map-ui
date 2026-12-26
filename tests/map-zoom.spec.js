@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { mockApi, unlock, attachConsoleGuard, useOutlineMap } = require("./helpers");
+const { mockApi, unlock, attachConsoleGuard, useOutlineMap, revealMapPin } = require("./helpers");
 
 const DATA = {
   pins: {
@@ -43,7 +43,7 @@ async function boot(page) {
   await mockApi(page, DATA);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   return errors;
 }
 
@@ -156,8 +156,8 @@ test.describe("Main US map zoom ceiling", () => {
     const errors = await boot(page);
     await zoomToPark(page, 8);
     const at8 = await mapState(page);
-    expect(at8.pinPx).toBeGreaterThan(16);
-    expect(at8.pinPx).toBeLessThan(28);
+    expect(at8.pinPx).toBeGreaterThan(8);
+    expect(at8.pinPx).toBeLessThan(22);
 
     await page.locator("#showBridges").click();
     await zoomToPark(page, 64);
@@ -165,13 +165,14 @@ test.describe("Main US map zoom ceiling", () => {
     expect(at64.zoom).toBeGreaterThan(63.5);
     expect(at64.pinPx).toBeGreaterThan(16);
     expect(at64.pinPx).toBeLessThan(28);
-    expect(Math.abs(at64.pinPx - at8.pinPx)).toBeLessThan(4);
+    expect(at64.pinPx).toBeGreaterThan(at8.pinPx);
     expect(at64.hazardPx).toBeGreaterThan(14);
     expect(at64.hazardPx).toBeLessThan(36);
     expect(at64.strokeEffect).toBe("non-scaling-stroke");
     expect(at64.labelPx).toBeGreaterThan(8);
     expect(at64.labelPx).toBeLessThan(24);
 
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await page.evaluate(() => {

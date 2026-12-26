@@ -4,6 +4,7 @@ const {
   unlock,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  revealMapPin,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -57,11 +58,13 @@ async function boot(page, viewport) {
   await mockTiles(page);
   await mockApi(page, DATA);
   await unlock(page);
+  await revealMapPin(page, "m1");
   await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
   return errors;
 }
 
 async function pinCenter(page) {
+  await revealMapPin(page, "m1");
   const marker = page.locator('.mpin[data-key="m1"]');
   await marker.scrollIntoViewIfNeeded();
   const box = await marker.boundingBox();
@@ -98,6 +101,7 @@ async function wheelInside(page, locator, deltaY) {
 test.describe("Desktop popup and details scrolling", () => {
   test("clicking a pin lets the details panel wheel-scroll to the satellite preview without zooming the map", async ({ page }) => {
     const errors = await boot(page, { width: 1440, height: 900 });
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
     const panel = page.locator("#pinDetailsPanel");
     await expect(panel).toBeVisible();
@@ -169,6 +173,7 @@ test.describe("Desktop popup and details scrolling", () => {
   ]) {
     test(`right-hand details pane scrolls fully to the satellite preview at ${viewport.name}`, async ({ page }) => {
       const errors = await boot(page, viewport);
+      await revealMapPin(page, "m1");
       await page.locator('.mpin[data-key="m1"]').click();
       await expect(page.locator("#pinDetailsPanel")).toBeVisible();
       await expect(page.locator("#mapTip")).toBeHidden();

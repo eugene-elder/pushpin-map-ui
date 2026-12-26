@@ -125,12 +125,23 @@ async function mockApi(page, data, coe, opts) {
 async function acceptDisclaimerIfOpen(page) {
   const gate = page.locator("#disclaimerGate");
   if (!(await gate.count())) return;
-  await Promise.race([
-    gate.waitFor({ state: "visible", timeout: 3000 }),
-    page.locator("#lockBox").waitFor({ state: "visible", timeout: 3000 }),
-    page.locator("#app").waitFor({ state: "visible", timeout: 3000 }),
-  ]).catch(() => {});
-  if (!(await gate.isVisible())) return;
+  if (await page.locator("#app").isVisible().catch(() => false)) return;
+  const splash = page.locator("#launchSplash");
+  if (await splash.isVisible().catch(() => false) && !(await gate.isVisible().catch(() => false))) return;
+  const signIn = page.locator("#signInPin");
+  const deadline = Date.now() + 8000;
+  let signInSeenAt = 0;
+  while (Date.now() < deadline) {
+    if (await gate.isVisible().catch(() => false)) break;
+    if (await page.locator("#app").isVisible().catch(() => false)) return;
+    if (await signIn.isVisible().catch(() => false)) {
+      if (!signInSeenAt) signInSeenAt = Date.now();
+      // The gate loads its splash image asynchronously and can appear just after sign-in.
+      if (Date.now() - signInSeenAt >= 700) return;
+    }
+    await page.waitForTimeout(100);
+  }
+  if (!(await gate.isVisible().catch(() => false))) return;
   await page.locator("#disclaimerCheck").check();
   await expectAgreeEnabled(page);
   await page.locator("#disclaimerAgree").click();
@@ -151,13 +162,16 @@ async function dismissLaunchSplash(page) {
     await splash.click({ force: true });
   } catch (_) {}
   await splash.waitFor({ state: "hidden", timeout: 4000 }).catch(() => {});
+  await acceptDisclaimerIfOpen(page);
 }
 
 async function enterPin(page, digits) {
   await dismissLaunchSplash(page);
+  await acceptDisclaimerIfOpen(page);
   const pin = page.locator("#signInPin");
   await pin.waitFor({ state: "visible" });
   await pin.fill(String(digits || "1234"));
+  await acceptDisclaimerIfOpen(page);
   await page.locator("#signInSubmit").click();
 }
 
@@ -283,6 +297,93 @@ function detailsRoot(page) {
   return isDesktopViewport(page) ? page.locator("#pinDetailsPanel") : page.locator("#mapTip");
 }
 
+async function unclusterMapPins(page) {
+  await page.evaluate(() => {
+    if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && window.mainLeaflet && mainLeaflet.getZoom() < 7) {
+      mainLeaflet.setZoom(7, { animate: false });
+    }
+  });
+}
+
+async function showAllStatuses(page) {
+  await openPinsDrawer(page);
+  if ((await page.locator("#statusTrigger").getAttribute("aria-expanded")) !== "true") {
+    await page.locator("#statusTrigger").click();
+  }
+  await page.locator("#statusAll").click();
+}
+
+async function dismissMapTip(page) {
+  const tip = page.locator("#mapTip");
+  if (await tip.evaluate((el) => el.classList.contains("hidden"))) return;
+  const dismiss = await page.evaluate(() => {
+    const map = document.getElementById("mainLeaflet").getBoundingClientRect();
+    const tipEl = document.getElementById("mapTip").getBoundingClientRect();
+    const candidates = [
+      [map.right - 16, map.top + 16],
+      [map.right - 16, map.bottom - 90],
+      [map.left + 16, map.bottom - 90],
+      [map.left + 16, map.top + 16],
+    ];
+    for (const [x, y] of candidates) {
+      if (x < tipEl.left || x > tipEl.right || y < tipEl.top || y > tipEl.bottom) {
+        return { x: x - map.left, y: y - map.top };
+      }
+    }
+    return { x: map.width - 16, y: 16 };
+  });
+  await page.locator("#mainLeaflet").click({ position: dismiss });
+}
+
+async function showStayAwayStatus(page) {
+  await openPinsDrawer(page);
+  if ((await page.locator("#statusTrigger").getAttribute("aria-expanded")) !== "true") {
+    await page.locator("#statusTrigger").click();
+  }
+  const box = page.locator('#statusOptions input[type=checkbox][value="stay_away"]');
+  if (!(await box.isChecked())) await box.check();
+}
+
+async function revealMapPin(page, key) {
+  const marker = page.locator(`.mpin[data-key="${key}"]`);
+  if (await marker.count() && await marker.first().isVisible()) {
+    const box = await marker.first().boundingBox();
+    const vp = page.viewportSize();
+    if (box && vp && box.x + box.width > 0 && box.y + box.height > 0 && box.x < vp.width && box.y < vp.height) {
+      return marker.first();
+    }
+  }
+  await page.evaluate((pinKey) => {
+    const pools = [];
+    if (typeof allPins === "function") pools.push(...allPins());
+    if (typeof stayAwayPins === "function") pools.push(...stayAwayPins());
+    if (typeof draftPins === "function") pools.push(...draftPins());
+    if (typeof coeParks === "function") pools.push(...coeParks());
+    const hit = pools.find((p) => {
+      if (!p) return false;
+      if (typeof pinKey === "function" && pinKey(p) === pinKey) return true;
+      if (p.key === pinKey) return true;
+      if (p.layer === "btbt") return "b" + p.number === pinKey;
+      if (p.layer === "coe") return "c" + (p.id || p.facility_id) === pinKey;
+      return p.number != null && "m" + p.number === pinKey;
+    });
+    if (!hit || !Number.isFinite(Number(hit.lat)) || !Number.isFinite(Number(hit.lon))) return;
+    const lat = Number(hit.lat), lon = Number(hit.lon);
+    if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && window.mainLeaflet) {
+      mainLeaflet.setView([lat, lon], Math.max(mainLeaflet.getZoom(), 9), { animate: false });
+      return;
+    }
+    if (typeof setView === "function" && typeof project === "function" && typeof PROJ !== "undefined") {
+      const w = PROJ.W / 16;
+      const h = w * PROJ.H / PROJ.W;
+      const [x, y] = project(lat, lon);
+      setView({ x: x - w / 2, y: y - h / 2, w });
+    }
+  }, key);
+  await marker.first().waitFor({ state: "attached", timeout: 8000 });
+  return marker.first();
+}
+
 async function expandFirstWarning(page) {
   if (!isDesktopViewport(page)) return page.locator("#rigAlert");
   const toggle = page.locator("#pinDetailsPanel .pin-warn-toggle");
@@ -322,4 +423,9 @@ module.exports = {
   isDesktopViewport,
   detailsRoot,
   expandFirstWarning,
+  revealMapPin,
+  unclusterMapPins,
+  showAllStatuses,
+  showStayAwayStatus,
+  dismissMapTip,
 };

@@ -5,6 +5,7 @@ const {
   attachConsoleGuard,
   assertTouchTargets,
   closePinsDrawer,
+  revealMapPin,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -57,6 +58,7 @@ async function boot(page) {
 }
 
 async function pinCenter(page, number) {
+  await revealMapPin(page, "m" + number);
   const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   const box = await marker.boundingBox();
@@ -103,6 +105,7 @@ test.describe("Click-to-open locked satellite panel", () => {
 
   test("the toolbar has no Close button and clicking another pin replaces the panel", async ({ page }) => {
     const errors = await boot(page);
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkMapTitle")).toContainText("First Satellite Park");
@@ -113,6 +116,7 @@ test.describe("Click-to-open locked satellite panel", () => {
 
     await page.locator("#mainLeaflet").click({ position: { x: 220, y: 180 } });
     await expect(page.locator("#parkMapPanel")).toBeVisible();
+    await revealMapPin(page, "m2");
     await page.locator('.mpin[data-key="m2"]').click();
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkMapTitle")).toContainText("Second Satellite Park");

@@ -8,6 +8,7 @@ const {
   useOutlineMap,
   closePinsDrawer,
   openPinsDrawer,
+  revealMapPin,
 } = require("./helpers");
 
 const PINS = {

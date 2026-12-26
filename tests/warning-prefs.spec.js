@@ -6,6 +6,7 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   expandFirstWarning,
+  revealMapPin,
 } = require("./helpers");
 
 const LEGEND = [
@@ -109,6 +110,7 @@ async function boot(page, opts = {}) {
 }
 
 async function tapPin(page, number) {
+  await revealMapPin(page, "m" + number);
   const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   await marker.dispatchEvent("click");

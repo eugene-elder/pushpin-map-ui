@@ -7,6 +7,7 @@ const {
   attachConsoleGuard,
   detailsRoot,
   openPinsDrawer,
+  revealMapPin,
 } = require("./helpers");
 
 const HORN_SHA = "7e84ef24d7f55b14b405cbaa4828a1a7e912dbac4cc4ab83e58f8f0c0f61e66e";
@@ -131,10 +132,10 @@ async function dismissExplainer(page) {
   await expect(modal).toBeHidden();
 }
 
-test.describe("HDT Pin Map v2026.12.25.10", () => {
+test.describe("HDT Pin Map v2026.12.25.11", () => {
   test("train-horn.mp3 loads with the chosen SHA-256 and old WAV synth is gone", async ({ page, request }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
     const res = await request.get("/assets/train-horn.mp3");
     expect(res.status()).toBe(200);
     const body = await res.body();
@@ -149,6 +150,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
 
   test("pin-open alert and Train Noise pill both play train-horn.mp3", async ({ page }) => {
     const errors = await boot(page);
+    await revealMapPin(page, "m32");
     await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
     await expect(page.locator("#trainHornExplainer")).toBeVisible();
     const afterOpen = await page.evaluate(() => ({ srcs: window.__trainHornSrcs, plays: window.__trainHornPlays }));
@@ -173,6 +175,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
 
   test("train-horn explainer is factual, can mute alerts, and can be reset from Settings", async ({ page }) => {
     const errors = await boot(page);
+    await revealMapPin(page, "m32");
     await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
     const modal = page.locator("#trainHornExplainer");
     await expect(modal).toBeVisible();
@@ -194,6 +197,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
 
     const playsMuted = await page.evaluate(() => window.__trainHornPlays);
+    await revealMapPin(page, "m33");
     await page.locator('#mainLeaflet .mpin[data-key="m33"]').dispatchEvent("click");
     await expect(page.locator("#trainHornExplainer")).toBeHidden();
     expect(await page.evaluate(() => window.__trainHornPlays)).toBe(playsMuted);
@@ -203,6 +207,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     await page.locator("#setTrainHornAlert").check();
     await page.locator("#setClose").click();
     await page.locator("#pinDetailsClose").click();
+    await revealMapPin(page, "m33");
     await page.locator('#mainLeaflet .mpin[data-key="m33"]').dispatchEvent("click");
     await expect(page.locator("#trainHornExplainer")).toBeVisible();
     await expect(page.locator("#trainHornExplainer")).toContainText("Active railroad tracks run nearby; drivers report frequent train noise.");
@@ -212,6 +217,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
 
     await page.locator("#pinDetailsClose").click();
+    await revealMapPin(page, "m32");
     await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
     await expect(page.locator("#trainHornExplainer")).toBeHidden();
     await expect(page.locator("#mainLeaflet")).toBeVisible();
@@ -220,6 +226,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     await page.locator("#setTrainHornExplainerReset").click();
     await page.locator("#setClose").click();
     await page.locator("#pinDetailsClose").click();
+    await revealMapPin(page, "m32");
     await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
     await expect(page.locator("#trainHornExplainer")).toBeVisible();
     await page.locator("#trainHornBackdrop").click({ position: { x: 8, y: 8 } });
@@ -234,6 +241,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     await page.locator("#setRigGcw").fill("75000");
     await page.locator("#setRigGcw").blur();
     await page.locator("#setClose").click();
+    await revealMapPin(page, "m2");
     await page.locator('#mainLeaflet .mpin[data-key="m2"]').dispatchEvent("click");
     const panel = page.locator("#pinDetailsPanel");
     await expect(panel).toBeVisible();
@@ -262,6 +270,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
   test("approach arrows hide below zoom 13, stay spaced, and point along travel", async ({ page }) => {
     const errors = await boot(page);
     await page.addInitScript(() => {});
+    await revealMapPin(page, "m32");
     await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
     await dismissExplainer(page);
     await expect(page.locator("#mainLeaflet .approach-line")).toHaveCount(1);
@@ -298,6 +307,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     const errors = await boot(page);
     await expect(page.locator("#mainLeaflet")).toHaveAttribute("data-zoom", "4");
     await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(0);
+    await revealMapPin(page, "m32");
     await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
     await dismissExplainer(page);
     await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(0);

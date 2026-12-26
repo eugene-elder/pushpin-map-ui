@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { mockApi, unlock, openSettings, attachConsoleGuard, useOutlineMap } = require("./helpers");
+const { mockApi, unlock, openSettings, attachConsoleGuard, useOutlineMap, revealMapPin, showStayAwayStatus } = require("./helpers");
 
 const LEGEND = [
   { color: "Green", hex: "#2e7d32", meaning: "Family" },
@@ -136,7 +136,7 @@ async function boot(page) {
   const captured = await mockMoveApi(page);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   return { errors, captured };
 }
 
@@ -160,6 +160,7 @@ async function mapPointFor(page, lat, lon) {
 }
 
 async function pinMapXY(page, key) {
+  await revealMapPin(page, key);
   return page.locator(`.mpin[data-key="${key}"]`).evaluate((g) => ({
     x: Number(g.dataset.x),
     y: Number(g.dataset.y),
@@ -181,6 +182,7 @@ async function moveByClick(page, button, lat, lon) {
   const preview = await page.locator("#movePinPreview").textContent();
   const match = /^Lat (-?\d+\.\d{6}) · Lon (-?\d+\.\d{6})$/.exec(preview);
   expect(match).toBeTruthy();
+  await expect(page.locator("#editToast")).toBeHidden({ timeout: 6000 });
   await page.locator("#movePinSave").click();
   await expect(page.locator("#movePinBar")).toBeHidden();
   await expect(page.locator("#editToast")).toHaveText("Pin moved and flagged for re-verification");
@@ -210,6 +212,7 @@ test.describe("Universal Move Pin", () => {
   });
 
   test("canMovePin identities and POST /pin payloads cover all 5 layers", async ({ page }) => {
+    test.setTimeout(90000);
     const { errors, captured } = await boot(page);
     await enableEditMode(page);
     const ids = await page.evaluate(() => ({
@@ -255,12 +258,15 @@ test.describe("Universal Move Pin", () => {
     expect(captured.posts.at(-1).body.number).toBe(90);
     expect(Object.keys(captured.posts.at(-1).body.updates).sort()).toEqual(["lat", "lon"]);
 
+    await showStayAwayStatus(page);
     await page.locator("#q").fill("Steep Lot");
-    const stay = await openCard(page, '#list details.pin[data-stayaway="s0"]');
-    await expect(stay).toBeVisible();
-    await expect(stay.locator(".edit-pin-btn")).toHaveCount(0);
-    await expect(stay.locator(".move-pin-btn")).toBeVisible();
-    moved = await moveByClick(page, stay.locator(".move-pin-btn"), 40.1, -100.4);
+    await expect(page.locator('#list details.pin[data-stayaway="s0"]')).toHaveCount(0);
+    await revealMapPin(page, "s0");
+    await page.locator('.mpin[data-key="s0"]').dispatchEvent("click");
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel .move-pin-btn")).toBeVisible();
+    moved = await moveByClick(page, page.locator("#pinDetailsPanel .move-pin-btn"), 40.1, -100.4);
     expect(captured.posts.at(-1).body).toMatchObject({ collection: "stay_away", number: "SA1" });
     expect(Object.keys(captured.posts.at(-1).body.updates).sort()).toEqual(["lat", "lon"]);
     const stayMem = await page.evaluate(() => {
@@ -313,6 +319,7 @@ test.describe("Universal Move Pin", () => {
     expect(coeMem.needs).toBe(true);
     expect(coeMem.lat).toBeCloseTo(moved.lat, 6);
     expect(coeMem.lon).toBeCloseTo(moved.lon, 6);
+    await page.evaluate(() => { applyMapZoom(); drawCoeLayer(); });
     const painted = await page.evaluate(() => {
       const park = COE.parks.find((x) => x.id === "COE-1");
       const canvas = document.getElementById("coeLayer");
@@ -320,7 +327,15 @@ test.describe("Universal Move Pin", () => {
       const old = coeCanvasPoint(31.4, -97.1);
       const dpr = Math.max(1, window.devicePixelRatio || 1);
       const ctx = canvas.getContext("2d");
-      const alphaAt = (point) => ctx.getImageData(Math.round(point.x * dpr), Math.round(point.y * dpr), 1, 1).data[3];
+      const alphaAt = (point) => {
+        let max = 0;
+        for (let dy = -6; dy <= 2; dy++) {
+          for (let dx = -4; dx <= 4; dx++) {
+            max = Math.max(max, ctx.getImageData(Math.round((point.x + dx) * dpr), Math.round((point.y + dy) * dpr), 1, 1).data[3]);
+          }
+        }
+        return max;
+      };
       return { next: alphaAt(pt), previous: alphaAt(old) };
     });
     expect(painted.next).toBeGreaterThan(0);

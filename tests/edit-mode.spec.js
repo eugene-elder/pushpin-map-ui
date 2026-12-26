@@ -9,6 +9,8 @@ const {
   useOutlineMap,
   closePinsDrawer,
   openPinsDrawer,
+  revealMapPin,
+  showStayAwayStatus,
 } = require("./helpers");
 
 const LEGEND = [
@@ -114,6 +116,12 @@ function project(lat, lon) {
 
 async function tapCoePark(page, park) {
   await closePinsDrawer(page);
+  await page.evaluate((p) => {
+    const w = PROJ.W / 8;
+    const h = w * PROJ.H / PROJ.W;
+    const [x, y] = project(p.lat, p.lon);
+    setView({ x: x - w / 2, y: y - h / 2, w, h });
+  }, park);
   await page.locator("#usmap").scrollIntoViewIfNeeded();
   const box = await page.locator("#usmap").boundingBox();
   const view = (await page.locator("#usmap").getAttribute("viewBox")).split(" ").map(Number);
@@ -169,7 +177,7 @@ async function boot(page, opts) {
   const captured = await mockEditApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   return { errors, captured };
 }
 
@@ -206,6 +214,7 @@ test.describe("Edit Mode", () => {
 
     const card = await openPinCard(page, 1);
     await expect(card.locator(".edit-pin-btn")).toHaveCount(0);
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
@@ -217,13 +226,20 @@ test.describe("Edit Mode", () => {
     if (await page.locator("#pinDetailsPanel").isVisible()) await page.locator("#pinDetailsClose").click();
     const btbt = await openPinCard(page, 90);
     await expect(btbt.locator(".edit-pin-btn")).toBeVisible();
+    await showStayAwayStatus(page);
     await page.locator("#q").fill("Steep Lot");
-    await expect(page.locator('#list details.pin[data-stayaway="s0"]')).toBeVisible();
-    await expect(page.locator('#list details.pin[data-stayaway="s0"] .edit-pin-btn')).toHaveCount(0);
+    await expect(page.locator('#list details.pin[data-stayaway="s0"]')).toHaveCount(0);
+    await revealMapPin(page, "s0");
+    await page.locator('.mpin[data-key="s0"]').dispatchEvent("click");
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
+    await page.locator("#pinDetailsClose").click();
     await page.locator("#q").fill("");
 
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toBeVisible();
+    await revealMapPin(page, "b90");
     await page.locator('.mpin[data-key="b90"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toBeVisible();
     await page.locator("#pinDetailsClose").click();
@@ -298,6 +314,7 @@ test.describe("Edit Mode", () => {
     await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Commercial RV Park/Resort" }).locator(".catdd-count")).toHaveText("(2)");
     await page.locator("#catTrigger").click();
 
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel .tt")).toHaveText("1. Updated Family Stop");
     await expect(page.locator("#count")).toContainText("3 of 3 pins");

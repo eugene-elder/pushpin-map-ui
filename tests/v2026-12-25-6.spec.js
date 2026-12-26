@@ -11,6 +11,7 @@ const {
   closePinsDrawer,
   detailsRoot,
   dismissRigWizardIfOpen,
+  revealMapPin,
 } = require("./helpers");
 
 const LABEL = "I am a veteran, active duty, or have authorized military base access (DoD/MWR)";
@@ -374,14 +375,14 @@ test("approved pushpin glyphs replace map numbers and keep numbers in Pin Detail
   const errors = attachConsoleGuard(page);
   await mockVeteranApi(page, { role: "admin", isVeteran: true });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
 
   const commercial = page.locator('#mainLeaflet .mpin[data-key="m70"]');
   await expect(commercial).toBeVisible();
   await expect(commercial).toHaveAttribute("data-glyph", "commercial_rv_park");
   await expect(commercial.locator("svg.pushpin")).toBeVisible();
   await expect(commercial.locator("svg.pushpin path.head")).toHaveAttribute("fill", "#2563eb");
-  await expect(commercial).not.toContainText("70");
+  await expect(commercial.locator(".pin-num")).toBeHidden();
 
   const fam = page.locator('#mainLeaflet .mpin[data-key="m12"]');
   await expect(fam).toHaveAttribute("data-glyph", "military_famcamp");

@@ -4,6 +4,9 @@ const {
   unlock,
   attachConsoleGuard,
   closePinsDrawer,
+  revealMapPin,
+  unclusterMapPins,
+  dismissMapTip,
 } = require("./helpers");
 
 const DATA = {
@@ -73,11 +76,14 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page);
   await closePinsDrawer(page);
+  await unclusterMapPins(page);
+  await revealMapPin(page, "m1");
   await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
   return errors;
 }
 
 async function pinCenter(page, key) {
+  await revealMapPin(page, key);
   const marker = page.locator(`.mpin[data-key="${key}"]`);
   await marker.scrollIntoViewIfNeeded();
   const box = await marker.boundingBox();
@@ -86,12 +92,55 @@ async function pinCenter(page, key) {
 }
 
 async function moveAwayFromPins(page) {
-  const map = await page.locator("#mainLeaflet").boundingBox();
-  await page.mouse.move(map.x + 12, map.y + 12);
+  const pt = await page.evaluate(() => {
+    const map = document.getElementById("mainLeaflet").getBoundingClientRect();
+    const pins = [...document.querySelectorAll("#mainLeaflet .mpin, #mainLeaflet .pin-cluster")].map((el) => el.getBoundingClientRect());
+    const tip = document.getElementById("mapTip");
+    const tipBox = tip && !tip.classList.contains("hidden") ? tip.getBoundingClientRect() : null;
+    const candidates = [
+      [map.left + 16, map.top + 16],
+      [map.right - 16, map.top + 16],
+      [map.left + 16, map.bottom - 96],
+      [map.right - 16, map.bottom - 96],
+    ];
+    for (const [x, y] of candidates) {
+      const onPin = pins.some((b) => x >= b.left - 4 && x <= b.right + 4 && y >= b.top - 4 && y <= b.bottom + 4);
+      const onTip = tipBox && x >= tipBox.left && x <= tipBox.right && y >= tipBox.top && y <= tipBox.bottom;
+      if (!onPin && !onTip) return { x, y };
+    }
+    return { x: map.left + 16, y: map.top + 16 };
+  });
+  await page.mouse.move(pt.x, pt.y);
 }
 
 async function tipHidden(page) {
   return page.locator("#mapTip").evaluate((el) => el.classList.contains("hidden"));
+}
+
+async function armTipOpenProbe(page) {
+  await page.evaluate(() => {
+    window.__tipShownAt = 0;
+    if (window.__tipObs) window.__tipObs.disconnect();
+    const tip = document.getElementById("mapTip");
+    window.__tipObs = new MutationObserver(() => {
+      if (!tip.classList.contains("hidden") && !window.__tipShownAt) window.__tipShownAt = performance.now();
+    });
+    window.__tipObs.observe(tip, { attributes: true, attributeFilter: ["class"] });
+  });
+}
+
+async function hoverPinAfterDelay(page, key, text) {
+  const tip = page.locator("#mapTip");
+  const center = await pinCenter(page, key);
+  await moveAwayFromPins(page);
+  await expect(tip).toBeHidden();
+  await armTipOpenProbe(page);
+  const hoverAt = await page.evaluate(() => performance.now());
+  await page.mouse.move(center.x, center.y);
+  await expect(tip).toBeVisible({ timeout: 1000 });
+  const delay = await page.evaluate((started) => window.__tipShownAt - started, hoverAt);
+  expect(delay).toBeGreaterThanOrEqual(200);
+  await expect(tip).toContainText(text);
 }
 
 test.describe("Pushpin hover delay", () => {
@@ -129,15 +178,7 @@ test.describe("Pushpin hover delay", () => {
 
   test("narrow layout still waits for the hover delay before opening the popup", async ({ page }) => {
     const errors = await boot(page, { width: 700, height: 900 });
-    const tip = page.locator("#mapTip");
-    const center = await pinCenter(page, "m1");
-
-    await page.mouse.move(center.x, center.y);
-    await page.waitForTimeout(150);
-    expect(await tipHidden(page)).toBe(true);
-
-    await expect(tip).toBeVisible({ timeout: 1000 });
-    await expect(tip).toContainText("Hover Delay Park");
+    await hoverPinAfterDelay(page, "m1", "Hover Delay Park");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -145,29 +186,17 @@ test.describe("Pushpin hover delay", () => {
     const errors = await boot(page, { width: 700, height: 900 });
     const tip = page.locator("#mapTip");
 
-    const btbt = await pinCenter(page, "b90");
-    await page.mouse.move(btbt.x, btbt.y);
-    await page.waitForTimeout(150);
-    expect(await tipHidden(page)).toBe(true);
+    await hoverPinAfterDelay(page, "b90", "BTBT Hover Pullout");
     await moveAwayFromPins(page);
-    await page.waitForTimeout(300);
     await expect(tip).toBeHidden();
 
-    await page.mouse.move(btbt.x, btbt.y);
-    await expect(tip).toBeVisible({ timeout: 1000 });
-    await expect(tip).toContainText("BTBT Hover Pullout");
-
-    await page.locator("#mainLeaflet").click({ position: { x: 12, y: 12 } });
+    await dismissMapTip(page);
     await expect(tip).toBeHidden();
 
     await page.locator("#q").fill("Steep Hover Lot");
+    await revealMapPin(page, "s0");
     await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
-    const stay = await pinCenter(page, "s0");
-    await page.mouse.move(stay.x, stay.y);
-    await page.waitForTimeout(150);
-    expect(await tipHidden(page)).toBe(true);
-    await expect(tip).toBeVisible({ timeout: 1000 });
-    await expect(tip).toContainText("Steep Hover Lot");
+    await hoverPinAfterDelay(page, "s0", "Steep Hover Lot");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });

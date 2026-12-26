@@ -8,6 +8,7 @@ const {
   attachConsoleGuard,
   openPinsDrawer,
   clickLock,
+  revealMapPin,
 } = require("./helpers");
 
 const VIDEO_PIN = {
@@ -186,6 +187,7 @@ test("fresh unlock hydrates account preferences and keeps heard train-horn parks
   await page.locator("#pinsDrawerClose").click();
 
   await page.evaluate(() => mainLeaflet.setView([31, -99], 8));
+  await revealMapPin(page, "m32");
   await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
   await expect(page.locator("#trainHornExplainer")).toBeHidden();
   expect(await page.evaluate(() => window.__trainHornPlays)).toBe(0);
@@ -214,6 +216,7 @@ test("rig, watched, train-horn, and reset each PATCH account preferences", async
   await expect.poll(() => state.writes.some((w) => w.body && w.body.preferences && Array.isArray(w.body.preferences.watched_videos) && w.body.preferences.watched_videos.includes("vid-sync-1"))).toBeTruthy();
 
   await page.evaluate(() => mainLeaflet.setView([31, -99], 8));
+  await revealMapPin(page, "m32");
   await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
   await expect.poll(() => state.writes.some((w) => w.body && w.body.preferences && Array.isArray(w.body.preferences.train_horn_heard_pins) && w.body.preferences.train_horn_heard_pins.includes("m32"))).toBeTruthy();
   if (await page.locator("#trainHornExplainer").isVisible()) await page.locator("#trainHornExplainerOk").click();

@@ -35,9 +35,9 @@ async function boot(page) {
 }
 
 test.describe("My Rig (HDT) settings", () => {
-  test("shows default rig values, blank optional fields, and version v2026.12.25.10", async ({ page }) => {
+  test("shows default rig values, blank optional fields, and version v2026.12.25.11", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
     await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
     await expect(page.locator("#setRigTractor")).toHaveValue("31");
     await expect(page.locator("#setRigTrailer")).toHaveValue("42");
@@ -96,6 +96,10 @@ test.describe("My Rig (HDT) settings", () => {
 
   test("edits every rig field, updates the live readout, and persists across reload", async ({ page }) => {
     const errors = await boot(page);
+    const prefPatches = [];
+    page.on("request", (req) => {
+      if (req.url().includes("/preferences") && req.method() === "PATCH") prefPatches.push(req.postData() || "");
+    });
     await page.locator("#setRigTractor").fill("30");
     await page.locator("#setRigTrailer").fill("40");
     await page.locator("#setRigLength").fill("68");
@@ -106,6 +110,7 @@ test.describe("My Rig (HDT) settings", () => {
     await page.locator("#setRigGcw").fill("42000");
     await page.locator("#setRigAxle").fill("18000");
     await page.locator("#setRigAxle").blur();
+    await expect.poll(() => prefPatches.some((body) => /"rigHeightInches"\s*:\s*150/.test(body))).toBe(true);
 
     let stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapSettings")));
     expect(stored.tractorLengthFt).toBe(30);

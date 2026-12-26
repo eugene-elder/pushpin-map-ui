@@ -6,6 +6,9 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   closePinsDrawer,
+  revealMapPin,
+  unclusterMapPins,
+  dismissMapTip,
 } = require("./helpers");
 
 const DATA = {
@@ -36,11 +39,14 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page);
   await closePinsDrawer(page);
+  await unclusterMapPins(page);
+  await revealMapPin(page, "m1");
   await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
   return errors;
 }
 
 async function openPopup(page) {
+  await revealMapPin(page, "m1");
   await page.locator('.mpin[data-key="m1"]').click();
   const tip = page.locator("#mapTip");
   await expect(tip).toBeVisible();
@@ -51,6 +57,7 @@ async function openPopup(page) {
 test.describe("Resizable map popup", () => {
   test("desktop click opens the dockable details panel instead of a resizable map popup", async ({ page }) => {
     const errors = await boot(page);
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#mapTip")).toBeHidden();
@@ -117,8 +124,7 @@ test.describe("Resizable map popup", () => {
     expect(saved.w).toBeGreaterThanOrEqual(240);
     expect(saved.h).toBeGreaterThanOrEqual(180);
 
-    const tipBox = await tip.boundingBox();
-    await page.mouse.click(tipBox.x + tipBox.width + 24, Math.max(180, tipBox.y - 24));
+    await dismissMapTip(page);
     await expect(tip).toBeHidden();
     await openPopup(page);
     const restored = await tip.boundingBox();

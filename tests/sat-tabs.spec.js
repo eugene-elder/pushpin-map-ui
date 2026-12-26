@@ -6,6 +6,7 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   closePinsDrawer,
+  revealMapPin,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -99,11 +100,12 @@ async function boot(page, pins, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   return errors;
 }
 
 async function openDesktopPin(page, key) {
+  await revealMapPin(page, key);
   await page.locator(`.mpin[data-key="${key}"]`).click();
   await expect(page.locator("#pinDetailsPanel")).toBeVisible();
 }
@@ -129,7 +131,9 @@ test.describe("Tabbed satellite views in Pin Details", () => {
 
     await panel.getByRole("tab", { name: "Approach" }).click();
     await expect(panel.locator("#satTabSnapshot")).toHaveAttribute("aria-selected", "true");
-    await expect(panel.locator(".sat-snap-btn img")).toHaveAttribute("src", /turning-snapshot\.png/);
+    await expect(panel.locator(".sat-approach-preview")).toBeVisible();
+    await expect(panel.locator(".sat-approach-preview polyline.approach-route")).toHaveCount(1);
+    await expect(panel.locator(".sat-snap-cap")).toHaveText("Click to expand · Double-click for interactive map");
     await expect(page.locator("#parkLeaflet")).toBeHidden();
 
     await panel.getByRole("tab", { name: "Park Map" }).click();
@@ -219,6 +223,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
 
   test("phone layout keeps the park map and list snapshot without a desktop tab bar", async ({ page }) => {
     const errors = await boot(page, [SNAPSHOT_ONLY_PIN], { viewport: { width: 390, height: 844 } });
+    await revealMapPin(page, "m2");
     await page.locator('.mpin[data-key="m2"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeHidden();
     await expect(page.locator("#parkMapPanel")).toBeVisible();

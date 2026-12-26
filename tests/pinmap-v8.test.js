@@ -9,16 +9,16 @@ const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
 const version = JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8"));
 
-test("app.html and index.html ship HDT Pin Map v2026.12.25.10", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.25.11", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.25.10");
-  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.10"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.25\.10<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.25\.10/);
+  assert.equal(version.version, "v2026.12.25.11");
+  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.11"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.25\.11<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.25\.11/);
   assert.match(manifest, /"name": "HDT Pin Map"/);
   assert.match(manifest, /"short_name": "HDT Pin Map"/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.25\.10/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.25\.11/);
   assert.match(html, /class="brand-name">HDT Pin Map/);
   assert.match(html, /class="lock-title">HDT Pin Map/);
   assert.match(html, /id="inviteBox"[\s\S]*<h1>HDT Pin Map<\/h1>/);
@@ -43,7 +43,7 @@ test("v8 pin details, about layout, stay-away, nearby default, famcamp glyph, an
   assert.match(html, /Device vs\. Shared Data/);
   assert.match(html, /id="aboutHelpLegendList"/);
   assert.doesNotMatch(html, /data-legend="StayAway"/);
-  assert.doesNotMatch(html, /\["stay_away", "Stay Away"\]/);
+  assert.match(html, /\["stay_away", "Stay Away"\]/);
   assert.match(html, /STAY AWAY — Do not bring a 70\+ ft rig/);
   assert.match(html, /M10 2\.6 11\.1 5\.1 13\.8 5\.4 11\.8 7\.2 12\.3 9\.8 10 8\.5 7\.7 9\.8 8\.2 7\.2 6\.2 5\.4 8\.9 5\.1 10 2\.6Z/);
   assert.match(html, /DELETE/);

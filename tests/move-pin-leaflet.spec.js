@@ -8,6 +8,7 @@ const {
   assertTouchTargets,
   closePinsDrawer,
   openPinsDrawer,
+  revealMapPin,
 } = require("./helpers");
 
 const DATA = {
@@ -84,7 +85,7 @@ async function boot(page, viewport) {
   if (viewport) await page.setViewportSize(viewport);
   const captured = await mockMoveApi(page);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return { errors, captured };
 }
@@ -267,6 +268,7 @@ test.describe("Leaflet Move Pin drag and drop", () => {
     const { errors } = await boot(page, { width: 1280, height: 800 });
     await enableEditMode(page);
     await closePinsDrawer(page);
+    await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel .move-pin-btn")).toBeVisible();
@@ -309,6 +311,7 @@ test.describe("iPhone touch Move Pin", () => {
     const { errors, captured } = await boot(page);
     await enableEditMode(page);
     await closePinsDrawer(page);
+    await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').tap();
     await expect(page.locator("#mapTip .move-pin-btn")).toBeVisible();
     await page.locator("#mapTip .move-pin-btn").tap();

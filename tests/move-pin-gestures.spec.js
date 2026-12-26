@@ -6,6 +6,7 @@ const {
   attachConsoleGuard,
   useOutlineMap,
   closePinsDrawer,
+  revealMapPin,
 } = require("./helpers");
 
 const DATA = {
@@ -56,7 +57,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   return errors;
 }
 
@@ -70,6 +71,7 @@ async function enableEditMode(page) {
 
 async function startMoveFromDetails(page) {
   await closePinsDrawer(page);
+  await revealMapPin(page, "m1");
   await page.locator('.mpin[data-key="m1"]').click();
   const details = page.locator("#pinDetailsPanel");
   if (await details.isVisible()) {
@@ -174,6 +176,7 @@ test.describe("Move Pin pinch and double-click guards", () => {
     const errors = await boot(page, { width: 1366, height: 1024 });
     await enableEditMode(page);
     await closePinsDrawer(page);
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     const liveTab = page.locator("#satTabLive");
@@ -209,6 +212,7 @@ test.describe("Move Pin pinch and double-click guards", () => {
     const errors = await boot(page, { width: 390, height: 844 });
     await enableEditMode(page);
     await closePinsDrawer(page);
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#mapTip .move-pin-btn")).toBeVisible();
     await page.locator("#mapTip .move-pin-btn").click();
