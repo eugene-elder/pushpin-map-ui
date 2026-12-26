@@ -12,10 +12,10 @@ const visitedJs = fs.readFileSync(path.join(root, "assets", "visited-map.js"), "
 
 test("app.html and index.html ship HDT Pin Map v2026.12.26.2 My Visited Map", () => {
   assert.equal(html, indexHtml);
-  assert.match(html, /const UI_VERSION = "v2026\.12\.26\.1"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.26\.1<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.26\.1/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.26\.1/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.26\.2"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.26\.2<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.26\.2/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.26\.2/);
   assert.match(html, /id="visitedMapBtn"/);
   assert.match(html, /My Visited Map/);
   assert.match(html, /Private to your account/);

@@ -13,12 +13,12 @@ test("app.html and index.html ship HDT Pin Map v2026.12.26.2", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
   assert.equal(version.version, "v2026.12.26.2");
-  assert.match(html, /const UI_VERSION = "v2026\.12\.26\.1"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.26\.1<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.26\.1/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.26\.2"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.26\.2<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.26\.2/);
   assert.match(manifest, /"name": "HDT Pin Map"/);
   assert.match(manifest, /"short_name": "HDT Pin Map"/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.26\.1/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.26\.2/);
   assert.match(html, /class="brand-name">HDT Pin Map/);
   assert.match(html, /class="lock-title">HDT Pin Map/);
   assert.match(html, /id="inviteBox"[\s\S]*<h1>HDT Pin Map<\/h1>/);

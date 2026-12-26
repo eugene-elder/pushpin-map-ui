@@ -13,10 +13,10 @@ test("app.html and index.html ship HDT Pin Map v2026.12.26.2 zoom scaling, clust
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
   assert.equal(version.version, "v2026.12.26.2");
-  assert.match(html, /const UI_VERSION = "v2026\.12\.26\.1"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.26\.1<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.26\.1/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.26\.1/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.26\.2"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.26\.2<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.26\.2/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.26\.2/);
   assert.match(html, /function pinVisualScale/);
   assert.match(html, /function pinClusteringOn/);
   assert.match(html, /function clusterScreenItems/);
