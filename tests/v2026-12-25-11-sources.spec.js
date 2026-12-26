@@ -158,7 +158,7 @@ async function boot(page) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, DATA);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.12");
   return errors;
 }
 
@@ -177,7 +177,7 @@ async function expandSource(page, name) {
   return tree;
 }
 
-test.describe("HDT Pin Map v2026.12.25.11 uniform source tree", () => {
+test.describe("HDT Pin Map v2026.12.25.12 uniform source tree", () => {
   test("every source is a collapsed parent with clean labels and subtype children", async ({ page }) => {
     const errors = await boot(page);
     await expect(page.locator("#srcTriggerLabel")).toHaveText("Source: All");

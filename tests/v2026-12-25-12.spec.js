@@ -1,0 +1,313 @@
+const { test, expect } = require("@playwright/test");
+const {
+  mockApi,
+  unlock,
+  openSettings,
+  attachConsoleGuard,
+  useOutlineMap,
+  closePinsDrawer,
+  openPinsDrawer,
+  revealMapPin,
+} = require("./helpers");
+
+function yt(id, title, channel, published) {
+  return {
+    id,
+    title,
+    url: "https://www.youtube.com/watch?v=" + id,
+    channel,
+    published,
+  };
+}
+
+const B70_VIDEOS = [
+  yt("b70vid00001", "Port Aransas ferry approach", "Big Rig Texan", "2026-10-01T12:00:00Z"),
+  yt("b70vid00002", "Port Aransas pad walkthrough", "Big Rig Texan", "2026-10-08T12:00:00Z"),
+  yt("b70vid00003", "Port Aransas night arrival", "Big Rig Texan", "2026-10-15T12:00:00Z"),
+  yt("b70vid00004", "Port Aransas exit squeeze", "Big Rig Texan", "2026-10-22T12:00:00Z"),
+];
+
+const FIVE_VIDEOS = [
+  yt("fivevid0001", "Gulf stop video one", "HDT Miles", "2026-09-01T12:00:00Z"),
+  yt("fivevid0002", "Gulf stop video two", "HDT Miles", "2026-09-02T12:00:00Z"),
+  yt("fivevid0003", "Gulf stop video three", "HDT Miles", "2026-09-03T12:00:00Z"),
+  yt("fivevid0004", "Gulf stop video four", "HDT Miles", "2026-09-04T12:00:00Z"),
+  yt("fivevid0005", "Gulf stop video five", "HDT Miles", "2026-09-05T12:00:00Z"),
+];
+
+const DATA = {
+  pins: {
+    updated_at: "2026-12-25T12:00:00Z",
+    legend: [
+      { color: "Blue", hex: "#1565c0", meaning: "Locations" },
+      { color: "Purple", hex: "#6d28d9", meaning: "BTBT" },
+    ],
+    pins: [
+      {
+        number: 12,
+        place: "Five Video Gulf Stop",
+        region: "TX",
+        color: "Blue",
+        meaning: "Locations",
+        status: "confirmed",
+        fit_verified: true,
+        lat: 31.0,
+        lon: -99.0,
+        is_rv_park: true,
+        hookups: { electric: "50A", water: true, sewer: "at_site" },
+        hdt_videos: FIVE_VIDEOS,
+      },
+      {
+        number: 13,
+        place: "Quiet Empty Stop",
+        region: "TX",
+        color: "Blue",
+        meaning: "Locations",
+        status: "confirmed",
+        fit_verified: true,
+        lat: 31.35,
+        lon: -98.7,
+        is_rv_park: true,
+        hookups: { electric: "30A", water: true, sewer: "none" },
+      },
+    ],
+    btbt_pins: [
+      {
+        number: 70,
+        place: "B70 Port Aransas",
+        region: "TX",
+        color: "Purple",
+        meaning: "BTBT",
+        status: "confirmed",
+        fit_verified: true,
+        lat: 27.83,
+        lon: -97.06,
+        hdt_videos: B70_VIDEOS,
+      },
+    ],
+  },
+  watched: {},
+  personal_pins: [],
+};
+
+const COE = {
+  parks: [
+    {
+      id: "COE-VID1",
+      facility_id: "VID1",
+      name: "Video COE Park",
+      state: "TX",
+      lake_or_project: "Test Lake",
+      lat: 31.4,
+      lon: -97.1,
+      phone: "(512) 555-0140",
+      status: "open",
+      status_label: "Open",
+      sites_45_plus: 4,
+      sites_70_plus: 1,
+      hookups: { electric: "50A", water: true, sewer: "at_site" },
+      hdt_videos: [
+        yt("coevid00001", "COE lake loop tour", "Corps Camping", "2026-08-12T12:00:00Z"),
+        yt("coevid00002", "COE gatehouse clearance", "Corps Camping", "2026-08-19T12:00:00Z"),
+      ],
+    },
+  ],
+};
+
+async function boot(page, opts = {}) {
+  const errors = attachConsoleGuard(page);
+  const writes = [];
+  page.on("request", (req) => {
+    if (req.method() === "PATCH" && req.url().includes("/preferences")) {
+      writes.push(req.postDataJSON() || {});
+    }
+  });
+  if (opts.viewport) await page.setViewportSize(opts.viewport);
+  await mockApi(page, DATA, COE, { role: "viewer" });
+  await unlock(page, { keepDrawerClosed: true });
+  await useOutlineMap(page);
+  await closePinsDrawer(page);
+  if (opts.theme) {
+    await openSettings(page);
+    await page.locator("#setTheme").selectOption(opts.theme);
+    await page.locator("#setClose").click();
+    await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
+  }
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.12");
+  return { errors, writes };
+}
+
+async function openPin(page, key) {
+  await revealMapPin(page, key);
+  await page.locator(`.mpin[data-key="${key}"]`).click();
+  const panel = page.locator("#pinDetailsPanel");
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+const PROJ = { k: 1347.4002408914419, tx: 510.41629749243685, ty: 381.5511605784516, n: 0.6028370046288244, C: 1.351221325417899, rho0: 1.3032624269880215, lon0: -96 };
+
+function project(lat, lon) {
+  const r = Math.PI / 180, rho = Math.sqrt(Math.max(0, PROJ.C - 2 * PROJ.n * Math.sin(lat * r))) / PROJ.n, th = PROJ.n * (lon - PROJ.lon0) * r;
+  return [PROJ.k * rho * Math.sin(th) + PROJ.tx, -PROJ.k * (PROJ.rho0 - rho * Math.cos(th)) + PROJ.ty];
+}
+
+async function openCoe(page) {
+  await openPinsDrawer(page);
+  await page.locator("#showCoe").click();
+  await expect(page.locator("#coeLayer")).toBeVisible();
+  await closePinsDrawer(page);
+  const park = COE.parks[0];
+  await page.locator("#usmap").scrollIntoViewIfNeeded();
+  const box = await page.locator("#usmap").boundingBox();
+  const view = (await page.locator("#usmap").getAttribute("viewBox")).split(" ").map(Number);
+  const [x, y] = project(park.lat, park.lon);
+  const px = box.x + ((x - view[0]) / view[2]) * box.width;
+  const py = box.y + ((y - view[1]) / view[3]) * box.height;
+  await page.mouse.click(px, py);
+  const panel = page.locator("#pinDetailsPanel");
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+test.describe("HDT Pin Map v2026.12.25.12 Pin Details Videos section", () => {
+  test("Videos sits under hookup badges, opens by default, and lists every video with YouTube links", async ({ page }) => {
+    const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
+    const panel = await openPin(page, "m12");
+    const videos = panel.locator('.pin-sec[data-section="videos"]');
+    const weight = panel.locator('.pin-sec[data-section="weight"]');
+    const fit = panel.locator('.pin-sec[data-section="fit"]');
+    const approach = panel.locator('.pin-sec[data-section="approach"]');
+    const park = panel.locator('.pin-sec[data-section="park"]');
+    await expect(videos.locator(".pin-sec-h")).toContainText("Videos");
+    await expect(videos).toHaveClass(/open/);
+    await expect(videos.locator(".pin-sec-h")).toHaveAttribute("aria-expanded", "true");
+
+    const order = await panel.evaluate(() => {
+      const hooks = document.querySelector("#pinDetailsPanel .hookups-block");
+      const secs = [...document.querySelectorAll("#pinDetailsPanel .pin-details-left .pin-sec")].map((el) => el.dataset.section);
+      return {
+        secs,
+        hooksBottom: hooks ? hooks.getBoundingClientRect().bottom : 0,
+        videosTop: document.querySelector('#pinDetailsPanel .pin-sec[data-section="videos"]').getBoundingClientRect().top,
+        weightTop: document.querySelector('#pinDetailsPanel .pin-sec[data-section="weight"]').getBoundingClientRect().top,
+      };
+    });
+    expect(order.secs).toEqual(["videos", "weight", "fit", "approach", "park"]);
+    expect(order.hooksBottom).toBeGreaterThan(0);
+    expect(order.videosTop).toBeGreaterThan(order.hooksBottom - 1);
+    expect(order.weightTop).toBeGreaterThan(order.videosTop);
+
+    await expect(videos.locator(".vid")).toHaveCount(5);
+    for (const video of FIVE_VIDEOS) {
+      const row = videos.locator(".vid").filter({ hasText: video.title });
+      await expect(row).toHaveCount(1);
+      const link = row.locator(".t a");
+      await expect(link).toHaveAttribute("href", video.url);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(row.locator(".small").first()).toContainText(video.channel);
+      await expect(row.locator('input[type="checkbox"]')).toBeVisible();
+      await expect(row.locator("label")).toContainText("Watched");
+    }
+    const dateText = await videos.locator(".vid .small").first().textContent();
+    expect(dateText).toMatch(/HDT Miles/);
+    expect(dateText).toMatch(/2026|Sep|Sept/);
+
+    await park.locator(".pin-sec-h").click();
+    await expect(park).toHaveClass(/open/);
+    for (const video of FIVE_VIDEOS) {
+      await expect(park).not.toContainText(video.title);
+    }
+    await expect(park.locator("ul li")).toHaveCount(0);
+    await expect(weight).toBeVisible();
+    await expect(fit).toBeVisible();
+    await expect(approach).toBeVisible();
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("B70 Port Aransas shows all 4 BTBT videos and watched checkbox syncs to the account", async ({ page }) => {
+    const { errors, writes } = await boot(page);
+    const panel = await openPin(page, "b70");
+    const videos = panel.locator('.pin-sec[data-section="videos"]');
+    await expect(panel).toContainText("B70 Port Aransas");
+    await expect(videos).toHaveClass(/open/);
+    await expect(videos.locator(".vid")).toHaveCount(4);
+    for (const video of B70_VIDEOS) {
+      const row = videos.locator(".vid").filter({ hasText: video.title });
+      await expect(row.locator(".t a")).toHaveAttribute("href", video.url);
+      await expect(row).toContainText("Big Rig Texan");
+    }
+    const park = panel.locator('.pin-sec[data-section="park"]');
+    await park.locator(".pin-sec-h").click();
+    for (const video of B70_VIDEOS) {
+      await expect(park).not.toContainText(video.title);
+    }
+
+    const first = videos.locator(".vid").filter({ hasText: B70_VIDEOS[0].title });
+    await first.locator('input[type="checkbox"]').check();
+    await expect(first).toHaveClass(/done/);
+    await expect.poll(() => writes.some((body) => {
+      const prefs = body.preferences && typeof body.preferences === "object" ? body.preferences : body;
+      return Array.isArray(prefs.watched_videos) && prefs.watched_videos.includes(B70_VIDEOS[0].id);
+    })).toBeTruthy();
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("COE Pin Details keep videos in the Videos section and out of Park Info", async ({ page }) => {
+    const { errors } = await boot(page);
+    const panel = await openCoe(page);
+    await expect(panel).toContainText("Video COE Park");
+    const videos = panel.locator('.pin-sec[data-section="videos"]');
+    const park = panel.locator('.pin-sec[data-section="park"]');
+    await expect(videos).toHaveClass(/open/);
+    await expect(videos.locator(".vid")).toHaveCount(2);
+    await expect(videos.locator(".t a").first()).toHaveAttribute("href", "https://www.youtube.com/watch?v=coevid00001");
+    await expect(videos).toContainText("Corps Camping");
+    await expect(videos.locator('input[type="checkbox"]')).toHaveCount(2);
+    await expect(park).toHaveClass(/open/);
+    await expect(park).not.toContainText("COE lake loop tour");
+    await expect(park).not.toContainText("COE gatehouse clearance");
+    await expect(park).not.toContainText("HDT videos");
+    const secs = await panel.locator(".pin-details-left .pin-sec").evaluateAll((nodes) => nodes.map((n) => n.dataset.section));
+    expect(secs[0]).toBe("videos");
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("pins with no videos keep the Videos section collapsed and show No videos yet", async ({ page }) => {
+    const { errors } = await boot(page);
+    const panel = await openPin(page, "m13");
+    const videos = panel.locator('.pin-sec[data-section="videos"]');
+    await expect(videos.locator(".pin-sec-h")).toContainText("Videos");
+    await expect(videos).toHaveClass(/collapsed/);
+    await expect(videos.locator(".pin-sec-h")).toHaveAttribute("aria-expanded", "false");
+    await expect(videos.locator(".pin-details-videos-empty")).toBeHidden();
+    await videos.locator(".pin-sec-h").click();
+    await expect(videos).toHaveClass(/open/);
+    await expect(videos.locator(".pin-details-videos-empty")).toHaveText("No videos yet");
+    await expect(videos.locator(".vid")).toHaveCount(0);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("Day and Night themes keep Videos card boundaries readable", async ({ page }) => {
+    const { errors } = await boot(page);
+    for (const theme of ["day", "night"]) {
+      await openSettings(page);
+      await page.locator("#setTheme").selectOption(theme);
+      await page.locator("#setClose").click();
+      await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const panel = await openPin(page, "m12");
+      const videos = panel.locator('.pin-sec[data-section="videos"]');
+      await expect(videos).toHaveClass(/open/);
+      const style = await videos.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { border: cs.borderTopWidth, radius: cs.borderRadius, bg: cs.backgroundColor };
+      });
+      expect(parseFloat(style.border)).toBeGreaterThanOrEqual(2);
+      expect(style.radius).not.toBe("0px");
+      expect(style.bg).not.toBe("rgba(0, 0, 0, 0)");
+      await expect(videos.locator(".vid")).toHaveCount(5);
+    }
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+});
