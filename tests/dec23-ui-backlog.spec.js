@@ -200,9 +200,9 @@ async function dragBy(page, locator, dx, dy) {
 }
 
 test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
-  test("version is v2026.12.26.2", async ({ page }) => {
+  test("version is v2026.12.26.3", async ({ page }) => {
     const errors = await boot(page, VIEWPORTS[0]);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.2");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.3");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -377,7 +377,7 @@ for (const viewport of VIEWPORTS) {
       const errors = await boot(page, viewport);
       await setTheme(page, theme.value);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.2");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.3");
       await expect(page.locator(".hdt-tag")).toHaveText("72+ ft HDT/big-rig");
       await expect(page.locator("#fitSel")).toHaveCount(0);
       await expect(page.locator("#hdtFilterTitle")).toHaveCount(0);
