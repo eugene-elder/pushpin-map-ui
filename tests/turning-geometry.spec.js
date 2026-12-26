@@ -7,6 +7,7 @@ const {
   assertNoHorizontalOverflow,
   closePinsDrawer,
   openPinsDrawer,
+  revealMapPin,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -129,6 +130,7 @@ async function boot(page, pins, opts = {}) {
 
 async function tapPin(page, number) {
   await closePinsDrawer(page);
+  await revealMapPin(page, "m" + number);
   const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   await marker.click();
@@ -199,14 +201,17 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
     await openPinsDrawer(page);
     const card = page.locator('#list details.pin[data-pin="1"]');
     await expect(card).toBeVisible();
-    await expect(card.locator(".sat-snap-cap")).toContainText("Satellite Fit View — Tap to expand");
+    await expect(card.locator(".sat-snap-cap")).toContainText("Click to expand · Double-click for interactive map");
     await expect(card.locator(".access-card")).toContainText("Access & Approach Routes");
     await card.locator(".sat-snap-btn").scrollIntoViewIfNeeded();
-    await expect(card.locator(".sat-snap-btn img")).toHaveAttribute("src", /turning-snapshot\.png/);
+    await expect(card.locator(".sat-approach-preview")).toBeVisible();
+    await expect(card.locator(".sat-approach-preview polyline.approach-route")).toHaveCount(2);
+    await expect(card.locator(".sat-approach-preview .sat-approach-entrance")).toHaveCount(1);
+    await expect(card.locator(".sat-snap-btn img[src*='turning-snapshot']")).toHaveCount(0);
     await card.locator(".sat-snap-btn").click();
     const lightbox = page.locator("#satLightbox");
     await expect(lightbox).toBeVisible();
-    await expect(page.locator("#satLightboxImg")).toHaveAttribute("src", /turning-snapshot\.png/);
+    await expect(lightbox.locator(".sat-approach-preview polyline.approach-route")).toHaveCount(2);
     const close = page.locator("#satLightboxClose");
     const box = await close.boundingBox();
     expect(box.height).toBeGreaterThanOrEqual(48);
@@ -217,6 +222,22 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
     await expect(lightbox).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(lightbox).toBeHidden();
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("double-clicking the satellite fit view opens the full-screen interactive park map with Approach on", async ({ page }) => {
+    const errors = await boot(page, [GEOM_PIN]);
+    await tapPin(page, 1);
+    if (await page.locator("#rigAlert.open").count()) await page.locator("#rigAlertDismiss").click();
+    await openPinsDrawer(page);
+    const card = page.locator('#list details.pin[data-pin="1"]');
+    await expect(card.locator(".sat-approach-preview")).toBeVisible();
+    await card.locator(".sat-snap-btn").dblclick();
+    await expect(page.locator("#satLightbox")).toBeHidden();
+    await expect(page.locator("#parkMapPanel")).toHaveClass(/park-map-fullscreen/);
+    await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(2);
+    await expect(page.locator("#parkMapExitFullscreen")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 

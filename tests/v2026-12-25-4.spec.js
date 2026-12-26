@@ -8,6 +8,7 @@ const {
   openPinsDrawer,
   closePinsDrawer,
   detailsRoot,
+  revealMapPin,
 } = require("./helpers");
 
 const SHARED_PIN = {
@@ -270,7 +271,7 @@ async function openPersonalModal(page) {
 
 test("privacy labels appear in legend, Filters help, personal pin form, pin detail, and Help / About", async ({ page }) => {
   const { errors } = await bootAdmin(page, { personalPins: [PERSONAL_PIN] });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   await expect(page.locator('#mapLegend button[data-legend="friend"]')).toContainText("Friends · Private");
   await expect(page.locator('#mapLegend button[data-legend="friend"] .lg-private-lock')).toHaveCount(1);
 
@@ -287,6 +288,7 @@ test("privacy labels appear in legend, Filters help, personal pin form, pin deta
   await expect(personal).toContainText("Personal — Only visible to you");
   await closePinsDrawer(page);
   await page.evaluate(() => mainLeaflet.setView([31.2, -99.2], 12));
+  await revealMapPin(page, "ppp-family-1");
   await page.locator('#mainLeaflet .mpin[data-key="ppp-family-1"]').click();
   await expect(detailsRoot(page)).toContainText("Personal — Only visible to you");
 
@@ -465,6 +467,7 @@ test("train-horn plays once per park, glyph toggles, and Settings reset clears h
   await mockApi(page, dataPayload("admin", [], [TRAIN_A, TRAIN_B]));
   await unlock(page, { keepDrawerClosed: true });
 
+  await revealMapPin(page, "m32");
   await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
   await expect(page.locator("#trainHornExplainer")).toBeVisible();
   expect(await page.evaluate(() => window.__trainHornPlays)).toBeGreaterThan(0);
@@ -479,11 +482,13 @@ test("train-horn plays once per park, glyph toggles, and Settings reset clears h
 
   await page.locator("#pinDetailsClose").click();
   const playsAfterFirst = await page.evaluate(() => window.__trainHornPlays);
+  await revealMapPin(page, "m32");
   await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
   await expect(page.locator("#trainHornExplainer")).toBeHidden();
   expect(await page.evaluate(() => window.__trainHornPlays)).toBe(playsAfterFirst);
 
   await page.locator("#pinDetailsClose").click();
+  await revealMapPin(page, "m33");
   await page.locator('#mainLeaflet .mpin[data-key="m33"]').dispatchEvent("click");
   await expect(page.locator("#trainHornExplainer")).toBeVisible();
   expect(await page.evaluate(() => window.__trainHornPlays)).toBeGreaterThan(playsAfterFirst);
@@ -515,6 +520,7 @@ test("main map never shows the Entrance pill and park map uses a subtle dot only
   await unlock(page, { keepDrawerClosed: true });
 
   await page.evaluate(() => mainLeaflet.setView([31, -99], 8));
+  await revealMapPin(page, "m70");
   await page.locator('#mainLeaflet .mpin[data-key="m70"]').click();
   await expect(page.locator("#pinDetailsPanel")).toBeVisible();
   await expect(page.locator("#mainLeaflet .turn-entry-marker")).toHaveCount(0);
@@ -528,6 +534,7 @@ test("main map never shows the Entrance pill and park map uses a subtle dot only
 
   await page.locator("#pinDetailsClose").click();
   await page.evaluate(() => mainLeaflet.setView([32, -98], 8));
+  await revealMapPin(page, "m71");
   await page.locator('#mainLeaflet .mpin[data-key="m71"]').click();
   await expect(page.locator("#mainLeaflet .turn-entry-marker")).toHaveCount(0);
   await expect(page.locator("#parkLeaflet .park-entrance-dot")).toHaveCount(0);

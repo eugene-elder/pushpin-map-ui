@@ -7,9 +7,9 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-test("app.html and index.html ship Approach Routes UI at v2026.12.25.10", () => {
+test("app.html and index.html ship Approach Routes UI at v2026.12.25.11", () => {
   assert.equal(html, indexHtml);
-  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.10"/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.11"/);
   assert.match(html, /const DISCLAIMER_VERSION = "2026-12-25\.2"/);
   assert.match(html, /id="turningOverlayToggle"[^>]*>Approach</);
   assert.match(html, /id="mainTurningToggle"[^>]*>Approach Routes</);
@@ -56,4 +56,19 @@ test("embedded park map Full Screen uses a CSS overlay instead of the native Ful
   assert.doesNotMatch(enter, /requestFullscreen|webkitRequestFullscreen/);
   assert.doesNotMatch(exit, /requestFullscreen|webkitRequestFullscreen/);
   assert.doesNotMatch(html, /parkLeaflet\.getContainer\(\)\.requestFullscreen|parkMapPanel\.requestFullscreen/);
+});
+
+test("Satellite Fit View shows zoomed-out approach routes and splits single-click from double-click", () => {
+  assert.match(html, /function snapshotCaption\(\) \{\s*return "Click to expand · Double-click for interactive map";/);
+  assert.match(html, /function buildApproachSatPreview\(p, width, height\)/);
+  assert.match(html, /function approachPreviewLayout\(p, width, height\)/);
+  assert.match(html, /World_Imagery\/MapServer\/tile\//);
+  assert.match(html, /if \(pinHasApproachRoutes\(p\)\)/);
+  assert.match(html, /clickTimer = setTimeout\(open, 240\)/);
+  assert.match(html, /btn\.addEventListener\("dblclick"/);
+  assert.match(html, /function openApproachParkMapFullscreen\(p\)/);
+  assert.match(html, /turningOverlaysOn = true;/);
+  assert.match(html, /enterParkMapFullscreen\(\);/);
+  assert.match(html, /function pinHasStaticSatPreview\(p\) \{ return pinHasApproachRoutes\(p\) \|\| !!pinSatelliteRef\(p\); \}/);
+  assert.doesNotMatch(html, /Satellite Fit View — Tap to expand/);
 });

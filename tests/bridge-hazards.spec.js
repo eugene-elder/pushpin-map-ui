@@ -6,6 +6,7 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   useOutlineMap,
+  revealMapPin,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -180,6 +181,7 @@ async function zoomTo(page, lat, lon, w = 90) {
 }
 
 async function selectPin(page, key) {
+  await revealMapPin(page, key);
   await page.locator(`.mpin[data-key="${key}"]`).click();
 }
 
@@ -207,7 +209,7 @@ async function hideGlobalHazards(page) {
 test.describe("FHWA NBI bridge hazard markers", () => {
   test("selecting a pin renders exact yellow caution and red warning triangle markers", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
     await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(0);
 
     await selectPin(page, "m1");
@@ -392,6 +394,7 @@ test.describe("FHWA NBI bridge hazard markers", () => {
     await page.locator("#showBridges").click();
     await setMapZoom(page, 24);
     await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(5);
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);

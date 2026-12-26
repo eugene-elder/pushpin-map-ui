@@ -4,6 +4,7 @@ const {
   unlock,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
+  revealMapPin,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -116,6 +117,7 @@ async function boot(page, pins, satelliteHandler) {
 }
 
 async function openCard(page, number) {
+  await revealMapPin(page, "m" + number);
   const marker = page.locator(`.mpin[data-key="m${number}"]`);
   await marker.scrollIntoViewIfNeeded();
   await marker.click();
@@ -129,7 +131,7 @@ test.describe("Satellite fit-view thumbnails", () => {
   test("satellite_image loads through the authenticated worker and opens a lightbox", async ({ page }) => {
     const { errors, fetches } = await boot(page, [SAT_PIN]);
     const card = await openCard(page, 13);
-    await expect(card.locator(".sat-snap-cap")).toHaveText("Satellite Fit View — Tap to expand");
+    await expect(card.locator(".sat-snap-cap")).toHaveText("Click to expand · Double-click for interactive map");
     const thumb = card.locator(".sat-snap-btn");
     await expect(thumb).toBeVisible();
     await expect(thumb.locator("img")).toHaveAttribute("src", /^blob:/);

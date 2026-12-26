@@ -5,6 +5,7 @@ const {
   openSettings,
   attachConsoleGuard,
   expandFirstWarning,
+  revealMapPin,
 } = require("./helpers");
 
 const DATA = {
@@ -85,7 +86,8 @@ test.describe("First-Run Rig Setup Wizard", () => {
     await expect(page.locator("#rigWizard")).toBeHidden();
     const skipped = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapRigWizard")));
     expect(skipped.status).toBe("skipped");
-    await expect(page.locator('#fitSel option[value="bigrig"]')).toContainText("72+ ft HDT/big-rig verified");
+    await expect(page.locator("#fitSel")).toHaveCount(0);
+    await expect(page.locator(".hdt-tag")).toHaveText("72+ ft HDT/big-rig");
 
     await page.reload();
     await page.locator("#app").waitFor({ state: "visible" });
@@ -106,6 +108,7 @@ test.describe("First-Run Rig Setup Wizard", () => {
     await page.locator("#wizSave").click();
     await expect(page.locator("#rigWizard")).toBeHidden();
 
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
 
@@ -118,8 +121,8 @@ test.describe("First-Run Rig Setup Wizard", () => {
     const wizard = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapRigWizard")));
     expect(wizard.status).toBe("done");
 
-    await expect(page.locator('#fitSel option[value="bigrig"]')).toContainText("68+ ft HDT/big-rig verified");
-    await expect(page.locator("#fitFilterLabel")).toHaveText("68+ ft HDT/big-rig fit");
+    await expect(page.locator("#fitSel")).toHaveCount(0);
+    await expect(page.locator(".hdt-tag")).toHaveText("68+ ft HDT/big-rig");
     await expandFirstWarning(page);
     await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
     await expect(page.locator('#list details.pin[data-pin="1"] .warn-item.sev-clear')).toContainText("clearance is OK");

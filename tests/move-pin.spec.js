@@ -8,6 +8,7 @@ const {
   assertTouchTargets,
   useOutlineMap,
   closePinsDrawer,
+  revealMapPin,
 } = require("./helpers");
 
 const LEGEND = [
@@ -92,7 +93,7 @@ async function boot(page, opts) {
   const captured = await mockMoveApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   return { errors, captured };
 }
 
@@ -112,6 +113,7 @@ async function openPinCard(page, number) {
 }
 
 async function pinScreenBox(page, key) {
+  await revealMapPin(page, key);
   const pin = page.locator(`.mpin[data-key="${key}"]`);
   await pin.scrollIntoViewIfNeeded();
   const box = await pin.boundingBox();
@@ -131,6 +133,7 @@ async function mapPointFor(page, lat, lon) {
 }
 
 async function pinMapXY(page, key) {
+  await revealMapPin(page, key);
   return page.locator(`.mpin[data-key="${key}"]`).evaluate((g) => ({
     x: Number(g.dataset.x),
     y: Number(g.dataset.y),

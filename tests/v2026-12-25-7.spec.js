@@ -7,6 +7,7 @@ const {
   openPinsDrawer,
   detailsRoot,
   isDesktopViewport,
+  revealMapPin,
 } = require("./helpers");
 
 const PARK = {
@@ -165,7 +166,7 @@ test("My Visited Map renders 50 states, AK/HI insets, 13 provinces, and union pr
     personalPins: [VISITED_PIN],
   });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   await openVisitedMap(page);
   await expect(page.locator("#visitedPrivacyBadge")).toContainText("Private to your account");
   await expect(page.locator("#visitedMapCaption")).toBeVisible();
@@ -239,6 +240,7 @@ test("Mark as Visited on a shared park creates and removes a linked personal pin
   if (!(await card.evaluate((el) => el.open))) await card.locator("summary.pinhead").click();
   const root = detailsRoot(page);
   if (isDesktopViewport(page)) {
+    await revealMapPin(page, "m70");
     await page.locator('#mainLeaflet .mpin[data-key="m70"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
   }
@@ -272,6 +274,7 @@ test("Visited States overlay toggles without blocking pin clicks", async ({ page
   await page.locator("#visitedStatesToggle").click();
   await expect(page.locator("#visitedStatesToggle")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#mainLeaflet .leaflet-visitedStatesPane-pane path, #mainLeaflet .leaflet-pane path").first()).toBeVisible();
+  await revealMapPin(page, "m70");
   await page.locator('#mainLeaflet .mpin[data-key="m70"]').click();
   if (isDesktopViewport(page)) await expect(page.locator("#pinDetailsPanel")).toBeVisible();
   else await expect(page.locator("#mapTip")).toBeVisible();

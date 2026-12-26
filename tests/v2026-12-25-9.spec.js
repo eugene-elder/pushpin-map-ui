@@ -11,6 +11,7 @@ const {
   detailsRoot,
   useOutlineMap,
   openAppMenu,
+  revealMapPin,
 } = require("./helpers");
 
 const DATA = {
@@ -284,6 +285,7 @@ test("portrait Outline mode keeps the US map aspect ratio without vertical stret
   expect(metrics.pinCy).toBeGreaterThan(metrics.svgTop);
   expect(metrics.pinCy).toBeLessThan(metrics.svgBottom);
 
+  await revealMapPin(page, "m1");
   await page.locator('#pinLayer .mpin[data-key="m1"]').click();
   await expect(detailsRoot(page)).toBeVisible();
   await expect(detailsRoot(page)).toContainText("Test Park");
@@ -358,6 +360,7 @@ test("full-screen satellite view keeps turning, layer, zoom, and rotation contro
   await page.locator("#resetNorthBtn").click();
   await expect.poll(async () => Math.abs(await page.evaluate(() => mainLeaflet.getBearing()))).toBeLessThan(1);
 
+  await revealMapPin(page, "m1");
   await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
   await expect(page.locator("#parkMapFullscreenBtn")).toBeVisible();
   await page.locator("#parkMapFullscreenBtn").click();

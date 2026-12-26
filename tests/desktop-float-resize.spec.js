@@ -5,6 +5,7 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   closePinsDrawer,
+  revealMapPin,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -52,6 +53,7 @@ async function boot(page, viewport = { width: 1366, height: 1024 }) {
   });
   await mockApi(page, DATA);
   await unlock(page);
+  await revealMapPin(page, "m1");
   await page.locator('.mpin[data-key="m1"]').click();
   const panel = page.locator("#pinDetailsPanel");
   await expect(panel).toBeVisible();
@@ -125,6 +127,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
 
     await page.reload();
     await page.locator("#app").waitFor({ state: "visible" });
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
     const restoredPanel = page.locator("#pinDetailsPanel");
     await expect(restoredPanel).toHaveAttribute("data-dock", "float");
@@ -221,6 +224,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
     await mockApi(page, DATA);
     await unlock(page);
     await closePinsDrawer(page);
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#mapTip")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel")).toBeHidden();

@@ -6,6 +6,7 @@ const {
   attachConsoleGuard,
   detailsRoot,
   clickLock,
+  revealMapPin,
 } = require("./helpers");
 
 function daysAgo(n) {
@@ -191,12 +192,12 @@ async function boot(page, opts) {
   return errors;
 }
 
-test.describe("HDT Pin Map v2026.12.25.10", () => {
+test.describe("HDT Pin Map v2026.12.25.11", () => {
   test("multi-select Location Type, Status, and Source filters work with All/None", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: All");
-    await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: All");
+    await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: Confirmed Fit");
     await expect(page.locator("#srcTriggerLabel")).toHaveText("Source: All");
     await expect(page.locator("#listHead")).toContainText("Matching Pins");
 
@@ -216,7 +217,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     await page.locator("#srcClear").click();
     await page.locator('#srcOptions input[value="Endless RVing"]').check();
     await expect(page.locator("#list")).toContainText("Endless Stop");
-    await expect(page.locator("#list")).toContainText("Steep Lot");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
     await expect(page.locator("#list")).not.toContainText("BTBT Pullout");
     await expect(page.locator("#list")).not.toContainText("Train Noise Park");
     await page.locator("#srcAll").click();
@@ -228,10 +229,10 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     await page.locator("#statusTrigger").click();
     await page.locator("#statusClear").click();
     await page.locator('#statusOptions input[value="confirmed"]').check();
-    await expect(page.locator('#statusOptions input[value="stay_away"]')).toHaveCount(0);
+    await expect(page.locator('#statusOptions input[value="stay_away"]')).toHaveCount(1);
     await expect(page.locator("#list")).toContainText("Train Noise Park");
-    await expect(page.locator("#list")).toContainText("Steep Lot");
-    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('.mpin[data-key="s0"]')).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -253,6 +254,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
 
   test("Train Noise badge, hookups, gatehouse, last verified, and private badge render", async ({ page }) => {
     const errors = await boot(page);
+    await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').dispatchEvent("click");
     const panel = detailsRoot(page);
     await expect(panel).toBeVisible();
@@ -267,9 +269,11 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     await expect(panel.locator(".last-verified")).toContainText("Last verified:");
     await expect(panel.locator(".pin-warn-chip", { hasText: /gatehouse/i }).first()).toBeVisible();
 
+    await revealMapPin(page, "m3");
     await page.locator('#mainLeaflet .mpin[data-key="m3"]').dispatchEvent("click");
     await expect(detailsRoot(page).locator(".badge.b-private")).toHaveText("Private");
 
+    await revealMapPin(page, "m2");
     await page.locator('#mainLeaflet .mpin[data-key="m2"]').dispatchEvent("click");
     await expect(detailsRoot(page).locator(".hookups-grid")).toContainText("Dump station");
     expect(errors, errors.join("\n")).toEqual([]);
@@ -299,6 +303,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     await page.locator("#setEditMode").check();
     await page.locator("#setClose").click();
     await page.locator("#pinsDrawerClose").click();
+    await revealMapPin(page, "m4");
     await page.locator('#mainLeaflet .mpin[data-key="m4"]').dispatchEvent("click");
     await page.locator("#pinDetailsPanel .edit-pin-btn").click();
     await expect(page.locator("#editLocationType")).toHaveValue("dispersed_public_land");
@@ -317,6 +322,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
   test("suggested last-mile approach and COE hdt_videos render", async ({ page }) => {
     const errors = await boot(page);
     await page.locator("#pinsDrawerClose").click();
+    await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#mainLeaflet .approach-line")).toHaveCount(1);
     await expect(page.locator("#mainLeaflet .approach-label").first()).toContainText("Suggested Last-Mile Approach — verify posted signs");
@@ -325,6 +331,7 @@ test.describe("HDT Pin Map v2026.12.25.10", () => {
     await page.locator("#pinsDrawerToggle").click();
     await page.locator("#showCoe").click();
     await page.locator("#pinsDrawerClose").click();
+    await revealMapPin(page, "cCOE-2001");
     await page.locator('#mainLeaflet .mpin[data-key="cCOE-2001"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel")).toContainText("Video COE Park");
     await expect(page.locator("#pinDetailsPanel")).toContainText("COE HDT approach");

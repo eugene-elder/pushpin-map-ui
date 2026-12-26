@@ -8,6 +8,8 @@ const {
   attachConsoleGuard,
   openPinsDrawer,
   closePinsDrawer,
+  revealMapPin,
+  unclusterMapPins,
 } = require("./helpers");
 
 const DATA = {
@@ -67,7 +69,7 @@ test("HTML shells keep disclaimer copy, official links, and versions in sync", a
   const app = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
   const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   expect(app).toBe(index);
-  expect(app).toContain('const UI_VERSION = "v2026.12.25.10"');
+  expect(app).toContain('const UI_VERSION = "v2026.12.25.11"');
   expect(app).toContain('const DISCLAIMER_VERSION = "2026-12-25.2"');
   expect(app.split("HDT RV community-maintained informational planning aid").length - 1).toBe(2);
   expect(app.split("dedicated RV or big-rig GPS routing").length - 1).toBe(2);
@@ -98,13 +100,13 @@ for (const viewport of [
     expect(stored).toBe("2026-12-25.2");
 
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
     await openAppMenu(page);
     await page.locator("#menuHelpAbout").click();
     await expect(page.locator("#aboutModal")).toBeVisible();
     await page.locator("#aboutDisclaimer").scrollIntoViewIfNeeded();
     await assertDisclaimerSurface(page, "#aboutDisclaimer");
-    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.10");
+    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.11");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 }
@@ -188,7 +190,8 @@ test("legend None then a Location Type still shows matching pins and stays synce
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockApi(page, LEGEND_DATA);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await unclusterMapPins(page);
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
 
   const commercial = page.locator('#mapLegend button[data-legend="commercial_rv_park"]');
   const famcamp = page.locator('#mapLegend button[data-legend="military_famcamp"]');
@@ -320,6 +323,7 @@ test("legend None then Overnight Lot / Casino shows matching pins including BTBT
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockApi(page, OVERNIGHT_DATA);
   await unlock(page, { keepDrawerClosed: true });
+  await unclusterMapPins(page);
 
   const overnight = page.locator('#mapLegend button[data-legend="overnight_parking"]');
   await expect(overnight).toBeVisible();
@@ -392,6 +396,7 @@ test("COE Parks pill stays visible, toggles the layer, turns off on None, and sy
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockApi(page, LEGEND_DATA, COE_LAYER);
   await unlock(page, { keepDrawerClosed: true });
+  await unclusterMapPins(page);
 
   const coePill = page.locator('#mapLegend button[data-legend="coe"]');
   await expect(coePill).toBeVisible();
@@ -482,6 +487,7 @@ test("zero-count legend pills stay hidden while dataset categories remain visibl
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockApi(page, ZERO_COUNT_DATA);
   await unlock(page, { keepDrawerClosed: true });
+  await unclusterMapPins(page);
 
   await expect(page.locator('#mapLegend button[data-legend="commercial_rv_park"]')).toBeVisible();
   await expect(page.locator('#mapLegend button[data-legend="overnight_parking"]')).toBeVisible();
@@ -524,14 +530,9 @@ const FILTER_HELP = [
     text: "How the stop is used overnight: full RV park, dry/boondock camping, or other/unknown.",
   },
   {
-    id: "fitFilterLabelInfo",
-    title: "Big-Rig Fit",
-    text: "Verified means 70+ ft HDT fit is backed by video, park specs, or driver confirmation—not a guess.",
-  },
-  {
     id: "statusTitleInfo",
     title: "Status",
-    text: "Shows how pin coordinates and placement confidence were verified, plus Draft and Stay-away flags.",
+    text: "Confirmed Fit, Needs Review, No Fit / Too Small, New, and Stay Away. Status is the only fit filter.",
   },
   {
     id: "srcTitleInfo",
@@ -547,7 +548,6 @@ const FILTER_HELP = [
 
 async function snapshotFilterState(page) {
   return page.evaluate(() => ({
-    fit: document.getElementById("fitSel").value,
     cat: document.getElementById("catTriggerLabel").textContent,
     src: document.getElementById("srcTriggerLabel").textContent,
     status: document.getElementById("statusTriggerLabel").textContent,
@@ -591,7 +591,9 @@ async function assertFilterHelpPopovers(page, mode) {
   await unlock(page, { keepDrawerClosed: true });
   await openPinsDrawer(page);
 
-  await expect(page.locator("#pinsDrawer .info-i")).toHaveCount(6);
+  await expect(page.locator("#pinsDrawer .info-i")).toHaveCount(5);
+  await expect(page.locator("#fitSel")).toHaveCount(0);
+  await expect(page.locator("#fitFilterLabelInfo")).toHaveCount(0);
   await expect(page.locator("#hookTitle")).toHaveText("Hookups");
   const before = await snapshotFilterState(page);
 

@@ -7,6 +7,8 @@ const {
   assertNoHorizontalOverflow,
   closePinsDrawer,
   clickLock,
+  revealMapPin,
+  unclusterMapPins,
 } = require("./helpers");
 
 const DATA = {
@@ -76,8 +78,9 @@ async function boot(page, opts = {}) {
   if (opts.viewport) await page.setViewportSize(opts.viewport);
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: !!opts.keepDrawerClosed });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
+  await unclusterMapPins(page);
   return errors;
 }
 
@@ -248,6 +251,7 @@ test.describe("Full-screen interactive map", () => {
     });
     expect(stacked.pinZ).toBeGreaterThan(stacked.hazZ);
 
+    await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').click({ force: true });
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel")).toContainText("Fullscreen Park");
@@ -256,6 +260,7 @@ test.describe("Full-screen interactive map", () => {
 
   test("bridge hazards stay hidden at nationwide zoom and auto-show at local zoom", async ({ page }) => {
     const errors = await boot(page, { keepDrawerClosed: true });
+    await page.evaluate(() => { mainLeaflet.setView(MAIN_US_CENTER, MAIN_US_ZOOM, { animate: false }); });
     await expect(page.locator("#mainLeaflet")).toHaveAttribute("data-zoom", "4");
     await expect.poll(async () => page.evaluate(() => mainBridgeHazardState().drawnCount)).toBe(0);
     await expect(page.locator("#bridgeZoomHint")).toHaveText("Zoom in for bridges");
@@ -282,6 +287,7 @@ test.describe("Full-screen interactive map", () => {
 
   test("turning overlays and nearby radius render on the main Leaflet map", async ({ page }) => {
     const errors = await boot(page);
+    await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await page.locator("#pinDetailsPanel .zoom-park-btn").click();
@@ -308,7 +314,9 @@ test.describe("Full-screen interactive map", () => {
     sameSpot.pins.pins[0].access_geometry.entrance_lon = sameSpot.pins.pins[0].lon;
     await mockApi(page, sameSpot);
     await unlock(page);
+    await unclusterMapPins(page);
     await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
+    await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
     await page.locator("#pinDetailsPanel .zoom-park-btn").click();
     await expect.poll(async () => Number(await page.locator("#mainLeaflet").getAttribute("data-zoom"))).toBeGreaterThanOrEqual(14);
@@ -335,6 +343,7 @@ test.describe("Full-screen interactive map", () => {
   test("Zoom to Park centers route geometry in the visible map viewport", async ({ page }) => {
     const errors = await boot(page, { keepDrawerClosed: true });
     await expect(page.locator("#pinsDrawer")).toHaveAttribute("data-open", "false");
+    await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await page.locator("#pinDetailsPanel .zoom-park-btn").click();
@@ -393,6 +402,7 @@ test.describe("Full-screen interactive map", () => {
     await openSettings(page);
     await page.locator("#setEditMode").check();
     await page.locator("#setClose").click();
+    await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
     await page.locator("#pinDetailsPanel .move-pin-btn").click();
     await expect(page.locator("#movePinBar")).toBeVisible();
@@ -451,7 +461,8 @@ test.describe("Full-screen interactive map", () => {
       watched: {},
     });
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+    await unclusterMapPins(page);
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
     await expect(page.locator("#legendAllBtn")).toBeVisible();
     await expect(page.locator("#legendNoneBtn")).toBeVisible();
     const family = page.locator('#mapLegend button[data-legend="friend"]');

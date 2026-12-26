@@ -5,6 +5,7 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   closePinsDrawer,
+  revealMapPin,
 } = require("./helpers");
 
 function pin(n, extra) {
@@ -61,7 +62,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -98,10 +99,11 @@ function detailRoot(page, viewport) {
 }
 
 async function openPin(page, key) {
+  await revealMapPin(page, key);
   await page.locator('.mpin[data-key="' + key + '"]').click({ force: true });
 }
 
-test.describe("HDT Pin Map v2026.12.25.10 mobile and Pin Detail UI", () => {
+test.describe("HDT Pin Map v2026.12.25.11 mobile and Pin Detail UI", () => {
   for (const width of [375, 430]) {
     test(`iPhone ${width}px legend pills keep labels and counts inside the pill backgrounds`, async ({ page }) => {
       const errors = await boot(page, { width, height: 812 });
@@ -255,7 +257,7 @@ test.describe("HDT Pin Map v2026.12.25.10 mobile and Pin Detail UI", () => {
     await openPin(page, "m1");
     const body = page.locator("#pinDetailsBody");
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
-    const actions = body.locator(".pin-details-actions");
+    const actions = body.locator(".pin-details-primary-actions");
     await expect(actions.getByText("Directions")).toBeVisible();
     await expect(actions.getByText("Satellite View")).toBeVisible();
     await body.evaluate((el) => {

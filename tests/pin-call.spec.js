@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { mockApi, unlock, attachConsoleGuard, useOutlineMap } = require("./helpers");
+const { mockApi, unlock, attachConsoleGuard, useOutlineMap, revealMapPin } = require("./helpers");
 
 const DATA = {
   pins: {
@@ -155,52 +155,48 @@ test.describe("Clickable tel Call buttons", () => {
     const errors = await boot(page);
 
     const pin = await openCard(page, '#list details.pin[data-pin="1"]');
-    await expectCall(pin, "(435) 680-3101", "tel:4356803101");
+    await expect(pin.locator("a.coe-call, a.dirlink, a.satlink")).toHaveCount(0);
     const quiet = await openCard(page, '#list details.pin[data-pin="2"]');
-    await expect(quiet.locator("a.coe-call")).toHaveCount(0);
-    await expect(quiet.locator('a[href^="tel:"]')).toHaveCount(0);
+    await expect(quiet.locator("a.coe-call, a.dirlink, a.satlink")).toHaveCount(0);
+    await expect(page.locator("#list a.coe-call, #list a.dirlink, #list a.satlink")).toHaveCount(0);
 
-    const bubbled = await page.evaluate(() => {
-      const link = document.querySelector('#list details.pin[data-pin="1"] a.coe-call');
-      const card = link.closest("details");
-      let seen = false;
-      const onCard = () => { seen = true; };
-      card.addEventListener("click", onCard);
-      const ev = new MouseEvent("click", { bubbles: true, cancelable: true });
-      link.addEventListener("click", (e) => e.preventDefault(), { once: true });
-      link.dispatchEvent(ev);
-      card.removeEventListener("click", onCard);
-      return { seen, open: card.open };
-    });
-    expect(bubbled).toEqual({ seen: false, open: true });
-
+    await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expectCall(page.locator("#pinDetailsPanel"), "(435) 680-3101", "tel:4356803101");
+    await revealMapPin(page, "m2");
     await page.locator('.mpin[data-key="m2"]').dispatchEvent("click");
     await expect(page.locator("#pinDetailsPanel")).toContainText("No Phone Park");
     await expect(page.locator("#pinDetailsPanel a.coe-call")).toHaveCount(0);
     await showFullList(page);
 
     const btbt = await openCard(page, '#list details.pin[data-pin="90"]');
-    await expectCall(btbt, "(918) 555-0190", "tel:9185550190");
+    await expect(btbt.locator("a.coe-call, a.dirlink, a.satlink")).toHaveCount(0);
+    await revealMapPin(page, "b90");
     await page.locator('.mpin[data-key="b90"]').dispatchEvent("click");
     await expectCall(page.locator("#pinDetailsPanel"), "(918) 555-0190", "tel:9185550190");
     await showFullList(page);
 
     const draft = await openCard(page, '#list details.pin[data-draft="d0"]');
-    await expectCall(draft, "(405) 555-0177", "tel:4055550177");
+    await expect(draft.locator("a.coe-call, a.dirlink, a.satlink")).toHaveCount(0);
     const silentDraft = await openCard(page, '#list details.pin[data-draft="d1"]');
     await expect(silentDraft.locator("a.coe-call")).toHaveCount(0);
+    await revealMapPin(page, "d0");
     await page.locator('.mpin[data-key="d0"]').dispatchEvent("click");
     await expectCall(page.locator("#pinDetailsPanel"), "(405) 555-0177", "tel:4055550177");
     await showFullList(page);
 
+    await page.locator("#statusTrigger").click();
+    await page.locator('#statusOptions input[type=checkbox][value="stay_away"]').check();
     await page.locator("#q").fill("Steep Lot");
-    const stay = await openCard(page, '#list details.pin[data-stayaway="s0"]');
-    await expectCall(stay, "(806) 555-0142", "tel:8065550142");
+    await expect(page.locator('#list details.pin[data-stayaway="s0"]')).toHaveCount(0);
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
     await page.locator('.mpin.mstay').dispatchEvent("click");
-    await expectCall(page.locator("#pinDetailsPanel"), "(806) 555-0142", "tel:8065550142");
+    await expectCall(page.locator("#pinDetailsPanel .pin-details-primary-actions"), "(806) 555-0142", "tel:8065550142");
+    await expect(page.locator("#pinDetailsPanel .pin-details-primary-actions a.dirlink").first()).toContainText("Directions");
+    await expect(page.locator("#pinDetailsPanel .pin-details-primary-actions a.satlink")).toContainText("Satellite View");
+    await expect(page.locator("#pinDetailsPanel .sa-banner a.coe-call")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel .pin-details-actions a.coe-call")).toHaveCount(0);
     await showFullList(page);
     await page.locator("#q").evaluate((el) => {
       el.value = "";

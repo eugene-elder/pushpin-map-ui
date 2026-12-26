@@ -9,6 +9,8 @@ const {
   dismissLaunchSplash,
   openPinsDrawer,
   closePinsDrawer,
+  revealMapPin,
+  showStayAwayStatus,
 } = require("./helpers");
 
 const PARK = {
@@ -217,7 +219,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const state = await mockV8(page, opts);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
   return { errors, state };
 }
 
@@ -239,7 +241,7 @@ test("HDT Pin Map branding appears on lock, topbar, Help / About, disclaimer, vi
   const errors = attachConsoleGuard(page);
   await mockV8(page);
   await page.goto("/app.html");
-  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.25.10");
+  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.25.11");
   await dismissLaunchSplash(page);
   await expect(page.locator(".lock-title")).toHaveText("HDT Pin Map");
   await page.screenshot({ path: "/opt/cursor/artifacts/hdt-lock-branding.png", fullPage: false });
@@ -275,6 +277,7 @@ test("Pin Detail left sections start collapsed, auto-expand red hazards, and kee
   const { errors } = await boot(page);
   await closePinsDrawer(page);
   await zoomCluster(page);
+  await revealMapPin(page, "m1");
   await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
   const panel = page.locator("#pinDetailsPanel");
   await expect(panel).toBeVisible();
@@ -298,6 +301,7 @@ test("Pin Detail left sections start collapsed, auto-expand red hazards, and kee
   await page.locator("#setRigGcw").fill("75000");
   await page.locator("#setRigGcw").blur();
   await page.locator("#setClose").click();
+  await revealMapPin(page, "m2");
   await page.locator('#mainLeaflet .mpin[data-key="m2"]').click();
   await expect(panel.locator('.pin-sec[data-section="weight"]')).toHaveClass(/open/);
   await expect(panel.locator('.pin-sec[data-section="weight"]')).toHaveClass(/danger/);
@@ -305,6 +309,9 @@ test("Pin Detail left sections start collapsed, auto-expand red hazards, and kee
   await page.screenshot({ path: "/opt/cursor/artifacts/pin-detail-red-warning.png", fullPage: false });
 
   await page.locator("#pinDetailsClose").click();
+  await showStayAwayStatus(page);
+  await closePinsDrawer(page);
+  await revealMapPin(page, "s0");
   await page.locator('#mainLeaflet .mpin[data-key="s0"]').click();
   await expect(panel.locator('.pin-sec[data-section="park"]')).toHaveClass(/open/);
   await expect(panel.locator(".sa-banner")).toContainText("STAY AWAY — Do not bring a 70+ ft rig");
@@ -318,7 +325,7 @@ test("Help / About is full width with stats, Device vs Shared Data, and one Map 
   await expect(page.locator("#aboutModal")).toBeVisible();
   await expect(page.locator(".about-rail")).toHaveCount(0);
   await expect(page.locator("#aboutStatsBar")).toBeVisible();
-  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.10");
+  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.11");
   await expect(page.locator("#aboutPinCount")).toBeVisible();
   await expect(page.locator("#aboutBridgeCount")).toBeVisible();
   await expect(page.locator("#aboutRouteCount")).toBeVisible();
@@ -423,8 +430,15 @@ test("Edit Mode lets an admin drag a pin on the main map, cancel snaps back, and
   const { errors, state } = await boot(page);
   await zoomCluster(page);
   await enableEditMode(page);
+  await revealMapPin(page, "m1");
+  await page.evaluate(() => {
+    const pin = (DATA.pins || []).find((x) => x.number === 1);
+    if (pin && window.mainLeaflet) mainLeaflet.setView([pin.lat, pin.lon], 16, { animate: false });
+  });
+  await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
   await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
   await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+  await expect(page.locator("#pinDetailsPanel")).toContainText("Quiet Dock Park");
   await page.locator("#pinDetailsClose").click();
 
   const pin = page.locator('#mainLeaflet .mpin[data-key="m1"]');
@@ -467,6 +481,7 @@ test("Edit Mode lets an admin drag a pin on the main map, cancel snaps back, and
 test("Nearby radius defaults to 25 mi and the 15 / 25 / 50 / 100 pills resize the map circle and list", async ({ page }) => {
   const { errors } = await boot(page);
   await zoomCluster(page);
+  await revealMapPin(page, "m1");
   await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
   const panel = page.locator("#pinDetailsPanel");
   await expect(panel.locator('.nb-radius button[aria-pressed="true"]')).toHaveText("25 mi");
@@ -497,22 +512,33 @@ test("Nearby radius defaults to 25 mi and the 15 / 25 / 50 / 100 pills resize th
 
 test("Stay-Away pins stay on the map with a red warning and no legend or filter hide control", async ({ page }) => {
   const { errors } = await boot(page);
-  await expect(page.locator('#mainLeaflet .mpin[data-key="s0"]')).toBeVisible();
+  await expect(page.locator('#mainLeaflet .mpin[data-key="s0"]')).toHaveCount(0);
   await expect(page.locator('#mapLegend button[data-legend="StayAway"]')).toHaveCount(0);
-  await openPinsDrawer(page);
-  await page.locator("#statusTrigger").click();
-  await expect(page.locator('#statusOptions input[value="stay_away"]')).toHaveCount(0);
-  await page.locator("#statusClear").click();
-  await page.locator('#statusOptions input[value="confirmed"]').check();
+  await showStayAwayStatus(page);
+  await expect(page.locator('#statusOptions input[value="stay_away"]')).toHaveCount(1);
   await closePinsDrawer(page);
   await zoomCluster(page);
   await expect(page.locator('#mainLeaflet .mpin[data-key="s0"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .leaflet-marker-icon', { has: page.locator('.mpin[data-key="s0"]') })).toHaveAttribute("title", "STAY AWAY — Do not bring a 70+ ft rig");
+  await revealMapPin(page, "s0");
   const stayBox = await page.locator('#mainLeaflet .mpin[data-key="s0"]').boundingBox();
   await page.mouse.move(stayBox.x + stayBox.width / 2, stayBox.y + stayBox.height / 2);
   await expect(page.locator("#mainLeaflet .leaflet-tooltip")).toContainText("STAY AWAY — Do not bring a 70+ ft rig");
+  await revealMapPin(page, "s0");
   await page.locator('#mainLeaflet .mpin[data-key="s0"]').click();
-  await expect(page.locator("#pinDetailsPanel .sa-banner")).toContainText("STAY AWAY — Do not bring a 70+ ft rig");
+  const stayPanel = page.locator("#pinDetailsPanel");
+  await expect(stayPanel.locator(".sa-banner")).toContainText("STAY AWAY — Do not bring a 70+ ft rig");
+  await expect(stayPanel.locator(".sa-banner")).toContainText("Steep drop at the pad.");
+  await expect(stayPanel.locator(".sa-banner a.dirlink, .sa-banner a.coe-call, .sa-banner a.satlink")).toHaveCount(0);
+  await expect(stayPanel.locator(".pin-details-primary-actions a.dirlink").first()).toContainText("Directions");
+  await expect(stayPanel.locator(".pin-details-primary-actions a.satlink")).toContainText("Satellite View");
+  const stayOrder = await stayPanel.evaluate((panel) => {
+    const actions = panel.querySelector(".pin-details-primary-actions");
+    const alert = panel.querySelector(".pin-details-stay-alert");
+    const banner = panel.querySelector(".sa-banner");
+    return !!(actions && alert && banner && (actions.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING) && alert.contains(banner));
+  });
+  expect(stayOrder).toBeTruthy();
   expect(errors, errors.join("\n")).toEqual([]);
 });
 

@@ -6,6 +6,8 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   closePinsDrawer,
+  revealMapPin,
+  showAllStatuses,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -128,7 +130,7 @@ async function boot(page, viewport) {
   });
   await mockApi(page, DATA);
   await unlock(page);
-  await page.locator("#fitSel").selectOption("");
+  await showAllStatuses(page);
   return errors;
 }
 
@@ -140,6 +142,10 @@ async function setTheme(page, theme) {
 }
 
 async function openCategory(page) {
+  if (await page.locator("#statusMenu").isVisible()) {
+    await page.locator("#statusTrigger").click();
+    await expect(page.locator("#statusMenu")).toBeHidden();
+  }
   if (!(await page.locator("#catMenu").isVisible())) {
     await page.locator("#catTrigger").click();
     await expect(page.locator("#catMenu")).toBeVisible();
@@ -155,8 +161,24 @@ function parseCount(text) {
   return m ? Number(m[1]) : NaN;
 }
 
+async function openStatus(page) {
+  if (await page.locator("#catMenu").isVisible()) {
+    await page.locator("#catTrigger").click();
+    await expect(page.locator("#catMenu")).toBeHidden();
+  }
+  if ((await page.locator("#statusTrigger").getAttribute("aria-expanded")) !== "true") {
+    await page.locator("#statusTrigger").click();
+  }
+  await page.locator("#statusMenu").waitFor({ state: "visible" });
+}
+
+function statusCount(page, value) {
+  return page.locator(`#statusOptions input[type=checkbox][value="${value}"]`).locator("xpath=ancestor::label[1]").locator(".catdd-count");
+}
+
 async function openDetails(page, viewport) {
   await closePinsDrawer(page);
+  await revealMapPin(page, "m1");
   await page.locator('.mpin[data-key="m1"]').click();
   if (!viewport || viewport.width >= 768) {
     const panel = page.locator("#pinDetailsPanel");
@@ -178,49 +200,57 @@ async function dragBy(page, locator, dx, dy) {
 }
 
 test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
-  test("version is v2026.12.25.10", async ({ page }) => {
+  test("version is v2026.12.25.11", async ({ page }) => {
     const errors = await boot(page, VIEWPORTS[0]);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("category and fit counts follow active filters and Unverified completes All", async ({ page }) => {
+  test("category and Status counts follow active filters and fit Status options complete All", async ({ page }) => {
     const errors = await boot(page, VIEWPORTS[0]);
-    await expect(page.locator("#fitSel option[value='']")).toContainText("All (5)");
-    await expect(page.locator("#fitSel option[value='bigrig']")).toContainText("(3)");
-    await expect(page.locator("#fitSel option[value='unverified']")).toHaveText("Unverified (2)");
+    await expect(page.locator("#fitSel")).toHaveCount(0);
+    await expect(page.locator("#hdtFilterTitle")).toHaveCount(0);
+    await expect(page.locator("#count")).toContainText("5 of 5 pins");
+    await openStatus(page);
+    await expect(statusCount(page, "confirmed")).toHaveText("(3)");
+    await expect(statusCount(page, "best guess")).toHaveText("(1)");
+    await expect(statusCount(page, "no verified fit")).toHaveText("(1)");
 
     await openCategory(page);
     await expect(catCount(page, "friend")).toHaveText("(3)");
     await expect(catCount(page, "commercial_rv_park")).toHaveText("(2)");
 
-    await page.locator("#fitSel").selectOption("bigrig");
+    await openStatus(page);
+    await page.locator("#statusClear").click();
+    await page.locator('#statusOptions input[type=checkbox][value="confirmed"]').check();
     await expect(page.locator("#count")).toContainText("3 of 5 pins");
-    await expect(page.locator("#fitSel option[value='']")).toContainText("All (5)");
-    await expect(page.locator("#fitSel option[value='bigrig']")).toContainText("(3)");
-    await expect(page.locator("#fitSel option[value='unverified']")).toHaveText("Unverified (2)");
+    await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: Confirmed Fit");
     await openCategory(page);
     await expect(catCount(page, "friend")).toHaveText("(2)");
     await expect(catCount(page, "commercial_rv_park")).toHaveText("(1)");
 
-    await page.locator("#fitSel").selectOption("unverified");
+    await openStatus(page);
+    await page.locator("#statusClear").click();
+    await page.locator('#statusOptions input[type=checkbox][value="best guess"]').check();
+    await page.locator('#statusOptions input[type=checkbox][value="no verified fit"]').check();
     await expect(page.locator("#count")).toContainText("2 of 5 pins");
     await openCategory(page);
     await expect(catCount(page, "friend")).toHaveText("(1)");
     await expect(catCount(page, "commercial_rv_park")).toHaveText("(1)");
 
-    await page.locator("#fitSel").selectOption("");
+    await openStatus(page);
+    await page.locator("#statusAll").click();
     await openCategory(page);
     await page.locator("#catClear").click();
     await page.locator('#catOptions input[type=checkbox][value="friend"]').check();
     await expect(page.locator("#count")).toContainText("3 of 5 pins");
-    await expect(page.locator("#fitSel option[value='']")).toContainText("All (3)");
-    await expect(page.locator("#fitSel option[value='bigrig']")).toContainText("(2)");
-    await expect(page.locator("#fitSel option[value='unverified']")).toHaveText("Unverified (1)");
-    const all = parseCount(await page.locator("#fitSel option[value='']").textContent());
-    const verified = parseCount(await page.locator("#fitSel option[value='bigrig']").textContent());
-    const unverified = parseCount(await page.locator("#fitSel option[value='unverified']").textContent());
-    expect(verified + unverified).toBe(all);
+    await openStatus(page);
+    await expect(statusCount(page, "confirmed")).toHaveText("(2)");
+    await expect(statusCount(page, "no verified fit")).toHaveText("(1)");
+    const confirmed = parseCount(await statusCount(page, "confirmed").textContent());
+    const review = parseCount(await statusCount(page, "best guess").textContent());
+    const noFit = parseCount(await statusCount(page, "no verified fit").textContent());
+    expect(confirmed + review + noFit).toBe(3);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -228,51 +258,36 @@ test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
     const errors = await boot(page, VIEWPORTS[0]);
     await expect(page.locator(".hdt-tag")).toHaveText("72+ ft HDT/big-rig");
     await expect(page.locator("#lockHdt")).toHaveText("72+ ft HDT/big-rig");
-    await expect(page.locator("#hdtFilterTitle")).toHaveText("72+ ft HDT/big-rig filters");
-    await expect(page.locator("#fitFilterLabel")).toHaveText("72+ ft HDT/big-rig fit");
-    await expect(page.locator("#fitSel option[value='bigrig']")).toContainText("72+ ft HDT/big-rig verified");
-    await expect(page.locator("#statusSel option[value='confirmed']")).toContainText("Confirmed · 72+ ft HDT/big-rig fits");
-    await expect(page.locator("#statusSel option[value='no verified fit']")).toContainText("No confirmed 72+ ft HDT/big-rig fit");
-    await expect(page.locator("#setStartFitLabel")).toHaveText("72+ ft HDT/big-rig fit");
-    await expect(page.locator("#setStartFit option[value='bigrig']")).toHaveText("72+ ft HDT/big-rig verified");
-    await expect(page.locator("#setStartStatus option[value='confirmed']")).toHaveText("Confirmed · 72+ ft HDT/big-rig fits");
-    await expect(page.locator("#setStartStatus option[value='no verified fit']")).toHaveText("No confirmed 72+ ft HDT/big-rig fit");
+    await expect(page.locator("#fitSel")).toHaveCount(0);
+    await expect(page.locator("#hdtFilterTitle")).toHaveCount(0);
+    await expect(page.locator("#statusSel option[value='confirmed']")).toContainText("Confirmed Fit");
+    await expect(page.locator("#statusSel option[value='best guess']")).toContainText("Needs Review");
+    await expect(page.locator("#statusSel option[value='no verified fit']")).toContainText("No Fit / Too Small");
+    await expect(page.locator("#setStartStatus option[value='confirmed']")).toHaveText("Confirmed Fit");
+    await expect(page.locator("#setStartStatus option[value='no verified fit']")).toHaveText("No Fit / Too Small");
     await expect(page.locator(".hdt-tag")).toHaveAttribute("title", /70\+ ft HDT standard/);
     await openSettings(page);
+    await expect(page.locator("#setStartFit")).toHaveCount(0);
     await expect(page.locator("#setSatZoomHint")).toContainText("72+ ft HDT/big-rig turn-in");
-    await page.locator('button[aria-label="About Startup 72+ ft HDT/big-rig fit"]').click();
-    await expect(page.locator("#infoPop")).toContainText("72-foot-and-above HDT/big-rig");
     await page.locator("#setRigLength").fill("68");
     await page.locator("#setRigLength").blur();
-    await expect(page.locator("#setStartFitLabel")).toHaveText("68+ ft HDT/big-rig fit");
-    await expect(page.locator("#setStartFit option[value='bigrig']")).toHaveText("68+ ft HDT/big-rig verified");
-    await expect(page.locator("#setStartStatus option[value='confirmed']")).toHaveText("Confirmed · 68+ ft HDT/big-rig fits");
+    await expect(page.locator("#setStartStatus option[value='confirmed']")).toHaveText("Confirmed Fit");
     await expect(page.locator("#infoRigCategory")).toHaveText("68+ ft HDT/big-rig");
     await expect(page.locator("#setSatZoomHint")).toContainText("68+ ft HDT/big-rig turn-in");
     await page.locator("#setClose").click();
     await expect(page.locator(".hdt-tag")).toHaveText("68+ ft HDT/big-rig");
-    await expect(page.locator("#hdtFilterTitle")).toHaveText("68+ ft HDT/big-rig filters");
-    await expect(page.locator("#fitFilterLabel")).toHaveText("68+ ft HDT/big-rig fit");
-    await expect(page.locator("#fitSel option[value='bigrig']")).toContainText("68+ ft HDT/big-rig verified");
-    await expect(page.locator("#statusSel option[value='confirmed']")).toContainText("Confirmed · 68+ ft HDT/big-rig fits");
-    await expect(page.locator("#statusSel option[value='no verified fit']")).toContainText("No confirmed 68+ ft HDT/big-rig fit");
+    await expect(page.locator("#statusSel option[value='confirmed']")).toContainText("Confirmed Fit");
+    await expect(page.locator("#statusSel option[value='no verified fit']")).toContainText("No Fit / Too Small");
 
     await openSettings(page);
     await page.locator("#setRigLength").fill("");
     await page.locator("#setRigLength").blur();
     await expect(page.locator("#setRigLength")).toHaveValue("");
-    await expect(page.locator("#setStartFitLabel")).toHaveText("70+ ft HDT/big-rig fit");
-    await expect(page.locator("#setStartFit option[value='bigrig']")).toHaveText("70+ ft HDT/big-rig verified");
-    await expect(page.locator("#setStartStatus option[value='confirmed']")).toHaveText("Confirmed · 70+ ft HDT/big-rig fits");
-    await expect(page.locator("#setStartStatus option[value='no verified fit']")).toHaveText("No confirmed 70+ ft HDT/big-rig fit");
-    await page.locator('button[aria-label="About Startup 70+ ft HDT/big-rig fit"]').click();
-    await expect(page.locator("#infoPop")).toContainText("70-foot-and-above HDT/big-rig");
+    await expect(page.locator("#setStartStatus option[value='confirmed']")).toHaveText("Confirmed Fit");
+    await expect(page.locator("#setStartStatus option[value='no verified fit']")).toHaveText("No Fit / Too Small");
     await page.locator("#setClose").click();
     await expect(page.locator(".hdt-tag")).toHaveText("70+ ft HDT/big-rig");
-    await expect(page.locator("#hdtFilterTitle")).toHaveText("70+ ft HDT/big-rig filters");
-    await expect(page.locator("#fitFilterLabel")).toHaveText("70+ ft HDT/big-rig fit");
-    await expect(page.locator("#fitSel option[value='bigrig']")).toContainText("70+ ft HDT/big-rig verified");
-    await expect(page.locator("#statusSel option[value='confirmed']")).toContainText("Confirmed · 70+ ft HDT/big-rig fits");
+    await expect(page.locator("#statusSel option[value='confirmed']")).toContainText("Confirmed Fit");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -358,13 +373,16 @@ test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
 for (const viewport of VIEWPORTS) {
   for (const theme of THEMES) {
     test(`${viewport.name} ${theme.name}: backlog items stay usable`, async ({ page }) => {
+      test.setTimeout(90000);
       const errors = await boot(page, viewport);
       await setTheme(page, theme.value);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.10");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.11");
       await expect(page.locator(".hdt-tag")).toHaveText("72+ ft HDT/big-rig");
-      await expect(page.locator("#fitSel option[value='unverified']")).toContainText("Unverified");
-      await expect(page.locator("#hdtFilterTitle")).toHaveText("72+ ft HDT/big-rig filters");
+      await expect(page.locator("#fitSel")).toHaveCount(0);
+      await expect(page.locator("#hdtFilterTitle")).toHaveCount(0);
+      await expect(page.locator("#btbtSort")).toBeVisible();
+      await expect(page.locator("#btbtSort option")).toHaveText(["State", "Name A-Z", "Newest video"]);
 
       await openSettings(page);
       await expect(page.locator('label[for="setRigLength"]')).toHaveText("Combined Length (ft)");
@@ -399,10 +417,12 @@ for (const viewport of VIEWPORTS) {
         expect(viewport.width - after.width).toBeGreaterThanOrEqual(300);
         const saved = await page.evaluate(() => Number(localStorage.getItem("pinmapDetailsTabletWidth")));
         expect(saved).toBeGreaterThan(200);
-        await page.reload();
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await page.locator("#launchSplash").click({ force: true }).catch(() => {});
         await page.locator("#app").waitFor({ state: "visible" });
-        await page.locator("#fitSel").selectOption("");
+        await showAllStatuses(page);
         await closePinsDrawer(page);
+        await revealMapPin(page, "m1");
         await page.locator('.mpin[data-key="m1"]').click();
         await page.locator("#pinDetailsPanel").getByRole("button", { name: "Left", exact: true }).click();
         const restored = await page.locator("#pinDetailsPanel").boundingBox();

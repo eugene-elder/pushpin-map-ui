@@ -6,6 +6,7 @@ const {
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   assertTouchTargets,
+  revealMapPin,
 } = require("./helpers");
 
 const LEGEND = [
@@ -195,15 +196,15 @@ test.describe("Location Type multi-select dropdown", () => {
     await page.locator("#catClear").click();
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: None");
     await expectCategoryChecks(page, []);
-    await expect(page.locator("#count")).toHaveText("0 of 6 pins · 1 stay away");
+    await expect(page.locator("#count")).toHaveText("0 of 6 pins");
     await expect(page.locator("#list")).not.toContainText("Family Camp");
-    await expect(page.locator("#list")).toContainText("Steep Lot");
-    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
-    await expect(page.locator(".mpin")).toHaveCount(1);
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('.mpin[data-key="s0"]')).toHaveCount(0);
+    await expect(page.locator(".mpin")).toHaveCount(0);
 
     await catBox(page, "friend").check();
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: Friend");
-    await expect(page.locator("#count")).toHaveText("2 of 6 pins · 1 stay away");
+    await expect(page.locator("#count")).toHaveText("2 of 6 pins");
     await page.locator("#catAll").click();
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: All");
     await expectCategoryChecks(page, LOCATION_VALUES);
@@ -214,16 +215,16 @@ test.describe("Location Type multi-select dropdown", () => {
   test("selecting one, multiple, and all location types updates pins and counts", async ({ page }) => {
     const errors = await boot(page);
     await expect(page.locator("#count")).toContainText("6 of 6 pins");
-    await expect(page.locator("#list")).toContainText("Steep Lot");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
 
     await onlyCategories(page, ["commercial_rv_park"]);
-    await expect(page.locator("#count")).toHaveText("2 of 6 pins · 1 stay away");
+    await expect(page.locator("#count")).toHaveText("2 of 6 pins");
     await expect(page.locator("#list")).toContainText("Location Yard");
     await expect(page.locator("#list")).toContainText("Second Location");
     await expect(page.locator("#list")).not.toContainText("Family Camp");
 
     await catBox(page, "overnight_parking").check();
-    await expect(page.locator("#count")).toHaveText("3 of 6 pins · 1 stay away");
+    await expect(page.locator("#count")).toHaveText("3 of 6 pins");
     await expect(page.locator("#list")).toContainText("BTBT Pullout");
     await expect(page.locator("#list")).toContainText("Location Yard");
 
@@ -233,7 +234,7 @@ test.describe("Location Type multi-select dropdown", () => {
     await expect(page.locator("#list")).toContainText("Family Camp");
     await expect(page.locator("#list")).toContainText("Friend Stop");
     await expect(page.locator("#list")).toContainText("Park Loop");
-    await expect(page.locator("#list")).toContainText("Steep Lot");
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -246,21 +247,29 @@ test.describe("Location Type multi-select dropdown", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("Stay Away stays visible on the map and cannot be hidden from Status filters", async ({ page }) => {
+  test("Stay Away stays off the pin list and appears on the map when Status Stay Away is checked", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: All");
+    await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: Confirmed Fit");
     await expect(page.locator("#count")).toContainText("6 of 6 pins");
-    await expect(page.locator("#list")).toContainText("Steep Lot");
-    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('#list details.pin[data-stayaway="s0"]')).toHaveCount(0);
+    await expect(page.locator("#list .sa-banner")).toHaveCount(0);
+    await expect(page.locator('.mpin[data-key="s0"]')).toHaveCount(0);
 
     await page.locator("#statusTrigger").click();
     await expect(page.locator("#statusMenu")).toBeVisible();
-    await expect(page.locator("#statusOptions")).not.toContainText("Stay Away");
-    await expect(page.locator('#statusOptions input[type=checkbox][value="stay_away"]')).toHaveCount(0);
+    await expect(page.locator("#statusOptions")).toContainText("Stay Away");
+    await expect(page.locator('#statusOptions input[type=checkbox][value="stay_away"]')).toHaveCount(1);
+    await expect(page.locator('#statusOptions input[type=checkbox][value="stay_away"]')).not.toBeChecked();
+    await page.locator('#statusOptions input[type=checkbox][value="stay_away"]').check();
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('#list details.pin[data-stayaway="s0"]')).toHaveCount(0);
+    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
+    await expect(page.locator("#list a.dirlink, #list a.satlink, #list a.coe-call")).toHaveCount(0);
     await page.locator("#statusClear").click();
     await page.locator('#statusOptions input[type=checkbox][value="confirmed"]').check();
-    await expect(page.locator("#list")).toContainText("Steep Lot");
-    await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
+    await expect(page.locator("#list")).not.toContainText("Steep Lot");
+    await expect(page.locator('.mpin[data-key="s0"]')).toHaveCount(0);
     await expect(page.locator("#list")).toContainText("Family Camp");
     await expect(page.locator('#mapLegend button[data-legend="StayAway"]')).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
@@ -318,7 +327,7 @@ for (const theme of [
       expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(viewport.height + 1);
       await onlyCategories(page, ["commercial_rv_park"]);
       await expect(page.locator("#catMenu")).toBeVisible();
-      await expect(page.locator("#count")).toHaveText("2 of 6 pins · 1 stay away");
+      await expect(page.locator("#count")).toHaveText("2 of 6 pins");
       await assertNoHorizontalOverflow(page);
       expect(errors, errors.join("\n")).toEqual([]);
     });
