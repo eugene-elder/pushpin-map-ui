@@ -9,14 +9,14 @@ const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
 const version = JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8"));
 
-test("app.html and index.html ship HDT Pin Map v2026.12.25.12 zoom scaling, clustering, and admin zoom readout", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.26.1 zoom scaling, clustering, and admin zoom readout", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.25.12");
-  assert.match(html, /const UI_VERSION = "v2026\.12\.25\.12"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.25\.12<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.25\.12/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.25\.12/);
+  assert.equal(version.version, "v2026.12.26.1");
+  assert.match(html, /const UI_VERSION = "v2026\.12\.26\.1"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.26\.1<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.26\.1/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.26\.1/);
   assert.match(html, /function pinVisualScale/);
   assert.match(html, /function pinClusteringOn/);
   assert.match(html, /function clusterScreenItems/);
@@ -27,7 +27,10 @@ test("app.html and index.html ship HDT Pin Map v2026.12.25.12 zoom scaling, clus
   assert.match(html, /PIN_DETAIL_ZOOM = 8/);
   assert.match(html, /PIN_CLUSTER_ZOOM = 6\.5/);
   assert.match(html, /transform-origin: 50% 100%/);
-  assert.match(html, /class="pin-num"/);
+  const svgMarkup = html.slice(html.indexOf("function pushpinSvgMarkup"), html.indexOf("function legendGlyphIcon"));
+  assert.doesNotMatch(svgMarkup, /pin-num/);
+  assert.doesNotMatch(svgMarkup, /pushpinNumberMarkup/);
+  assert.match(html, /function pushpinNumberMarkup/);
   assert.match(html, /--pin-visual-scale/);
   assert.match(html, /function sourceDisplayName/);
   assert.match(html, /Nearby Park Sweep/);

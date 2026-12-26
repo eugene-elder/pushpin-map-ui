@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.25.12</title>
+<title>HDT Pin Map · v2026.12.26.1</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.25.12"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.26.1"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1228,7 +1228,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.25.12) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.26.1) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1715,7 +1715,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.25.12) ---------- */
+  /* ---------- My Visited Map (v2026.12.26.1) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -1841,7 +1841,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.25.12</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.26.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1890,7 +1890,7 @@
       </div>
       <div class="topactions">
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.25.12</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.26.1</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2113,7 +2113,7 @@
         </select></label>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.25.12</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.26.1</span></div>
     </section>
   </div>
 
@@ -2601,7 +2601,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.25.12</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.26.1</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2820,7 +2820,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.25.12";
+const UI_VERSION = "v2026.12.26.1";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4163,6 +4163,126 @@ async function hydrateUserPreferencesFromData(data) {
 
 /* ---------- data loading ---------- */
 function setMsg(text, cls) { const m = $("msg"); m.textContent = text || ""; m.className = "small " + (cls || ""); }
+const pinGeometryCache = new Map();
+const pinGeometryInflight = new Map();
+function pinNeedsGeometry(p) {
+  return !!(p && (
+    (p.access_geometry && p.access_geometry._lite_geometry) ||
+    (p.bridges && p.bridges._lite_bridges) ||
+    (p.recommended_approach && p.recommended_approach._lite_geometry)
+  ));
+}
+function pinGeometryCollection(p, collectionHint) {
+  if (collectionHint) return collectionHint;
+  if (!p) return "pins";
+  if (typeof isCoePark === "function" && isCoePark(p)) return "coe";
+  if (typeof isDraft === "function" && isDraft(p)) return "draft_pins";
+  if (typeof isStayAwayPin === "function" && isStayAwayPin(p)) return "stay_away";
+  if (p.layer === "btbt") return "btbt_pins";
+  return "pins";
+}
+function pinGeometryNumber(p, collection) {
+  if (!p) return "";
+  if (collection === "coe") return p.id || p.facility_id || p.number || "";
+  if (collection === "draft_pins") return p.draft_id || p.number || "";
+  if (collection === "stay_away") return p.id || p.number || "";
+  if (p.number != null && p.number !== "") return p.number;
+  return p.label || p.id || "";
+}
+function pinMatchesGeometryId(q, collection, number) {
+  if (!q) return false;
+  const want = String(number);
+  if (collection === "coe") return String(q.id || q.facility_id || "") === want;
+  if (collection === "draft_pins") return String(q.draft_id || q.number || "") === want;
+  if (collection === "stay_away") return String(q.id || q.number || "") === want;
+  return String(q.number) === want || String(q.label || "") === want;
+}
+function mergePinGeometry(target, geo) {
+  if (!target || !geo || typeof geo !== "object") return target;
+  if (geo.access_geometry) target.access_geometry = geo.access_geometry;
+  if (Object.prototype.hasOwnProperty.call(geo, "bridges")) target.bridges = geo.bridges;
+  if (Object.prototype.hasOwnProperty.call(geo, "recommended_approach")) target.recommended_approach = geo.recommended_approach;
+  return target;
+}
+function applyPinGeometryEverywhere(p, collection, number, geo) {
+  mergePinGeometry(p, geo);
+  const lists = [];
+  if (DATA) lists.push(DATA.pins, DATA.btbt_pins, DATA.stay_away, DATA.draft_pins);
+  if (typeof COE !== "undefined" && COE) lists.push(COE.parks);
+  if (typeof allPinsCache !== "undefined") lists.push(allPinsCache.pins);
+  if (typeof stayAwayCache !== "undefined") lists.push(stayAwayCache.pins);
+  if (typeof draftPinsCache !== "undefined") lists.push(draftPinsCache.pins);
+  lists.forEach((list) => {
+    (Array.isArray(list) ? list : []).forEach((q) => {
+      if (pinMatchesGeometryId(q, collection, number) || (p && p.key && q && q.key === p.key)) mergePinGeometry(q, geo);
+    });
+  });
+  return p;
+}
+async function ensurePinGeometry(p, collectionHint) {
+  if (!p || !pinNeedsGeometry(p)) return p;
+  const collection = pinGeometryCollection(p, collectionHint);
+  const number = pinGeometryNumber(p, collection);
+  const key = collection + ":" + String(number);
+  if (pinGeometryCache.has(key)) {
+    applyPinGeometryEverywhere(p, collection, number, pinGeometryCache.get(key));
+    return p;
+  }
+  if (!pinGeometryInflight.has(key)) {
+    const pending = api("/pin-geometry?collection=" + encodeURIComponent(collection) + "&number=" + encodeURIComponent(number))
+      .then((j) => {
+        pinGeometryCache.set(key, j);
+        pinGeometryInflight.delete(key);
+        return j;
+      })
+      .catch((err) => {
+        pinGeometryInflight.delete(key);
+        throw err;
+      });
+    pinGeometryInflight.set(key, pending);
+  }
+  const geo = await pinGeometryInflight.get(key);
+  applyPinGeometryEverywhere(p, collection, number, geo);
+  return p;
+}
+let pinGeometryUiBusy = false;
+function refreshHydratedPinUi(p) {
+  if (!p || pinGeometryUiBusy) return;
+  pinGeometryUiBusy = true;
+  try {
+    if (typeof isDesktopDetails === "function" && isDesktopDetails() && detailsOpen && detailsPin && pinKey(detailsPin) === pinKey(p)) {
+      detailsPin = p;
+      fillPinDetails(p);
+      if (parkMapShouldShow(p)) showParkMap(p);
+      else hideParkMap();
+      applyDetailsSatTab(detailsSatTab);
+    } else if (parkMapPin && pinKey(parkMapPin) === pinKey(p)) {
+      showParkMap(p);
+    }
+    if (typeof drawBridgeHazards === "function") drawBridgeHazards();
+    if (typeof renderMainLeafletOverlays === "function") renderMainLeafletOverlays();
+    if (typeof drawParkBridgeHazards === "function" && parkMapPin && pinKey(parkMapPin) === pinKey(p)) drawParkBridgeHazards(p);
+    if (DATA && typeof renderList === "function") renderList();
+  } finally {
+    pinGeometryUiBusy = false;
+  }
+}
+function hydratePinGeometryForUi(p, collectionHint) {
+  if (!p || !pinNeedsGeometry(p)) return Promise.resolve(p);
+  return ensurePinGeometry(p, collectionHint).then((hydrated) => {
+    refreshHydratedPinUi(hydrated || p);
+    return hydrated || p;
+  }).catch(() => p);
+}
+async function fetchLiteOrFull(litePath, fullPath) {
+  try {
+    const j = await api(litePath);
+    if (j && typeof j === "object" && (j.pins || j.parks || (j.coe_parks && j.coe_parks.parks) || j.lite === true)) return j;
+  } catch (e) {
+    if (authFailed(e) || (e && (e.status === 401 || e.status === 429))) throw e;
+  }
+  return api(fullPath);
+}
 async function saveWatched(vid, value) {
   if (isGuest()) {
     const watched = loadGuestWatched();
@@ -4180,8 +4300,11 @@ async function saveWatched(vid, value) {
 }
 async function load() {
   setMsg("Loading…");
+  if (typeof ensureMainLeaflet === "function") {
+    try { ensureMainLeaflet(); } catch (_) {}
+  }
   try {
-    const j = await api("/data");
+    const j = await fetchLiteOrFull("/data?lite=1", "/data");
     applyVeteranFromPayload(j);
     DATA = j.pins;
     PERSONAL_PINS = Array.isArray(j.personal_pins) ? j.personal_pins : [];
@@ -4584,11 +4707,9 @@ function pushpinSvgMarkup(p, opts) {
   const fill = opts.fill || pinGlyphFill(p);
   const glyph = PIN_GLYPHS[kind] || PIN_GLYPHS.commercial_rv_park;
   const guess = (opts.bestGuess != null ? opts.bestGuess : pinBestGuess(p)) ? pushpinGuessMarkup() : "";
-  const number = opts.legend ? "" : pushpinNumberMarkup(p);
   return '<svg class="pushpin" viewBox="0 0 40 50" aria-hidden="true" focusable="false" data-glyph="' + kind + '" data-fill="' + fill + '">'
     + '<path class="head" d="' + PIN_TEARDROP + '" fill="' + fill + '" stroke="#fff" stroke-width="1.7"/>'
     + '<g class="glyph" transform="translate(10, 9)">' + glyph + "</g>"
-    + number
     + guess
     + "</svg>";
 }
@@ -5298,6 +5419,7 @@ function normCoePark(d, i) {
     pull_through_count: finiteNum(d.pull_through_count) || 0,
     back_in_count: finiteNum(d.back_in_count), total_rv_sites: finiteNum(d.total_rv_sites),
     hookups: d.hookups, wooded_shaded: d.wooded_shaded === true,
+    access_geometry: d.access_geometry, bridges: d.bridges, recommended_approach: d.recommended_approach,
     warnings: Array.isArray(d.warnings) ? d.warnings.filter((w) => w && typeof w === "object") : [],
     videos: [].concat(Array.isArray(d.hdt_videos) ? d.hdt_videos : [], Array.isArray(d.videos) ? d.videos : []).filter((v) => v && typeof v === "object").map((v) => Object.assign({}, v, { id: v.id || v.video_id || "" })),
     hdt_videos: Array.isArray(d.hdt_videos) ? d.hdt_videos.filter((v) => v && typeof v === "object").map((v) => Object.assign({}, v, { id: v.id || v.video_id || "" })) : [],
@@ -5377,7 +5499,7 @@ async function loadCoeParks() {
   if (COE) return COE;
   if (coeLoading) return coeLoading;
   coeLoading = (async () => {
-    const j = await api("/coe_parks");
+    const j = await fetchLiteOrFull("/coe_parks?lite=1", "/coe_parks");
     const raw = j && Array.isArray(j.parks) ? j : (j && j.coe_parks && Array.isArray(j.coe_parks.parks) ? j.coe_parks : null);
     if (!raw) throw new ApiError(502, { error: "bad_coe" });
     COE = {
@@ -7471,6 +7593,7 @@ function lockDetail(p) {
   if (p && typeof panMainPinIfOffscreen === "function") panMainPinIfOffscreen(p);
   if (typeof syncMainPinMarkers === "function") syncMainPinMarkers();
   if (typeof renderMainLeafletOverlays === "function") renderMainLeafletOverlays();
+  if (p) hydratePinGeometryForUi(p);
 }
 function endHover(p) {
   if (p && pinHoverPending === pinKey(p)) cancelPinHoverOpen();
@@ -9607,6 +9730,7 @@ function buildApproachSatPreview(p, width, height) {
 function openApproachParkMapFullscreen(p) {
   if (!p) return;
   turningOverlaysOn = true;
+  hydratePinGeometryForUi(p);
   showParkMap(p);
   applyDetailsSatTab("live");
   if (parkMapPin) drawParkOverlays(parkMapPin);
@@ -9642,6 +9766,7 @@ function bindSatThumb(box, btn, img, status, p) {
     openApproachParkMapFullscreen(p);
   });
   img.addEventListener("error", () => hideSatSnap(box));
+  if (pinNeedsGeometry(p)) hydratePinGeometryForUi(p);
   if (pinHasApproachRoutes(p)) {
     const preview = buildApproachSatPreview(p, 640, 400);
     if (preview) {
@@ -9913,6 +10038,7 @@ function showParkMap(p) {
   syncFitHazardsBtn(p);
   keepParkLeafletGestures();
   requestAnimationFrame(() => { try { parkLeaflet.invalidateSize(); } catch (_) {} });
+  if (pinNeedsGeometry(p)) hydratePinGeometryForUi(p);
 }
 function hideParkMap() {
   if (parkMapFullscreen) exitParkMapFullscreen();
@@ -10230,6 +10356,7 @@ function bindParkDetailDblclickFullscreen() {
 function enterParkMapFullscreen() {
   const panel = $("parkMapPanel");
   if (!panel || panel.classList.contains("hidden") || parkMapFullscreen) return;
+  if (parkMapPin) hydratePinGeometryForUi(parkMapPin);
   parkMapFsHome = { parent: panel.parentElement, next: panel.nextSibling };
   parkMapFsScrollY = window.scrollY || window.pageYOffset || 0;
   document.body.append(panel);
@@ -10784,6 +10911,7 @@ function openPinDetails(p) {
   drawBridgeHazards();
   if (typeof syncMainPinMarkers === "function") syncMainPinMarkers();
   if (typeof renderMainLeafletOverlays === "function") renderMainLeafletOverlays();
+  hydratePinGeometryForUi(p);
 }
 function closePinDetails() {
   detailsOpen = false;
@@ -11328,6 +11456,8 @@ function showBridgeHazardPop(rec, anchor) {
   pop.style.top = top + "px";
 }
 function drawBridgeHazards() {
+  const selected = typeof selectedHazardPin === "function" ? selectedHazardPin() : null;
+  if (selected && pinNeedsGeometry(selected)) hydratePinGeometryForUi(selected);
   if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet()) {
     renderMainLeafletBridges();
     return;
@@ -11456,6 +11586,30 @@ let mainLeaflet = null, mainSatLayer = null, mainSatLabelLayer = null, mainStree
 let mainPinGroup = null, mainBridgeGroup = null, mainOverlayGroup = null, mainCoeGroup = null, mainNearbyCircle = null;
 let mainLayerPref = "satellite", mainLayer = "satellite", mainTileFails = 0, mainFellBack = false;
 let pinsDrawerOpen = false, mainTurningOn = true, mainLeafletReady = false;
+let mainLeafletLayerRefreshTimer = null, mainLeafletRenderedZoom = null;
+const MAIN_LEAFLET_LAYER_REFRESH_MS = 110;
+function syncMainLeafletZoomUi() {
+  const elMap = $("mainLeaflet");
+  if (elMap && mainLeaflet) elMap.dataset.zoom = String(mainLeaflet.getZoom());
+  syncMainZoomButtons();
+  syncPinZoomPresentation();
+}
+function scheduleMainLeafletLayerRefresh() {
+  clearTimeout(mainLeafletLayerRefreshTimer);
+  mainLeafletLayerRefreshTimer = setTimeout(() => {
+    mainLeafletLayerRefreshTimer = null;
+    if (!mainLeaflet) return;
+    syncStayAwayZoom();
+    syncBridgeLayerZoom();
+    if (DATA && mainMapIsLeaflet()) {
+      renderMainLeafletPins();
+      renderMainLeafletCoe();
+      renderMainLeafletBridges();
+      renderMainLeafletOverlays();
+    }
+    mainLeafletRenderedZoom = mainLeaflet.getZoom();
+  }, MAIN_LEAFLET_LAYER_REFRESH_MS);
+}
 const mainPinMarkers = new Map();
 const mainCoeMarkers = new Map();
 
@@ -11561,19 +11715,17 @@ function ensureMainLeaflet() {
   mainCoeGroup = L.layerGroup().addTo(mainLeaflet);
   mainLeaflet.setView(MAIN_US_CENTER, MAIN_US_ZOOM);
   if ($("mainLeaflet")) $("mainLeaflet").dataset.zoom = String(mainLeaflet.getZoom());
-  mainLeaflet.on("zoom zoomend moveend", () => {
-    const elMap = $("mainLeaflet");
-    if (elMap && mainLeaflet) elMap.dataset.zoom = String(mainLeaflet.getZoom());
-    syncStayAwayZoom();
-    syncBridgeLayerZoom();
-    syncMainZoomButtons();
-    syncPinZoomPresentation();
-    if (DATA && mainMapIsLeaflet()) {
-      renderMainLeafletPins();
-      renderMainLeafletCoe();
-      renderMainLeafletBridges();
-      renderMainLeafletOverlays();
-    }
+  mainLeaflet.on("zoom", () => { syncMainLeafletZoomUi(); });
+  mainLeaflet.on("zoomend", () => {
+    syncMainLeafletZoomUi();
+    scheduleMainLeafletLayerRefresh();
+  });
+  mainLeaflet.on("moveend", () => {
+    syncMainLeafletZoomUi();
+    if (!mainLeaflet) return;
+    const zoom = mainLeaflet.getZoom();
+    if (mainLeafletRenderedZoom != null && Math.abs(zoom - mainLeafletRenderedZoom) < 0.001) return;
+    scheduleMainLeafletLayerRefresh();
   });
   mainLeaflet.on("click", (e) => {
     if (movePinState) {
@@ -11814,6 +11966,7 @@ function renderMainLeafletPins() {
   const pins = placed.concat(drafts, stays).filter((p) => !(hideKey && pinKey(p) === hideKey && !isMovingThisPin(p)));
   if (!pinClusteringOn()) {
     pins.forEach(addLeafletPinMarker);
+    if (mainLeaflet) mainLeafletRenderedZoom = mainLeaflet.getZoom();
     return;
   }
   const clusterable = [], solo = [];
@@ -11829,6 +11982,7 @@ function renderMainLeafletPins() {
     else addLeafletClusterMarker(group.items.map((it) => it.pin));
   });
   solo.forEach(addLeafletPinMarker);
+  if (mainLeaflet) mainLeafletRenderedZoom = mainLeaflet.getZoom();
 }
 function bridgeHazardCanvasAnchor(rec) {
   return {
@@ -12630,7 +12784,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.25.12 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.26.1 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";

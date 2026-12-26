@@ -64,7 +64,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, DATA, null, { role: opts.role || "viewer" });
   await unlock(page, { pin: opts.pin || "1234", keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.12");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.1");
   return errors;
 }
 
@@ -72,7 +72,7 @@ async function setLeafletZoom(page, zoom) {
   await page.evaluate((zoom) => {
     mainLeaflet.setView([31.02, -99.015], zoom, { animate: false });
   }, zoom);
-  await page.waitForTimeout(50);
+  await page.waitForTimeout(160);
 }
 
 async function leafletState(page) {
@@ -128,8 +128,8 @@ async function outlineState(page) {
   });
 }
 
-test.describe("HDT Pin Map v2026.12.25.12 pin scaling, clustering, and admin zoom readout", () => {
-  test("Leaflet pins scale continuously and hide numbers/glyphs until the Austin-to-Waco zoom", async ({ page }) => {
+test.describe("HDT Pin Map v2026.12.26.1 pin scaling, clustering, and admin zoom readout", () => {
+  test("Leaflet pins scale continuously and hide glyphs until the Austin-to-Waco zoom", async ({ page }) => {
     const errors = await boot(page);
     await setLeafletZoom(page, 4);
     let state = await leafletState(page);
@@ -152,15 +152,15 @@ test.describe("HDT Pin Map v2026.12.25.12 pin scaling, clustering, and admin zoo
     expect(state.scale).toBeGreaterThan(0.72);
     expect(state.scale).toBeLessThan(0.78);
     expect(state.glyphVisible).toBe(true);
-    expect(state.numVisible).toBe(true);
-    await expect(page.locator('#mainLeaflet .mpin[data-key="m13"] .pin-num')).toHaveText("13");
+    expect(state.numVisible).toBe(false);
+    await expect(page.locator('#mainLeaflet .mpin[data-key="m13"] .pin-num')).toHaveCount(0);
 
     await setLeafletZoom(page, 11);
     state = await leafletState(page);
     expect(state.scale).toBeGreaterThan(0.98);
     expect(state.pinW).toBeGreaterThan(countryW * 2);
     expect(state.glyphVisible).toBe(true);
-    expect(state.numVisible).toBe(true);
+    expect(state.numVisible).toBe(false);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -185,7 +185,7 @@ test.describe("HDT Pin Map v2026.12.25.12 pin scaling, clustering, and admin zoo
     expect(state.scale).toBeGreaterThan(0.72);
     expect(state.scale).toBeLessThan(0.78);
     expect(state.glyphVisible).toBe(true);
-    expect(state.numVisible).toBe(true);
+    expect(state.numVisible).toBe(false);
 
     await setOutlineZoom(page, 64);
     state = await outlineState(page);
@@ -194,7 +194,7 @@ test.describe("HDT Pin Map v2026.12.25.12 pin scaling, clustering, and admin zoo
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("nearby pins cluster below the cutoff, keep original numbers above it, and honor filters", async ({ page }) => {
+  test("nearby pins cluster below the cutoff, stay unnumbered above it, and honor filters", async ({ page }) => {
     const errors = await boot(page);
     await setLeafletZoom(page, 4);
     let state = await leafletState(page);
@@ -211,14 +211,16 @@ test.describe("HDT Pin Map v2026.12.25.12 pin scaling, clustering, and admin zoo
     await page.locator('#mapLegend button[data-legend="commercial_rv_park"]').click();
     await setLeafletZoom(page, 4);
     await page.locator("#mainLeaflet .pin-cluster").click();
-    await page.waitForTimeout(80);
+    await page.waitForTimeout(180);
     state = await leafletState(page);
     expect(state.zoom).toBeGreaterThanOrEqual(7);
     expect(state.clusters).toEqual([]);
     expect(state.pinKeys).toEqual(expect.arrayContaining(["m11", "m12", "m13"]));
     await setLeafletZoom(page, 8);
-    await expect(page.locator('#mainLeaflet .mpin[data-key="m11"] .pin-num')).toHaveText("11");
-    await expect(page.locator('#mainLeaflet .mpin[data-key="m12"] .pin-num')).toHaveText("12");
+    await expect(page.locator('#mainLeaflet .mpin[data-key="m11"] .pin-num')).toHaveCount(0);
+    await expect(page.locator('#mainLeaflet .mpin[data-key="m12"] .pin-num')).toHaveCount(0);
+    await expect(page.locator('#mainLeaflet .mpin[data-key="m11"]')).toBeVisible();
+    await expect(page.locator('#mainLeaflet .mpin[data-key="m12"]')).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
