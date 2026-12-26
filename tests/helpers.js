@@ -70,7 +70,7 @@ async function mockApi(page, data, coe, opts) {
         body: JSON.stringify(body),
       });
     }
-    if (url.endsWith("/data")) {
+    if (url.split("?")[0].endsWith("/data")) {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -101,7 +101,7 @@ async function mockApi(page, data, coe, opts) {
         body: JSON.stringify({ ok: true, preferences: prefs, updated_at: "2026-12-25T16:00:00Z" }),
       });
     }
-    if (url.endsWith("/coe_parks") || url.endsWith("/coe")) {
+    if (url.split("?")[0].endsWith("/coe_parks") || url.split("?")[0].endsWith("/coe")) {
       if (!coe) {
         return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
       }
@@ -303,6 +303,7 @@ async function unclusterMapPins(page) {
       mainLeaflet.setZoom(7, { animate: false });
     }
   });
+  await page.waitForTimeout(160);
 }
 
 async function showAllStatuses(page) {

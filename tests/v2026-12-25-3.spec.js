@@ -69,7 +69,7 @@ test("HTML shells keep disclaimer copy, official links, and versions in sync", a
   const app = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
   const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   expect(app).toBe(index);
-  expect(app).toContain('const UI_VERSION = "v2026.12.25.12"');
+  expect(app).toContain('const UI_VERSION = "v2026.12.26.1"');
   expect(app).toContain('const DISCLAIMER_VERSION = "2026-12-25.2"');
   expect(app.split("HDT RV community-maintained informational planning aid").length - 1).toBe(2);
   expect(app.split("dedicated RV or big-rig GPS routing").length - 1).toBe(2);
@@ -100,13 +100,13 @@ for (const viewport of [
     expect(stored).toBe("2026-12-25.2");
 
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.12");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.1");
     await openAppMenu(page);
     await page.locator("#menuHelpAbout").click();
     await expect(page.locator("#aboutModal")).toBeVisible();
     await page.locator("#aboutDisclaimer").scrollIntoViewIfNeeded();
     await assertDisclaimerSurface(page, "#aboutDisclaimer");
-    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.25.12");
+    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.26.1");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 }
@@ -191,7 +191,7 @@ test("legend None then a Location Type still shows matching pins and stays synce
   await mockApi(page, LEGEND_DATA);
   await unlock(page, { keepDrawerClosed: true });
   await unclusterMapPins(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.12");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.1");
 
   const commercial = page.locator('#mapLegend button[data-legend="commercial_rv_park"]');
   const famcamp = page.locator('#mapLegend button[data-legend="military_famcamp"]');

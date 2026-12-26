@@ -192,10 +192,10 @@ async function boot(page, opts) {
   return errors;
 }
 
-test.describe("HDT Pin Map v2026.12.25.12", () => {
+test.describe("HDT Pin Map v2026.12.26.1", () => {
   test("multi-select Location Type, Status, and Source filters work with All/None", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.25.12");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.1");
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: All");
     await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: Confirmed Fit");
     await expect(page.locator("#srcTriggerLabel")).toHaveText("Source: All");
