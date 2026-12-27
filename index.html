@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.26.4</title>
+<title>HDT Pin Map · v2026.12.26.5</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.26.4"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.26.5"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1228,7 +1228,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.26.4) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.26.5) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1714,7 +1714,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.26.4) ---------- */
+  /* ---------- My Visited Map (v2026.12.26.5) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -1840,7 +1840,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.26.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.26.5</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1889,7 +1889,7 @@
       </div>
       <div class="topactions">
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.26.4</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.26.5</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2112,7 +2112,7 @@
         </select></label>
       <div id="list" class="scroll-target"></div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.26.4</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.26.5</span></div>
     </section>
   </div>
 
@@ -2600,7 +2600,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.26.4</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.26.5</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2819,7 +2819,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.26.4";
+const UI_VERSION = "v2026.12.26.5";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4246,15 +4246,41 @@ async function ensurePinGeometry(p, collectionHint) {
   return p;
 }
 let pinGeometryUiBusy = false;
-function pinListShowsHydratedPin(p) {
-  if (!p) return false;
-  const key = typeof pinKey === "function" ? pinKey(p) : "";
-  if (hoverPin && String(hoverPin) === String(key)) return true;
-  if (detailsOpen && detailsPin && typeof pinKey === "function" && pinKey(detailsPin) === key) return true;
+const pinGeometryUiRefreshKeys = new Set();
+function pinGeometryRequestKey(p, collectionHint) {
+  const collection = pinGeometryCollection(p, collectionHint);
+  const number = pinGeometryNumber(p, collection);
+  return collection + ":" + String(number);
+}
+function pinByOpenKey(openKey) {
+  const want = String(openKey);
+  const pins = typeof allPins === "function" ? allPins() : [];
+  for (let i = 0; i < pins.length; i++) {
+    const q = pins[i];
+    const key = typeof pinOpenKey === "function" ? pinOpenKey(q) : q.number;
+    if (String(key) === want) return q;
+  }
+  return null;
+}
+function refreshHydratedPinCard(p) {
+  if (!DATA || !p) return;
+  const list = $("list");
+  if (!list) return;
   const openKey = typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number;
-  if (typeof OPEN !== "undefined" && OPEN && OPEN.has(openKey)) return true;
-  const card = document.querySelector('#list details.pin[data-pin="' + String(openKey) + '"]');
-  return !!(card && card.open);
+  const existing = list.querySelector('details.pin[data-pin="' + String(openKey) + '"]');
+  if (!existing) return;
+  const live = pinByOpenKey(openKey) || p;
+  const hoverOnly = (!isDesktopDetails() && hoverPin && String(hoverPin).charAt(0) !== "c") ? hoverPin : null;
+  const selectedKey = (isDesktopDetails() && detailsOpen && hoverPin && String(hoverPin).charAt(0) !== "c") ? hoverPin : null;
+  const hoverView = hoverOnly !== null || (selectedKey !== null && typeof pinKey === "function" && pinKey(live) === selectedKey);
+  if (typeof releaseSatPreviewObservers === "function") releaseSatPreviewObservers(existing);
+  if (typeof thumbSizer !== "undefined" && thumbSizer) {
+    existing.querySelectorAll(".vid").forEach((row) => { try { thumbSizer.unobserve(row); } catch (_) {} });
+  }
+  const built = pinCard(live, hoverView);
+  built.card.open = !!(existing.open || hoverView);
+  existing.replaceWith(built.card);
+  if (typeof hydrateVideoThumbs === "function") hydrateVideoThumbs(built.card);
 }
 function refreshHydratedPinUi(p) {
   if (!p || pinGeometryUiBusy) return;
@@ -4272,21 +4298,29 @@ function refreshHydratedPinUi(p) {
     if (typeof drawBridgeHazards === "function") drawBridgeHazards();
     if (typeof renderMainLeafletOverlays === "function") renderMainLeafletOverlays();
     if (typeof drawParkBridgeHazards === "function" && parkMapPin && pinKey(parkMapPin) === pinKey(p)) drawParkBridgeHazards(p);
-    // Rebuild the pin list only when this pin is actually on screen. Hydrating every
-    // card and re-rendering the full list after each pin is what ballooned memory.
-    if (DATA && typeof renderList === "function" && pinListShowsHydratedPin(p)) renderList();
+    // Update only this pin's mounted card. Rebuilding the full list after each
+    // /pin-geometry response stacked callbacks and exploded DOM/memory.
+    refreshHydratedPinCard(p);
   } finally {
     pinGeometryUiBusy = false;
   }
 }
 function hydratePinGeometryForUi(p, collectionHint) {
   if (!p || !pinNeedsGeometry(p)) return Promise.resolve(p);
-  return ensurePinGeometry(p, collectionHint).then((hydrated) => {
-    const next = hydrated || p;
-    // A geometry payload that still carries lite flags must not re-enter the UI refresh loop.
-    if (!pinNeedsGeometry(next)) refreshHydratedPinUi(next);
-    return next;
-  }).catch(() => p);
+  const key = pinGeometryRequestKey(p, collectionHint);
+  const pending = ensurePinGeometry(p, collectionHint);
+  if (!pinGeometryUiRefreshKeys.has(key)) {
+    pinGeometryUiRefreshKeys.add(key);
+    pending.then((hydrated) => {
+      pinGeometryUiRefreshKeys.delete(key);
+      const next = hydrated || p;
+      // A geometry payload that still carries lite flags must not re-enter the UI refresh loop.
+      if (!pinNeedsGeometry(next)) refreshHydratedPinUi(next);
+    }).catch(() => {
+      pinGeometryUiRefreshKeys.delete(key);
+    });
+  }
+  return pending.then((hydrated) => hydrated || p).catch(() => p);
 }
 async function fetchLiteOrFull(litePath, fullPath) {
   try {
@@ -6504,7 +6538,8 @@ function videoRow(v) {
 
 /* ---------- collapsible pin cards (open state remembered in localStorage, pin numbers only) ---------- */
 let OPEN = new Set();
-try { const a = JSON.parse(localStorage.getItem(OPEN_KEY) || "[]"); if (Array.isArray(a)) OPEN = new Set(a.filter((n) => Number.isInteger(n) || (typeof n === "string" && n))); } catch (_) {}
+// Fresh loads start collapsed. Restoring stale pinmapOpenPins reopened cards while
+// #pinsDrawer was still closed and cascaded lite-geometry hydrations after login.
 function saveOpen() { try { localStorage.setItem(OPEN_KEY, JSON.stringify([...OPEN])); } catch (_) {} }
 function setAllOpen(open) {
   OPEN = open ? new Set(allPins().map((p) => (typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number))) : new Set();
@@ -9789,20 +9824,91 @@ function hideSatSnap(box) {
   box.classList.add("hidden");
   box.setAttribute("hidden", "");
 }
+function pinsDrawerIsOpen() {
+  const drawer = $("pinsDrawer");
+  if (!drawer) return true;
+  if (drawer.getAttribute("data-open") !== "true") return false;
+  if (drawer.hasAttribute("hidden") || drawer.hidden) return false;
+  return true;
+}
 function satThumbHostReady(box) {
   if (!box || !box.isConnected) return false;
   if (box.closest("#pinDetailsPanel") || box.closest("#mapTip") || box.closest("#satLightbox")) return true;
+  if (box.closest("#pinsDrawer") && !pinsDrawerIsOpen()) return false;
   const card = box.closest("details");
   if (card) return !!card.open;
   return false;
 }
+function pinDrawerCardVisible(card) {
+  if (!card || !pinsDrawerIsOpen()) return false;
+  const drawer = $("pinsDrawer");
+  if (!drawer) return false;
+  const cr = card.getBoundingClientRect();
+  const dr = drawer.getBoundingClientRect();
+  return cr.height > 0 && cr.bottom > dr.top && cr.top < dr.bottom;
+}
+function loadSatThumbForCard(card) {
+  if (!card || !card.open) return;
+  const p = pinByOpenKey(card.dataset.pin);
+  if (!p) return;
+  card.querySelectorAll(".sat-snap").forEach((snap) => {
+    const snapBtn = snap.querySelector(".sat-snap-btn");
+    const snapImg = snap.querySelector("img");
+    const snapStatus = snap.querySelector(".sat-snap-status");
+    if (snapBtn && snapImg && snapStatus && satThumbHostReady(snap)) loadSatThumbMedia(snap, snapBtn, snapImg, snapStatus, p);
+  });
+}
+function selectedPinsDrawerOpenKey() {
+  const selected = (typeof detailsOpen !== "undefined" && detailsOpen && detailsPin)
+    ? detailsPin
+    : null;
+  if (selected && typeof pinOpenKey === "function") return String(pinOpenKey(selected));
+  if (hoverPin && typeof allPins === "function" && typeof pinKey === "function") {
+    const hit = allPins().find((q) => pinKey(q) === hoverPin);
+    if (hit && typeof pinOpenKey === "function") return String(pinOpenKey(hit));
+  }
+  return null;
+}
+function hydrateVisiblePinsDrawerMedia() {
+  if (!pinsDrawerIsOpen()) return;
+  const list = $("list");
+  if (!list) return;
+  const selectedKey = selectedPinsDrawerOpenKey();
+  list.querySelectorAll("details.pin[open]").forEach((card) => {
+    if (pinDrawerCardVisible(card) || (selectedKey && card.dataset.pin === selectedKey)) loadSatThumbForCard(card);
+  });
+}
+let pinsDrawerMediaHydrateQueued = false;
+function queuePinsDrawerMediaHydrate() {
+  if (pinsDrawerMediaHydrateQueued) return;
+  pinsDrawerMediaHydrateQueued = true;
+  requestAnimationFrame(() => {
+    pinsDrawerMediaHydrateQueued = false;
+    hydrateVisiblePinsDrawerMedia();
+  });
+}
+function bindPinsDrawerMediaHydrate() {
+  const drawer = $("pinsDrawer");
+  if (!drawer || drawer._mediaHydrateBound) return;
+  drawer._mediaHydrateBound = true;
+  drawer.addEventListener("scroll", queuePinsDrawerMediaHydrate, { passive: true });
+  drawer.addEventListener("transitionend", (e) => {
+    if (e.target === drawer) queuePinsDrawerMediaHydrate();
+  });
+}
 function loadSatThumbMedia(box, btn, img, status, p) {
   if (!box || box.dataset.satMedia === "ready" || box.dataset.satMedia === "loading") return;
+  if (!satThumbHostReady(box)) return;
   box.dataset.satMedia = "loading";
   if (pinNeedsGeometry(p)) {
     hydratePinGeometryForUi(p).then(() => {
       if (!box.isConnected) return;
       box.dataset.satMedia = "";
+      if (!satThumbHostReady(box)) {
+        btn.classList.remove("loading");
+        btn.disabled = false;
+        return;
+      }
       if (!pinNeedsGeometry(p)) loadSatThumbMedia(box, btn, img, status, p);
       else {
         btn.classList.remove("loading");
@@ -9901,7 +10007,7 @@ function bindSatThumb(box, btn, img, status, p) {
           const snapBtn = snap.querySelector(".sat-snap-btn");
           const snapImg = snap.querySelector("img");
           const snapStatus = snap.querySelector(".sat-snap-status");
-          if (snapBtn && snapImg && snapStatus) loadSatThumbMedia(snap, snapBtn, snapImg, snapStatus, p);
+          if (snapBtn && snapImg && snapStatus && satThumbHostReady(snap)) loadSatThumbMedia(snap, snapBtn, snapImg, snapStatus, p);
         });
       });
     }
@@ -11776,6 +11882,13 @@ function setPinsDrawer(open) {
     if (pinsDrawerOpen) backdrop.removeAttribute("hidden");
     else backdrop.setAttribute("hidden", "");
   }
+  bindPinsDrawerMediaHydrate();
+  if (pinsDrawerOpen) {
+    queuePinsDrawerMediaHydrate();
+    // The drawer slides in over 220ms; hydrate again after layout so open cards
+    // that were off-screen during the animation still load.
+    setTimeout(queuePinsDrawerMediaHydrate, 280);
+  }
   if (mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
 }
 function syncMapSearchFromFilters() {
@@ -12931,7 +13044,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.26.4 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.26.5 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
