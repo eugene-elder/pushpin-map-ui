@@ -381,6 +381,16 @@ async function handleSatellite(request, env, rawName) {
   return new Response(upstream.body, { status: 200, headers });
 }
 
+async function handleClientError(request, env) {
+  const denied = await requireSession(request, env);
+  if (denied) return denied;
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  let body = {};
+  try { body = await request.json(); } catch (_) { body = {}; }
+  if (!body || typeof body !== "object" || Array.isArray(body)) body = {};
+  return json({ ok: true });
+}
+
 async function route(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
@@ -393,6 +403,7 @@ async function route(request, env) {
   if (path === "/watched") return handleWatched(request, env);
   if (path === "/coe_parks" || path === "/coe") return handleCoeParks(request, env);
   if (path === "/pin") return handlePin(request, env);
+  if (path === "/client-error") return handleClientError(request, env);
   const sat = /^\/satellite\/([^/]+)$/.exec(url.pathname);
   if (sat) return handleSatellite(request, env, sat[1]);
   if (url.pathname.startsWith("/satellite/")) return json({ error: "bad_filename" }, 400);

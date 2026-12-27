@@ -148,7 +148,7 @@ async function boot(page, viewport, mockOpts) {
   await installSseMock(page, mockOpts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
   return errors;
 }
 
@@ -176,7 +176,9 @@ async function startMovedSave(page) {
   const card = page.locator('#list details.pin[data-pin="1"]');
   if (!(await card.evaluate((el) => el.open))) await card.locator("summary.pinhead").click();
   await card.locator(".move-pin-btn").click();
-  await expect(page.locator("#movePinBar")).toBeVisible();
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
   await closePinsDrawer(page);
   const dest = await mapPointFor(page, 32.75, -97.25);
   await page.mouse.click(dest.x, dest.y);

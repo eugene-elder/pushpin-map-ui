@@ -234,7 +234,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const state = await mockV8(page, opts);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
   return { errors, state };
 }
 
@@ -256,7 +256,7 @@ test("HDT Pin Map branding appears on lock, topbar, Help / About, disclaimer, vi
   const errors = attachConsoleGuard(page);
   await mockV8(page);
   await page.goto("/app.html");
-  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.27.3");
+  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.27.4");
   await dismissLaunchSplash(page);
   await expect(page.locator(".lock-title")).toHaveText("HDT Pin Map");
   await page.screenshot({ path: "/opt/cursor/artifacts/hdt-lock-branding.png", fullPage: false });
@@ -340,7 +340,7 @@ test("Help / About is full width with stats, Device vs Shared Data, and one Map 
   await expect(page.locator("#aboutModal")).toBeVisible();
   await expect(page.locator(".about-rail")).toHaveCount(0);
   await expect(page.locator("#aboutStatsBar")).toBeVisible();
-  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.3");
+  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.4");
   await expect(page.locator("#aboutPinCount")).toBeVisible();
   await expect(page.locator("#aboutBridgeCount")).toBeVisible();
   await expect(page.locator("#aboutRouteCount")).toBeVisible();
@@ -467,14 +467,15 @@ test("Edit Mode lets an admin drag a pin on the main map, cancel snaps back, and
   await page.mouse.down();
   await page.mouse.move(cx + 80, cy + 40, { steps: 12 });
   await page.mouse.up();
-  await expect(page.locator("#movePinBar")).toBeVisible();
-  await expect(page.locator("#movePinTitle")).toHaveText("Move Quiet Dock Park to this location?");
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+  await expect(page.locator("#movePinSave")).toBeVisible();
+  await expect(page.locator("#movePinCancel")).toBeVisible();
   await expect(page.locator("#movePinSave")).toHaveText("Save");
-  await expect(page.locator("#movePinHint")).toContainText("Old:");
-  await expect(page.locator("#movePinHint")).toContainText("New:");
+  await expect(page.locator("#editModeGroup")).toHaveClass(/is-moving/);
 
   await page.locator("#movePinCancel").click();
-  await expect(page.locator("#movePinBar")).toBeHidden();
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+  await expect(page.locator("#movePinSave")).toBeHidden();
   const afterCancel = await page.evaluate(() => {
     const p = (DATA.pins || []).find((x) => x.number === 1);
     return { lat: p.lat, lon: p.lon };
@@ -486,9 +487,12 @@ test("Edit Mode lets an admin drag a pin on the main map, cancel snaps back, and
   await page.mouse.down();
   await page.mouse.move(box2.x + box2.width / 2 + 70, box2.y + box2.height / 2 + 30, { steps: 12 });
   await page.mouse.up();
-  await expect(page.locator("#movePinBar")).toBeVisible();
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+  await expect(page.locator("#movePinSave")).toBeVisible();
+  await expect(page.locator("#movePinCancel")).toBeVisible();
   await page.locator("#movePinSave").click();
-  await expect(page.locator("#movePinBar")).toBeHidden();
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+  await expect(page.locator("#movePinSave")).toBeHidden();
   const post = state.writes.filter((w) => w.path === "/api/pins/recalc-moved").pop();
   expect(post.body.dry_run).toBe(false);
   expect(post.body.lat).not.toBe(31);

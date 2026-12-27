@@ -132,6 +132,13 @@ async function mockApi(page, data, coe, opts) {
     if (url.includes("/satellite/")) {
       return route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG });
     }
+    if (url.split("?")[0].endsWith("/client-error")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true }),
+      });
+    }
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
   });
 }
@@ -509,6 +516,13 @@ async function openMapLayers(page) {
   await page.locator("#mapLayersPanel").waitFor({ state: "visible" });
 }
 
+async function movePinCoordText(page) {
+  const group = page.locator("#editModeGroup");
+  const lat = await group.getAttribute("data-lat");
+  const lon = await group.getAttribute("data-lon");
+  return "Lat " + lat + " · Lon " + lon;
+}
+
 async function assertTouchTargets(page, selectors) {
   for (const sel of selectors) {
     const box = await page.locator(sel).boundingBox();
@@ -550,4 +564,5 @@ module.exports = {
   dismissMapTip,
   openMapFilters,
   openMapLayers,
+  movePinCoordText,
 };

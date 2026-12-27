@@ -293,3 +293,55 @@ describe("pinmap-service POST /pin lat/lon", () => {
     assert.equal(captured.coePuts[0].parks[0].lon, -97.0);
   });
 });
+
+describe("pinmap-service POST /client-error", () => {
+  let worker;
+  const env = { PIN: "2468", SESSION_SECRET: "test-secret", GITHUB_TOKEN: "gh-test-token" };
+
+  beforeEach(async () => {
+    worker = await loadWorker();
+    worker.resetWorkerMemory();
+  });
+
+  it("accepts an authenticated compact client error payload", async () => {
+    const unlock = await worker.default.fetch(
+      request("/unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: "2468" }),
+      }),
+      env
+    );
+    const token = (await unlock.json()).token;
+    const res = await worker.default.fetch(
+      request("/client-error", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          path: "/pin",
+          method: "POST",
+          status: 502,
+          code: "upstream",
+          message: "save failed",
+          detail: "",
+          app_version: "v2026.12.27.4",
+        }),
+      }),
+      env
+    );
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).ok, true);
+  });
+
+  it("rejects unauthenticated client error reports", async () => {
+    const res = await worker.default.fetch(
+      request("/client-error", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: "/pin", method: "POST", status: 500 }),
+      }),
+      env
+    );
+    assert.equal(res.status, 401);
+  });
+});

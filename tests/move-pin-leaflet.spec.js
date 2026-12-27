@@ -10,6 +10,7 @@ const {
   openPinsDrawer,
   revealMapPin,
   defaultRecalcSseBody,
+  movePinCoordText,
 } = require("./helpers");
 
 const DATA = {
@@ -85,7 +86,7 @@ async function boot(page, viewport) {
   if (viewport) await page.setViewportSize(viewport);
   const captured = await mockMoveApi(page);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return { errors, captured };
 }
@@ -104,7 +105,9 @@ async function startMoveFromCard(page, number) {
   if (!(await card.evaluate((el) => el.open))) await card.locator("summary.pinhead").click();
   await expect(card.locator(".move-pin-btn")).toBeVisible();
   await card.locator(".move-pin-btn").click();
-  await expect(page.locator("#movePinBar")).toBeVisible();
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
   await closePinsDrawer(page);
 }
 
@@ -116,7 +119,9 @@ async function startMoveFromEditModal(page, number) {
   await expect(page.locator("#editPinModal")).toBeVisible();
   await page.locator("#editMovePin").click();
   await expect(page.locator("#editPinModal")).toBeHidden();
-  await expect(page.locator("#movePinBar")).toBeVisible();
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
   await closePinsDrawer(page);
 }
 
@@ -129,7 +134,7 @@ async function movingPinBox(page) {
 }
 
 async function previewLatLon(page) {
-  const preview = await page.locator("#movePinPreview").textContent();
+  const preview = await movePinCoordText(page);
   const match = /^Lat (-?\d+\.\d{6}) · Lon (-?\d+\.\d{6})$/.exec(preview);
   expect(match).toBeTruthy();
   return { lat: Number(match[1]), lon: Number(match[2]), preview };
@@ -173,21 +178,22 @@ async function tapMapSpot(page) {
 }
 
 async function assertMoveChrome(page) {
-  await expect(page.locator("#movePinHint")).toHaveText("Drag the pin to move it, or tap anywhere on the map");
-  await expect(page.locator("#movePinSave")).toHaveText("Save / Confirm");
-  await expect(page.locator("#movePinCancel")).toBeVisible();
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toHaveText("Save / Confirm");
+    await expect(page.locator("#movePinCancel")).toBeVisible();
+  await expect(page.locator("#editModeGroup")).toHaveClass(/is-moving/);
+  await expect(page.locator("#editModePill")).toBeVisible();
   await expect(page.locator("#mainLeaflet .mpin.moving")).toBeVisible();
   await expect(page.locator("#mainLeaflet .mpin.moving .move-halo")).toBeVisible();
   await expect(page.locator("#parkMapPanel")).toBeHidden();
   await expect(page.locator("#mapTip")).toBeHidden();
-  const bar = await page.locator("#movePinBar").boundingBox();
-  const map = await page.locator("#mainLeaflet").boundingBox();
-  expect(bar).toBeTruthy();
-  expect(map).toBeTruthy();
-  expect(bar.y).toBeGreaterThanOrEqual(map.y + map.height - 2);
-  const pin = await movingPinBox(page);
-  expect(pin.y + pin.height).toBeLessThan(bar.y);
-  await assertTouchTargets(page, ["#movePinSave", "#movePinCancel"]);
+  const group = await page.locator("#editModeGroup").boundingBox();
+  const header = await page.locator(".topbar").boundingBox();
+  expect(group).toBeTruthy();
+  expect(header).toBeTruthy();
+  expect(group.y).toBeGreaterThanOrEqual(header.y - 1);
+  expect(group.y + group.height).toBeLessThanOrEqual(header.y + header.height + 2);
+  await assertTouchTargets(page, ["#movePinSave", "#movePinCancel", "#editModePill"]);
   await assertNoHorizontalOverflow(page);
 }
 
@@ -197,7 +203,7 @@ test.describe("Leaflet Move Pin drag and drop", () => {
     await enableEditMode(page);
     await startMoveFromCard(page, 1);
     await assertMoveChrome(page);
-    await expect(page.locator("#movePinPreview")).toHaveText("Lat 31.000000 · Lon -99.000000");
+    expect(await movePinCoordText(page)).toBe("Lat 31.000000 · Lon -99.000000");
 
     await mouseDragPin(page, 90, 55);
     const dragged = await previewLatLon(page);
@@ -210,7 +216,8 @@ test.describe("Leaflet Move Pin drag and drop", () => {
     expect(tapped.preview).not.toBe(dragged.preview);
 
     await page.locator("#movePinSave").click();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     await expect(page.locator("#editToast")).toHaveText("Pin moved and flagged for re-verification");
     expect(captured.posts).toHaveLength(1);
     expect(captured.posts[0].method).toBe("POST");
@@ -256,7 +263,8 @@ test.describe("Leaflet Move Pin drag and drop", () => {
     const moved = await previewLatLon(page);
     expect(moved.lat).not.toBe(31);
     await page.locator("#movePinSave").click();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     expect(captured.posts).toHaveLength(1);
     expect(captured.posts[0].body.lat).toBeCloseTo(moved.lat, 6);
     expect(captured.posts[0].body.lon).toBeCloseTo(moved.lon, 6);
@@ -272,13 +280,16 @@ test.describe("Leaflet Move Pin drag and drop", () => {
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel .move-pin-btn")).toBeVisible();
     await page.locator("#pinDetailsPanel .move-pin-btn").click();
-    await expect(page.locator("#movePinBar")).toBeVisible();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel")).toBeHidden();
     await assertMoveChrome(page);
     await mouseDragPin(page, 60, -35);
-    await expect(page.locator("#movePinPreview")).not.toHaveText("Lat 31.000000 · Lon -99.000000");
+    expect(await movePinCoordText(page)).not.toBe("Lat 31.000000 · Lon -99.000000");
     await page.locator("#movePinCancel").click();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -290,7 +301,8 @@ test.describe("Leaflet Move Pin drag and drop", () => {
     await mouseDragPin(page, 50, 30);
     const moved = await previewLatLon(page);
     await page.locator("#movePinSave").click();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     expect(captured.posts[0].body.collection).toBe("btbt_pins");
     expect(captured.posts[0].body.number).toBe(90);
     expect(captured.posts[0].body.lat).toBeCloseTo(moved.lat, 6);
@@ -312,9 +324,16 @@ test.describe("iPhone touch Move Pin", () => {
     await closePinsDrawer(page);
     await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').tap();
-    await expect(page.locator("#mapTip .move-pin-btn")).toBeVisible();
-    await page.locator("#mapTip .move-pin-btn").tap();
-    await expect(page.locator("#movePinBar")).toBeVisible();
+    const detailsMove = page.locator("#pinDetailsPanel .move-pin-btn");
+    const tipMove = page.locator("#mapTip .move-pin-btn");
+    if (await detailsMove.isVisible().catch(() => false)) await detailsMove.tap();
+    else {
+      await expect(tipMove).toBeVisible();
+      await tipMove.tap();
+    }
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
     await assertMoveChrome(page);
 
     await touchDragPin(page, 70, 48);
@@ -327,7 +346,8 @@ test.describe("iPhone touch Move Pin", () => {
     expect(tapped.preview).not.toBe("Lat 31.000000 · Lon -99.000000");
 
     await page.locator("#movePinSave").tap();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     await expect(page.locator("#editToast")).toHaveText("Pin moved and flagged for re-verification");
     expect(captured.posts).toHaveLength(1);
     expect(captured.posts[0].body.lat).toBeCloseTo(tapped.lat, 6);
@@ -351,7 +371,8 @@ test.describe("iPhone touch Move Pin", () => {
     const moved = await previewLatLon(page);
     expect(moved.preview).not.toBe("Lat 31.000000 · Lon -99.000000");
     await page.locator("#movePinSave").tap();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     expect(captured.posts).toHaveLength(1);
     expect(captured.posts[0].body.lat).toBeCloseTo(moved.lat, 6);
     expect(errors, errors.join("\n")).toEqual([]);

@@ -10,6 +10,7 @@ const {
   useOutlineMap,
   closePinsDrawer,
   revealMapPin,
+  movePinCoordText,
 } = require("./helpers");
 
 const LEGEND = [
@@ -67,7 +68,7 @@ async function boot(page, opts) {
   const captured = await mockMoveApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
   return { errors, captured };
 }
 
@@ -129,7 +130,8 @@ test.describe("Tablet-safe Move Pin", () => {
     expect(after.x).toBeCloseTo(before.x, 5);
     expect(after.y).toBeCloseTo(before.y, 5);
     expect(captured.posts).toHaveLength(0);
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -145,8 +147,10 @@ test.describe("Tablet-safe Move Pin", () => {
     await assertTouchTargets(page, ["#editMovePin"]);
     await page.locator("#editMovePin").click();
     await expect(page.locator("#editPinModal")).toBeHidden();
-    await expect(page.locator("#movePinBar")).toBeVisible();
-    await expect(page.locator("#movePinPreview")).toHaveText("Lat 31.000000 · Lon -99.000000");
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
+    expect(await movePinCoordText(page)).toBe("Lat 31.000000 · Lon -99.000000");
     await expect(page.locator("#movePinSave")).toHaveText("Save / Confirm");
     await expect(page.locator("#movePinCancel")).toBeVisible();
     await assertTouchTargets(page, ["#movePinSave", "#movePinCancel"]);
@@ -154,8 +158,8 @@ test.describe("Tablet-safe Move Pin", () => {
     await closePinsDrawer(page);
     const dest = await mapPointFor(page, 33.2, -97.4);
     await page.mouse.click(dest.x, dest.y);
-    await expect(page.locator("#movePinPreview")).not.toHaveText("Lat 31.000000 · Lon -99.000000");
-    const preview = await page.locator("#movePinPreview").textContent();
+    expect(await movePinCoordText(page)).not.toBe("Lat 31.000000 · Lon -99.000000");
+    const preview = await movePinCoordText(page);
     expect(preview).toMatch(/^Lat -?\d+\.\d{6} · Lon -?\d+\.\d{6}$/);
     const moved = await pinMapXY(page, "m1");
     const orig = project(31.0, -99.0);
@@ -170,18 +174,21 @@ test.describe("Tablet-safe Move Pin", () => {
     const card = await openPinCard(page, 1);
     const before = await pinMapXY(page, "m1");
     await card.locator(".move-pin-btn").click();
-    await expect(page.locator("#movePinBar")).toBeVisible();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
     await closePinsDrawer(page);
     const dest = await mapPointFor(page, 34.1, -96.8);
     await page.mouse.click(dest.x, dest.y);
     const previewMoved = await pinMapXY(page, "m1");
     expect(previewMoved.x).not.toBeCloseTo(before.x, 3);
     await page.locator("#movePinCancel").click();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     const after = await pinMapXY(page, "m1");
     expect(after.x).toBeCloseTo(before.x, 5);
     expect(after.y).toBeCloseTo(before.y, 5);
-    await expect(page.locator("#movePinPreview")).toBeHidden();
+    await expect(page.locator("#movePinCancel")).toBeHidden();
     expect(captured.posts).toHaveLength(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -191,7 +198,9 @@ test.describe("Tablet-safe Move Pin", () => {
     await enableEditMode(page);
     const card = await openPinCard(page, 1);
     await card.locator(".move-pin-btn").click();
-    await expect(page.locator("#movePinBar")).toBeVisible();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
 
     await closePinsDrawer(page);
     const { box } = await pinScreenBox(page, "m1");
@@ -199,12 +208,12 @@ test.describe("Tablet-safe Move Pin", () => {
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 48, box.y + box.height / 2 - 36, { steps: 10 });
     await page.mouse.up();
-    await expect(page.locator("#movePinPreview")).not.toHaveText("Lat 31.000000 · Lon -99.000000");
+    expect(await movePinCoordText(page)).not.toBe("Lat 31.000000 · Lon -99.000000");
 
     await closePinsDrawer(page);
     const dest = await mapPointFor(page, 32.75, -97.25);
     await page.mouse.click(dest.x, dest.y);
-    const preview = await page.locator("#movePinPreview").textContent();
+    const preview = await movePinCoordText(page);
     const match = /^Lat (-?\d+\.\d{6}) · Lon (-?\d+\.\d{6})$/.exec(preview);
     expect(match).toBeTruthy();
     const lat = Number(match[1]);
@@ -213,7 +222,8 @@ test.describe("Tablet-safe Move Pin", () => {
     expect(lon).not.toBe(-99);
 
     await page.locator("#movePinSave").click();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     await expect(page.locator("#editToast")).toHaveText("Pin moved and flagged for re-verification");
     expect(captured.posts).toHaveLength(1);
     expect(captured.posts[0].method).toBe("POST");
