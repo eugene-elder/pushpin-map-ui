@@ -111,7 +111,8 @@ function makeCoe() {
   return { parks, total_count: COE_COUNT, plotted_count: COE_COUNT };
 }
 
-async function mockFullScaleApi(page, fetches) {
+async function mockFullScaleApi(page, fetches, opts) {
+  const geometryDelayMs = opts && opts.geometryDelayMs ? opts.geometryDelayMs : 0;
   const pins = makePins();
   const coe = makeCoe();
   await page.route(/tile\.openstreetmap\.org|server\.arcgisonline\.com/, async (route) => {
@@ -169,6 +170,7 @@ async function mockFullScaleApi(page, fetches) {
     if (url.pathname.endsWith("/pin-geometry")) {
       fetches.geometry += 1;
       const number = Number(url.searchParams.get("number") || 1);
+      if (geometryDelayMs) await new Promise((resolve) => setTimeout(resolve, geometryDelayMs));
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -262,7 +264,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     await page.goto("/app.html");
     await dismissLaunchSplash(page);
     await expect(page.locator("#signInPin")).toBeVisible();
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.4");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
     expect(await page.evaluate(() => typeof mainLeaflet === "undefined" || !mainLeaflet)).toBe(true);
     expect(fetches.tiles).toBe(0);
 
@@ -291,7 +293,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     await client.send("Performance.enable");
     await client.send("HeapProfiler.enable");
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.4");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
     await page.evaluate(() => { mainLeaflet.setView([39.5, -98.35], 4, { animate: false }); });
     await page.waitForTimeout(180);
     const afterLogin = await readMetrics(page, client);
@@ -402,7 +404,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     const loginStarted = Date.now();
     await unlock(page, { keepWizard: true, keepDrawerClosed: true });
     await expect(page.locator("#rigWizard")).toBeVisible();
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.4");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
     expect(Date.now() - loginStarted).toBeLessThan(15000);
 
     await page.locator("#wizNext").click();
@@ -485,6 +487,96 @@ test.describe("HDT Pin Map memory bounds", () => {
     expect(afterUse.nodes).toBeLessThan(Math.max(afterLogin.nodes * 1.8, afterLogin.nodes + 8000));
     expect(afterUse.listeners).toBeLessThan(Math.max(afterLogin.listeners * 2.2, afterLogin.listeners + 4000));
     expect(afterUse.canvasBytes).toBeLessThan(40 * 1024 * 1024);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("seeded open pins stay bounded after lite login and drawer open", async ({ page }) => {
+    test.setTimeout(120000);
+    const errors = attachConsoleGuard(page);
+    const fetches = { data: 0, geometry: 0, satellite: 0, tiles: 0, prefs: 0, coe: 0 };
+    const seededOpen = Array.from({ length: 30 }, (_, i) => i + 1);
+    await page.addInitScript((payload) => {
+      localStorage.setItem("pinmapOpenPins", JSON.stringify(payload.open));
+      localStorage.setItem("pinmapSettings", JSON.stringify({
+        theme: "night",
+        nearbyMi: 40,
+        startStatus: "",
+        tractorLengthFt: 29,
+        trailerLengthFt: 41,
+        rigLengthFt: 70,
+        cardState: "remember",
+      }));
+      localStorage.setItem("pinmapTrainHornHeardPins", JSON.stringify(["m7", "m11"]));
+    }, { open: seededOpen });
+    await mockFullScaleApi(page, fetches, { geometryDelayMs: 120 });
+    const client = await page.context().newCDPSession(page);
+    await client.send("Performance.enable");
+    await client.send("HeapProfiler.enable");
+
+    await unlock(page, { keepDrawerClosed: true });
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
+    await expect(page.locator("#pinsDrawer")).toHaveAttribute("data-open", "false");
+    await page.evaluate(() => {
+      window.__listRenders = 0;
+      const orig = renderList;
+      renderList = function () {
+        window.__listRenders += 1;
+        return orig.apply(this, arguments);
+      };
+    });
+
+    const afterLogin = await readMetrics(page, client);
+    expect(await page.evaluate(() => OPEN.size)).toBe(0);
+    expect(await page.locator("#list details.pin[open]").count()).toBe(0);
+    expect(fetches.geometry).toBe(0);
+    expect(afterLogin.cards).toBe(PIN_COUNT);
+
+    await page.waitForTimeout(2500);
+    const afterIdle = await readMetrics(page, client);
+    expect(fetches.geometry).toBe(0);
+    expect(await page.evaluate(() => window.__listRenders)).toBe(0);
+    expect(afterIdle.heap).toBeLessThan(afterLogin.heap + 25 * 1024 * 1024);
+    expect(afterIdle.nodes).toBeLessThan(afterLogin.nodes + 400);
+    expect(afterIdle.listeners).toBeLessThan(afterLogin.listeners + 150);
+    expect(afterIdle.nodes).toBeLessThan(80000);
+
+    await openPinsDrawer(page);
+    await page.waitForTimeout(2500);
+    const afterDrawer = await readMetrics(page, client);
+    expect(await page.locator("#list details.pin[open]").count()).toBe(0);
+    expect(fetches.geometry).toBe(0);
+    expect(await page.evaluate(() => window.__listRenders)).toBe(0);
+    expect(afterDrawer.heap).toBeLessThan(afterLogin.heap + 30 * 1024 * 1024);
+    expect(afterDrawer.nodes).toBeLessThan(afterLogin.nodes + 800);
+    expect(afterDrawer.listeners).toBeLessThan(afterLogin.listeners + 250);
+    expect(afterDrawer.nodes).toBeLessThan(80000);
+
+    await page.evaluate((count) => {
+      [...document.querySelectorAll("#list details.pin")].slice(0, count).forEach((card) => {
+        card.open = true;
+      });
+    }, 25);
+    await expect.poll(() => fetches.geometry, { timeout: 15000 }).toBeGreaterThanOrEqual(1);
+    await page.waitForTimeout(2500);
+    const afterExpand = await readMetrics(page, client);
+    const listRenders = await page.evaluate(() => window.__listRenders);
+    expect(fetches.geometry).toBeGreaterThanOrEqual(25);
+    expect(fetches.geometry).toBeLessThan(40);
+    expect(listRenders).toBe(0);
+    expect(afterExpand.cards).toBe(PIN_COUNT);
+    expect(afterExpand.heap).toBeLessThan(afterLogin.heap + 45 * 1024 * 1024);
+    expect(afterExpand.nodes).toBeLessThan(Math.max(afterLogin.nodes * 1.8, afterLogin.nodes + 12000));
+    expect(afterExpand.listeners).toBeLessThan(Math.max(afterLogin.listeners * 2.2, afterLogin.listeners + 5000));
+    expect(afterExpand.nodes).toBeLessThan(120000);
+
+    const kept = await page.evaluate(() => ({
+      settings: JSON.parse(localStorage.getItem("pinmapSettings") || "{}"),
+      heard: JSON.parse(localStorage.getItem("pinmapTrainHornHeardPins") || "[]"),
+    }));
+    expect(kept.settings.theme).toBe("night");
+    expect(kept.settings.nearbyMi).toBe(40);
+    expect(kept.settings.rigLengthFt).toBe(70);
+    expect(kept.heard).toEqual(["m7", "m11"]);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });
