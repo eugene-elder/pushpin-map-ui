@@ -9,6 +9,7 @@ const {
   closePinsDrawer,
   openPinsDrawer,
   revealMapPin,
+  defaultRecalcSseBody,
 } = require("./helpers");
 
 const DATA = {
@@ -57,24 +58,23 @@ const DATA = {
 async function mockMoveApi(page) {
   const captured = { posts: [] };
   await mockApi(page, DATA);
-  await page.route("https://pinmap-service.eugene-elder.workers.dev/pin", async (route) => {
+  await page.route("https://pinmap-service.eugene-elder.workers.dev/api/pins/recalc-moved", async (route) => {
     const req = route.request();
     const body = req.postDataJSON();
     captured.posts.push({ method: req.method(), headers: req.headers(), body });
-    const updates = body.updates || {};
     const source = body.collection === "btbt_pins" ? DATA.pins.btbt_pins : DATA.pins.pins;
     const current = source.find((p) => p.number === body.number) || {};
-    const pin = Object.assign({}, current, updates, { needs_reverification: true });
+    const pin = Object.assign({}, current, { lat: body.lat, lon: body.lon, needs_reverification: true });
     if (current.access_geometry) {
       pin.access_geometry = Object.assign({}, current.access_geometry, {
-        entrance_lat: updates.lat,
-        entrance_lon: updates.lon,
+        entrance_lat: body.lat,
+        entrance_lon: body.lon,
       });
     }
     return route.fulfill({
       status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ ok: true, pin, updated_at: "2026-12-24T19:00:00Z" }),
+      contentType: "text/event-stream",
+      body: defaultRecalcSseBody(body, pin),
     });
   });
   return captured;
@@ -85,7 +85,7 @@ async function boot(page, viewport) {
   if (viewport) await page.setViewportSize(viewport);
   const captured = await mockMoveApi(page);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return { errors, captured };
 }
@@ -217,11 +217,10 @@ test.describe("Leaflet Move Pin drag and drop", () => {
     expect(captured.posts[0].headers.authorization).toBe("Bearer test-token");
     expect(captured.posts[0].body.collection).toBe("pins");
     expect(captured.posts[0].body.number).toBe(1);
-    expect(Object.keys(captured.posts[0].body.updates).sort()).toEqual(["lat", "lon"]);
-    expect(typeof captured.posts[0].body.updates.lat).toBe("number");
-    expect(typeof captured.posts[0].body.updates.lon).toBe("number");
-    expect(captured.posts[0].body.updates.lat).toBeCloseTo(tapped.lat, 6);
-    expect(captured.posts[0].body.updates.lon).toBeCloseTo(tapped.lon, 6);
+    expect(typeof captured.posts[0].body.lat).toBe("number");
+    expect(typeof captured.posts[0].body.lon).toBe("number");
+    expect(captured.posts[0].body.lat).toBeCloseTo(tapped.lat, 6);
+    expect(captured.posts[0].body.lon).toBeCloseTo(tapped.lon, 6);
 
     const saved = await page.evaluate(() => {
       const pin = DATA.pins.find((p) => p.number === 1);
@@ -259,8 +258,8 @@ test.describe("Leaflet Move Pin drag and drop", () => {
     await page.locator("#movePinSave").click();
     await expect(page.locator("#movePinBar")).toBeHidden();
     expect(captured.posts).toHaveLength(1);
-    expect(captured.posts[0].body.updates.lat).toBeCloseTo(moved.lat, 6);
-    expect(captured.posts[0].body.updates.lon).toBeCloseTo(moved.lon, 6);
+    expect(captured.posts[0].body.lat).toBeCloseTo(moved.lat, 6);
+    expect(captured.posts[0].body.lon).toBeCloseTo(moved.lon, 6);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -294,7 +293,7 @@ test.describe("Leaflet Move Pin drag and drop", () => {
     await expect(page.locator("#movePinBar")).toBeHidden();
     expect(captured.posts[0].body.collection).toBe("btbt_pins");
     expect(captured.posts[0].body.number).toBe(90);
-    expect(captured.posts[0].body.updates.lat).toBeCloseTo(moved.lat, 6);
+    expect(captured.posts[0].body.lat).toBeCloseTo(moved.lat, 6);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });
@@ -331,8 +330,8 @@ test.describe("iPhone touch Move Pin", () => {
     await expect(page.locator("#movePinBar")).toBeHidden();
     await expect(page.locator("#editToast")).toHaveText("Pin moved and flagged for re-verification");
     expect(captured.posts).toHaveLength(1);
-    expect(captured.posts[0].body.updates.lat).toBeCloseTo(tapped.lat, 6);
-    expect(captured.posts[0].body.updates.lon).toBeCloseTo(tapped.lon, 6);
+    expect(captured.posts[0].body.lat).toBeCloseTo(tapped.lat, 6);
+    expect(captured.posts[0].body.lon).toBeCloseTo(tapped.lon, 6);
     const saved = await page.evaluate(() => {
       const pin = DATA.pins.find((p) => p.number === 1);
       return { lat: pin.lat, lon: pin.lon };
@@ -354,7 +353,7 @@ test.describe("iPhone touch Move Pin", () => {
     await page.locator("#movePinSave").tap();
     await expect(page.locator("#movePinBar")).toBeHidden();
     expect(captured.posts).toHaveLength(1);
-    expect(captured.posts[0].body.updates.lat).toBeCloseTo(moved.lat, 6);
+    expect(captured.posts[0].body.lat).toBeCloseTo(moved.lat, 6);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });

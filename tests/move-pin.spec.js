@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const {
   mockApi,
+  mockRecalcMoved,
   unlock,
   openSettings,
   attachConsoleGuard,
@@ -50,41 +51,14 @@ function project(lat, lon) {
 async function mockMoveApi(page, opts) {
   const captured = { posts: [] };
   await mockApi(page, DATA);
-  await page.route("https://pinmap-service.eugene-elder.workers.dev/pin", async (route) => {
-    const req = route.request();
-    captured.posts.push({
-      method: req.method(),
-      headers: req.headers(),
-      body: req.postDataJSON(),
-    });
-    if (opts && opts.badCoordinates) {
-      return route.fulfill({
-        status: 400,
-        contentType: "application/json",
-        body: JSON.stringify({
-          error: "bad_coordinates",
-          field: "lat",
-          message: "lat must be a finite JSON number between -90 and 90",
-        }),
-      });
-    }
-    const body = req.postDataJSON();
-    const updates = body.updates || {};
-    const current = DATA.pins.pins.find((p) => p.number === body.number) || {};
-    const moved = (updates.lat != null && Number(updates.lat) !== Number(current.lat))
-      || (updates.lon != null && Number(updates.lon) !== Number(current.lon));
-    const updated = Object.assign({}, current, updates);
-    if (moved) updated.needs_reverification = true;
-    return route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        ok: true,
-        pin: updated,
-        updated_at: "2026-12-21T19:00:00Z",
-      }),
-    });
-  });
+  await mockRecalcMoved(page, captured, opts && opts.badCoordinates ? {
+    status: 400,
+    body: {
+      error: "bad_coordinates",
+      field: "lat",
+      message: "lat must be a finite JSON number between -90 and 90",
+    },
+  } : null);
   return captured;
 }
 
@@ -93,7 +67,7 @@ async function boot(page, opts) {
   const captured = await mockMoveApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
   return { errors, captured };
 }
 
@@ -246,11 +220,13 @@ test.describe("Tablet-safe Move Pin", () => {
     expect(captured.posts[0].headers.authorization).toBe("Bearer test-token");
     expect(captured.posts[0].body.collection).toBe("pins");
     expect(captured.posts[0].body.number).toBe(1);
-    expect(Object.keys(captured.posts[0].body.updates).sort()).toEqual(["lat", "lon"]);
-    expect(typeof captured.posts[0].body.updates.lat).toBe("number");
-    expect(typeof captured.posts[0].body.updates.lon).toBe("number");
-    expect(captured.posts[0].body.updates.lat).toBeCloseTo(lat, 6);
-    expect(captured.posts[0].body.updates.lon).toBeCloseTo(lon, 6);
+    expect(captured.posts[0].body.dry_run).toBe(false);
+    expect(typeof captured.posts[0].body.lat).toBe("number");
+    expect(typeof captured.posts[0].body.lon).toBe("number");
+    expect(captured.posts[0].body.lat).toBeCloseTo(lat, 6);
+    expect(captured.posts[0].body.lon).toBeCloseTo(lon, 6);
+    expect(captured.posts[0].body.original_lat).toBe(31);
+    expect(captured.posts[0].body.original_lon).toBe(-99);
     const saved = await page.evaluate(() => {
       const pin = DATA.pins.find((p) => p.number === 1);
       return { lat: pin.lat, lon: pin.lon, needs: pin.needs_reverification };
@@ -260,7 +236,7 @@ test.describe("Tablet-safe Move Pin", () => {
     expect(saved.lon).toBeCloseTo(lon, 6);
 
     const after = await pinMapXY(page, "m1");
-    const expected = project(captured.posts[0].body.updates.lat, captured.posts[0].body.updates.lon);
+    const expected = project(captured.posts[0].body.lat, captured.posts[0].body.lon);
     expect(after.x).toBeCloseTo(expected[0], 3);
     expect(after.y).toBeCloseTo(expected[1], 3);
     expect(errors, errors.join("\n")).toEqual([]);
@@ -276,19 +252,15 @@ test.describe("Tablet-safe Move Pin", () => {
     const dest = await mapPointFor(page, 32.75, -97.25);
     await page.mouse.click(dest.x, dest.y);
     await page.locator("#movePinSave").click();
-    await expect(page.locator("#movePinBar")).toBeVisible();
-    await expect(page.locator("#movePinError")).toBeVisible();
-    await expect(page.locator("#movePinError")).toContainText("The pin was not moved.");
-    await expect(page.locator("#movePinError")).toContainText("lat must be a finite JSON number between -90 and 90");
-    const after = await pinMapXY(page, "m1");
-    expect(after.x).not.toBeCloseTo(before.x, 3);
+    await expect(page.locator("#movePinRecalcModal")).toBeVisible();
+    await expect(page.locator("#movePinRecalcError")).toBeVisible();
+    await expect(page.locator("#movePinRecalcError")).toContainText("The pin was not moved.");
+    await expect(page.locator("#movePinRecalcError")).toContainText("lat must be a finite JSON number between -90 and 90");
     expect(captured.posts).toHaveLength(1);
-    expect(typeof captured.posts[0].body.updates.lat).toBe("number");
-    expect(typeof captured.posts[0].body.updates.lon).toBe("number");
-    await page.locator("#movePinCancel").click();
-    const restored = await pinMapXY(page, "m1");
-    expect(restored.x).toBeCloseTo(before.x, 5);
-    expect(restored.y).toBeCloseTo(before.y, 5);
+    expect(typeof captured.posts[0].body.lat).toBe("number");
+    expect(typeof captured.posts[0].body.lon).toBe("number");
+    await page.locator("#movePinRecalcOk").click();
+    await expect(page.locator("#movePinRecalcModal")).toBeHidden();
     expect(errors.filter((e) => !/status of 400/.test(e)), errors.join("\n")).toEqual([]);
   });
 });

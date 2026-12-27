@@ -9,6 +9,7 @@ const {
   clickLock,
   revealMapPin,
   unclusterMapPins,
+  mockRecalcMoved,
 } = require("./helpers");
 
 const DATA = {
@@ -78,7 +79,7 @@ async function boot(page, opts = {}) {
   if (opts.viewport) await page.setViewportSize(opts.viewport);
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: !!opts.keepDrawerClosed });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   await unclusterMapPins(page);
   return errors;
@@ -87,16 +88,7 @@ async function boot(page, opts = {}) {
 async function mockMoveApi(page) {
   const captured = { posts: [] };
   await mockApi(page, DATA);
-  await page.route("https://pinmap-service.eugene-elder.workers.dev/pin", async (route) => {
-    const body = route.request().postDataJSON();
-    captured.posts.push(body);
-    const current = DATA.pins.pins.find((p) => p.number === body.number) || {};
-    return route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ ok: true, pin: Object.assign({}, current, body.updates || {}), updated_at: "2026-12-24T01:00:00Z" }),
-    });
-  });
+  await mockRecalcMoved(page, captured);
   return captured;
 }
 
@@ -413,7 +405,7 @@ test.describe("Full-screen interactive map", () => {
     await page.locator("#movePinSave").click();
     await expect(page.locator("#movePinBar")).toBeHidden();
     expect(captured.posts.length).toBe(1);
-    expect(captured.posts[0].updates.lat).not.toBe(31);
+    expect(captured.posts[0].body.lat).not.toBe(31);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -462,7 +454,7 @@ test.describe("Full-screen interactive map", () => {
     });
     await unlock(page, { keepDrawerClosed: true });
     await unclusterMapPins(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
     await expect(page.locator("#legendAllBtn")).toBeVisible();
     await expect(page.locator("#legendNoneBtn")).toBeVisible();
     const family = page.locator('#mapLegend button[data-legend="friend"]');

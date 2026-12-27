@@ -211,6 +211,20 @@ async function mockV8(page, opts) {
       const updates = body.updates || {};
       return json(200, { ok: true, pin: Object.assign({}, PARK, updates, { needs_reverification: true, reverification_reason: "pin_moved" }), updated_at: "2026-12-25T19:00:00Z" });
     }
+    if (pathName === "/api/pins/recalc-moved" && method === "POST") {
+      const body = req.postDataJSON() || {};
+      state.writes.push({ method, path: pathName, body });
+      const pin = Object.assign({}, PARK, { lat: body.lat, lon: body.lon, needs_reverification: true, reverification_reason: "pin_moved" });
+      const sse = [
+        "event: step\ndata: " + JSON.stringify({ step: "satellite", status: "done", summary: "Satellite thumbnail refreshed." }) + "\n\n",
+        "event: commit\ndata: " + JSON.stringify({ status: "done" }) + "\n\n",
+        "event: complete\ndata: " + JSON.stringify({ committed: true, pin, background: { message: "Full AI & video review queued on the server — usually completes within ~60 minutes" } }) + "\n\n",
+      ].join("");
+      return route.fulfill({ status: 200, contentType: "text/event-stream", body: sse });
+    }
+    if (pathName === "/pin-geometry") {
+      return json(200, { collection: url.searchParams.get("collection") || "pins", number: url.searchParams.get("number"), access_geometry: {}, bridges: {} });
+    }
     return json(404, { error: "not_found" });
   });
   return state;
@@ -220,7 +234,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const state = await mockV8(page, opts);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
   return { errors, state };
 }
 
@@ -242,7 +256,7 @@ test("HDT Pin Map branding appears on lock, topbar, Help / About, disclaimer, vi
   const errors = attachConsoleGuard(page);
   await mockV8(page);
   await page.goto("/app.html");
-  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.27.1");
+  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.27.2");
   await dismissLaunchSplash(page);
   await expect(page.locator(".lock-title")).toHaveText("HDT Pin Map");
   await page.screenshot({ path: "/opt/cursor/artifacts/hdt-lock-branding.png", fullPage: false });
@@ -326,7 +340,7 @@ test("Help / About is full width with stats, Device vs Shared Data, and one Map 
   await expect(page.locator("#aboutModal")).toBeVisible();
   await expect(page.locator(".about-rail")).toHaveCount(0);
   await expect(page.locator("#aboutStatsBar")).toBeVisible();
-  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.1");
+  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.2");
   await expect(page.locator("#aboutPinCount")).toBeVisible();
   await expect(page.locator("#aboutBridgeCount")).toBeVisible();
   await expect(page.locator("#aboutRouteCount")).toBeVisible();
@@ -475,10 +489,10 @@ test("Edit Mode lets an admin drag a pin on the main map, cancel snaps back, and
   await expect(page.locator("#movePinBar")).toBeVisible();
   await page.locator("#movePinSave").click();
   await expect(page.locator("#movePinBar")).toBeHidden();
-  const post = state.writes.filter((w) => w.path === "/pin").pop();
-  expect(post.body.moved).toBe(true);
-  expect(post.body.updates.lat).not.toBe(31);
-  expect(post.body.updates.lon).not.toBe(-99);
+  const post = state.writes.filter((w) => w.path === "/api/pins/recalc-moved").pop();
+  expect(post.body.dry_run).toBe(false);
+  expect(post.body.lat).not.toBe(31);
+  expect(post.body.lon).not.toBe(-99);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 

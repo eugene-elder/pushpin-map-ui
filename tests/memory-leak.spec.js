@@ -264,7 +264,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     await page.goto("/app.html");
     await dismissLaunchSplash(page);
     await expect(page.locator("#signInPin")).toBeVisible();
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
     expect(await page.evaluate(() => typeof mainLeaflet === "undefined" || !mainLeaflet)).toBe(true);
     expect(fetches.tiles).toBe(0);
 
@@ -293,7 +293,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     await client.send("Performance.enable");
     await client.send("HeapProfiler.enable");
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
     await page.evaluate(() => { mainLeaflet.setView([39.5, -98.35], 4, { animate: false }); });
     await page.waitForTimeout(180);
     const afterLogin = await readMetrics(page, client);
@@ -404,7 +404,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     const loginStarted = Date.now();
     await unlock(page, { keepWizard: true, keepDrawerClosed: true });
     await expect(page.locator("#rigWizard")).toBeVisible();
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
     expect(Date.now() - loginStarted).toBeLessThan(15000);
 
     await page.locator("#wizNext").click();
@@ -514,7 +514,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     await client.send("HeapProfiler.enable");
 
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
     await expect(page.locator("#pinsDrawer")).toHaveAttribute("data-open", "false");
     await page.evaluate(() => {
       window.__listRenders = 0;
