@@ -95,6 +95,13 @@ async function mockCategoryApi(page) {
         body: JSON.stringify({ submissions: [], pending_count: 0 }),
       });
     }
+    if (path.endsWith("/coe_parks") || path.endsWith("/coe")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ parks: [], plotted_count: 0, total_count: 0 }),
+      });
+    }
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
   });
 }
@@ -265,6 +272,7 @@ test.describe("Location Type multi-select dropdown", () => {
     await page.locator('#statusOptions input[type=checkbox][value="stay_away"]').check();
     await expect(page.locator("#list")).not.toContainText("Steep Lot");
     await expect(page.locator('#list details.pin[data-stayaway="s0"]')).toHaveCount(0);
+    await revealMapPin(page, "s0");
     await expect(page.locator('.mpin[data-key="s0"]')).toBeVisible();
     await expect(page.locator("#list a.dirlink, #list a.satlink, #list a.coe-call")).toHaveCount(0);
     await page.locator("#statusClear").click();

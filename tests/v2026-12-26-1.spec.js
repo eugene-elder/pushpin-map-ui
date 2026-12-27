@@ -248,7 +248,7 @@ async function mockLiteApi(page, data, fetches) {
     }
     if (url.pathname.endsWith("/coe_parks") || url.pathname.endsWith("/coe")) {
       if (url.searchParams.get("lite") === "1") fetches.liteCoe += 1;
-      return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ parks: [], plotted_count: 0, total_count: 0 }) });
     }
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
   });
@@ -263,12 +263,12 @@ async function boot(page, data, fetches) {
   await mockLiteApi(page, data, fetches);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.5");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
 
-test.describe("HDT Pin Map v2026.12.27.4 lite startup, zoom stability, and unnumbered pins", () => {
+test.describe("HDT Pin Map v2026.12.27.5 lite startup, zoom stability, and unnumbered pins", () => {
   test("startup fetches /data?lite=1 and Pin Details hydrates /pin-geometry once", async ({ page }) => {
     const fetches = emptyFetches();
     const errors = await boot(page, LITE_DATA, fetches);

@@ -8,6 +8,7 @@ const {
   closePinsDrawer,
   openPinsDrawer,
   revealMapPin,
+  ensureCoeLayerOn,
 } = require("./helpers");
 
 function yt(id, title, channel, published) {
@@ -133,7 +134,7 @@ async function boot(page, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.5");
   return { errors, writes };
 }
 
@@ -154,7 +155,7 @@ function project(lat, lon) {
 
 async function openCoe(page) {
   await openPinsDrawer(page);
-  await page.locator("#showCoe").click();
+  await ensureCoeLayerOn(page);
   await expect(page.locator("#coeLayer")).toBeVisible();
   await closePinsDrawer(page);
   const park = COE.parks[0];
@@ -170,7 +171,7 @@ async function openCoe(page) {
   return panel;
 }
 
-test.describe("HDT Pin Map v2026.12.27.4 Pin Details Videos section", () => {
+test.describe("HDT Pin Map v2026.12.27.5 Pin Details Videos section", () => {
   test("Videos sits under hookup badges, opens by default, and lists every video with YouTube links", async ({ page }) => {
     const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m12");

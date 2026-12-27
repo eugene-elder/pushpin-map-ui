@@ -76,7 +76,7 @@ function expectInsideViewport(box, viewport, margin = MARGIN) {
 async function dragBy(page, locator, dx, dy) {
   const grip = await locator.boundingBox();
   if (!grip) throw new Error("Missing drag target");
-  const startX = grip.x + Math.min(12, Math.max(6, grip.width / 2));
+  const startX = grip.x + grip.width / 2;
   const startY = grip.y + grip.height / 2;
   await page.mouse.move(startX, startY);
   await page.mouse.down();

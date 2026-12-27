@@ -96,7 +96,7 @@ async function saveShot(page, name) {
 async function dragBy(page, locator, dx, dy) {
   const grip = await locator.boundingBox();
   if (!grip) throw new Error("Missing drag target");
-  const startX = grip.x + 10;
+  const startX = grip.x + Math.min(10, Math.max(2, grip.width / 2));
   const startY = grip.y + grip.height / 2;
   await page.mouse.move(startX, startY);
   await page.mouse.down();
@@ -104,10 +104,10 @@ async function dragBy(page, locator, dx, dy) {
   await page.mouse.up();
 }
 
-test.describe("HDT Pin Map v2026.12.27.4 pin detail polish", () => {
+test.describe("HDT Pin Map v2026.12.27.5 pin detail polish", () => {
   test("desktop left dock shows Google Maps pins, Satellite label, wrap, Videos count, and resize edge", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.5");
     const panel = await openPin(page, "m1");
     await panel.getByRole("button", { name: "Left", exact: true }).click();
     await expect(panel).toHaveAttribute("data-dock", "left");

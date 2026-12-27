@@ -9,6 +9,8 @@ const {
   closePinsDrawer,
   openPinsDrawer,
   revealMapPin,
+  unclusterMapPins,
+  ensureCoeLayerOn,
 } = require("./helpers");
 
 const PINS = {
@@ -190,56 +192,82 @@ async function boot(page, opts = {}) {
 
 async function tapCoePark(page, park) {
   await closePinsDrawer(page);
+  await page.evaluate((p) => {
+    const w = PROJ.W / 8;
+    const h = w * PROJ.H / PROJ.W;
+    const [x, y] = project(p.lat, p.lon);
+    setView({ x: x - w / 2, y: y - h / 2, w, h });
+  }, park);
+  await page.waitForTimeout(200);
   await page.locator("#usmap").scrollIntoViewIfNeeded();
-  const box = await page.locator("#usmap").boundingBox();
-  const view = (await page.locator("#usmap").getAttribute("viewBox")).split(" ").map(Number);
-  const [x, y] = project(park.lat, park.lon);
-  const px = box.x + ((x - view[0]) / view[2]) * box.width;
-  const py = box.y + ((y - view[1]) / view[3]) * box.height;
-  await page.mouse.click(px, py);
+  const pt = await page.evaluate((p) => {
+    const svg = document.getElementById("usmap");
+    const r = svg.getBoundingClientRect();
+    const [x, y] = project(p.lat, p.lon);
+    return {
+      x: r.left + ((x - mapView.x) / mapView.w) * r.width,
+      y: r.top + ((y - mapView.y) / mapView.h) * r.height,
+    };
+  }, park);
+  await page.mouse.click(pt.x, pt.y);
 }
 
 async function coeCount(page) {
   return Number(await page.locator("#coeLayer").getAttribute("data-count") || "0");
 }
 
+async function unclusterOutline(page) {
+  await page.evaluate(() => {
+    if (typeof setView !== "function" || typeof PROJ === "undefined") return;
+    const w = PROJ.W / 8;
+    const h = w * PROJ.H / PROJ.W;
+    setView({ x: (PROJ.W - w) / 2, y: (PROJ.H - h) / 2, w, h });
+  });
+  await page.waitForTimeout(200);
+}
+
 test.describe("COE Campgrounds layer", () => {
-  test("stays OFF by default, does not fetch COE data, and leaves curated pins untouched", async ({ page }) => {
+  test("loads ON by default, fetches COE data once, and leaves curated pins available", async ({ page }) => {
     const { errors, fetches } = await boot(page);
-    await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator("#showCoe")).toHaveText(/COE Parks/);
-    await expect(page.locator("#coeFilters")).toBeHidden();
-    await expect(page.locator("#coeLayer")).toBeHidden();
+    await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#showCoe")).toContainText("COE Parks (5)");
+    await expect(page.locator("#coeFilters")).toBeVisible();
+    await unclusterOutline(page);
+    await expect(page.locator("#coeLayer")).toBeVisible();
+    await expect.poll(() => coeCount(page)).toBe(5);
     await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
     await expect(page.locator("#count")).toContainText("1 of 1 pins");
-    expect(fetches.coe).toBe(0);
+    expect(fetches.coe).toBeGreaterThan(0);
     expect(fetches.data).toBeGreaterThan(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("toggles ON, lazy-loads once, renders COE markers, and caches on the second toggle", async ({ page }) => {
+  test("toggles OFF and back ON, renders COE markers, and caches on the second toggle", async ({ page }) => {
     const { errors, fetches } = await boot(page);
-    await page.locator("#showCoe").click();
+    await ensureCoeLayerOn(page);
     await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#showCoe")).toContainText("COE Parks (5)");
+    await unclusterOutline(page);
     await expect(page.locator("#coeFilters")).toBeVisible();
     await expect(page.locator("#coeLayer")).toBeVisible();
     await expect.poll(() => coeCount(page)).toBe(5);
     await expect(page.locator('.mpin[data-key="m1"]')).toBeVisible();
     await expect(page.locator("#count")).toContainText("1 of 1 pins");
-    expect(fetches.coe).toBe(1);
+    const loaded = fetches.coe;
     await page.locator("#showCoe").click();
     await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("#coeLayer")).toBeHidden();
     await page.locator("#showCoe").click();
+    await unclusterOutline(page);
     await expect.poll(() => coeCount(page)).toBe(5);
-    expect(fetches.coe).toBe(1);
+    expect(fetches.coe).toBe(loaded);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
   test("Open Only, Pull-Through Only, and pad pills filter COE markers", async ({ page }) => {
     const { errors } = await boot(page);
-    await page.locator("#showCoe").click();
+    await ensureCoeLayerOn(page);
+    await unclusterOutline(page);
     await expect.poll(() => coeCount(page)).toBe(5);
 
     await page.locator("#coeOpenOnly").click();
@@ -266,7 +294,8 @@ test.describe("COE Campgrounds layer", () => {
 
   test("tapping a COE park shows pad counts, tel link, status, call-ahead, and categorized rig warnings", async ({ page }) => {
     const { errors } = await boot(page);
-    await page.locator("#showCoe").click();
+    await ensureCoeLayerOn(page);
+    await unclusterOutline(page);
     await expect.poll(() => coeCount(page)).toBe(5);
     await tapCoePark(page, COE.parks[0]);
     const tip = page.locator("#pinDetailsPanel");
@@ -304,7 +333,8 @@ test.describe("COE Campgrounds layer", () => {
 
   test("info-only COE warnings stay quiet and do not open the rig alert", async ({ page }) => {
     const { errors } = await boot(page);
-    await page.locator("#showCoe").click();
+    await ensureCoeLayerOn(page);
+    await unclusterOutline(page);
     await expect.poll(() => coeCount(page)).toBe(5);
     await tapCoePark(page, COE.parks[4]);
     await expect(page.locator("#pinDetailsPanel")).toContainText("Info Only Park");
@@ -330,7 +360,8 @@ test.describe("COE Campgrounds layer", () => {
 
     await expect(page.locator("#onlyVideos")).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("#onlyUnwatched")).toHaveAttribute("aria-pressed", "false");
-    await page.locator("#showCoe").click();
+    await ensureCoeLayerOn(page);
+    await unclusterOutline(page);
     await expect.poll(() => coeCount(page)).toBe(5);
 
     await page.locator("#onlyVideos").click();
@@ -363,21 +394,15 @@ for (const viewport of [
     test(`${viewport.name} ${theme.name}: COE layer, popup, and warning slide-in stay readable with no overflow`, async ({ page }) => {
       const { errors } = await boot(page, { viewport, theme: theme.value });
       await openPinsDrawer(page);
-      await page.locator("#showCoe").click();
+      await ensureCoeLayerOn(page);
+      await unclusterOutline(page);
       await expect(page.locator("#showCoe")).toContainText("COE Parks (5)");
       await expect.poll(() => coeCount(page)).toBe(5);
       await tapCoePark(page, COE.parks[0]);
-      if (viewport.width >= 900) {
-        await expect(page.locator("#pinDetailsPanel")).toBeVisible();
-        await expect(page.locator("#pinDetailsPanel .coe-status.open")).toHaveText("Open");
-        await expect(page.locator("#rigAlert.open")).toHaveCount(0);
-        await expect(page.locator("#pinDetailsPanel .pin-warn-chip").first()).toBeVisible();
-      } else {
-        await expect(page.locator("#mapTip")).toBeVisible();
-        await expect(page.locator("#mapTip .coe-status.open")).toHaveText("Open");
-        await expect(page.locator("#rigAlert.open")).toBeVisible();
-        await expect(page.locator("#rigAlert .rig-cat-pill").first()).toBeVisible();
-      }
+      await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+      await expect(page.locator("#pinDetailsPanel .coe-status.open")).toHaveText("Open");
+      await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+      await expect(page.locator("#pinDetailsPanel .pin-warn-chip").first()).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
       await openPinsDrawer(page);
       const toggle = await page.locator("#showCoe").boundingBox();

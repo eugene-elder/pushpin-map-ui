@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { mockApi, unlock, attachConsoleGuard, useOutlineMap, revealMapPin } = require("./helpers");
+const { mockApi, unlock, attachConsoleGuard, useOutlineMap, revealMapPin, ensureCoeLayerOn } = require("./helpers");
 
 const DATA = {
   pins: {
@@ -203,7 +203,7 @@ test.describe("Clickable tel Call buttons", () => {
       el.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
-    await page.locator("#showCoe").evaluate((el) => el.click());
+    await ensureCoeLayerOn(page);
     await expect(page.locator("#coeLayer")).toBeVisible();
     async function tapPark(lat, lon) {
       await page.locator("#usmap").scrollIntoViewIfNeeded();
