@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { mockApi, mockRecalcMoved, unlock, openSettings, attachConsoleGuard, useOutlineMap, revealMapPin, showStayAwayStatus, movePinCoordText } = require("./helpers");
+const { mockApi, mockRecalcMoved, unlock, openSettings, attachConsoleGuard, useOutlineMap, revealMapPin, showStayAwayStatus, movePinCoordText, ensureCoeLayerOn } = require("./helpers");
 
 const LEGEND = [
   { color: "Green", hex: "#2e7d32", meaning: "Family" },
@@ -137,7 +137,7 @@ async function boot(page) {
   const captured = await mockMoveApi(page);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.5");
   return { errors, captured };
 }
 
@@ -216,7 +216,7 @@ test.describe("Universal Move Pin", () => {
     }));
     expect(before).toEqual({ pins: false, btbt: false, stay: false, draft: false, coe: false, editStay: false, editDraft: false });
     await expect(page.locator("#list .move-pin-btn, #mapTip .move-pin-btn, #pinDetailsPanel .move-pin-btn")).toHaveCount(0);
-    await page.locator("#showCoe").click();
+    await ensureCoeLayerOn(page);
     await expect(page.locator("#coeLayer")).toBeVisible();
     const coeOff = await page.evaluate(() => canMovePin(coeParks()[0]) || canEditPin(coeParks()[0]));
     expect(coeOff).toBe(false);
@@ -312,7 +312,7 @@ test.describe("Universal Move Pin", () => {
     expect(draftXY.y).toBeCloseTo(expectedDraft[1], 3);
     await closeRecalcIfOpen(page);
 
-    await page.locator("#showCoe").click();
+    await ensureCoeLayerOn(page);
     await expect(page.locator("#coeLayer")).toBeVisible();
     const coeCan = await page.evaluate(() => ({
       move: canMovePin(coeParks().find((p) => p.id === "COE-1")),

@@ -9,6 +9,7 @@ const {
   closePinsDrawer,
   openPinsDrawer,
   revealMapPin,
+  ensureCoeLayerOn,
 } = require("./helpers");
 
 const TINY_PNG = Buffer.from(
@@ -163,7 +164,7 @@ async function pinCenter(page, key) {
 }
 
 async function tapCoe(page) {
-  await page.locator("#showCoe").click();
+  await ensureCoeLayerOn(page);
   await expect(page.locator("#coeLayer")).toBeVisible();
   await page.locator("#usmap").scrollIntoViewIfNeeded();
   await page.evaluate(() => {

@@ -81,7 +81,7 @@ test("HTML shells keep disclaimer copy, official links, and versions in sync", a
   const app = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
   const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   expect(app).toBe(index);
-  expect(app).toContain('const UI_VERSION = "v2026.12.27.4"');
+  expect(app).toContain('const UI_VERSION = "v2026.12.27.5"');
   expect(app).toContain('const DISCLAIMER_VERSION = "2026-12-25.2"');
   expect(app.split("HDT RV community-maintained informational planning aid").length - 1).toBe(2);
   expect(app.split("dedicated RV or big-rig GPS routing").length - 1).toBe(2);
@@ -112,13 +112,13 @@ for (const viewport of [
     expect(stored).toBe("2026-12-25.2");
 
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.5");
     await openAppMenu(page);
     await page.locator("#menuHelpAbout").click();
     await expect(page.locator("#aboutModal")).toBeVisible();
     await page.locator("#aboutDisclaimer").scrollIntoViewIfNeeded();
     await assertDisclaimerSurface(page, "#aboutDisclaimer");
-    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.4");
+    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.5");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 }
@@ -203,7 +203,7 @@ test("legend None then a Location Type still shows matching pins and stays synce
   await mockApi(page, LEGEND_DATA);
   await unlock(page, { keepDrawerClosed: true });
   await unclusterMapPins(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.5");
 
   const commercial = await legendCheck(page, "commercial_rv_park");
   const famcamp = await legendCheck(page, "military_famcamp");
@@ -418,11 +418,14 @@ test("COE Parks pill stays visible, toggles the layer, turns off on None, and sy
   const coePill = await coeLayerCheck(page);
   const coeRow = page.locator('#mapLayersList .map-filter-opt[data-legend="coe"]');
   await expect(coePill).toBeVisible();
-  await expect(coePill).not.toBeChecked();
+  await expect(coePill).toBeChecked();
   await expect(coeRow.locator(".lg-label")).toHaveText("Corps of Engineers parks");
-  await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator('#mainLeaflet .mpin[data-key="cCOE-2001"]')).toHaveCount(0);
+  await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('#mainLeaflet .mpin[data-key="cCOE-2001"]')).toBeVisible();
 
+  await coePill.uncheck();
+  await expect(coePill).not.toBeChecked();
+  await expect(page.locator('#mainLeaflet .mpin[data-key="cCOE-2001"]')).toHaveCount(0);
   await coePill.check();
   await expect(coePill).toBeChecked();
   await expect(coeRow).toContainText("(2)");
@@ -553,7 +556,7 @@ const FILTER_HELP = [
   {
     id: "statusTitleInfo",
     title: "Status",
-    text: "Confirmed: verified to fit 70+ ft HDT rigs via satellite, approaches, bridges, and/or firsthand stay. Best Guess: unverified — awaiting automated pipeline & satellite check. No Verified Fit: could not be confirmed for 70+ ft HDT rigs.",
+    text: "Confirmed: verified to fit 70+ ft HDT rigs via satellite, approaches, bridges, and/or firsthand stay. Best Guess: unverified — awaiting automated pipeline & satellite check. No Verified Fit: could not be confirmed for 70+ ft HDT rigs. Stay Away: red pins stay off the zoomed-out overview map and appear after you zoom in to the close-up park view, unless you filter Stay Away only, search for that spot, or open it from Admin review.",
   },
   {
     id: "srcTitleInfo",

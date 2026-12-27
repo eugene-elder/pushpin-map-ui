@@ -404,15 +404,142 @@ async function route(request, env) {
   if (path === "/coe_parks" || path === "/coe") return handleCoeParks(request, env);
   if (path === "/pin") return handlePin(request, env);
   if (path === "/client-error") return handleClientError(request, env);
+  if (path === "/reports/stay-away") return handleStayAwayReport(request, env);
+  if (path === "/reports/post-stay") return handlePostStayReport(request, env);
+  if (path === "/admin/reports") return handleAdminReports(request, env);
+  const decide = /^\/admin\/reports\/([^/]+)\/decide$/.exec(path);
+  if (decide) return handleAdminReportDecide(request, env, decodeURIComponent(decide[1]));
+  if (path === "/badges/me") return handleBadgesMe(request, env);
+  if (path === "/admin/call-queue") return handleAdminCallQueue(request, env);
   const sat = /^\/satellite\/([^/]+)$/.exec(url.pathname);
   if (sat) return handleSatellite(request, env, sat[1]);
   if (url.pathname.startsWith("/satellite/")) return json({ error: "bad_filename" }, 400);
   return json({ error: "not_found" }, 404);
 }
 
+const reportMemory = { reports: [], callQueue: [], badges: [] };
+
+function resetReportMemory() {
+  reportMemory.reports = [];
+  reportMemory.callQueue = [];
+  reportMemory.badges = [];
+}
+
+async function readJsonBody(request) {
+  try { return await request.json(); } catch (_) { return null; }
+}
+
+async function handleStayAwayReport(request, env) {
+  const denied = await requireSession(request, env);
+  if (denied) return denied;
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const body = await readJsonBody(request);
+  if (!body || typeof body !== "object") return json({ error: "bad_request" }, 400);
+  const reasons = Array.isArray(body.reasons) ? body.reasons : [];
+  if (!reasons.length) return json({ error: "bad_request" }, 400);
+  if (reasons.includes("other") && !(body.notes && String(body.notes.other || "").trim())) {
+    return json({ error: "note_required" }, 400);
+  }
+  const report = {
+    id: "sar-" + crypto.randomUUID(),
+    type: "stay_away",
+    status: "pending",
+    pin_collection: body.pin_collection || "pins",
+    pin_id: body.pin_id,
+    pin_name: body.pin_name || "",
+    lat: body.lat,
+    lon: body.lon,
+    reasons,
+    notes: body.notes || {},
+    rig: body.rig || {},
+    created_at: new Date().toISOString(),
+  };
+  reportMemory.reports.push(report);
+  return json({ ok: true, report }, 200);
+}
+
+async function handlePostStayReport(request, env) {
+  const denied = await requireSession(request, env);
+  if (denied) return denied;
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const body = await readJsonBody(request);
+  if (!body || typeof body !== "object" || !body.fit) return json({ error: "bad_request" }, 400);
+  const report = {
+    id: "psr-" + crypto.randomUUID(),
+    type: "post_stay",
+    status: "pending",
+    pin_collection: body.pin_collection || "pins",
+    pin_id: body.pin_id,
+    pin_name: body.pin_name || "",
+    lat: body.lat,
+    lon: body.lon,
+    fit: body.fit,
+    notes: body.notes || "",
+    rig: body.rig || {},
+    created_at: new Date().toISOString(),
+  };
+  reportMemory.reports.push(report);
+  return json({ ok: true, report, badge_credit: true }, 200);
+}
+
+async function handleAdminReports(request, env) {
+  const denied = await requireSession(request, env);
+  if (denied) return denied;
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const url = new URL(request.url);
+  const status = url.searchParams.get("status") || "pending";
+  const reports = reportMemory.reports.filter((r) => !status || r.status === status);
+  return json({ reports, pending_count: reportMemory.reports.filter((r) => r.status === "pending").length }, 200);
+}
+
+async function handleAdminReportDecide(request, env, id) {
+  const denied = await requireSession(request, env);
+  if (denied) return denied;
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const body = await readJsonBody(request);
+  const decision = body && body.decision;
+  const allowed = { confirmed_fit: true, no_confirmed_fit: true, stay_away: true, keep_unverified: true };
+  if (!allowed[decision]) return json({ error: "bad_request" }, 400);
+  const report = reportMemory.reports.find((r) => String(r.id) === String(id));
+  if (!report) return json({ error: "not_found" }, 404);
+  report.status = "decided";
+  report.decision = decision;
+  report.decided_at = new Date().toISOString();
+  return json({ ok: true, report }, 200);
+}
+
+async function handleBadgesMe(request, env) {
+  const denied = await requireSession(request, env);
+  if (denied) return denied;
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  return json({ badges: reportMemory.badges }, 200);
+}
+
+async function handleAdminCallQueue(request, env) {
+  const denied = await requireSession(request, env);
+  if (denied) return denied;
+  if (request.method === "GET") return json({ parks: reportMemory.callQueue }, 200);
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const body = await readJsonBody(request);
+  if (!body || typeof body !== "object") return json({ error: "bad_request" }, 400);
+  const pin_id = body.pin_id != null ? String(body.pin_id) : "";
+  const i = reportMemory.callQueue.findIndex((p) => pin_id && String(p.pin_id) === pin_id);
+  const row = {
+    pin_id,
+    pin_name: body.pin_name || "",
+    phone: body.phone || "",
+    notes: body.notes || "",
+    updated_at: new Date().toISOString(),
+  };
+  if (i >= 0) reportMemory.callQueue[i] = Object.assign({}, reportMemory.callQueue[i], row);
+  else reportMemory.callQueue.push(row);
+  return json({ ok: true, parks: reportMemory.callQueue }, 200);
+}
+
 export function resetWorkerMemory() {
   rateMemory.fails = 0;
   rateMemory.lockUntil = 0;
+  resetReportMemory();
 }
 
 export default {

@@ -122,6 +122,7 @@ async function mockAccountApi(page, opts) {
       return json(200, { ok: true, preferences: state.prefs, updated_at: "2026-12-25T16:00:00Z" });
     }
     if (pathName.includes("/admin/submissions")) return json(200, { submissions: [], pending_count: 0 });
+    if (pathName === "/coe_parks") return json(200, { parks: [], plotted_count: 0, total_count: 0 });
     return json(404, { error: "not_found" });
   });
   return state;

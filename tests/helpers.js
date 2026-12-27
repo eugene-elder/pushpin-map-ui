@@ -103,7 +103,7 @@ async function mockApi(page, data, coe, opts) {
     }
     if (url.split("?")[0].endsWith("/coe_parks") || url.split("?")[0].endsWith("/coe")) {
       if (!coe) {
-        return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ parks: [], plotted_count: 0, total_count: 0 }) });
       }
       return route.fulfill({
         status: 200,
@@ -116,6 +116,20 @@ async function mockApi(page, data, coe, opts) {
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({ submissions: [], pending_count: 0 }),
+      });
+    }
+    if (url.includes("/admin/users") && route.request().method() === "GET") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ users: [] }),
+      });
+    }
+    if (url.includes("/admin/reports") || url.includes("/reports/stay-away") || url.includes("/reports/post-stay") || url.includes("/badges/me") || url.includes("/admin/call-queue")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ok: true, reports: [], badges: [], parks: [], queue: [] }),
       });
     }
     if (url.includes("/pin-geometry")) {
@@ -402,6 +416,17 @@ function detailsRoot(page) {
   return isDesktopViewport(page) ? page.locator("#pinDetailsPanel") : page.locator("#mapTip");
 }
 
+async function ensureCoeLayerOn(page) {
+  const btn = page.locator("#showCoe");
+  if (!(await btn.count())) return;
+  if ((await btn.getAttribute("aria-pressed")) !== "true") await btn.click();
+  await btn.waitFor({ state: "visible" });
+  for (let i = 0; i < 20; i++) {
+    if ((await btn.getAttribute("aria-pressed")) === "true") return;
+    await page.waitForTimeout(100);
+  }
+}
+
 async function unclusterMapPins(page) {
   await page.evaluate(() => {
     if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && window.mainLeaflet && mainLeaflet.getZoom() < 7) {
@@ -558,6 +583,7 @@ module.exports = {
   detailsRoot,
   expandFirstWarning,
   revealMapPin,
+  ensureCoeLayerOn,
   unclusterMapPins,
   showAllStatuses,
   showStayAwayStatus,

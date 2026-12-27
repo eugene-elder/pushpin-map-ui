@@ -250,7 +250,7 @@ async function mockPinmap(page, opts) {
       state.writes.push({ method, path: pathName, body });
       return json(201, { user, invite_token: state.inviteToken, expires_at: new Date(Date.now() + 48 * 3600 * 1000).toISOString() });
     }
-    if (pathName === "/coe_parks") return json(404, { error: "not_found" });
+    if (pathName === "/coe_parks") return json(200, { parks: [], plotted_count: 0, total_count: 0 });
     return json(404, { error: "not_found" });
   });
   return state;
@@ -271,9 +271,9 @@ async function openPersonalModal(page) {
 
 test("privacy labels appear in legend, Filters help, personal pin form, pin detail, and Help / About", async ({ page }) => {
   const { errors } = await bootAdmin(page, { personalPins: [PERSONAL_PIN] });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
-  await expect(page.locator('#mapLegend button[data-legend="friend"]')).toContainText("Friends · Private");
-  await expect(page.locator('#mapLegend button[data-legend="friend"] .lg-private-lock')).toHaveCount(1);
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.5");
+  await expect(page.locator('#mapLegend [data-legend="friend"]')).toContainText("Friends · Private");
+  await expect(page.locator('#mapLegend [data-legend="friend"] .lg-private-lock')).toHaveCount(1);
 
   await openPinsDrawer(page);
   await page.locator("#catTitleInfo").click();
@@ -479,6 +479,10 @@ test("train-horn plays once per park, glyph toggles, and Settings reset clears h
   const glyph = panel.locator(".train-tracks-btn");
   await expect(glyph).toHaveAttribute("aria-pressed", "false");
   await expect(glyph).toHaveAttribute("aria-label", "Train tracks nearby — tap to re-enable horn for this park");
+  await expect(glyph.locator("svg")).toHaveAttribute("viewBox", "0 0 24 24");
+  await expect(glyph.locator("rect")).toHaveAttribute("rx", "3");
+  await expect(glyph).toHaveCSS("width", "44px");
+  await expect(glyph).toHaveCSS("height", "44px");
 
   await page.locator("#pinDetailsClose").click();
   const playsAfterFirst = await page.evaluate(() => window.__trainHornPlays);

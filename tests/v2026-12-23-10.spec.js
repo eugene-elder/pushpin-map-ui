@@ -7,6 +7,7 @@ const {
   detailsRoot,
   clickLock,
   revealMapPin,
+  ensureCoeLayerOn,
 } = require("./helpers");
 
 function daysAgo(n) {
@@ -192,10 +193,10 @@ async function boot(page, opts) {
   return errors;
 }
 
-test.describe("HDT Pin Map v2026.12.27.4", () => {
+test.describe("HDT Pin Map v2026.12.27.5", () => {
   test("multi-select Location Type, Status, and Source filters work with All/None", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.5");
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: All");
     await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: Confirmed Fit");
     await expect(page.locator("#srcTriggerLabel")).toHaveText("Source: All");
@@ -329,7 +330,7 @@ test.describe("HDT Pin Map v2026.12.27.4", () => {
 
     await page.locator("#pinDetailsClose").click();
     await page.locator("#pinsDrawerToggle").click();
-    await page.locator("#showCoe").click();
+    await ensureCoeLayerOn(page);
     await page.locator("#pinsDrawerClose").click();
     await revealMapPin(page, "cCOE-2001");
     await page.locator('#mainLeaflet .mpin[data-key="cCOE-2001"]').dispatchEvent("click");

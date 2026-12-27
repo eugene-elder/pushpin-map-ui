@@ -171,7 +171,7 @@ async function mockV8(page, opts) {
     }
     if (pathName === "/data" && method === "GET") return json(200, dataPayload(state.role, opts.pins));
     if (pathName === "/preferences") return json(200, { ok: true, preferences: {}, updated_at: "2026-12-25T16:00:00Z" });
-    if (pathName === "/coe_parks") return json(404, { error: "not_found" });
+    if (pathName === "/coe_parks") return json(200, { parks: [], plotted_count: 0, total_count: 0 });
     if (pathName === "/admin/users" && method === "GET") return json(200, { users: state.users });
     if (pathName === "/admin/invites" && method === "POST") {
       const body = req.postDataJSON() || {};
@@ -234,7 +234,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const state = await mockV8(page, opts);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.5");
   return { errors, state };
 }
 
@@ -256,7 +256,7 @@ test("HDT Pin Map branding appears on lock, topbar, Help / About, disclaimer, vi
   const errors = attachConsoleGuard(page);
   await mockV8(page);
   await page.goto("/app.html");
-  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.27.4");
+  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.27.5");
   await dismissLaunchSplash(page);
   await expect(page.locator(".lock-title")).toHaveText("HDT Pin Map");
   await page.screenshot({ path: "/opt/cursor/artifacts/hdt-lock-branding.png", fullPage: false });
@@ -340,7 +340,7 @@ test("Help / About is full width with stats, Device vs Shared Data, and one Map 
   await expect(page.locator("#aboutModal")).toBeVisible();
   await expect(page.locator(".about-rail")).toHaveCount(0);
   await expect(page.locator("#aboutStatsBar")).toBeVisible();
-  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.4");
+  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.5");
   await expect(page.locator("#aboutPinCount")).toBeVisible();
   await expect(page.locator("#aboutBridgeCount")).toBeVisible();
   await expect(page.locator("#aboutRouteCount")).toBeVisible();

@@ -11,6 +11,7 @@ const {
   openPinsDrawer,
   revealMapPin,
   showStayAwayStatus,
+  ensureCoeLayerOn,
 } = require("./helpers");
 
 const LEGEND = [
@@ -177,7 +178,7 @@ async function boot(page, opts) {
   const captured = await mockEditApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.5");
   return { errors, captured };
 }
 
@@ -248,7 +249,7 @@ test.describe("Edit Mode", () => {
     await expect(page.locator("#list .edit-pin-btn")).toHaveCount(3);
 
     await openPinsDrawer(page);
-    await page.locator("#showCoe").click();
+    await ensureCoeLayerOn(page);
     await expect(page.locator("#coeLayer")).toBeVisible();
     await tapCoePark(page, COE.parks[0]);
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
