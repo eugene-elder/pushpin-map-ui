@@ -8,6 +8,7 @@ const {
   detailsRoot,
   isDesktopViewport,
   revealMapPin,
+  openMapLayers,
 } = require("./helpers");
 
 const PARK = {
@@ -166,7 +167,7 @@ test("My Visited Map renders 50 states, AK/HI insets, 13 provinces, and union pr
     personalPins: [VISITED_PIN],
   });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
   await openVisitedMap(page);
   await expect(page.locator("#visitedPrivacyBadge")).toContainText("Private to your account");
   await expect(page.locator("#visitedMapCaption")).toBeVisible();
@@ -270,15 +271,19 @@ test("Visited States overlay toggles without blocking pin clicks", async ({ page
   const errors = attachConsoleGuard(page);
   await mockVisitedApi(page, { prefs: { visited_states: ["TX"] }, personalPins: [] });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#visitedStatesToggle")).toBeVisible();
-  await page.locator("#visitedStatesToggle").click();
+  await openMapLayers(page);
+  const visitedCheck = page.locator('#mapLayersPanel:not([hidden]) #mapLayersList .map-filter-opt[data-legend="visited"] input, #mapFiltersPanel:not([hidden]) #mapLayersListPhone .map-filter-opt[data-legend="visited"] input').locator("visible=true").first();
+  await expect(visitedCheck).toBeVisible();
+  await visitedCheck.check();
   await expect(page.locator("#visitedStatesToggle")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#mainLeaflet .leaflet-visitedStatesPane-pane path, #mainLeaflet .leaflet-pane path").first()).toBeVisible();
+  await page.evaluate(() => { if (typeof closeMapToolsPanels === "function") closeMapToolsPanels(); });
   await revealMapPin(page, "m70");
   await page.locator('#mainLeaflet .mpin[data-key="m70"]').click();
   if (isDesktopViewport(page)) await expect(page.locator("#pinDetailsPanel")).toBeVisible();
   else await expect(page.locator("#mapTip")).toBeVisible();
-  await page.locator("#visitedStatesToggle").click();
+  await openMapLayers(page);
+  await page.locator('#mapLayersPanel:not([hidden]) #mapLayersList .map-filter-opt[data-legend="visited"] input, #mapFiltersPanel:not([hidden]) #mapLayersListPhone .map-filter-opt[data-legend="visited"] input').locator("visible=true").first().uncheck();
   await expect(page.locator("#visitedStatesToggle")).toHaveAttribute("aria-pressed", "false");
   expect(errors, errors.join("\n")).toEqual([]);
 });

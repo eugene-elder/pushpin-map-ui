@@ -195,7 +195,7 @@ test.describe("Rig Safety Alert panel", () => {
   test("slides in a RED LOW OVERPASS alert when min_clearance_in is below minClearanceInches", async ({ page }) => {
     const errors = await boot(page);
     await tapPin(page, 2);
-    await expectDesktopHazard(page, `LOW OVERPASS: 13' 0" — YOUR RIG NEEDS 13' 4"`);
+    await expectDesktopHazard(page, `LOW OVERPASS: 13' 0" — AT OR BELOW YOUR 13' 3" RIG`);
     await expect(page.locator("#pinDetailsPanel")).toContainText("Main Street underpass, 0.6 mi: 13'0\" clr under");
     expect(errors, errors.join("\n")).toEqual([]);
   });

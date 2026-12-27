@@ -10,7 +10,7 @@ const {
   assertTouchTargets,
 } = require("./helpers");
 
-const DEFAULT_READOUT = `13' 3" (159 in) · Min overpass clearance: 13' 4" (160 in)`;
+const DEFAULT_READOUT = `13' 3" (159 in) · Red ≤ 13' 3" · Yellow 13' 4" · Green ≥ 13' 5"`;
 const RIG_TARGETS = [
   "#setRigTractor",
   "#setRigTrailer",
@@ -35,9 +35,9 @@ async function boot(page) {
 }
 
 test.describe("My Rig (HDT) settings", () => {
-  test("shows default rig values, blank optional fields, and version v2026.12.26.5", async ({ page }) => {
+  test("shows default rig values, blank optional fields, and version v2026.12.27.1", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
     await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
     await expect(page.locator("#setRigTractor")).toHaveValue("31");
     await expect(page.locator("#setRigTrailer")).toHaveValue("42");
@@ -47,14 +47,43 @@ test.describe("My Rig (HDT) settings", () => {
     await expect(page.getByText("Tractor + trailer overall, bumper to bumper. Default 72 ft for a 70-foot-and-above HDT/big-rig.")).toHaveCount(0);
     await expect(page.getByText("Rear-mounted pin. Default 31 ft.")).toHaveCount(0);
     await expect(page.locator("#setRigHeightLabel")).toHaveText("Rig Height");
-    await expect(page.getByText("Maximum height of the tractor or trailer, whichever is taller.")).toBeVisible();
+    await expect(page.getByText("Enter your exact rig height. Default 13 ft 3 in.")).toBeVisible();
+    await expect(page.locator("#setRigHeightRule")).toContainText("Red (Danger)");
+    await expect(page.locator("#setRigHeightRule")).toContainText("at or below your rig height");
+    await expect(page.locator("#setRigHeightRule")).toContainText("Yellow (Caution)");
+    await expect(page.locator("#setRigHeightRule")).toContainText("exactly 1 inch higher");
+    await expect(page.locator("#setRigHeightRule")).toContainText("Green (OK / Clear)");
+    await expect(page.locator("#setRigHeightRule")).toContainText("2 or more inches higher");
     await page.locator('button[aria-label="About Combined Length"]').click();
     await expect(page.locator("#infoPop")).toContainText("Overall combined length of tractor + trailer, bumper to bumper, in feet. Default 72 ft.");
     await page.locator('button[aria-label="About Rig Height"]').click();
-    await expect(page.locator("#infoPop")).toContainText("Maximum height of either the tractor or the trailer, whichever is taller.");
+    await expect(page.locator("#infoPop")).toContainText("Enter your exact rig height.");
+    await expect(page.locator("#infoPop")).toContainText("Red (Danger)");
     await expect(page.locator("#setRigHeightFt")).toHaveValue("13");
     await expect(page.locator("#setRigHeightIn")).toHaveValue("3");
     await expect(page.locator("#setRigReadout")).toHaveText(DEFAULT_READOUT);
+    const tiers = await page.evaluate(() => ({
+      red: bridgeHeightTier(159, 159),
+      yellow: bridgeHeightTier(160, 159),
+      green: bridgeHeightTier(161, 159),
+      measuredRed: measureCategorizedWarning({ clearance_in: 159 }, getRigSettings()).sev,
+      measuredYellow: measureCategorizedWarning({ clearance_in: 160 }, getRigSettings()).sev,
+      measuredGreen: measureCategorizedWarning({ clearance_in: 161 }, getRigSettings()).sev,
+      markerRed: evaluateBridgeHazard({ clearance_in: 159 }, getRigSettings()),
+      markerYellow: evaluateBridgeHazard({ clearance_in: 160 }, getRigSettings()),
+      markerGreen: evaluateBridgeHazard({ clearance_in: 161 }, getRigSettings()),
+    }));
+    expect(tiers).toEqual({
+      red: "danger",
+      yellow: "warning",
+      green: "clear",
+      measuredRed: "danger",
+      measuredYellow: "warning",
+      measuredGreen: "clear",
+      markerRed: "danger",
+      markerYellow: "caution",
+      markerGreen: "clear",
+    });
     await expect(page.locator("#setRigKingpin")).toHaveValue("31");
     await expect(page.locator("#setRigKingpin")).toHaveAttribute("inputmode", "decimal");
     await expect(page.locator("#setRigGcw")).toHaveValue("");
@@ -105,7 +134,7 @@ test.describe("My Rig (HDT) settings", () => {
     await page.locator("#setRigLength").fill("68");
     await page.locator("#setRigHeightFt").fill("12");
     await page.locator("#setRigHeightIn").fill("6");
-    await expect(page.locator("#setRigReadout")).toHaveText(`12' 6" (150 in) · Min overpass clearance: 12' 7" (151 in)`);
+    await expect(page.locator("#setRigReadout")).toHaveText(`12' 6" (150 in) · Red ≤ 12' 6" · Yellow 12' 7" · Green ≥ 12' 8"`);
     await page.locator("#setRigKingpin").fill("18.5");
     await page.locator("#setRigGcw").fill("42000");
     await page.locator("#setRigAxle").fill("18000");
@@ -129,7 +158,7 @@ test.describe("My Rig (HDT) settings", () => {
     await expect(page.locator("#setRigLength")).toHaveValue("68");
     await expect(page.locator("#setRigHeightFt")).toHaveValue("12");
     await expect(page.locator("#setRigHeightIn")).toHaveValue("6");
-    await expect(page.locator("#setRigReadout")).toHaveText(`12' 6" (150 in) · Min overpass clearance: 12' 7" (151 in)`);
+    await expect(page.locator("#setRigReadout")).toHaveText(`12' 6" (150 in) · Red ≤ 12' 6" · Yellow 12' 7" · Green ≥ 12' 8"`);
     await expect(page.locator("#setRigKingpin")).toHaveValue("18.5");
     await expect(page.locator("#setRigGcw")).toHaveValue("42000");
     await expect(page.locator("#setRigAxle")).toHaveValue("18000");
@@ -142,10 +171,10 @@ test.describe("My Rig (HDT) settings", () => {
     await page.locator("#setTheme").selectOption("night");
     await page.locator("#setRigHeightIn").fill("15");
     await expect(page.locator("#setRigHeightIn")).toHaveValue("11");
-    await expect(page.locator("#setRigReadout")).toHaveText(`13' 11" (167 in) · Min overpass clearance: 14' 0" (168 in)`);
+    await expect(page.locator("#setRigReadout")).toHaveText(`13' 11" (167 in) · Red ≤ 13' 11" · Yellow 14' 0" · Green ≥ 14' 1"`);
     await page.locator("#setRigHeightIn").fill("-2");
     await expect(page.locator("#setRigHeightIn")).toHaveValue("0");
-    await expect(page.locator("#setRigReadout")).toHaveText(`13' 0" (156 in) · Min overpass clearance: 13' 1" (157 in)`);
+    await expect(page.locator("#setRigReadout")).toHaveText(`13' 0" (156 in) · Red ≤ 13' 0" · Yellow 13' 1" · Green ≥ 13' 2"`);
 
     await page.locator("#setRigTractor").fill("28");
     await page.locator("#setRigTrailer").fill("38");

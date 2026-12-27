@@ -10,7 +10,19 @@ const {
   closePinsDrawer,
   revealMapPin,
   unclusterMapPins,
+  openMapFilters,
+  openMapLayers,
 } = require("./helpers");
+
+async function legendCheck(page, key) {
+  await openMapFilters(page);
+  return page.locator(`#mapLegend .map-filter-opt[data-legend="${key}"] input[type="checkbox"]`);
+}
+
+async function coeLayerCheck(page) {
+  await openMapLayers(page);
+  return page.locator("#layerCoeCheck");
+}
 
 const DATA = {
   pins: {
@@ -69,7 +81,7 @@ test("HTML shells keep disclaimer copy, official links, and versions in sync", a
   const app = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
   const index = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   expect(app).toBe(index);
-  expect(app).toContain('const UI_VERSION = "v2026.12.26.5"');
+  expect(app).toContain('const UI_VERSION = "v2026.12.27.1"');
   expect(app).toContain('const DISCLAIMER_VERSION = "2026-12-25.2"');
   expect(app.split("HDT RV community-maintained informational planning aid").length - 1).toBe(2);
   expect(app.split("dedicated RV or big-rig GPS routing").length - 1).toBe(2);
@@ -100,13 +112,13 @@ for (const viewport of [
     expect(stored).toBe("2026-12-25.2");
 
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
     await openAppMenu(page);
     await page.locator("#menuHelpAbout").click();
     await expect(page.locator("#aboutModal")).toBeVisible();
     await page.locator("#aboutDisclaimer").scrollIntoViewIfNeeded();
     await assertDisclaimerSurface(page, "#aboutDisclaimer");
-    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.26.5");
+    await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.1");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 }
@@ -191,23 +203,22 @@ test("legend None then a Location Type still shows matching pins and stays synce
   await mockApi(page, LEGEND_DATA);
   await unlock(page, { keepDrawerClosed: true });
   await unclusterMapPins(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
 
-  const commercial = page.locator('#mapLegend button[data-legend="commercial_rv_park"]');
-  const famcamp = page.locator('#mapLegend button[data-legend="military_famcamp"]');
+  const commercial = await legendCheck(page, "commercial_rv_park");
+  const famcamp = await legendCheck(page, "military_famcamp");
   await expect(page.locator("#mainLeaflet .mpin")).toHaveCount(3);
   await expect(page.locator("#pinsDrawerToggle")).toContainText("Pins (3)");
 
   await page.locator("#legendNoneBtn").click();
-  await expect(page.locator("#legendNoneBtn")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#mainLeaflet .mpin")).toHaveCount(0);
   await expect(page.locator("#pinsDrawerToggle")).toContainText("Pins (0)");
-  await expect(commercial).toHaveAttribute("aria-pressed", "false");
-  await expect(famcamp).toHaveAttribute("aria-pressed", "false");
+  await expect(commercial).not.toBeChecked();
+  await expect(famcamp).not.toBeChecked();
 
-  await commercial.click();
-  await expect(commercial).toHaveAttribute("aria-pressed", "true");
-  await expect(famcamp).toHaveAttribute("aria-pressed", "false");
+  await commercial.check();
+  await expect(commercial).toBeChecked();
+  await expect(famcamp).not.toBeChecked();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m2"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m3"]')).toHaveCount(0);
@@ -215,27 +226,30 @@ test("legend None then a Location Type still shows matching pins and stays synce
   await expect(page.locator("#pinsDrawerToggle")).toContainText("Pins (2)");
   await expectOnlyLocationType(page, "commercial_rv_park");
 
+  await openMapFilters(page);
   await page.locator("#legendNoneBtn").click();
-  await famcamp.click();
-  await expect(famcamp).toHaveAttribute("aria-pressed", "true");
-  await expect(commercial).toHaveAttribute("aria-pressed", "false");
+  await famcamp.check();
+  await expect(famcamp).toBeChecked();
+  await expect(commercial).not.toBeChecked();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m3"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toHaveCount(0);
   expect(await page.locator("#mainLeaflet .mpin").count()).toBeGreaterThan(0);
   await expect(page.locator("#pinsDrawerToggle")).toContainText("Pins (1)");
   await expectOnlyLocationType(page, "military_famcamp");
 
+  await openMapFilters(page);
   await page.locator("#legendNoneBtn").click();
   await openPinsDrawer(page);
   await page.locator("#catTrigger").click();
   await page.locator('#catOptions input[type=checkbox][value="commercial_rv_park"]').check();
   await page.locator("#q").click();
   await closePinsDrawer(page);
-  await expect(commercial).toHaveAttribute("aria-pressed", "true");
+  await expect(await legendCheck(page, "commercial_rv_park")).toBeChecked();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m2"]')).toBeVisible();
   await expect(page.locator("#pinsDrawerToggle")).toContainText("Pins (2)");
 
+  await openMapFilters(page);
   await page.locator("#legendNoneBtn").click();
   await openPinsDrawer(page);
   await page.locator("#statusTrigger").click();
@@ -243,7 +257,7 @@ test("legend None then a Location Type still shows matching pins and stays synce
   await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: None");
   await page.locator("#q").click();
   await closePinsDrawer(page);
-  await commercial.click();
+  await (await legendCheck(page, "commercial_rv_park")).check();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m2"]')).toBeVisible();
   await expect(page.locator("#pinsDrawerToggle")).toContainText("Pins (2)");
@@ -325,9 +339,11 @@ test("legend None then Overnight Lot / Casino shows matching pins including BTBT
   await unlock(page, { keepDrawerClosed: true });
   await unclusterMapPins(page);
 
-  const overnight = page.locator('#mapLegend button[data-legend="overnight_parking"]');
+  await openMapFilters(page);
+  const overnightRow = page.locator('#mapLegend .map-filter-opt[data-legend="overnight_parking"]');
+  const overnight = overnightRow.locator('input[type="checkbox"]');
   await expect(overnight).toBeVisible();
-  await expect(overnight.locator(".lg-label")).toHaveText("Overnight Lot / Casino");
+  await expect(overnightRow.locator(".lg-label")).toHaveText("Overnight Lot / Casino");
   await expect(page.locator("#editLocationType option[value='overnight_parking']")).toHaveText("Overnight Lot / Casino");
   await openPinsDrawer(page);
   await page.locator("#catTrigger").click();
@@ -336,10 +352,11 @@ test("legend None then Overnight Lot / Casino shows matching pins including BTBT
   await page.locator("#q").click();
   await closePinsDrawer(page);
 
+  await openMapFilters(page);
   await page.locator("#legendNoneBtn").click();
   await expect(page.locator("#mainLeaflet .mpin")).toHaveCount(0);
-  await overnight.click();
-  await expect(overnight).toHaveAttribute("aria-pressed", "true");
+  await overnight.check();
+  await expect(overnight).toBeChecked();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="b90"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="b91"]')).toBeVisible();
@@ -398,16 +415,17 @@ test("COE Parks pill stays visible, toggles the layer, turns off on None, and sy
   await unlock(page, { keepDrawerClosed: true });
   await unclusterMapPins(page);
 
-  const coePill = page.locator('#mapLegend button[data-legend="coe"]');
+  const coePill = await coeLayerCheck(page);
+  const coeRow = page.locator('#mapLayersList .map-filter-opt[data-legend="coe"]');
   await expect(coePill).toBeVisible();
-  await expect(coePill).toHaveAttribute("aria-pressed", "false");
-  await expect(coePill.locator(".lg-label")).toHaveText("COE Parks");
+  await expect(coePill).not.toBeChecked();
+  await expect(coeRow.locator(".lg-label")).toHaveText("Corps of Engineers parks");
   await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator('#mainLeaflet .mpin[data-key="cCOE-2001"]')).toHaveCount(0);
 
-  await coePill.click();
-  await expect(coePill).toHaveAttribute("aria-pressed", "true");
-  await expect(coePill).toContainText("COE Parks (2)");
+  await coePill.check();
+  await expect(coePill).toBeChecked();
+  await expect(coeRow).toContainText("(2)");
   await expect(page.locator('#mainLeaflet .mpin[data-key="cCOE-2001"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="cCOE-2002"]')).toBeVisible();
   await openPinsDrawer(page);
@@ -419,25 +437,24 @@ test("COE Parks pill stays visible, toggles the layer, turns off on None, and sy
   await page.locator("#showCoe").click();
   await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "false");
   await closePinsDrawer(page);
-  await expect(coePill).toHaveAttribute("aria-pressed", "false");
+  await expect(await coeLayerCheck(page)).not.toBeChecked();
   await expect(page.locator('#mainLeaflet .mpin[data-key="cCOE-2001"]')).toHaveCount(0);
 
-  await coePill.click();
-  await expect(coePill).toHaveAttribute("aria-pressed", "true");
+  await (await coeLayerCheck(page)).check();
+  await expect(page.locator("#layerCoeCheck")).toBeChecked();
+  await openMapFilters(page);
   await page.locator("#legendNoneBtn").click();
-  await expect(coePill).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("#legendNoneBtn")).toHaveAttribute("aria-pressed", "true");
+  await expect(await coeLayerCheck(page)).not.toBeChecked();
   await openPinsDrawer(page);
   await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "false");
   await closePinsDrawer(page);
   await expect(page.locator('#mainLeaflet .mpin[data-key="cCOE-2001"]')).toHaveCount(0);
-  await expect(page.locator('#mapLegend button[data-legend="commercial_rv_park"]')).toHaveAttribute("aria-pressed", "false");
+  await expect(await legendCheck(page, "commercial_rv_park")).not.toBeChecked();
 
-  await coePill.click();
-  await expect(coePill).toHaveAttribute("aria-pressed", "true");
+  await (await coeLayerCheck(page)).check();
+  await expect(page.locator("#layerCoeCheck")).toBeChecked();
   await expect(page.locator('#mainLeaflet .mpin[data-key="cCOE-2001"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="commercial_rv_park"]')).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("#legendNoneBtn")).toHaveAttribute("aria-pressed", "false");
+  await expect(await legendCheck(page, "commercial_rv_park")).not.toBeChecked();
   await openPinsDrawer(page);
   await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#showCoe")).toContainText("COE Parks (2)");
@@ -489,16 +506,18 @@ test("zero-count legend pills stay hidden while dataset categories remain visibl
   await unlock(page, { keepDrawerClosed: true });
   await unclusterMapPins(page);
 
-  await expect(page.locator('#mapLegend button[data-legend="commercial_rv_park"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="overnight_parking"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="overnight_parking"] .lg-label')).toHaveText("Overnight Lot / Casino");
-  await expect(page.locator('#mapLegend button[data-legend="bestGuess"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="draft"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="StayAway"]')).toHaveCount(0);
-  await expect(page.locator('#mapLegend button[data-legend="coe"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toHaveCount(0);
-  await expect(page.locator('#mapLegend button[data-legend="friend"]')).toHaveCount(0);
-  await expect(page.locator('#mapLegend button[data-legend="public_campground"]')).toHaveCount(0);
+  await openMapFilters(page);
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="commercial_rv_park"]')).toBeVisible();
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="overnight_parking"]')).toBeVisible();
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="overnight_parking"] .lg-label')).toHaveText("Overnight Lot / Casino");
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="bestGuess"]')).toBeVisible();
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="draft"]')).toBeVisible();
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="StayAway"]')).toHaveCount(0);
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="military_famcamp"]')).toHaveCount(0);
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="friend"]')).toHaveCount(0);
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="public_campground"]')).toHaveCount(0);
+  await openMapLayers(page);
+  await expect(page.locator("#layerCoeCheck")).toBeVisible();
 
   await openPinsDrawer(page);
   await expect(page.locator('#editLocationType option[value="military_famcamp"]')).toHaveCount(1);
@@ -508,13 +527,15 @@ test("zero-count legend pills stay hidden while dataset categories remain visibl
 
   await expect(page.locator('#mainLeaflet .mpin[data-key="m1"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m2"]')).toHaveCount(0);
-  await expect(page.locator('#mapLegend button[data-legend="commercial_rv_park"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="overnight_parking"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="bestGuess"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="draft"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="StayAway"]')).toHaveCount(0);
-  await expect(page.locator('#mapLegend button[data-legend="coe"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toHaveCount(0);
+  await openMapFilters(page);
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="commercial_rv_park"]')).toBeVisible();
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="overnight_parking"]')).toBeVisible();
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="bestGuess"]')).toBeVisible();
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="draft"]')).toBeVisible();
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="StayAway"]')).toHaveCount(0);
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="military_famcamp"]')).toHaveCount(0);
+  await openMapLayers(page);
+  await expect(page.locator("#layerCoeCheck")).toBeVisible();
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -522,17 +543,17 @@ const FILTER_HELP = [
   {
     id: "catTitleInfo",
     title: "Location Type",
-    text: "Type of property: commercial RV park, public campground, overnight lot/casino, host/club stop, or your personal pins. Friends / Personal pins are strictly private to your own account and never shown to anyone else.",
+    text: "Type of property: commercial RV park, public campground, overnight lot/casino, Member Stay, or your personal pins. Friends / Personal pins are strictly private to your own account and never shown to anyone else.",
   },
   {
     id: "siteTypeTitleInfo",
     title: "Overnight Site Type",
-    text: "How the stop is used overnight: full RV park, dry/boondock camping, or other/unknown.",
+    text: "How the stop is used overnight: RV Park, Boondock, or Other.",
   },
   {
     id: "statusTitleInfo",
     title: "Status",
-    text: "Confirmed Fit, Needs Review, No Fit / Too Small, New, and Stay Away. Status is the only fit filter.",
+    text: "Confirmed: verified to fit 70+ ft HDT rigs via satellite, approaches, bridges, and/or firsthand stay. Best Guess: unverified — awaiting automated pipeline & satellite check. No Verified Fit: could not be confirmed for 70+ ft HDT rigs.",
   },
   {
     id: "srcTitleInfo",
@@ -591,7 +612,7 @@ async function assertFilterHelpPopovers(page, mode) {
   await unlock(page, { keepDrawerClosed: true });
   await openPinsDrawer(page);
 
-  await expect(page.locator("#pinsDrawer .info-i")).toHaveCount(5);
+  await expect(page.locator("#pinsDrawer .info-i")).toHaveCount(6);
   await expect(page.locator("#fitSel")).toHaveCount(0);
   await expect(page.locator("#fitFilterLabelInfo")).toHaveCount(0);
   await expect(page.locator("#hookTitle")).toHaveText("Hookups");
