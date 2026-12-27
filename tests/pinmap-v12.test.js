@@ -16,17 +16,24 @@ function sliceFn(source, name, nextName) {
   return source.slice(start, end);
 }
 
-test("app.html and index.html ship HDT Pin Map v2026.12.27.2 Pin Details Videos section", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.27.3 Pin Details Videos section", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.27.2");
-  assert.match(html, /const UI_VERSION = "v2026\.12\.27\.2"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.27\.2<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.27\.2/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.27\.2/);
+  assert.equal(version.version, "v2026.12.27.3");
+  assert.match(html, /const UI_VERSION = "v2026\.12\.27\.3"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.27\.3<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.27\.3/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.27\.3/);
   assert.match(html, /function detailsVideosCol/);
   assert.match(html, /function detailsVideoSource/);
-  assert.match(html, /wrapPinSection\("videos", "Videos", detailsVideosCol\(p\), "pin-details-videos"\)/);
+  assert.match(html, /wrapPinSection\("videos", "Videos \(" \+ pinVideos\(p\)\.length \+ "\)", detailsVideosCol\(p\), "pin-details-videos"\)/);
+  assert.match(html, /GMAPS_PIN_ICON/);
+  assert.match(html, /sat\.append\("Satellite"\)/);
+  assert.match(html, /id="pinDetailsHead"/);
+  assert.doesNotMatch(html, /id="pinDetailsDrag"/);
+  assert.doesNotMatch(html, />⋮⋮</);
+  assert.match(html, /overflow-wrap: anywhere/);
+  assert.match(html, /pinmapDetailsDockSize/);
   assert.match(html, /if \(key === "videos"\) return pinVideos\(detailsPin\)\.length > 0;/);
   assert.match(html, /videosBlock\(detailsVideoSource\(p\), col\)/);
   assert.match(html, /No videos yet/);

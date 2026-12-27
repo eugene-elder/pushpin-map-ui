@@ -133,7 +133,7 @@ async function boot(page, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.3");
   return { errors, writes };
 }
 
@@ -170,7 +170,7 @@ async function openCoe(page) {
   return panel;
 }
 
-test.describe("HDT Pin Map v2026.12.27.2 Pin Details Videos section", () => {
+test.describe("HDT Pin Map v2026.12.27.3 Pin Details Videos section", () => {
   test("Videos sits under hookup badges, opens by default, and lists every video with YouTube links", async ({ page }) => {
     const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m12");
@@ -179,7 +179,7 @@ test.describe("HDT Pin Map v2026.12.27.2 Pin Details Videos section", () => {
     const fit = panel.locator('.pin-sec[data-section="fit"]');
     const approach = panel.locator('.pin-sec[data-section="approach"]');
     const park = panel.locator('.pin-sec[data-section="park"]');
-    await expect(videos.locator(".pin-sec-h")).toContainText("Videos");
+    await expect(videos.locator(".pin-sec-h")).toContainText("Videos (5)");
     await expect(videos).toHaveClass(/open/);
     await expect(videos.locator(".pin-sec-h")).toHaveAttribute("aria-expanded", "true");
 
@@ -259,6 +259,7 @@ test.describe("HDT Pin Map v2026.12.27.2 Pin Details Videos section", () => {
     await expect(panel).toContainText("Video COE Park");
     const videos = panel.locator('.pin-sec[data-section="videos"]');
     const park = panel.locator('.pin-sec[data-section="park"]');
+    await expect(videos.locator(".pin-sec-h")).toContainText("Videos (2)");
     await expect(videos).toHaveClass(/open/);
     await expect(videos.locator(".vid")).toHaveCount(2);
     await expect(videos.locator(".t a").first()).toHaveAttribute("href", "https://www.youtube.com/watch?v=coevid00001");
@@ -277,7 +278,7 @@ test.describe("HDT Pin Map v2026.12.27.2 Pin Details Videos section", () => {
     const { errors } = await boot(page);
     const panel = await openPin(page, "m13");
     const videos = panel.locator('.pin-sec[data-section="videos"]');
-    await expect(videos.locator(".pin-sec-h")).toContainText("Videos");
+    await expect(videos.locator(".pin-sec-h")).toContainText("Videos (0)");
     await expect(videos).toHaveClass(/collapsed/);
     await expect(videos.locator(".pin-sec-h")).toHaveAttribute("aria-expanded", "false");
     await expect(videos.locator(".pin-details-videos-empty")).toBeHidden();

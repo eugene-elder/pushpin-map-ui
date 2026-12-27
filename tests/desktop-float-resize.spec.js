@@ -76,9 +76,11 @@ function expectInsideViewport(box, viewport, margin = MARGIN) {
 async function dragBy(page, locator, dx, dy) {
   const grip = await locator.boundingBox();
   if (!grip) throw new Error("Missing drag target");
-  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  const startX = grip.x + Math.min(12, Math.max(6, grip.width / 2));
+  const startY = grip.y + grip.height / 2;
+  await page.mouse.move(startX, startY);
   await page.mouse.down();
-  await page.mouse.move(grip.x + grip.width / 2 + dx, grip.y + grip.height / 2 + dy, { steps: 12 });
+  await page.mouse.move(startX + dx, startY + dy, { steps: 12 });
   await page.mouse.up();
 }
 
@@ -114,7 +116,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
   test("floated position and size persist across reload and dock-mode switches", async ({ page }) => {
     const { errors, panel } = await boot(page);
     await floatPanel(page, panel);
-    await dragBy(page, panel.locator("#pinDetailsDrag"), 70, 36);
+    await dragBy(page, panel.locator("#pinDetailsHead"), 70, 36);
     await dragBy(page, panel.locator("#pinDetailsResize"), 80, 50);
     const placed = await panel.boundingBox();
 
@@ -162,7 +164,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
     const viewport = { width: 1366, height: 1024 };
     const { errors, panel } = await boot(page, viewport);
     await floatPanel(page, panel);
-    const handle = panel.locator("#pinDetailsDrag");
+    const handle = panel.locator("#pinDetailsHead");
 
     await dragBy(page, handle, -2400, 0);
     expectInsideViewport(await panel.boundingBox(), viewport);
@@ -182,7 +184,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
     const viewport = { width: 1366, height: 1024 };
     const { errors, panel } = await boot(page, viewport);
     await floatPanel(page, panel);
-    await dragBy(page, panel.locator("#pinDetailsDrag"), -180, -120);
+    await dragBy(page, panel.locator("#pinDetailsHead"), -180, -120);
     await dragBy(page, panel.locator("#pinDetailsResize"), 2400, 2400);
     const box = await panel.boundingBox();
     expectInsideViewport(box, viewport);
@@ -196,7 +198,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
     const { errors, panel } = await boot(page, start);
     await floatPanel(page, panel);
     await dragBy(page, panel.locator("#pinDetailsResize"), 220, 140);
-    await dragBy(page, panel.locator("#pinDetailsDrag"), 420, 180);
+    await dragBy(page, panel.locator("#pinDetailsHead"), 420, 180);
     const before = await panel.boundingBox();
     expect(before.x + before.width).toBeGreaterThan(980);
     expectInsideViewport(before, start);
@@ -218,7 +220,7 @@ test.describe("Desktop floated pin details resize and clamp", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("phone layout still hides the desktop details panel and resize handle", async ({ page }) => {
+  test("phone layout shows the bottom sheet and hides the float corner resize handle", async ({ page }) => {
     const errors = attachConsoleGuard(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await mockApi(page, DATA);
@@ -226,8 +228,9 @@ test.describe("Desktop floated pin details resize and clamp", () => {
     await closePinsDrawer(page);
     await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
-    await expect(page.locator("#mapTip")).toBeVisible();
-    await expect(page.locator("#pinDetailsPanel")).toBeHidden();
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel")).toHaveAttribute("data-dock", "bottom");
+    await expect(page.locator("#pinDetailsSheetHandle")).toBeVisible();
     await expect(page.locator("#pinDetailsResize")).toBeHidden();
     expect(errors, errors.join("\n")).toEqual([]);
   });
