@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.27.2</title>
+<title>HDT Pin Map · v2026.12.27.3</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.27.2"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.27.3"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -391,10 +391,12 @@
     .vid a.thumb:hover img { transform: scale(3); z-index: 1000; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
   }
 
-  /* ---------- Directions / Satellite View buttons ---------- */
+  /* ---------- Directions / Satellite buttons ---------- */
   a.dirlink { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 6px 8px 0 0; padding: 6px 16px; border: 2px solid var(--act-line); border-radius: 12px; color: var(--link); background: var(--card); text-decoration: none; font-size: .95rem; font-weight: 800; }
   a.dirlink:not(.satlink) { background: var(--act); color: var(--act-ink); }
   a.dirlink svg { width: 20px; height: 20px; flex: none; }
+  a.dirlink svg.gmaps-pin { width: 22px; height: 22px; filter: drop-shadow(0 0 1px rgba(255,255,255,.9)); }
+  a.dirlink:not(.satlink) svg.gmaps-pin { filter: drop-shadow(0 0 1.4px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.28)); }
   .pin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 6px; }
   .pin-actions a.dirlink { margin: 0; }
 
@@ -1097,13 +1099,12 @@
   .cab-tablet-bezel iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 18px; background: #000; }
   html.cab-preview-frame, html.cab-preview-frame body { overflow-x: hidden; }
 
-  /* ---------- Dockable pin details (>= 768px tablet/desktop). Phone layout stays on the map popup. ---------- */
+  /* ---------- Dockable pin details (phone bottom sheet, tablet/desktop docks) ---------- */
   #pinDetailsPanel { display: none; }
-  @media (min-width: 768px) {
-    html.desktop-details #mapTip { display: none !important; }
-    html.desktop-details #rigAlert { display: none !important; }
-    html.desktop-details #parkMapPanel.in-map-park { display: none !important; }
-    #pinDetailsPanel {
+  html.desktop-details #mapTip { display: none !important; }
+  html.desktop-details #rigAlert { display: none !important; }
+  html.desktop-details #parkMapPanel.in-map-park { display: none !important; }
+  #pinDetailsPanel {
       display: flex; flex-direction: column; position: fixed; z-index: 54;
       background: var(--card); color: var(--ink); border: 3px solid #0b3d91;
       box-shadow: 0 0 0 3px rgba(11,61,145,.18), var(--shadow-lg); overflow: hidden; min-width: 280px; min-height: 180px;
@@ -1130,18 +1131,23 @@
       max-width: calc(100vw - 16px); max-height: calc(100vh - 16px);
       border-radius: 16px;
     }
+    .pin-details-sheet-handle {
+      display: none; flex: none; width: 100%; height: 18px; min-height: 18px; padding: 0; border: 0;
+      background: transparent; cursor: row-resize; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .pin-details-sheet-handle::before {
+      content: ""; display: block; width: 42px; height: 5px; margin: 7px auto 0; border-radius: 999px;
+      background: var(--muted); opacity: .75;
+    }
     .pin-details-head {
       display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: nowrap;
       padding: 4px 8px; min-height: 38px; max-height: 40px;
       border-bottom: 1px solid var(--line2); background: var(--card2);
+      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
     }
-    .pin-details-drag {
-      min-width: 30px; min-height: 30px; width: 30px; height: 30px; padding: 0; border-radius: 8px;
-      font-size: .85rem; letter-spacing: -0.12em; font-weight: 900; cursor: grab; line-height: 1;
-      background: var(--card); color: var(--ink); flex: none;
-      touch-action: none; user-select: none; -webkit-user-select: none;
-    }
-    .pin-details-drag:active { cursor: grabbing; }
+    .pin-details-head:active { cursor: grabbing; }
+    .pin-details-head button, .pin-details-head a { cursor: pointer; touch-action: manipulation; }
+    .pin-details-drag-pad { flex: none; width: 18px; height: 28px; }
     .pin-details-resize {
       display: none; position: absolute; right: 0; bottom: 0; z-index: 3;
       width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0;
@@ -1167,7 +1173,10 @@
     .pin-details-docks button {
       min-height: 28px; height: 30px; min-width: 0; padding: 4px 8px; border-radius: 999px;
       font-weight: 800; font-size: .75rem; white-space: nowrap; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     }
+    .pin-details-docks .dock-glyph { display: none; width: 20px; height: 20px; flex: none; }
+    .pin-details-docks .dock-label { display: inline; }
     .pin-details-docks button[aria-pressed="true"] {
       background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on);
     }
@@ -1178,7 +1187,7 @@
     .pin-details-width {
       display: none; position: absolute; top: 40px; bottom: 0; z-index: 4;
       width: 14px; min-width: 14px; padding: 0; border: 0; background: transparent;
-      cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none;
+      cursor: col-resize; touch-action: none; user-select: none; -webkit-user-select: none;
     }
     .pin-details-width::before {
       content: ""; position: absolute; top: 50%; left: 5px; width: 4px; height: 42px;
@@ -1186,10 +1195,41 @@
     }
     #pinDetailsPanel[data-dock="left"] .pin-details-width { display: block; right: 0; left: auto; }
     #pinDetailsPanel[data-dock="right"] .pin-details-width { display: block; left: 0; right: auto; }
-    html.details-width-resizing, html.details-width-resizing * { cursor: ew-resize !important; }
+    html.details-width-resizing, html.details-width-resizing * { cursor: col-resize !important; }
+    .pin-details-height {
+      display: none; position: absolute; left: 0; right: 0; top: 0; z-index: 4;
+      height: 14px; min-height: 14px; padding: 0; border: 0; background: transparent;
+      cursor: row-resize; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .pin-details-height::before {
+      content: ""; position: absolute; left: 50%; top: 5px; width: 42px; height: 4px;
+      margin-left: -21px; border-radius: 999px; background: var(--muted); opacity: .7;
+    }
+    #pinDetailsPanel[data-dock="bottom"] .pin-details-height { display: block; }
+    html.details-height-resizing, html.details-height-resizing * { cursor: row-resize !important; }
     .pin-details-body {
-      flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain; padding: 12px 14px 72px; background: var(--card);
+      flex: 1 1 auto; min-width: 0; min-height: 0; max-width: 100%; overflow-x: hidden; overflow-y: auto;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 14px 72px; background: var(--card);
+    }
+    #pinDetailsPanel .pin-details-body,
+    #pinDetailsPanel .pin-details-body .notes,
+    #pinDetailsPanel .pin-details-body .pin-length-site,
+    #pinDetailsPanel .pin-details-body .pin-details-title,
+    #pinDetailsPanel .pin-details-body .pin-details-loc,
+    #pinDetailsPanel .pin-details-body .pin-details-fit,
+    #pinDetailsPanel .pin-details-body .pin-sec-body,
+    #pinDetailsPanel .pin-details-body .pin-details-col,
+    #pinDetailsPanel .pin-details-body .pin-details-left,
+    #pinDetailsPanel .pin-details-body .small,
+    #pinDetailsPanel .pin-details-body .tsec,
+    #pinDetailsPanel .pin-details-body .warn-head,
+    #pinDetailsPanel .pin-details-body .warn-detail,
+    #pinDetailsPanel .pin-details-body p,
+    #pinDetailsPanel .pin-details-body li,
+    #pinDetailsPanel .pin-details-body .hdtmiss,
+    #pinDetailsPanel .pin-details-body .hookups-block,
+    #pinDetailsPanel .pin-details-body .pin-facts {
+      white-space: normal; overflow-wrap: anywhere; min-width: 0; max-width: 100%;
     }
     .pin-details-title { font-weight: 900; font-size: 1.2rem; letter-spacing: -.01em; margin: 0 0 2px; }
     .pin-details-loc { font-weight: 700; color: var(--ink2); margin: 0 0 8px; }
@@ -1274,21 +1314,53 @@
     html.desktop-details.details-dock-bottom .listcol { max-height: calc(100dvh - var(--hdr) - min(46vh, 460px) - 16px); }
     html.desktop-details.details-dock-left .layout { padding-left: var(--details-dock-pad, min(440px, 40vw)); }
     html.desktop-details.details-dock-right .layout { padding-right: var(--details-dock-pad, min(440px, 40vw)); }
-  }
-  @media (min-width: 768px) and (max-width: 1024px) {
+  @media (min-width: 641px) and (max-width: 1024px) {
     #pinDetailsPanel[data-dock="left"],
     #pinDetailsPanel[data-dock="right"] {
-      width: var(--details-tablet-width, min(420px, 58vw));
+      width: var(--details-dock-width, var(--details-tablet-width, min(420px, 58vw)));
     }
   }
-  @media (min-width: 1025px) {
-    .pin-details-width { display: none !important; }
+  @media (min-width: 641px) {
+    #pinDetailsPanel[data-dock="left"],
+    #pinDetailsPanel[data-dock="right"] {
+      width: var(--details-dock-width, min(420px, 38vw));
+    }
+    #pinDetailsPanel[data-dock="bottom"] {
+      height: var(--details-bottom-height, min(42vh, 420px));
+    }
   }
-  @media (max-width: 767px) {
-    .pin-details-resize, .pin-details-width { display: none !important; }
+  @media (max-width: 640px) {
+    #pinDetailsPanel {
+      min-width: 0; border-radius: 20px 20px 0 0;
+    }
+    #pinDetailsPanel[data-dock="bottom"] {
+      left: 0; right: 0; bottom: var(--dock); top: auto; width: 100%;
+      height: var(--details-phone-sheet-h, min(62vh, 560px));
+      min-height: 160px; max-height: 75vh; border-radius: 20px 20px 0 0;
+    }
+    #pinDetailsPanel[data-dock="left"],
+    #pinDetailsPanel[data-dock="right"] {
+      top: calc(var(--hdr) + 8px); bottom: var(--dock); width: min(92vw, 100%);
+    }
+    #pinDetailsPanel[data-dock="float"] {
+      width: min(92vw, calc(100vw - 16px)); height: min(62vh, 75vh);
+    }
+    .pin-details-sheet-handle { display: block; }
+    #pinDetailsPanel[data-dock="bottom"] .pin-details-height { display: none; }
+    .pin-details-head { max-height: none; min-height: 44px; padding: 6px 8px; }
+    .pin-details-docks { gap: 2px; padding: 2px; }
+    .pin-details-docks button {
+      min-width: 36px; width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 10px;
+    }
+    .pin-details-docks .dock-glyph { display: block; }
+    .pin-details-docks .dock-label { display: none; }
+    html.desktop-details.details-dock-bottom .layout { padding-bottom: 0; }
+    html.desktop-details.details-dock-left .layout,
+    html.desktop-details.details-dock-right .layout { padding-left: 0; padding-right: 0; }
+    #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.27.2) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.27.3) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1775,7 +1847,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.27.2) ---------- */
+  /* ---------- My Visited Map (v2026.12.27.3) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -1827,7 +1899,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.27.2 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.27.3 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -1965,7 +2037,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.27.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.27.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2014,7 +2086,7 @@
       <div class="topactions">
         <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="false" aria-label="Edit Mode is off. Tap to turn on.">Edit Mode OFF</button>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.27.2</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.27.3</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2263,7 +2335,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.27.2</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.27.3</span></div>
     </section>
   </div>
 
@@ -2291,19 +2363,21 @@
 
 
 <aside id="pinDetailsPanel" class="pin-details hidden" data-dock="bottom" hidden aria-hidden="true" aria-label="Pin details">
-  <div class="pin-details-head">
-    <button type="button" class="pin-details-drag" id="pinDetailsDrag" aria-label="Drag details panel" title="Drag details panel">⋮⋮</button>
+  <button type="button" class="pin-details-sheet-handle" id="pinDetailsSheetHandle" aria-label="Resize details sheet" title="Resize details sheet"></button>
+  <div class="pin-details-head" id="pinDetailsHead" title="Drag details panel">
+    <span class="pin-details-drag-pad" aria-hidden="true"></span>
     <div class="pin-details-docks" role="group" aria-label="Dock details panel">
-      <button type="button" data-dock="float" aria-pressed="false">Float</button>
-      <button type="button" data-dock="left" aria-pressed="false">Left</button>
-      <button type="button" data-dock="right" aria-pressed="false">Right</button>
-      <button type="button" data-dock="bottom" aria-pressed="true">Bottom</button>
+      <button type="button" data-dock="float" aria-pressed="false" aria-label="Float" title="Float"><svg class="dock-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3.5" width="13.5" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="8.5" width="13.5" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="dock-label">Float</span></button>
+      <button type="button" data-dock="left" aria-pressed="false" aria-label="Left" title="Left"><svg class="dock-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="4" width="6.2" height="16" rx="2.2" fill="currentColor"/></svg><span class="dock-label">Left</span></button>
+      <button type="button" data-dock="right" aria-pressed="false" aria-label="Right" title="Right"><svg class="dock-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14.8" y="4" width="6.2" height="16" rx="2.2" fill="currentColor"/></svg><span class="dock-label">Right</span></button>
+      <button type="button" data-dock="bottom" aria-pressed="true" aria-label="Bottom" title="Bottom"><svg class="dock-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13.8" width="18" height="6.2" rx="2.2" fill="currentColor"/></svg><span class="dock-label">Bottom</span></button>
     </div>
     <button type="button" class="iconbtn" id="pinDetailsClose" aria-label="Close pin details" title="Close">×</button>
   </div>
   <div class="pin-details-body" id="pinDetailsBody"></div>
   <button type="button" class="pin-details-resize" id="pinDetailsResize" aria-label="Resize details panel" title="Resize details panel"></button>
   <button type="button" class="pin-details-width" id="pinDetailsWidth" aria-label="Resize details panel width" title="Resize details panel width"></button>
+  <button type="button" class="pin-details-height" id="pinDetailsHeight" aria-label="Resize details panel height" title="Resize details panel height"></button>
 </aside>
 
 <div class="drawer-backdrop hidden" id="settingsBackdrop"></div>
@@ -2765,7 +2839,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.27.2</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.27.3</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2984,7 +3058,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.27.2";
+const UI_VERSION = "v2026.12.27.3";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -6739,15 +6813,17 @@ function satelliteUrl(p) {
   const c = ll[0] + "," + ll[1];
   return "https://www.google.com/maps?q=" + c + "&ll=" + c + "&t=k&z=" + z;
 }
-const DIR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 15v-3.5h6M12.5 9l2.5 2.5-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const GMAPS_PIN_ICON = '<svg class="gmaps-pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 1.55c-4.22 0-7.65 3.36-7.65 7.52 0 5.58 7.65 13.38 7.65 13.38s7.65-7.8 7.65-13.38c0-4.16-3.43-7.52-7.65-7.52z" fill="#fff"/><path d="M12 2.45c-3.66 0-6.62 2.9-6.62 6.52 0 4.86 6.62 11.72 6.62 11.72s6.62-6.86 6.62-11.72c0-3.62-2.96-6.52-6.62-6.52z" fill="#EA4335"/><circle cx="12" cy="9" r="3.35" fill="#fff"/><circle cx="12" cy="9" r="2.2" fill="#4285F4"/><path d="M12 6.8A2.2 2.2 0 0 1 14.2 9H12z" fill="#FBBC05"/><path d="M9.8 9A2.2 2.2 0 0 0 12 11.2V9z" fill="#34A853"/><path d="M14.2 9A2.2 2.2 0 0 1 12 11.2V9z" fill="#EA4335"/></svg>';
 function mapLinks(p) {
   if (!pinMapLatLon(p) && !(p && p.satellite_url)) return [];
   const dir = el("a", { class: "dirlink", href: directionsUrl(p), target: "_blank", rel: "noopener noreferrer" });
-  dir.innerHTML = DIR_ICON;
+  dir.innerHTML = GMAPS_PIN_ICON;
   dir.append("Directions");
   const what = isCoePark(p) ? ("COE park " + p.name) : pinWhat(p);
   dir.setAttribute("aria-label", "Directions from your current location to " + what);
-  const sat = el("a", { class: "dirlink satlink", href: satelliteUrl(p), target: "_blank", rel: "noopener noreferrer", text: "Satellite View" });
+  const sat = el("a", { class: "dirlink satlink", href: satelliteUrl(p), target: "_blank", rel: "noopener noreferrer" });
+  sat.innerHTML = GMAPS_PIN_ICON;
+  sat.append("Satellite");
   sat.setAttribute("aria-label", "Open Google Maps satellite view for " + what);
   sat._pin = p;
   return [dir, sat];
@@ -11105,29 +11181,40 @@ function initTurningGeometry() {
 }
 
 
-/* ---------- Dockable pin details (>= 768px tablet/desktop) ---------- */
+/* ---------- Dockable pin details (phone bottom sheet, tablet/desktop docks) ---------- */
 const DETAILS_DOCK_KEY = "pinmapDetailsDock";
 const DETAILS_FLOAT_KEY = "pinmapDetailsFloat";
 const DETAILS_TABLET_WIDTH_KEY = "pinmapDetailsTabletWidth";
+const DETAILS_DOCK_SIZE_KEY = "pinmapDetailsDockSize";
 const DETAILS_FLOAT_MIN_W = 300;
 const DETAILS_FLOAT_MIN_H = 200;
 const DETAILS_FLOAT_MARGIN = 8;
 const DETAILS_TABLET_MIN_W = 280;
 const DETAILS_MAP_MIN_W = 320;
-const desktopDetailsMQ = typeof matchMedia === "function" ? matchMedia("(min-width: 768px)") : null;
-const tabletDetailsMQ = typeof matchMedia === "function" ? matchMedia("(min-width: 768px) and (max-width: 1024px)") : null;
-let detailsPin = null, detailsOpen = false, detailsWarnActive = null, detailsWarnSectionOpen = false, detailsDrag = null, detailsResize = null, detailsWidthDrag = null, detailsFloatPref = null, detailsTabletWidth = null;
-function isDesktopDetails() { return !!(desktopDetailsMQ && desktopDetailsMQ.matches); }
+const DETAILS_BOTTOM_MIN_H = 160;
+const phoneDetailsMQ = typeof matchMedia === "function" ? matchMedia("(max-width: 640px)") : null;
+const desktopDetailsMQ = typeof matchMedia === "function" ? matchMedia("(min-width: 0px)") : null;
+const tabletDetailsMQ = typeof matchMedia === "function" ? matchMedia("(min-width: 641px) and (max-width: 1024px)") : null;
+let detailsPin = null, detailsOpen = false, detailsWarnActive = null, detailsWarnSectionOpen = false, detailsDrag = null, detailsResize = null, detailsWidthDrag = null, detailsHeightDrag = null, detailsFloatPref = null, detailsTabletWidth = null, detailsDockSize = null;
+function isPhoneDetails() { return !!(phoneDetailsMQ && phoneDetailsMQ.matches); }
+function isDesktopDetails() { return true; }
 function isTabletDetails() { return !!(tabletDetailsMQ && tabletDetailsMQ.matches); }
 function detailsTabletMaxWidth() {
   const vw = window.innerWidth;
-  return Math.max(DETAILS_TABLET_MIN_W, Math.min(Math.floor(vw * 0.58), vw - DETAILS_MAP_MIN_W));
+  return Math.max(DETAILS_TABLET_MIN_W, Math.min(Math.floor(vw * 0.60), vw - DETAILS_MAP_MIN_W));
 }
 function clampDetailsTabletWidth(width) {
   const maxW = detailsTabletMaxWidth();
   const minW = Math.min(DETAILS_TABLET_MIN_W, maxW);
   const n = Number(width);
   return Math.min(maxW, Math.max(minW, Number.isFinite(n) && n > 0 ? n : Math.min(420, maxW)));
+}
+function clampDetailsBottomHeight(height) {
+  const maxH = Math.max(DETAILS_BOTTOM_MIN_H, Math.floor(window.innerHeight * 0.75));
+  const minH = Math.min(DETAILS_BOTTOM_MIN_H, maxH);
+  const n = Number(height);
+  const fallback = isPhoneDetails() ? Math.min(maxH, Math.round(window.innerHeight * 0.62)) : Math.min(maxH, Math.min(Math.round(window.innerHeight * 0.42), 420));
+  return Math.min(maxH, Math.max(minH, Number.isFinite(n) && n > 0 ? n : fallback));
 }
 function loadDetailsTabletWidth() {
   try {
@@ -11142,20 +11229,71 @@ function saveDetailsTabletWidth(width) {
   try { localStorage.setItem(DETAILS_TABLET_WIDTH_KEY, String(Math.round(next))); } catch (_) {}
   return next;
 }
-function applyDetailsTabletWidth(panel) {
+function loadDetailsDockSize() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DETAILS_DOCK_SIZE_KEY) || "null");
+    if (saved && typeof saved === "object") return saved;
+  } catch (_) {}
+  const tablet = loadDetailsTabletWidth();
+  return tablet ? { leftWidth: tablet, rightWidth: tablet } : {};
+}
+function saveDetailsDockSize(patch) {
+  const next = Object.assign({}, detailsDockSize || loadDetailsDockSize() || {}, patch || {});
+  detailsDockSize = next;
+  try { localStorage.setItem(DETAILS_DOCK_SIZE_KEY, JSON.stringify(next)); } catch (_) {}
+  return next;
+}
+function invalidateDetailsMaps() {
+  invalidateParkLeafletSize();
+  if (typeof mainLeaflet !== "undefined" && mainLeaflet) {
+    try { mainLeaflet.invalidateSize(); } catch (_) {}
+  }
+  if (typeof invalidateMapSize === "function") {
+    try { invalidateMapSize(); } catch (_) {}
+  }
+}
+function applyDetailsDockedSize(panel) {
   if (!panel) return;
   const dock = panel.dataset.dock;
-  if (!isTabletDetails() || (dock !== "left" && dock !== "right")) {
-    panel.style.width = dock === "float" ? panel.style.width : "";
-    document.documentElement.style.removeProperty("--details-tablet-width");
-    document.documentElement.style.removeProperty("--details-dock-pad");
+  const size = detailsDockSize || loadDetailsDockSize() || {};
+  detailsDockSize = size;
+  if (dock === "left" || dock === "right") {
+    const raw = dock === "left" ? size.leftWidth : size.rightWidth;
+    const fallback = raw || detailsTabletWidth || loadDetailsTabletWidth() || panel.getBoundingClientRect().width || 420;
+    const width = clampDetailsTabletWidth(fallback);
+    detailsTabletWidth = width;
+    panel.style.width = Math.round(width) + "px";
+    panel.style.height = "";
+    document.documentElement.style.setProperty("--details-dock-width", Math.round(width) + "px");
+    document.documentElement.style.setProperty("--details-tablet-width", Math.round(width) + "px");
+    document.documentElement.style.setProperty("--details-dock-pad", Math.round(width + 24) + "px");
+    document.documentElement.style.removeProperty("--details-bottom-height");
+    document.documentElement.style.removeProperty("--details-phone-sheet-h");
     return;
   }
-  const width = clampDetailsTabletWidth(detailsTabletWidth || loadDetailsTabletWidth() || panel.getBoundingClientRect().width || 420);
-  detailsTabletWidth = width;
-  panel.style.width = Math.round(width) + "px";
-  document.documentElement.style.setProperty("--details-tablet-width", Math.round(width) + "px");
-  document.documentElement.style.setProperty("--details-dock-pad", Math.round(width + 24) + "px");
+  document.documentElement.style.removeProperty("--details-dock-width");
+  document.documentElement.style.removeProperty("--details-tablet-width");
+  document.documentElement.style.removeProperty("--details-dock-pad");
+  if (dock === "bottom") {
+    panel.style.width = "";
+    const savedH = isPhoneDetails() ? (size.phoneSheetHeight || size.bottomHeight) : size.bottomHeight;
+    if (savedH) {
+      const height = clampDetailsBottomHeight(savedH);
+      panel.style.height = Math.round(height) + "px";
+      if (isPhoneDetails()) document.documentElement.style.setProperty("--details-phone-sheet-h", Math.round(height) + "px");
+      else document.documentElement.style.setProperty("--details-bottom-height", Math.round(height) + "px");
+    } else {
+      panel.style.height = "";
+      document.documentElement.style.removeProperty("--details-bottom-height");
+      document.documentElement.style.removeProperty("--details-phone-sheet-h");
+    }
+    return;
+  }
+  panel.style.width = dock === "float" ? panel.style.width : "";
+  panel.style.height = dock === "float" ? panel.style.height : "";
+}
+function applyDetailsTabletWidth(panel) {
+  applyDetailsDockedSize(panel);
 }
 function pinDetailsOpen() {
   const panel = $("pinDetailsPanel");
@@ -11200,13 +11338,18 @@ function detailsFloatLimits() {
   const margin = DETAILS_FLOAT_MARGIN;
   const topMin = DETAILS_FLOAT_MARGIN;
   let maxW = Math.max(1, window.innerWidth - margin * 2);
-  if (isTabletDetails()) maxW = Math.min(maxW, detailsTabletMaxWidth());
-  const maxH = Math.max(1, window.innerHeight - topMin - margin);
+  let maxH = Math.max(1, window.innerHeight - topMin - margin);
+  if (!isPhoneDetails()) {
+    maxW = Math.min(maxW, Math.floor(window.innerWidth * 0.60), detailsTabletMaxWidth());
+    maxH = Math.min(maxH, Math.floor(window.innerHeight * 0.75));
+  } else {
+    maxH = Math.min(maxH, Math.floor(window.innerHeight * 0.75));
+  }
   return {
     margin,
     topMin,
-    minW: Math.min(isTabletDetails() ? DETAILS_TABLET_MIN_W : DETAILS_FLOAT_MIN_W, maxW),
-    minH: Math.min(DETAILS_FLOAT_MIN_H, maxH),
+    minW: Math.min(isPhoneDetails() ? 240 : (isTabletDetails() ? DETAILS_TABLET_MIN_W : DETAILS_FLOAT_MIN_W), maxW),
+    minH: Math.min(isPhoneDetails() ? 160 : DETAILS_FLOAT_MIN_H, maxH),
     maxW,
     maxH,
   };
@@ -11465,12 +11608,11 @@ function applyDetailsDock(mode, persist) {
     }
   } else {
     clearDetailsFloatStyles(panel);
-    applyDetailsTabletWidth(panel);
+    applyDetailsDockedSize(panel);
   }
   if (persist) saveDetailsDock(dock);
-  invalidateParkLeafletSize();
-  if (typeof mainLeaflet !== "undefined" && mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
-  if (typeof invalidateMapSize === "function") requestAnimationFrame(() => invalidateMapSize());
+  invalidateDetailsMaps();
+  requestAnimationFrame(() => invalidateDetailsMaps());
 }
 function pinDetailsTitle(p) {
   if (!p) return "Pin details";
@@ -11855,7 +11997,7 @@ function fillPinDetails(p) {
   }
   const left = el("div", { class: "pin-details-left" });
   left.append(
-    wrapPinSection("videos", "Videos", detailsVideosCol(p), "pin-details-videos"),
+    wrapPinSection("videos", "Videos (" + pinVideos(p).length + ")", detailsVideosCol(p), "pin-details-videos"),
     wrapPinSection("weight", "Weight Limit", detailsWeightCol(p), "pin-details-weight"),
     wrapPinSection("fit", "Access & Fit", detailsAccessCol(p), "pin-details-access"),
     wrapPinSection("approach", "Access & Approach", detailsApproachCol(p), "pin-details-approach"),
@@ -11983,14 +12125,17 @@ function initPinDetails() {
   $("pinDetailsClose").addEventListener("click", (e) => { e.stopPropagation(); closePinDetails(); });
   panel.addEventListener("click", (e) => e.stopPropagation());
   panel.addEventListener("pointerdown", (e) => e.stopPropagation());
-  const handle = $("pinDetailsDrag");
+  const handle = $("pinDetailsHead") || panel.querySelector(".pin-details-head");
   const resizeHandle = $("pinDetailsResize");
   const widthHandle = $("pinDetailsWidth");
+  const heightHandle = $("pinDetailsHeight");
+  const sheetHandle = $("pinDetailsSheetHandle");
   const stopFloatInteract = () => {
-    document.documentElement.classList.remove("details-float-interacting", "details-float-resizing", "details-width-resizing");
+    document.documentElement.classList.remove("details-float-interacting", "details-float-resizing", "details-width-resizing", "details-height-resizing");
   };
+    const detailsHeadDragBlocked = (target) => !!(target && target.closest && target.closest("button, a, input, select, textarea"));
   handle.addEventListener("pointerdown", (e) => {
-    if (!isDesktopDetails()) return;
+    if (!isDesktopDetails() || detailsHeadDragBlocked(e.target)) return;
     e.preventDefault();
     e.stopPropagation();
     if (panel.dataset.dock !== "float") applyDetailsDock("float", true);
@@ -12007,6 +12152,7 @@ function initPinDetails() {
       width: detailsDrag.width,
       height: detailsDrag.height,
     });
+    invalidateDetailsMaps();
   };
   handle.addEventListener("pointermove", moveDrag);
   window.addEventListener("pointermove", moveDrag);
@@ -12015,7 +12161,7 @@ function initPinDetails() {
     persistDetailsFloat(panel);
     detailsDrag = null;
     stopFloatInteract();
-    invalidateParkLeafletSize();
+    invalidateDetailsMaps();
   };
   handle.addEventListener("pointerup", endDrag);
   handle.addEventListener("pointercancel", endDrag);
@@ -12039,7 +12185,7 @@ function initPinDetails() {
         width: detailsResize.width + (e.clientX - detailsResize.x),
         height: detailsResize.height + (e.clientY - detailsResize.y),
       });
-      invalidateParkLeafletSize();
+      invalidateDetailsMaps();
     };
     resizeHandle.addEventListener("pointermove", moveResize);
     window.addEventListener("pointermove", moveResize);
@@ -12048,7 +12194,7 @@ function initPinDetails() {
       persistDetailsFloat(panel);
       detailsResize = null;
       stopFloatInteract();
-      invalidateParkLeafletSize();
+      invalidateDetailsMaps();
     };
     resizeHandle.addEventListener("pointerup", endResize);
     resizeHandle.addEventListener("pointercancel", endResize);
@@ -12057,7 +12203,7 @@ function initPinDetails() {
   }
   if (widthHandle) {
     widthHandle.addEventListener("pointerdown", (e) => {
-      if (!isTabletDetails() || (panel.dataset.dock !== "left" && panel.dataset.dock !== "right")) return;
+      if (panel.dataset.dock !== "left" && panel.dataset.dock !== "right") return;
       e.preventDefault();
       e.stopPropagation();
       const box = panel.getBoundingClientRect();
@@ -12070,38 +12216,82 @@ function initPinDetails() {
       const dx = e.clientX - detailsWidthDrag.x;
       const next = detailsWidthDrag.dock === "left" ? detailsWidthDrag.width + dx : detailsWidthDrag.width - dx;
       detailsTabletWidth = clampDetailsTabletWidth(next);
-      applyDetailsTabletWidth(panel);
-      invalidateParkLeafletSize();
+      saveDetailsDockSize(detailsWidthDrag.dock === "left" ? { leftWidth: detailsTabletWidth } : { rightWidth: detailsTabletWidth });
+      applyDetailsDockedSize(panel);
+      invalidateDetailsMaps();
     };
     widthHandle.addEventListener("pointermove", moveWidth);
     window.addEventListener("pointermove", moveWidth);
     const endWidth = (e) => {
       if (!detailsWidthDrag || (e && e.pointerId != null && detailsWidthDrag.id !== e.pointerId)) return;
-      saveDetailsTabletWidth(panel.getBoundingClientRect().width);
+      const width = clampDetailsTabletWidth(panel.getBoundingClientRect().width);
+      saveDetailsTabletWidth(width);
+      saveDetailsDockSize(detailsWidthDrag.dock === "left" ? { leftWidth: width } : { rightWidth: width });
       detailsWidthDrag = null;
       stopFloatInteract();
-      invalidateParkLeafletSize();
+      invalidateDetailsMaps();
     };
     widthHandle.addEventListener("pointerup", endWidth);
     widthHandle.addEventListener("pointercancel", endWidth);
     window.addEventListener("pointerup", endWidth);
     window.addEventListener("pointercancel", endWidth);
   }
-  window.addEventListener("resize", () => {
+  const bindHeightDrag = (el) => {
+    if (!el) return;
+    el.addEventListener("pointerdown", (e) => {
+      if (panel.dataset.dock !== "bottom") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const box = panel.getBoundingClientRect();
+      detailsHeightDrag = { id: e.pointerId, y: e.clientY, height: box.height };
+      document.documentElement.classList.add("details-height-resizing");
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    const moveHeight = (e) => {
+      if (!detailsHeightDrag || detailsHeightDrag.id !== e.pointerId) return;
+      const next = clampDetailsBottomHeight(detailsHeightDrag.height + (detailsHeightDrag.y - e.clientY));
+      panel.style.height = Math.round(next) + "px";
+      if (isPhoneDetails()) document.documentElement.style.setProperty("--details-phone-sheet-h", Math.round(next) + "px");
+      else document.documentElement.style.setProperty("--details-bottom-height", Math.round(next) + "px");
+      invalidateDetailsMaps();
+    };
+    el.addEventListener("pointermove", moveHeight);
+    window.addEventListener("pointermove", moveHeight);
+    const endHeight = (e) => {
+      if (!detailsHeightDrag || (e && e.pointerId != null && detailsHeightDrag.id !== e.pointerId)) return;
+      const height = clampDetailsBottomHeight(panel.getBoundingClientRect().height);
+      saveDetailsDockSize(isPhoneDetails() ? { phoneSheetHeight: height, bottomHeight: height } : { bottomHeight: height });
+      detailsHeightDrag = null;
+      stopFloatInteract();
+      invalidateDetailsMaps();
+    };
+    el.addEventListener("pointerup", endHeight);
+    el.addEventListener("pointercancel", endHeight);
+    window.addEventListener("pointerup", endHeight);
+    window.addEventListener("pointercancel", endHeight);
+  };
+  bindHeightDrag(heightHandle);
+  bindHeightDrag(sheetHandle);
+  const clampOpenDetails = () => {
     syncDesktopDetailsChrome();
     const floated = $("pinDetailsPanel");
-    if (floated && floated.dataset.dock === "float" && isDesktopDetails()) {
+    if (!floated) return;
+    if (floated.dataset.dock === "float" && isDesktopDetails()) {
       const pref = detailsFloatPref || loadDetailsFloat() || readDetailsFloatRect(floated);
       applyDetailsFloatRect(floated, pref);
-      invalidateParkLeafletSize();
-    } else if (floated && isTabletDetails()) {
-      applyDetailsTabletWidth(floated);
+    } else {
+      applyDetailsDockedSize(floated);
     }
-  });
-  if (desktopDetailsMQ && desktopDetailsMQ.addEventListener) desktopDetailsMQ.addEventListener("change", syncDesktopDetailsChrome);
-  if (tabletDetailsMQ && tabletDetailsMQ.addEventListener) tabletDetailsMQ.addEventListener("change", syncDesktopDetailsChrome);
+    invalidateDetailsMaps();
+  };
+  window.addEventListener("resize", clampOpenDetails);
+  window.addEventListener("orientationchange", clampOpenDetails);
+  if (desktopDetailsMQ && desktopDetailsMQ.addEventListener) desktopDetailsMQ.addEventListener("change", clampOpenDetails);
+  if (tabletDetailsMQ && tabletDetailsMQ.addEventListener) tabletDetailsMQ.addEventListener("change", clampOpenDetails);
+  if (phoneDetailsMQ && phoneDetailsMQ.addEventListener) phoneDetailsMQ.addEventListener("change", clampOpenDetails);
   detailsFloatPref = loadDetailsFloat();
   detailsTabletWidth = loadDetailsTabletWidth();
+  detailsDockSize = loadDetailsDockSize();
   syncDesktopDetailsChrome();
 }
 
@@ -13890,7 +14080,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.27.2 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.27.3 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";

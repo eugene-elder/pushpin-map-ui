@@ -191,7 +191,9 @@ test.describe("Desktop dockable pin details", () => {
     const panel = page.locator("#pinDetailsPanel");
     await expect(panel).toBeVisible();
     await expect(panel).toHaveAttribute("data-dock", "bottom");
-    await expect(panel.locator("#pinDetailsDrag")).toHaveText("⋮⋮");
+    await expect(panel.locator("#pinDetailsDrag")).toHaveCount(0);
+    await expect(panel.locator("#pinDetailsHead")).toBeVisible();
+    await expect(panel.locator("#pinDetailsHead")).not.toContainText("⋮⋮");
     await expect(panel.getByRole("button", { name: "Float" })).toBeVisible();
     await expect(panel.getByRole("button", { name: "Left" })).toBeVisible();
     await expect(panel.getByRole("button", { name: "Right" })).toBeVisible();
@@ -213,12 +215,12 @@ test.describe("Desktop dockable pin details", () => {
     await panel.getByRole("button", { name: "Float" }).click();
     await expect(panel).toHaveAttribute("data-dock", "float");
 
-    const handle = panel.locator("#pinDetailsDrag");
+    const handle = panel.locator("#pinDetailsHead");
     const before = await panel.boundingBox();
     const grip = await handle.boundingBox();
-    await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+    await page.mouse.move(grip.x + 10, grip.y + grip.height / 2);
     await page.mouse.down();
-    await page.mouse.move(grip.x + 80, grip.y + 40, { steps: 8 });
+    await page.mouse.move(grip.x + 90, grip.y + grip.height / 2 + 40, { steps: 8 });
     await page.mouse.up();
     const after = await panel.boundingBox();
     expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBeGreaterThan(20);
@@ -249,14 +251,20 @@ test.describe("Desktop dockable pin details", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("phone layout keeps the map popup and does not show the desktop dockable panel", async ({ page }) => {
+  test("phone layout opens a full-width bottom sheet with compact dock glyphs", async ({ page }) => {
     const errors = await boot(page, { viewport: { width: 390, height: 844 } });
     await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
-    await expect(page.locator("#mapTip")).toBeVisible();
-    await expect(page.locator("#mapTip")).toContainText("Dock Park");
-    await expect(page.locator("#pinDetailsPanel")).toBeHidden();
-    await expect(page.locator("#pinDetailsPanel")).toHaveAttribute("hidden", "");
+    const panel = page.locator("#pinDetailsPanel");
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText("Dock Park");
+    await expect(panel).toHaveAttribute("data-dock", "bottom");
+    await expect(panel.locator("#pinDetailsSheetHandle")).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Float" })).toBeVisible();
+    await expect(panel.locator(".pin-details-docks .dock-glyph").first()).toBeVisible();
+    await expect(panel.locator(".pin-details-docks .dock-label").first()).toBeHidden();
+    const box = await panel.boundingBox();
+    expect(box.width).toBeGreaterThan(360);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -390,7 +398,7 @@ test.describe("Desktop dockable pin details", () => {
     await expect(panel.locator(".pin-details-primary-actions a.coe-call")).toHaveAttribute("href", "tel:8065550142");
     await expect(panel.locator(".sa-banner a.coe-call, .sa-banner a.dirlink")).toHaveCount(0);
     await expect(panel.locator(".pin-details-primary-actions a.dirlink").first()).toContainText("Directions");
-    await expect(panel.locator(".pin-details-primary-actions a.satlink")).toContainText("Satellite View");
+    await expect(panel.locator(".pin-details-primary-actions a.satlink")).toContainText("Satellite");
     await expect(panel.locator(".move-pin-btn")).toBeVisible();
     await openPinsDrawer(page);
     await page.locator("#q").fill("");
