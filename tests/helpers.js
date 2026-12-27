@@ -157,11 +157,21 @@ async function dismissLaunchSplash(page) {
   await acceptDisclaimerIfOpen(page);
   const splash = page.locator("#launchSplash");
   if (!(await splash.count())) return;
-  try {
-    await splash.waitFor({ state: "visible", timeout: 2000 });
-    await splash.click({ force: true });
-  } catch (_) {}
+  await page.waitForFunction(() => {
+    const el = document.getElementById("launchSplash");
+    if (!el) return true;
+    if (el.classList.contains("fade")) return true;
+    return !!(el.dataset.splashId || el.style.backgroundImage);
+  }, null, { timeout: 5000 }).catch(() => {});
+  if (await splash.isVisible().catch(() => false)) {
+    await splash.click({ force: true }).catch(() => {});
+  }
   await splash.waitFor({ state: "hidden", timeout: 4000 }).catch(() => {});
+  await page.waitForTimeout(120);
+  if (await splash.isVisible().catch(() => false)) {
+    await splash.click({ force: true }).catch(() => {});
+    await splash.waitFor({ state: "hidden", timeout: 3000 }).catch(() => {});
+  }
   await acceptDisclaimerIfOpen(page);
 }
 
@@ -393,6 +403,24 @@ async function expandFirstWarning(page) {
   return page.locator("#pinDetailsPanel .pin-warn-expands");
 }
 
+async function openMapFilters(page) {
+  const width = (page.viewportSize() && page.viewportSize().width) || 1366;
+  const btn = width <= 767 ? page.locator("#filtersLayersBtn") : page.locator("#mapFiltersBtn");
+  if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
+  await page.locator("#mapFiltersPanel").waitFor({ state: "visible" });
+}
+
+async function openMapLayers(page) {
+  const width = (page.viewportSize() && page.viewportSize().width) || 1366;
+  if (width <= 767) {
+    await openMapFilters(page);
+    return;
+  }
+  const btn = page.locator("#mapLayersBtn");
+  if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
+  await page.locator("#mapLayersPanel").waitFor({ state: "visible" });
+}
+
 async function assertTouchTargets(page, selectors) {
   for (const sel of selectors) {
     const box = await page.locator(sel).boundingBox();
@@ -429,4 +457,6 @@ module.exports = {
   showAllStatuses,
   showStayAwayStatus,
   dismissMapTip,
+  openMapFilters,
+  openMapLayers,
 };

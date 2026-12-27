@@ -535,20 +535,40 @@
     const view = $("visitedMapView");
     if (!view) return;
     if (typeof closeAppMenu === "function") closeAppMenu();
+    if (typeof setPinsDrawer === "function") setPinsDrawer(false);
+    if (typeof closeMapToolsPanels === "function") closeMapToolsPanels();
+    document.documentElement.classList.add("visited-map-open");
     view.classList.remove("hidden");
     view.hidden = false;
+    view.removeAttribute("hidden");
     view.setAttribute("aria-hidden", "false");
     renderVisitedMap();
     bindVisitedZoom();
     resetVisitedView();
+    requestAnimationFrame(() => {
+      renderVisitedMap();
+      resetVisitedView();
+      const svg = $("visitedMapSvg");
+      if (svg) {
+        svg.style.width = "";
+        svg.style.height = "";
+      }
+      if (typeof mainLeaflet !== "undefined" && mainLeaflet && typeof mainLeaflet.invalidateSize === "function") {
+        try { mainLeaflet.invalidateSize(); } catch (_) {}
+      }
+    });
   }
 
   function closeVisitedMap() {
     const view = $("visitedMapView");
     if (!view) return;
+    document.documentElement.classList.remove("visited-map-open");
     view.classList.add("hidden");
     view.hidden = true;
     view.setAttribute("aria-hidden", "true");
+    if (typeof mainLeaflet !== "undefined" && mainLeaflet && typeof mainLeaflet.invalidateSize === "function") {
+      requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
+    }
   }
 
   function renderVisitedStatesOverlay() {

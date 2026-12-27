@@ -4,6 +4,7 @@ const {
   unlock,
   attachConsoleGuard,
   useOutlineMap,
+  openMapFilters,
 } = require("./helpers");
 
 const DATA = {
@@ -64,7 +65,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, DATA, null, { role: opts.role || "viewer" });
   await unlock(page, { pin: opts.pin || "1234", keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
   return errors;
 }
 
@@ -128,46 +129,48 @@ async function outlineState(page) {
   });
 }
 
-test.describe("HDT Pin Map v2026.12.26.5 pin scaling, clustering, and admin zoom readout", () => {
+test.describe("HDT Pin Map v2026.12.27.1 pin scaling, clustering, and admin zoom readout", () => {
   test("Leaflet pins scale continuously and hide glyphs until the Austin-to-Waco zoom", async ({ page }) => {
     const errors = await boot(page);
     await setLeafletZoom(page, 4);
     let state = await leafletState(page);
-    expect(state.scale).toBeGreaterThan(1.12);
-    expect(state.scale).toBeLessThan(1.16);
+    expect(state.scale).toBeGreaterThan(0.68);
+    expect(state.scale).toBeLessThan(0.76);
     expect(state.glyphVisible).toBe(false);
     expect(state.numVisible).toBe(false);
-    expect(state.pinW).toBeGreaterThan(56);
+    expect(state.pinW).toBeGreaterThan(34);
+    expect(state.pinW).toBeLessThan(52);
     const countryW = state.pinW;
     const clusterBox = await page.locator("#mainLeaflet .pin-cluster").first().boundingBox();
     expect(clusterBox && clusterBox.width).toBeGreaterThan(64);
     const clusterFont = await page.locator("#mainLeaflet .pin-cluster").first().evaluate((el) => {
-      const scale = Number(document.getElementById("mainLeaflet").dataset.pinScale) || 1;
+      const scale = Number(getComputedStyle(document.getElementById("mainLeaflet")).getPropertyValue("--cluster-visual-scale")) || 1;
       return parseFloat(getComputedStyle(el).fontSize) * scale;
     });
     expect(clusterFont).toBeGreaterThan(20);
 
     await setLeafletZoom(page, 6);
     state = await leafletState(page);
-    expect(state.scale).toBeGreaterThan(1.16);
-    expect(state.scale).toBeLessThan(1.20);
+    expect(state.scale).toBeGreaterThan(0.64);
+    expect(state.scale).toBeLessThan(0.72);
     expect(state.glyphVisible).toBe(false);
     expect(state.numVisible).toBe(false);
-    expect(state.pinW).toBeGreaterThan(countryW);
+    expect(state.pinW).toBeLessThan(countryW);
 
     await setLeafletZoom(page, 8);
     state = await leafletState(page);
-    expect(state.scale).toBeGreaterThan(1.22);
-    expect(state.scale).toBeLessThan(1.26);
+    expect(state.scale).toBeGreaterThan(0.56);
+    expect(state.scale).toBeLessThan(0.64);
     expect(state.glyphVisible).toBe(true);
     expect(state.numVisible).toBe(false);
     await expect(page.locator('#mainLeaflet .mpin[data-key="m13"] .pin-num')).toHaveCount(0);
 
     await setLeafletZoom(page, 11);
     state = await leafletState(page);
-    expect(state.scale).toBeGreaterThan(1.32);
-    expect(state.pinW).toBeGreaterThan(countryW);
-    expect(state.pinW).toBeGreaterThan(64);
+    expect(state.scale).toBeGreaterThan(0.42);
+    expect(state.scale).toBeLessThan(0.50);
+    expect(state.pinW).toBeLessThan(countryW);
+    expect(state.pinW).toBeLessThan(36);
     expect(state.glyphVisible).toBe(true);
     expect(state.numVisible).toBe(false);
     expect(errors, errors.join("\n")).toEqual([]);
@@ -178,28 +181,31 @@ test.describe("HDT Pin Map v2026.12.26.5 pin scaling, clustering, and admin zoom
     await useOutlineMap(page);
     await setOutlineZoom(page, 1);
     let state = await outlineState(page);
-    expect(state.scale).toBeGreaterThan(1.12);
-    expect(state.scale).toBeLessThan(1.16);
+    expect(state.scale).toBeGreaterThan(0.68);
+    expect(state.scale).toBeLessThan(0.76);
     expect(state.glyphVisible).toBe(false);
     expect(state.numVisible).toBe(false);
-    expect(state.pinW).toBeGreaterThan(20);
+    expect(state.pinW).toBeGreaterThan(12);
+    const outlineCountryW = state.pinW;
 
     await setOutlineZoom(page, 4);
     state = await outlineState(page);
-    expect(state.scale).toBeGreaterThan(1.16);
-    expect(state.scale).toBeLessThan(1.20);
+    expect(state.scale).toBeGreaterThan(0.64);
+    expect(state.scale).toBeLessThan(0.72);
     expect(state.glyphVisible).toBe(false);
+    expect(state.pinW).toBeLessThan(outlineCountryW);
 
     await setOutlineZoom(page, 16);
     state = await outlineState(page);
-    expect(state.scale).toBeGreaterThan(1.22);
-    expect(state.scale).toBeLessThan(1.26);
+    expect(state.scale).toBeGreaterThan(0.56);
+    expect(state.scale).toBeLessThan(0.64);
     expect(state.glyphVisible).toBe(true);
     expect(state.numVisible).toBe(false);
 
     await setOutlineZoom(page, 64);
     state = await outlineState(page);
-    expect(state.scale).toBeGreaterThan(1.28);
+    expect(state.scale).toBeLessThan(0.53);
+    expect(state.scale).toBeGreaterThan(0.48);
     expect(state.glyphVisible).toBe(true);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -213,12 +219,14 @@ test.describe("HDT Pin Map v2026.12.26.5 pin scaling, clustering, and admin zoom
     expect(state.pinKeys).not.toContain("m11");
     expect(state.pinKeys).not.toContain("m12");
 
-    await page.locator('#mapLegend button[data-legend="commercial_rv_park"]').click();
+    await openMapFilters(page);
+    await page.locator('#mapLegend .map-filter-opt[data-legend="commercial_rv_park"] input').uncheck();
     state = await leafletState(page);
     expect(state.clusters.join(",")).not.toContain("2");
     expect(state.pinKeys).toContain("m13");
 
-    await page.locator('#mapLegend button[data-legend="commercial_rv_park"]').click();
+    await openMapFilters(page);
+    await page.locator('#mapLegend .map-filter-opt[data-legend="commercial_rv_park"] input').check();
     await setLeafletZoom(page, 4);
     await page.locator("#mainLeaflet .pin-cluster").click();
     await page.waitForTimeout(180);

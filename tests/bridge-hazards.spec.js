@@ -209,7 +209,7 @@ async function hideGlobalHazards(page) {
 test.describe("FHWA NBI bridge hazard markers", () => {
   test("selecting a pin renders exact yellow caution and red warning triangle markers", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
     await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(0);
 
     await selectPin(page, "m1");
@@ -217,7 +217,7 @@ test.describe("FHWA NBI bridge hazard markers", () => {
     await hideGlobalHazards(page);
     await zoomTo(page, 31.0, -99.0);
     await expect(page.locator('#bridgeLayer .bridge-hazard.sev-caution[data-nbi="MT:L16494000+05001"]')).toHaveCount(1);
-    await expect(page.locator('#bridgeLayer .bridge-hazard.sev-warning[data-nbi="TX:LOWCLR1605001"]')).toHaveCount(1);
+    await expect(page.locator('#bridgeLayer .bridge-hazard.sev-danger[data-nbi="TX:LOWCLR1605001"]')).toHaveCount(1);
     await expect(page.locator('#bridgeLayer .bridge-hazard.sev-caution[data-nbi="TX:TIGHT1605001"]')).toHaveCount(1);
     await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(3);
     await expect(page.locator("#bridgeLayer .bridge-hazard polygon.head")).toHaveCount(3);
@@ -227,7 +227,7 @@ test.describe("FHWA NBI bridge hazard markers", () => {
     await expect(page.locator("#fitHazardsBtn")).toBeVisible();
     await page.locator("#fitHazardsBtn").click();
     await expect(page.locator("#parkLeaflet .bridge-hazard-icon.sev-caution")).toHaveCount(2);
-    await expect(page.locator("#parkLeaflet .bridge-hazard-icon.sev-warning")).toHaveCount(1);
+    await expect(page.locator("#parkLeaflet .bridge-hazard-icon.sev-danger")).toHaveCount(1);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -239,7 +239,7 @@ test.describe("FHWA NBI bridge hazard markers", () => {
     await clickHazard(page, "TX:LOWCLR1605001");
     const pop = page.locator("#bridgeHazardPop");
     await expect(pop).toBeVisible();
-    await expect(pop.locator(".bh-badge")).toHaveText("WARNING");
+    await expect(pop.locator(".bh-badge")).toHaveText("DANGER");
     await expect(pop).toContainText("US-190 FRONTAGE");
     await expect(pop).toContainText("low clearance 12'6\"");
     await expect(pop).toContainText("weight-posted (26t operating)");
@@ -270,10 +270,10 @@ test.describe("FHWA NBI bridge hazard markers", () => {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
 
-    await expect(page.locator('#bridgeLayer .bridge-hazard[data-nbi="TX:TIGHT1605001"]')).toHaveAttribute("data-severity", "warning");
-    await expect(page.locator('#bridgeLayer .bridge-hazard[data-nbi="TX:TIGHT1605001"]')).toHaveClass(/sev-warning/);
+    await expect(page.locator('#bridgeLayer .bridge-hazard[data-nbi="TX:TIGHT1605001"]')).toHaveAttribute("data-severity", "danger");
+    await expect(page.locator('#bridgeLayer .bridge-hazard[data-nbi="TX:TIGHT1605001"]')).toHaveClass(/sev-danger/);
     await clickHazard(page, "TX:TIGHT1605001");
-    await expect(page.locator("#bridgeHazardPop .bh-badge")).toHaveText("WARNING");
+    await expect(page.locator("#bridgeHazardPop .bh-badge")).toHaveText("DANGER");
 
     await openSettings(page);
     await page.locator("#setRigHeightFt").fill("13");
@@ -312,7 +312,7 @@ test.describe("FHWA NBI bridge hazard markers", () => {
     await hideGlobalHazards(page);
     await zoomTo(page, 31.0, -99.0);
     const caution = page.locator('#bridgeLayer .bridge-hazard.sev-caution[data-nbi="MT:L16494000+05001"] polygon.head');
-    const warning = page.locator('#bridgeLayer .bridge-hazard.sev-warning[data-nbi="TX:LOWCLR1605001"] polygon.head');
+    const warning = page.locator('#bridgeLayer .bridge-hazard.sev-danger[data-nbi="TX:LOWCLR1605001"] polygon.head');
     await expect(caution).toHaveCSS("fill", "rgb(245, 196, 0)");
     await expect(warning).toHaveCSS("fill", "rgb(225, 6, 0)");
 

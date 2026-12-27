@@ -12,6 +12,7 @@ const {
   useOutlineMap,
   openAppMenu,
   revealMapPin,
+  openMapLayers,
 } = require("./helpers");
 
 const DATA = {
@@ -343,16 +344,21 @@ test("full-screen satellite view keeps turning, layer, zoom, and rotation contro
   });
   await unlock(page, { keepDrawerClosed: true });
   await expect(page.locator("#layerSatBtn")).toHaveAttribute("aria-pressed", "true");
-  for (const id of ["#mainTurningToggle", "#layerSatBtn", "#layerStreetBtn", "#zoomIn", "#zoomOut", "#rotateLeftBtn", "#rotateRightBtn", "#resetNorthBtn"]) {
+  for (const id of ["#mapLayersBtn", "#layerSatBtn", "#layerStreetBtn", "#zoomIn", "#zoomOut", "#rotateLeftBtn", "#rotateRightBtn", "#resetNorthBtn"]) {
     await expect(page.locator(id)).toBeVisible();
     const box = await page.locator(id).boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(40);
   }
-  await page.locator("#mainTurningToggle").click();
+  await openMapLayers(page);
+  await page.locator('#mapLayersList .map-filter-opt[data-legend="approaches"] input').uncheck();
+  await page.locator('#mapLayersList .map-filter-opt[data-legend="routes"] input').uncheck();
   await expect(page.locator("#mainTurningToggle")).toHaveAttribute("aria-pressed", "false");
-  await page.locator("#mainTurningToggle").click();
+  await openMapLayers(page);
+  await page.locator('#mapLayersList .map-filter-opt[data-legend="approaches"] input').check();
+  await page.locator('#mapLayersList .map-filter-opt[data-legend="routes"] input').check();
   await expect(page.locator("#mainTurningToggle")).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => { if (typeof closeMapToolsPanels === "function") closeMapToolsPanels(); });
   await page.locator("#rotateRightBtn").click();
   await expect.poll(async () => page.evaluate(() => mainLeaflet.getBearing())).toBeGreaterThan(10);
   await page.locator("#zoomIn").click();
@@ -392,8 +398,8 @@ test("full-screen satellite view keeps turning, layer, zoom, and rotation contro
   await expect(page.locator("#parkMapPanel")).not.toHaveClass(/park-map-fullscreen/);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator("#mainTurningToggle")).toBeVisible();
-  const phoneTurn = await page.locator("#mainTurningToggle").boundingBox();
+  await expect(page.locator("#filtersLayersBtn")).toBeVisible();
+  const phoneTurn = await page.locator("#filtersLayersBtn").boundingBox();
   expect(phoneTurn.x + phoneTurn.width).toBeLessThanOrEqual(390);
   expect(phoneTurn.y).toBeGreaterThan(0);
   const overlap = await page.evaluate(() => {

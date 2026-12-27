@@ -177,7 +177,7 @@ async function boot(page, opts) {
   const captured = await mockEditApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.26.5");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
   return { errors, captured };
 }
 
@@ -208,7 +208,9 @@ test.describe("Edit Mode", () => {
   test("hides Edit buttons when Edit Mode is OFF and shows them when ON", async ({ page }) => {
     const { errors } = await boot(page);
     await expect(page.locator("#setEditMode")).toHaveCount(1);
-    await expect(page.locator("#editModePill")).toBeHidden();
+    await expect(page.locator("#editModePill")).toBeVisible();
+    await expect(page.locator("#editModePill")).toHaveText("Edit Mode OFF");
+    await expect(page.locator("#editModePill")).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator(".edit-pin-btn")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /add pin/i })).toHaveCount(0);
 
@@ -253,7 +255,9 @@ test.describe("Edit Mode", () => {
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
 
     await page.locator("#editModePill").click();
-    await expect(page.locator("#editModePill")).toBeHidden();
+    await expect(page.locator("#editModePill")).toBeVisible();
+    await expect(page.locator("#editModePill")).toHaveText("Edit Mode OFF");
+    await expect(page.locator("#editModePill")).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator(".edit-pin-btn")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -267,18 +271,29 @@ test.describe("Edit Mode", () => {
     await expect(page.locator("#editPinTitle")).toHaveText("Edit Pin 1");
     await expect(page.locator("#editPlace")).toHaveValue("Test Park");
     await expect(page.locator("#editRegion")).toHaveValue("TX");
-    await expect(page.locator("#editCategory")).toHaveValue("Blue");
+    await expect(page.locator("#editMovePin")).toBeVisible();
+    const moveBox = await page.locator("#editMovePin").boundingBox();
+    const placeBox = await page.locator("#editPlace").boundingBox();
+    expect(moveBox.y).toBeLessThan(placeBox.y);
+    await expect(page.locator("#editCategory")).toHaveCount(0);
+    await expect(page.locator("#editStatus")).toHaveCount(0);
+    await expect(page.locator("#editFitVerified")).toHaveCount(0);
+    await expect(page.locator('label[for="editPerson"]')).toHaveText("Friend / Family Name");
     await expect(page.locator("#editPerson")).toHaveValue("");
-    await expect(page.locator("#editStatus")).toHaveValue("confirmed");
-    await expect(page.locator("#editFitVerified")).toBeChecked();
     await expect(page.locator("#editSiteType")).toHaveValue("rv_park");
+    await expect(page.locator("#editSiteType option[value='unknown']")).toHaveCount(0);
+    await expect(page.locator("#editLocationType")).toHaveValue("commercial_rv_park");
+    await expect(page.locator("#editLocationType option[value='host_club_stop']")).toHaveText("Member Stay");
+    await page.locator("#editSiteTypeInfo").click();
+    await expect(page.locator("#editSiteTypeInfoPop")).toContainText("RV Park: Commercial or public RV park/campground with designated RV sites.");
+    await expect(page.locator("#editSiteTypeInfoPop")).toContainText("Boondock: Dispersed/dry camping on public land or open lot with no hookups.");
+    await expect(page.locator("#editSiteTypeInfoPop")).toContainText("Other: Known overnight stop that is neither an RV park nor boondocking");
     await expect(page.locator("#editNotes")).toHaveValue("Old notes");
 
     await page.locator("#editPlace").fill("Updated Family Stop");
     await page.locator("#editRegion").fill("OK");
-    await page.locator("#editCategory").selectOption("Green");
+    await page.locator("#editLocationType").selectOption("friend");
     await page.locator("#editPerson").fill("Sister");
-    await page.locator("#editStatus").selectOption("best guess");
     await page.locator("#editNotes").fill("Saved from Edit Mode");
     await page.locator("#editPinSave").click();
 
@@ -295,23 +310,21 @@ test.describe("Edit Mode", () => {
         place: "Updated Family Stop",
         region: "OK",
         person: "Sister",
-        color: "Green",
-        meaning: "Family",
-        status: "best guess",
-        fit_verified: true,
+        color: "Orange",
+        meaning: "Friends",
         site_type: "rv_park",
         notes: "Saved from Edit Mode",
-        location_type: "commercial_rv_park",
+        location_type: "friend",
         visibility: "public",
       },
     });
 
     await expect(page.locator('#list details.pin[data-pin="1"] .htitle')).toHaveText("Updated Family Stop");
-    await expect(page.locator('#list details.pin[data-pin="1"] .meaning')).toHaveText("Green · Family");
+    await expect(page.locator('#list details.pin[data-pin="1"] .meaning')).toHaveText("Friend");
     await expect(page.locator("#updated")).toContainText("Last updated:");
     await page.locator("#catTrigger").click();
-    await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Friend" }).locator(".catdd-count")).toHaveText("(1)");
-    await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Commercial RV Park/Resort" }).locator(".catdd-count")).toHaveText("(2)");
+    await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Friend" }).locator(".catdd-count")).toHaveText("(2)");
+    await expect(page.locator("#catOptions .catdd-opt").filter({ hasText: "Commercial RV Park/Resort" }).locator(".catdd-count")).toHaveText("(1)");
     await page.locator("#catTrigger").click();
 
     await revealMapPin(page, "m1");
@@ -348,7 +361,8 @@ test.describe("Edit Mode", () => {
     await enableEditMode(page);
     await page.reload();
     await page.locator("#app").waitFor({ state: "visible" });
-    await expect(page.locator("#editModePill")).toBeHidden();
+    await expect(page.locator("#editModePill")).toBeVisible();
+    await expect(page.locator("#editModePill")).toHaveText("Edit Mode OFF");
     await expect(page.locator(".edit-pin-btn")).toHaveCount(0);
 
     await enableEditMode(page);
@@ -378,7 +392,7 @@ test.describe("Edit Mode", () => {
         await expect(page.locator("#editPinModal")).toBeVisible();
         await expect(page.locator("#editPinSave")).toBeVisible();
         await expect(page.locator("#editPinCancel")).toBeVisible();
-        await assertTouchTargets(page, ["#editPinSave", "#editPinCancel", "#editModePill", "#editPlace", "#editCategory"]);
+        await assertTouchTargets(page, ["#editPinSave", "#editPinCancel", "#editModePill", "#editPlace", "#editMovePin"]);
         await assertNoHorizontalOverflow(page);
         expect(errors, errors.join("\n")).toEqual([]);
       });

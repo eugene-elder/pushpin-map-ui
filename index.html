@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.26.5</title>
+<title>HDT Pin Map · v2026.12.27.1</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.26.5"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.27.1"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -141,6 +141,13 @@
     .brand-name { flex-wrap: wrap; gap: 2px 6px; font-size: 1.1rem; } .hdt-tag { font-size: .6rem; padding: 2px 6px; } #updated { display: none; }
     .pins-drawer-toggle { padding: 6px 10px; }
     .pins-drawer-toggle-count { display: none; }
+  }
+  @media (max-width: 767px) {
+    .topbar-in { gap: 8px; }
+    .pins-drawer-toggle-label, .pins-drawer-toggle-count, .brand .hdt-tag { display: none; }
+    .pins-drawer-toggle { width: 48px; padding: 0; }
+    .brand-name { font-size: .98rem; }
+    .edit-mode-pill { padding: 4px 8px; font-size: .68rem; }
   }
   #msg:not(:empty) { max-width: 1680px; margin: 10px auto 0; padding: 10px 14px; border-radius: var(--r-sm); background: var(--card); border: 1px solid var(--line2); box-shadow: var(--shadow); font-weight: 600; }
 
@@ -617,14 +624,21 @@
   .set-info dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; font-weight: 700; }
   #setReset { width: 100%; margin-top: 4px; min-height: 54px; color: var(--stop); border-color: var(--stop); background: var(--card); }
   /* ---------- Edit Mode: off on every fresh load; header pill + pin Edit buttons only while ON ---------- */
-  .edit-mode-pill { align-self: flex-start; min-height: 44px; min-width: 44px; margin-top: 4px; padding: 6px 12px; border-radius: 999px;
-    background: #ffb000; color: #2a1a00; border: 2px solid #2a1a00; font-weight: 900; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+  .edit-mode-pill { align-self: center; min-height: 44px; min-width: 44px; margin: 0; padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.10); color: #fff; border: 2px solid rgba(255,255,255,.38); font-weight: 900; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+  .edit-mode-pill.is-on, .edit-mode-pill[aria-pressed="true"] { background: #ffb000; color: #2a1a00; border-color: #2a1a00; box-shadow: 0 0 0 2px rgba(255,176,0,.45); }
   .edit-mode-pill:active { transform: scale(.98); }
-  html[data-theme=night] .edit-mode-pill { background: #ffc233; color: #2a1a00; border-color: #ffe08a; }
-  @media (prefers-color-scheme: dark) { html[data-theme=auto] .edit-mode-pill { background: #ffc233; color: #2a1a00; border-color: #ffe08a; } }
+  html[data-theme=night] .edit-mode-pill { background: rgba(255,255,255,.10); color: #eef2f8; border-color: rgba(255,255,255,.38); }
+  html[data-theme=night] .edit-mode-pill.is-on, html[data-theme=night] .edit-mode-pill[aria-pressed="true"] { background: #ffc233; color: #2a1a00; border-color: #ffe08a; }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme=auto] .edit-mode-pill { background: rgba(255,255,255,.10); color: #eef2f8; border-color: rgba(255,255,255,.38); }
+    html[data-theme=auto] .edit-mode-pill.is-on, html[data-theme=auto] .edit-mode-pill[aria-pressed="true"] { background: #ffc233; color: #2a1a00; border-color: #ffe08a; }
+  }
   .edit-pin-btn, .move-pin-btn { min-height: 48px; min-width: 72px; padding: 8px 16px; font-weight: 900; background: #ffb000; color: #2a1a00; border: 2px solid #2a1a00; }
   html[data-theme=night] .edit-pin-btn, html[data-theme=night] .move-pin-btn { background: #ffc233; color: #2a1a00; border-color: #ffe08a; }
   @media (prefers-color-scheme: dark) { html[data-theme=auto] .edit-pin-btn, html[data-theme=auto] .move-pin-btn { background: #ffc233; color: #2a1a00; border-color: #ffe08a; } }
+  .pin-edit-actions { display: flex; gap: 8px; margin: 0 0 10px; }
+  .pin-edit-actions .edit-pin-btn, .pin-edit-actions .move-pin-btn { flex: 1 1 0; width: auto; margin: 0; }
   .pinbody > .edit-pin-btn, .pinbody > .move-pin-btn { width: 100%; margin: 8px 0 4px; }
   .maptip .tip-actions .edit-pin-btn, .maptip .tip-actions .move-pin-btn { grid-column: 1 / -1; margin: 0; }
   #editMovePin { width: 100%; min-height: 52px; margin: 4px 0 8px; }
@@ -675,6 +689,10 @@
   .edit-pin-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 18px 8px; }
   .edit-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
   .edit-field label, .edit-check { font-weight: 800; }
+  .edit-label-row { display: flex; align-items: center; gap: 4px; }
+  .edit-label-row label { margin: 0; }
+  #editSiteTypeInfoPop { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--card2); color: var(--ink); font-size: .86rem; font-weight: 600; line-height: 1.4; }
+  #editSiteTypeInfoPop.hidden { display: none !important; }
   .edit-field input[type=text], .edit-field select, .edit-field textarea { width: 100%; background: var(--card2); font-weight: 700; }
   .edit-check { display: flex; align-items: center; gap: 12px; min-height: 52px; }
   .edit-check input { width: 28px; height: 28px; margin: 0; accent-color: var(--act); flex: none; }
@@ -810,15 +828,15 @@
   #usmap .bridge-hazard polygon.edge { fill: #111; }
   #usmap .bridge-hazard polygon.head { stroke: #111; stroke-width: 1.4; }
   #usmap .bridge-hazard.sev-caution polygon.head { fill: #f5c400; }
-  #usmap .bridge-hazard.sev-warning polygon.head { fill: #e10600; }
+  #usmap .bridge-hazard.sev-warning polygon.head, #usmap .bridge-hazard.sev-danger polygon.head { fill: #e10600; }
   #usmap .bridge-hazard text { font-size: 11px; font-weight: 900; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
   #usmap .bridge-hazard.sev-caution text { fill: #111; }
-  #usmap .bridge-hazard.sev-warning text { fill: #fff; }
+  #usmap .bridge-hazard.sev-warning text, #usmap .bridge-hazard.sev-danger text { fill: #fff; }
   #usmap .bridge-hazard:hover polygon.edge, #usmap .bridge-hazard:focus polygon.edge, #usmap .bridge-hazard.sel polygon.edge { fill: #000; }
   #bridgeHazardPop { position: absolute; z-index: 8; min-width: 220px; max-width: min(320px, calc(100% - 16px)); padding: 10px 12px; border-radius: 12px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); box-shadow: var(--shadow-lg); }
   #bridgeHazardPop.hidden { display: none !important; }
   #bridgeHazardPop .bh-badge { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 900; letter-spacing: .06em; }
-  #bridgeHazardPop .bh-badge.sev-warning { background: #e10600; color: #fff; }
+  #bridgeHazardPop .bh-badge.sev-warning, #bridgeHazardPop .bh-badge.sev-danger { background: #e10600; color: #fff; }
   #bridgeHazardPop .bh-badge.sev-caution { background: #f5c400; color: #111; }
   #bridgeHazardPop .bh-road { display: block; margin: 8px 0 4px; font-weight: 900; font-size: 1rem; overflow-wrap: anywhere; }
   #bridgeHazardPop .bh-reason, #bridgeHazardPop .bh-meta, #bridgeHazardPop .bh-nbi { display: block; margin: 0 0 4px; font-size: .9rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
@@ -839,7 +857,7 @@
   .leaflet-popup.bridge-hazard-leaflet .leaflet-popup-content-wrapper { border-radius: 12px; border: 2px solid #111; background: var(--card); color: var(--ink); }
   .leaflet-popup.bridge-hazard-leaflet .leaflet-popup-content { margin: 10px 12px; }
   .leaflet-popup.bridge-hazard-leaflet .bh-badge { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 900; letter-spacing: .06em; }
-  .leaflet-popup.bridge-hazard-leaflet .bh-badge.sev-warning { background: #e10600; color: #fff; }
+  .leaflet-popup.bridge-hazard-leaflet .bh-badge.sev-warning, .leaflet-popup.bridge-hazard-leaflet .bh-badge.sev-danger { background: #e10600; color: #fff; }
   .leaflet-popup.bridge-hazard-leaflet .bh-badge.sev-caution { background: #f5c400; color: #111; }
   .leaflet-popup.bridge-hazard-leaflet .bh-road { display: block; margin: 8px 0 4px; font-weight: 900; }
   .leaflet-popup.bridge-hazard-leaflet .bh-reason, .leaflet-popup.bridge-hazard-leaflet .bh-meta, .leaflet-popup.bridge-hazard-leaflet .bh-nbi { display: block; margin: 0 0 4px; font-weight: 700; }
@@ -1228,7 +1246,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.26.5) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.27.1) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1332,12 +1350,13 @@
   html.pins-drawer-open .pins-drawer-backdrop { display: block; }
   @media (min-width: 1000px) { html.pins-drawer-open .pins-drawer-backdrop { display: none; } }
 
+  #mainLeaflet, #usmap { --pin-visual-scale: 0.72; --cluster-visual-scale: 1.08; }
   .leaflet-pin-icon, .leaflet-cluster-icon { background: transparent !important; border: 0 !important; overflow: visible !important; }
   .leaflet-pin { width: 56px; height: 70px; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; position: relative; }
   .leaflet-pin .pushpin { width: 56px; height: 70px; display: block; overflow: visible; pointer-events: none;
-    transform: scale(var(--pin-visual-scale, 1)); transform-origin: 50% 100%; }
+    transform: scale(var(--pin-visual-scale, 0.72)); transform-origin: 50% 100%; }
   .leaflet-pin.sel .pushpin, .leaflet-pin:hover .pushpin, .leaflet-pin:focus .pushpin, .leaflet-pin.moving .pushpin {
-    outline: none; transform: scale(max(var(--pin-visual-scale, 1), 1.18)); transform-origin: 50% 100%; }
+    outline: none; transform: scale(calc(var(--pin-visual-scale, 0.72) * 1.12)); transform-origin: 50% 100%; }
   .leaflet-pin .pin-num, #usmap .mpin .pin-num { font-weight: 800; fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.4); stroke-width: 1.1px; }
   #mainLeaflet:not(.pins-detail-on) .leaflet-pin:not(.sel):not(.moving):not(:hover):not(:focus) .glyph,
   #mainLeaflet:not(.pins-detail-on) .leaflet-pin:not(.sel):not(.moving):not(:hover):not(:focus) .pin-num,
@@ -1348,7 +1367,7 @@
   .pin-cluster { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer;
     font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: #fff;
     background: #1a5fb4; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
-    transform: scale(var(--pin-visual-scale, 1)); transform-origin: 50% 50%; }
+    transform: scale(var(--cluster-visual-scale, 1.08)); transform-origin: 50% 50%; }
   html[data-theme=night] .pin-cluster { background: #3b82f6; border-color: #eef2f8; color: #06101f; }
   @media (prefers-color-scheme: dark) { html[data-theme=auto] .pin-cluster { background: #3b82f6; border-color: #eef2f8; color: #06101f; } }
   #usmap .pin-cluster-mark { cursor: pointer; }
@@ -1714,13 +1733,15 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.26.5) ---------- */
+  /* ---------- My Visited Map (v2026.12.27.1) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
   #visitedStatesToggle[aria-pressed="true"] { background: #0b3d91; color: #fff; border-color: #0b3d91; }
-  #visitedMapView { position: fixed; inset: 0; z-index: 92; display: flex; flex-direction: column; background: #efe6d4; color: #1b2433; }
+  #visitedMapView { position: fixed; inset: 0; z-index: 140; display: flex; flex-direction: column; background: #efe6d4; color: #1b2433; }
   #visitedMapView.hidden, #visitedMapView[hidden] { display: none !important; }
+  html.visited-map-open, html.visited-map-open body { overflow: hidden; }
+  html.visited-map-open #appMenuPanel, html.visited-map-open #pinsDrawer, html.visited-map-open .pins-drawer-backdrop { visibility: hidden; }
   .visited-map-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 14px 8px; background: #1b3a4b; color: #fff; }
   .visited-map-head h2 { margin: 0; font-size: 1.35rem; font-weight: 900; }
   .visited-privacy-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.12); font-weight: 800; font-size: .86rem; }
@@ -1738,8 +1759,8 @@
   .visited-pill { min-height: 32px; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1.5px solid #d6c7ad; font-weight: 800; font-size: .86rem; }
   .visited-guest-note { margin: 0; padding: 8px 14px; background: #fff7e6; color: #7c4a03; font-weight: 800; }
   .visited-guest-note.hidden, .visited-guest-note[hidden] { display: none !important; }
-  .visited-map-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-  .visited-map-stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; padding: 8px; display: flex; align-items: center; justify-content: center; container-type: size; touch-action: none; }
+  .visited-map-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .visited-map-stage { position: relative; min-width: 0; min-height: 0; flex: 1 1 auto; overflow: hidden; padding: 8px; display: flex; align-items: center; justify-content: center; touch-action: none; container-type: size; }
   #visitedMapSvg { display: block; width: min(100cqw, calc(100cqh * 1000 / 780)); height: min(100cqh, calc(100cqw * 780 / 1000)); max-width: 100%; max-height: 100%; background: #d7e4f0; border: 2px solid #c4b59a; border-radius: 16px; touch-action: none; cursor: grab; }
   #visitedMapSvg.visited-panning { cursor: grabbing; }
   .visited-map-zoom { position: absolute; right: 16px; bottom: 16px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
@@ -1762,6 +1783,68 @@
   @media (max-width: 860px) {
     #visitedMapSvg .vm-callout, #visitedMapSvg .vm-leader { display: none; }
     .visited-progress { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- v2026.12.27.1 three-layout toolbar, checkbox Filters/Layers ---------- */
+  .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
+  .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
+  .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
+  .map-tools-bar .filters-badge.hidden, .map-tools-bar .filters-badge[hidden] { display: none !important; }
+  .phone-only { display: none !important; }
+  .desk-only { display: inline-flex !important; }
+  .phone-layers-block { display: none; }
+  @media (max-width: 767px) {
+    .phone-only { display: inline-flex !important; }
+    .desk-only { display: none !important; }
+    .phone-layers-block { display: block; }
+  }
+  .map-tools-panel { position: absolute; left: 10px; top: 62px; z-index: 62; width: min(380px, calc(100% - 20px)); max-height: min(62vh, 520px); overflow: auto; -webkit-overflow-scrolling: touch; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-lg); padding: 10px 12px 14px; }
+  .map-tools-panel.hidden, .map-tools-panel[hidden] { display: none !important; }
+  .map-tools-panel h3 { margin: 10px 0 6px; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+  .map-tools-panel h3:first-child { margin-top: 0; }
+  .map-filter-actions { display: flex; gap: 10px; margin: 0 0 8px; }
+  .map-filter-actions button { min-height: 36px; padding: 4px 10px; border: 0; background: transparent; color: var(--link); font-weight: 800; text-decoration: underline; }
+  .maplegend { position: static; left: auto; top: auto; z-index: auto; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 2px; max-width: none; }
+  .maplegend .map-filter-opt, .map-tools-panel .map-filter-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+  .maplegend .map-filter-opt input, .map-tools-panel .map-filter-opt input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--act); }
+  .maplegend .lg-label, .map-tools-panel .lg-label { flex: 1 1 auto; min-width: 0; }
+  .maplegend .lg-count, .map-tools-panel .lg-count { flex: none; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--muted); }
+  .maplegend .lg-glyph, .map-tools-panel .lg-glyph { width: 18px; height: 22px; }
+  .map-quick { left: 10px; bottom: 18px; flex-wrap: nowrap; max-width: calc(100% - 90px); }
+  .map-quick .layer-moved, .map-quick #visitedStatesToggle, .map-quick #bridgeZoomHint {
+    display: none !important;
+  }
+  #mapLayersList .map-filter-opt, #mapLayersListPhone .map-filter-opt { justify-content: flex-start; }
+  @media (max-width: 767px) {
+    .map-tools-bar { top: 64px; left: 10px; right: 10px; }
+    .map-tools-bar .desk-only { display: none !important; }
+    .map-tools-panel { top: 116px; max-height: calc(100% - 250px); z-index: 62; }
+    .maplegend { display: flex; }
+    .map-quick { top: auto; bottom: calc(var(--dock, 76px) + 10px); left: 10px; flex-wrap: nowrap; max-width: calc(100% - 20px); }
+    .map-float-search { top: 10px; left: 10px; right: 10px; transform: none; width: auto; }
+    .layer-switcher { top: auto; bottom: calc(var(--dock, 76px) + 66px); left: 10px; right: 10px; justify-content: center; }
+    .mapctl { bottom: calc(var(--dock, 76px) + 124px); }
+    .map-rotate { bottom: calc(var(--dock, 76px) + 292px); }
+    .admin-zoom-pill { right: 68px; bottom: calc(var(--dock, 76px) + 124px); }
+  }
+  @media (min-width: 768px) {
+    .map-tools-bar { left: 10px; top: 10px; }
+    .map-tools-bar .phone-only { display: none !important; }
+    .map-quick { top: 10px; left: 214px; bottom: auto; max-width: none; }
+    .map-float-search { left: 444px; right: 286px; top: 10px; transform: none; width: auto; }
+    .layer-switcher { top: 10px; right: 10px; }
+    .maplegend { display: flex; }
+  }
+  @media (min-width: 768px) and (max-width: 1100px) {
+    .map-float-search { left: 436px; right: 286px; }
+    .map-quick { left: 206px; }
+  }
+  @media (max-width: 767px) {
+    .visited-map-caption { font-size: .86rem; padding: 8px 12px; }
+    .visited-summary { padding: 8px 12px 6px; }
+    .visited-map-head { padding: 10px 12px 8px; }
+    .visited-map-stage { min-height: 0; }
+    .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
 </style>
@@ -1840,7 +1923,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.26.5</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.27.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1884,12 +1967,12 @@
           <h1 class="brand-name">HDT Pin Map <span class="hdt-tag" id="hdtTag" title="Verified pins were checked to the 70+ ft HDT standard">70+ ft HDT/big-rig</span></h1>
           <div id="updated" role="status"></div>
           <span id="guestBadge" class="guest-badge hidden" title="You unlocked with the guest PIN. Pins stay read-only, and watched checkmarks stay on this device.">Guest (read-only)</span>
-          <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="true" aria-label="Edit Mode is on. Tap to turn off.">Edit Mode ON</button>
         </div>
       </div>
       <div class="topactions">
+        <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="false" aria-label="Edit Mode is off. Tap to turn on.">Edit Mode OFF</button>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.26.5</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.27.1</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -1928,13 +2011,38 @@
           <g id="pinLayer"></g>
           </svg>
           <canvas id="coeLayer" class="hidden" aria-hidden="true"></canvas>
-          <div class="maplegend" id="mapLegend" role="group" aria-label="Map category filters"></div>
+          <div class="map-tools-bar" id="mapToolsBar">
+            <button type="button" id="filtersLayersBtn" class="phone-only" aria-expanded="false" aria-controls="mapFiltersPanel">Filters &amp; Layers<span id="filtersLayersBadge" class="filters-badge hidden" hidden>0</span></button>
+            <button type="button" id="mapFiltersBtn" class="desk-only" aria-expanded="false" aria-controls="mapFiltersPanel">Filters<span id="mapFiltersBadge" class="filters-badge hidden" hidden>0</span></button>
+            <button type="button" id="mapLayersBtn" class="desk-only" aria-expanded="false" aria-controls="mapLayersPanel">Layers</button>
+          </div>
+          <div class="map-tools-panel hidden" id="mapFiltersPanel" hidden>
+            <h3>Pin Filters</h3>
+            <div class="map-filter-actions">
+              <button type="button" id="legendAllBtn">All</button>
+              <button type="button" id="legendNoneBtn">None</button>
+            </div>
+            <h3>Location Type</h3>
+            <div class="maplegend" id="mapLegend" role="group" aria-label="Map category filters"></div>
+            <h3 id="mapStatusTitle">Status</h3>
+            <div id="mapStatusFilters" role="group" aria-label="Status filters"></div>
+            <h3>Source / YouTube Channel</h3>
+            <div id="mapSourceFilters" role="group" aria-label="Source filters"></div>
+            <div class="phone-layers-block">
+              <h3>Map Layers</h3>
+              <div id="mapLayersListPhone"></div>
+            </div>
+          </div>
+          <div class="map-tools-panel hidden" id="mapLayersPanel" hidden>
+            <h3>Map Layers</h3>
+            <div id="mapLayersList" role="group" aria-label="Map overlays"></div>
+          </div>
           <div class="map-quick" role="toolbar" aria-label="Map tools">
             <button type="button" id="fitUsBtn" aria-label="Reset Map" title="Reset Map">Reset Map</button>
             <button type="button" id="locateBtn" aria-label="Locate" title="Locate">Locate</button>
-            <button type="button" id="mapBridgeBtn" aria-pressed="false" aria-label="Bridge Hazards" title="Bridge Hazards">Bridge Hazards</button>
+            <button type="button" id="mapBridgeBtn" class="layer-moved" aria-pressed="false" aria-label="Bridge Hazards" title="Bridge Hazards">Bridge Hazards</button>
             <span id="bridgeZoomHint" class="bridge-zoom-hint hidden" role="status">Zoom in for bridges</span>
-            <button type="button" id="mainTurningToggle" aria-pressed="true" aria-label="Approach Routes" title="Turning overlays and highway approaches">Approach Routes</button>
+            <button type="button" id="mainTurningToggle" class="layer-moved" aria-pressed="true" aria-label="Approach Routes" title="Turning overlays and highway approaches">Approach Routes</button>
             <button type="button" id="visitedStatesToggle" class="hidden" aria-pressed="false" aria-label="Visited States" title="Visited States">Visited States</button>
           </div>
           <div class="map-rotate" role="group" aria-label="Map rotation">
@@ -2111,8 +2219,9 @@
           <option value="newest" selected>Newest video</option>
         </select></label>
       <div id="list" class="scroll-target"></div>
+      <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.26.5</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.27.1</span></div>
     </section>
   </div>
 
@@ -2273,8 +2382,9 @@
         <label class="rig-unit" for="setRigHeightIn"><span>Inches</span>
           <input type="number" id="setRigHeightIn" inputmode="numeric" min="0" max="11" step="1" value="3"/></label>
       </div>
-      <p class="set-hint">Maximum height of the tractor or trailer, whichever is taller.</p>
-      <p class="rig-readout" id="setRigReadout" aria-live="polite">13' 3" (159 in) · Min overpass clearance: 13' 4" (160 in)</p>
+      <p class="set-hint">Enter your exact rig height. Default 13 ft 3 in.</p>
+      <p class="set-hint" id="setRigHeightRule">Bridge height colors use your exact rig height. Red (Danger): clearance is at or below your rig height, so a 13'3" rig treats 13'3" or lower as no headroom. Yellow (Caution): clearance is exactly 1 inch higher than your rig, so 13'4" is a tight 1-inch margin. Green (OK / Clear): clearance is 2 or more inches higher than your rig, so 13'5" or higher is clear.</p>
+      <p class="rig-readout" id="setRigReadout" aria-live="polite">13' 3" (159 in) · Red ≤ 13' 3" · Yellow 13' 4" · Green ≥ 13' 5"</p>
       <div class="set-field">
         <label for="setRigKingpin">Kingpin to Axle Center (ft)</label>
         <input type="number" id="setRigKingpin" inputmode="decimal" min="0" step="0.1" value="31"/>
@@ -2423,7 +2533,7 @@
       </div>
       <div class="wiz-field">
         <div class="wiz-label"><span id="wizHeightLabel">Rig height</span>
-          <button type="button" class="info-i wiz-info" data-tip="Maximum height of either the tractor or the trailer, whichever is taller. Stored as total inches and used for bridge clearance checks. Default 13 ft 3 in." aria-label="About rig height"><span>i</span></button></div>
+          <button type="button" class="info-i wiz-info" data-tip="Enter your exact rig height. Default 13 ft 3 in. Red means a bridge is at or below that height. Yellow means the bridge is exactly 1 inch higher. Green means the bridge is 2 or more inches higher." aria-label="About rig height"><span>i</span></button></div>
         <div class="wiz-height" role="group" aria-labelledby="wizHeightLabel">
           <label class="rig-unit" for="wizHeightFt"><span>Feet</span>
             <input type="number" id="wizHeightFt" inputmode="numeric" min="0" max="25" step="1" value="13"/></label>
@@ -2477,31 +2587,21 @@
   </div>
   <div class="edit-pin-body">
     <p class="err hidden" id="editPinError" role="alert"></p>
+    <button type="button" id="editMovePin" class="move-pin-btn">Move Pin</button>
     <div class="edit-field"><label for="editPlace">Place</label><input type="text" id="editPlace" autocomplete="off"/></div>
     <div class="edit-field"><label for="editRegion">Region / State</label><input type="text" id="editRegion" autocomplete="off"/></div>
-    <div class="edit-field"><label for="editCategory">Category</label>
-      <select id="editCategory">
-        <option value="Green">Family</option>
-        <option value="Orange">Friends</option>
-        <option value="Pink">National Park</option>
-        <option value="Blue">Locations</option>
-        <option value="Purple">BTBT</option>
-      </select></div>
-    <div class="edit-field"><label for="editPerson">Person</label><input type="text" id="editPerson" autocomplete="off" placeholder="Optional — e.g. Sister, Mike"/></div>
-    <div class="edit-field"><label for="editStatus">Status</label>
-      <select id="editStatus">
-        <option value="confirmed">confirmed</option>
-        <option value="best guess">best guess</option>
-        <option value="no verified fit">no verified fit</option>
-      </select></div>
-    <label class="edit-check" for="editFitVerified"><input type="checkbox" id="editFitVerified"/> <span id="editFitVerifiedLabel">70+ ft HDT/big-rig verified</span></label>
-    <div class="edit-field"><label for="editSiteType">Overnight site type</label>
+    <div class="edit-field"><label for="editPerson">Friend / Family Name</label><input type="text" id="editPerson" autocomplete="off" placeholder="Optional — e.g. Sister, Mike"/></div>
+    <div class="edit-field">
+      <div class="edit-label-row">
+        <label for="editSiteType">Overnight site type</label>
+        <button type="button" class="info-i" id="editSiteTypeInfo" aria-label="About overnight site type" aria-expanded="false" aria-controls="editSiteTypeInfoPop"><span>i</span></button>
+      </div>
+      <p class="hidden" id="editSiteTypeInfoPop" role="tooltip">RV Park: Commercial or public RV park/campground with designated RV sites. Boondock: Dispersed/dry camping on public land or open lot with no hookups. Other: Known overnight stop that is neither an RV park nor boondocking (e.g., fairgrounds, casino/parking lot, Elks/Moose lodge, Harvest Hosts, or a friend's driveway).</p>
       <select id="editSiteType">
         <option value="">Not set</option>
         <option value="rv_park">RV Park</option>
         <option value="boondock">Boondock</option>
         <option value="other">Other</option>
-        <option value="unknown">Unknown</option>
       </select></div>
     <div class="edit-field"><label for="editLocationType">Location Type</label>
       <select id="editLocationType">
@@ -2510,7 +2610,7 @@
         <option value="military_famcamp">Military Family Camp</option>
         <option value="dispersed_public_land">Dispersed/Public Land</option>
         <option value="overnight_parking">Overnight Lot / Casino</option>
-        <option value="host_club_stop">Host/Club Stop</option>
+        <option value="host_club_stop">Member Stay</option>
         <option value="friend">Friend</option>
       </select></div>
     <div class="edit-field"><label for="editVisibility">Visibility</label>
@@ -2521,7 +2621,6 @@
       <p class="set-hint hidden" id="editVisibilityHint">Dispersed/Public Land pins always stay public.</p>
     </div>
     <div class="edit-field"><label for="editNotes">Notes</label><textarea id="editNotes" rows="4"></textarea></div>
-    <button type="button" id="editMovePin" class="move-pin-btn">Move Pin</button>
   </div>
   <div class="edit-pin-foot">
     <button type="button" id="editPinCancel">Cancel</button>
@@ -2600,7 +2699,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.26.5</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.27.1</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2768,7 +2867,7 @@
           <option value="commercial_rv_park" selected>Commercial RV Park</option>
           <option value="public_campground">Public Campground</option>
           <option value="overnight_parking">Overnight Lot / Casino</option>
-          <option value="host_club_stop">Host / Club Stop</option>
+          <option value="host_club_stop">Member Stay</option>
           <option value="dispersed_public_land">Dispersed Land</option>
           <option value="military_famcamp">Military Family Camp</option>
           <option value="other">Other</option>
@@ -2819,7 +2918,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.26.5";
+const UI_VERSION = "v2026.12.27.1";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -2853,7 +2952,7 @@ const LOCATION_TYPES = [
   ["military_famcamp", "Military Family Camp"],
   ["dispersed_public_land", "Dispersed/Public Land"],
   ["overnight_parking", "Overnight Lot / Casino"],
-  ["host_club_stop", "Host/Club Stop"],
+  ["host_club_stop", "Member Stay"],
   ["friend", "Friend"],
 ];
 const LOCATION_TYPE_KEYS = LOCATION_TYPES.map(([k]) => k);
@@ -3257,8 +3356,6 @@ function syncFitLabels() {
   if (satHint) satHint.textContent = "Used by every Satellite View button. 15 shows the area, 21 is closest (good for checking a " + badge + " turn-in).";
   const rigCat = $("infoRigCategory");
   if (rigCat) rigCat.textContent = badge;
-  const editLab = $("editFitVerifiedLabel");
-  if (editLab) editLab.textContent = verified;
   applyStatusFitLabels($("statusSel"));
   applyStatusFitLabels($("setStartStatus"));
   document.querySelectorAll("#settingsDrawer .info-i").forEach((btn) => {
@@ -3430,6 +3527,16 @@ function applyCategoryPref(sev, pref) {
   if (pref === "caution" && sev === "danger") return "warning";
   return sev;
 }
+function bridgeHeightTier(clearIn, rigHeightInches) {
+  const clear = finiteNum(clearIn);
+  const height = finiteNum(rigHeightInches);
+  if (clear == null || height == null) return null;
+  if (clear <= height) return "danger";
+  if (clear < height + 2) return "warning";
+  return "clear";
+}
+function bridgeHazardIsRed(sev) { return sev === "danger" || sev === "warning"; }
+function bridgeHazardShown(sev) { return bridgeHazardIsRed(sev) || sev === "caution"; }
 function measureCategorizedWarning(w, rig) {
   const bits = [];
   let sev = null;
@@ -3437,9 +3544,13 @@ function measureCategorizedWarning(w, rig) {
   const tons = finiteNum(w.weight_tons);
   const maxLen = finiteNum(w.max_length_ft);
   if (clearIn != null) {
-    if (clearIn < rig.minClearanceInches) {
+    const tier = bridgeHeightTier(clearIn, rig.rigHeightInches);
+    if (tier === "danger") {
       sev = "danger";
-      bits.push("LOW CLEARANCE: " + formatFtIn(clearIn) + " — YOUR RIG NEEDS " + formatFtIn(rig.minClearanceInches));
+      bits.push("LOW CLEARANCE: " + formatFtIn(clearIn) + " — AT OR BELOW YOUR " + formatFtIn(rig.rigHeightInches) + " RIG");
+    } else if (tier === "warning") {
+      sev = "warning";
+      bits.push("TIGHT CLEARANCE: " + formatFtIn(clearIn) + " — LESS THAN 2 INCHES ABOVE YOUR " + formatFtIn(rig.rigHeightInches) + " RIG");
     } else {
       sev = "clear";
       bits.push(formatFtIn(clearIn) + " clearance is OK for your " + formatFtIn(rig.rigHeightInches) + " rig");
@@ -3469,14 +3580,24 @@ function collectBridgeAccessAlerts(p, rig) {
   const facts = pinBridgeFacts(p || {});
   const access = p && p.access_geometry && typeof p.access_geometry === "object" && !Array.isArray(p.access_geometry) ? p.access_geometry : null;
   const alerts = [];
-  let heightDanger = false, weightDanger = false;
-  if (facts.minClear != null && facts.minClear < rig.minClearanceInches) {
+  let heightDanger = false, heightTight = false, weightDanger = false;
+  const heightTier = facts.minClear != null ? bridgeHeightTier(facts.minClear, rig.rigHeightInches) : null;
+  if (heightTier === "danger") {
     heightDanger = true;
     alerts.push({
       severity: "danger", kind: "height", categoryKey: "low_clearance",
       category: "Low Clearance",
-      headline: "LOW OVERPASS: " + formatFtIn(facts.minClear) + " — YOUR RIG NEEDS " + formatFtIn(rig.minClearanceInches),
-      detail: facts.summary || "Posted clearance is below your rig's minimum overpass clearance.",
+      headline: "LOW OVERPASS: " + formatFtIn(facts.minClear) + " — AT OR BELOW YOUR " + formatFtIn(rig.rigHeightInches) + " RIG",
+      detail: facts.summary || "Posted clearance is at or below your rig height. There is not even 1 inch of headroom.",
+      clearanceIn: facts.minClear,
+    });
+  } else if (heightTier === "warning") {
+    heightTight = true;
+    alerts.push({
+      severity: "warning", kind: "height", categoryKey: "low_clearance",
+      category: "Low Clearance",
+      headline: "TIGHT OVERPASS: " + formatFtIn(facts.minClear) + " — LESS THAN 2 INCHES ABOVE YOUR " + formatFtIn(rig.rigHeightInches) + " RIG",
+      detail: facts.summary || "Posted clearance is higher than your rig but less than 2 inches of headroom. A 1-inch margin is a tight clearance.",
       clearanceIn: facts.minClear,
     });
   }
@@ -3498,7 +3619,7 @@ function collectBridgeAccessAlerts(p, rig) {
       detail: facts.summary || "A closed bridge is listed on the approach.",
     });
   }
-  if (facts.flagged && !heightDanger && !weightDanger && !facts.closed) {
+  if (facts.flagged && !heightDanger && !heightTight && !weightDanger && !facts.closed) {
     const bits = [];
     if (facts.minTons != null) bits.push(fmtTonsLimit(facts.minTons) + " posted");
     if (facts.minClear != null) bits.push(formatFtIn(facts.minClear) + " clearance");
@@ -3733,8 +3854,9 @@ function rigVerifiedLine(p) {
   return el("div", { class: "rig-verified last-verified", text: "Last verified: " + d });
 }
 function rigReadoutText(totalInches) {
-  const min = totalInches + 1;
-  return formatFtIn(totalInches) + " (" + totalInches + " in) · Min overpass clearance: " + formatFtIn(min) + " (" + min + " in)";
+  const yellow = totalInches + 1;
+  const green = totalInches + 2;
+  return formatFtIn(totalInches) + " (" + totalInches + " in) · Red ≤ " + formatFtIn(totalInches) + " · Yellow " + formatFtIn(yellow) + " · Green ≥ " + formatFtIn(green);
 }
 function clampRigInches(v) {
   const n = Math.round(Number(v));
@@ -3847,6 +3969,7 @@ function syncGuestUi() {
   const group = $("setEditModeGroup");
   if (group) group.classList.toggle("hidden", guest || viewer);
   if (guest || viewer) setEditMode(false);
+  else if (typeof syncEditModeUi === "function") syncEditModeUi();
   const accountCopy = !guest && !!(typeof canSyncAccountPreferences === "function" && canSyncAccountPreferences());
   if ($("setRigLocalNote")) {
     $("setRigLocalNote").textContent = accountCopy
@@ -4534,11 +4657,11 @@ function draftCard(p) {
       personPill(p),
       el("span", { class: "hhdt" }, draftChip())));
   const body = el("div", { class: "pinbody" });
+  const draftEditRow = pinEditActionRow(p); if (draftEditRow) body.append(draftEditRow);
   const dPerson = personLine(p); if (dPerson) body.append(dPerson);
   if (hasLatLon(p)) body.append(el("div", { class: "draft-coords" }, el("b", { text: "Coordinates" }), fmtCoords(p)));
   else body.append(el("div", { class: "draft-coords muted", text: "No coordinates yet, so this draft is not on the map." }));
   if (p.notes) body.append(el("div", { class: "small vhead", text: "Notes" }), notesBlock(p.notes));
-  const moveBtn = movePinButton(p); if (moveBtn) body.append(moveBtn);
   card.append(head, body);
   return card;
 }
@@ -4649,9 +4772,9 @@ function stayAwayCard(p) {
       el("span", { class: "hline" }, el("span", { class: "num", text: p.id + "." }), el("span", { class: "htitle", text: stayAwayTitle(p) })),
       el("span", { class: "hsub" }, el("span", { class: "meaning", text: sub }))));
   const body = el("div", { class: "pinbody" });
+  const stayEditRow = pinEditActionRow(p); if (stayEditRow) body.append(stayEditRow);
   if (hasLatLon(p)) body.append(el("div", { class: "draft-coords" }, el("b", { text: "Coordinates" }), fmtCoords(p)));
   else body.append(el("div", { class: "draft-coords muted", text: "No coordinates, so this stay-away spot is not on the map." }));
-  const moveBtn = movePinButton(p); if (moveBtn) body.append(moveBtn);
   if (p.clips.length) body.append(el("div", { class: "small vhead", text: "Clips" }), ...p.clips.map((c, i) => stayAwayWatch(c, i === 0)));
   if (p.notes) body.append(el("div", { class: "small vhead", text: "Notes" }), notesBlock(p.notes));
   card.append(head, body);
@@ -5527,13 +5650,9 @@ function syncCoeUi() {
   const n = COE ? (COE.plotted_count || coeParks().length) : 0;
   b.setAttribute("aria-pressed", String(coeOn));
   b.querySelector("span").textContent = COE ? "COE Parks (" + n + ")" : "COE Parks";
-  const legendCoe = document.querySelector('#mapLegend button[data-legend="coe"]');
-  if (legendCoe) {
-    legendCoe.setAttribute("aria-pressed", String(coeOn));
-    const count = legendCoe.querySelector(".lg-count");
-    if (count) count.textContent = " (" + n + ")";
-    legendCoe.setAttribute("aria-label", "COE Parks (" + n + ")");
-  }
+  const legendCoe = document.querySelector('#layerCoeCheck');
+  if (legendCoe) legendCoe.checked = !!coeOn;
+  document.querySelectorAll(".layer-coe-count").forEach((count) => { count.textContent = "(" + n + ")"; });
   $("coeFilters").classList.toggle("hidden", !coeOn);
   $("coeOpenOnly").setAttribute("aria-pressed", String(coeFilters.openOnly));
   $("coePullThru").setAttribute("aria-pressed", String(coeFilters.pullThrough));
@@ -5569,7 +5688,7 @@ async function toggleCoeLayer() {
     return;
   }
   const b = $("showCoe");
-  const legendCoe = document.querySelector('#mapLegend button[data-legend="coe"]');
+  const legendCoe = document.querySelector("#layerCoeCheck");
   b.disabled = true;
   if (legendCoe) legendCoe.disabled = true;
   setMsg("Loading COE parks…");
@@ -5583,7 +5702,7 @@ async function toggleCoeLayer() {
     setMsg(e.status === 0 ? "Can't reach the service." : "Could not load COE parks (" + (e.status || "error") + ").", "err");
   } finally {
     b.disabled = false;
-    const legendAfter = document.querySelector('#mapLegend button[data-legend="coe"]');
+    const legendAfter = document.querySelector("#layerCoeCheck");
     if (legendAfter) legendAfter.disabled = false;
   }
 }
@@ -5688,6 +5807,7 @@ function coeTipAnchor(p) {
 function showCoeTip(t, p) {
   t.classList.add("tip-coe");
   t.style.setProperty("--pc", "#0f766e");
+  const coeTipEdit = pinEditActionRow(p); if (coeTipEdit) t.append(coeTipEdit);
   const badge = el("span", { class: "coe-status " + coeStatusClass(p.status), text: p.status_label || titleCase(p.status) });
   t.append(
     el("div", { class: "tt", text: p.name }),
@@ -5730,8 +5850,6 @@ function showCoeTip(t, p) {
   const warnList = warningListBlock(p); if (warnList) t.append(el("div", { class: "tsec", text: "Rig warnings" }), warnList);
   const actions = [];
   if (hasLatLon(p)) actions.push(...mapLinks(p));
-  const moveBtn = movePinButton(p);
-  if (moveBtn) actions.push(moveBtn);
   if (actions.length) t.append(el("div", { class: "tip-actions" }, ...actions));
   bindDetailActionBar(t);
 }
@@ -6312,6 +6430,106 @@ function setLegendAll(on) {
   setCategoryColors([]);
   if (coeOn) toggleCoeLayer();
 }
+function mapFilterCheckRow(opts) {
+  const row = el("label", { class: "map-filter-opt" + (opts.cls ? " " + opts.cls : "") });
+  row.dataset.legend = opts.key || "";
+  const cb = el("input", { type: "checkbox" });
+  cb.autocomplete = "off";
+  if (opts.value != null) cb.value = opts.value;
+  cb.checked = !!opts.on;
+  cb.setAttribute("aria-label", opts.label);
+  row.append(cb);
+  if (opts.icon) row.append(opts.icon);
+  row.append(el("span", { class: "lg-label", text: opts.label }));
+  if (opts.count != null) row.append(el("span", { class: "lg-count", text: "(" + opts.count + ")" }));
+  cb.addEventListener("change", () => opts.onChange(cb.checked));
+  return row;
+}
+function fillMapStatusFilters() {
+  const box = $("mapStatusFilters");
+  if (!box) return;
+  box.textContent = "";
+  const stayN = stayAwayPins().filter((p) => stayAwayBaseMatches(p)).length;
+  const matching = withFilterOverride({ statuses: STATUS_KEYS.slice() }, () => allPins().filter(pinMatches));
+  const matchCounts = statusCountMap(matching);
+  STATUS_FILTERS.forEach(([value, label]) => {
+    const n = value === "stay_away" ? stayN : (matchCounts[value] != null ? matchCounts[value] : matching.filter((p) => statusMatches(p, value)).length);
+    box.append(mapFilterCheckRow({
+      key: "status-" + value,
+      value,
+      label: statusFilterLabel(value) || label,
+      count: n,
+      on: filters.statuses.includes(value),
+      icon: value === "stay_away" ? stayAwayIcon() : null,
+      onChange: (on) => toggleStatus(value, on),
+    }));
+  });
+}
+function fillMapSourceFilters() {
+  const box = $("mapSourceFilters");
+  if (!box) return;
+  box.textContent = "";
+  allSourceKeys().forEach((name) => {
+    const state = sourceParentState(name);
+    box.append(mapFilterCheckRow({
+      key: "source-" + name,
+      value: name,
+      label: name,
+      count: null,
+      on: state === "checked",
+      onChange: (on) => toggleSource(name, on),
+    }));
+    const cb = box.lastChild.querySelector("input");
+    if (cb) cb.indeterminate = state === "mixed";
+  });
+}
+function fillMapLayersList(box) {
+  if (!box) return;
+  box.textContent = "";
+  const add = (id, label, on, count, onChange) => {
+    const row = mapFilterCheckRow({ key: id, label, count, on, onChange });
+    const cb = row.querySelector("input");
+    if (id === "coe") { cb.id = box.id === "mapLayersList" ? "layerCoeCheck" : "layerCoeCheckPhone"; row.querySelector(".lg-count") && row.querySelector(".lg-count").classList.add("layer-coe-count"); }
+    box.append(row);
+  };
+  add("bridges", "Bridge Hazards", !!globalBridgeHazardsOn(), null, () => toggleBridgeLayer());
+  add("approaches", "Approaches", !!mainApproachesOn, null, (on) => { mainApproachesOn = !!on; syncTurningFromLayers(); });
+  add("routes", "Routes", !!mainRoutesOn, null, (on) => { mainRoutesOn = !!on; syncTurningFromLayers(); });
+  add("coe", "Corps of Engineers parks", !!coeOn, legendCoeCount(), () => toggleCoeLayer());
+  if ($("visitedStatesToggle") && !$("visitedStatesToggle").classList.contains("hidden")) {
+    add("visited", "Visited States", $("visitedStatesToggle").getAttribute("aria-pressed") === "true", null, () => $("visitedStatesToggle").click());
+  }
+}
+function syncTurningFromLayers() {
+  mainTurningOn = !!(mainApproachesOn || mainRoutesOn);
+  turningOverlaysOn = mainTurningOn;
+  const turns = $("mainTurningToggle");
+  if (turns) turns.setAttribute("aria-pressed", String(mainTurningOn));
+  if (parkMapPin) drawParkOverlays(parkMapPin);
+  if (typeof renderMainLeaflet === "function") renderMainLeaflet();
+  fillMapLayersList($("mapLayersList"));
+  fillMapLayersList($("mapLayersListPhone"));
+}
+function activeFilterCount() {
+  let n = 0;
+  if (!categoryIsAll()) n += 1;
+  if (!statusIsAll()) n += 1;
+  if (!sourceIsAll()) n += 1;
+  if (filters.bestGuess === false) n += 1;
+  if (!settings.showDrafts) n += 1;
+  return n;
+}
+function syncFilterBadges() {
+  const n = activeFilterCount();
+  ["filtersLayersBadge", "mapFiltersBadge"].forEach((id) => {
+    const badge = $(id);
+    if (!badge) return;
+    badge.textContent = String(n);
+    badge.classList.toggle("hidden", n < 1);
+    if (n < 1) badge.setAttribute("hidden", "");
+    else badge.removeAttribute("hidden");
+  });
+}
 function fillLegend() {
   $("updated").textContent = "Last updated: " + fmtTime(DATA.updated_at);
   const sd = $("statusDefs"); sd.textContent = "";
@@ -6320,15 +6538,6 @@ function fillLegend() {
   ml.setAttribute("role", "group");
   ml.setAttribute("aria-label", "Map category filters");
   ml.removeAttribute("aria-hidden");
-  const allBtn = el("button", { type: "button", class: "lg-all", text: "All" });
-  allBtn.id = "legendAllBtn";
-  allBtn.setAttribute("aria-pressed", String(categoryIsAll() && statusIsAll() && settings.showDrafts && filters.bestGuess !== false));
-  allBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); setLegendAll(true); });
-  const noneBtn = el("button", { type: "button", class: "lg-none", text: "None" });
-  noneBtn.id = "legendNoneBtn";
-  noneBtn.setAttribute("aria-pressed", String(categoryIsNone() && !coeOn));
-  noneBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); setLegendAll(false); });
-  ml.append(allBtn, noneBtn);
   const datasetCounts = legendDatasetCounts();
   const filterCounts = legendFilterCounts();
   visibleLocationTypes().forEach(([key, label]) => {
@@ -6337,45 +6546,102 @@ function fillLegend() {
     const lock = privateFriends ? el("span", { class: "lg-private-lock" }) : null;
     if (lock) lock.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const glyph = legendGlyphIcon(key === "friend" ? "friend" : key, PIN_GLYPH_FILL[key] || PIN_GLYPH_FILL.friend);
-    ml.append(legendPill({
+    ml.append(mapFilterCheckRow({
       key,
       label: privateFriends ? "Friends · Private" : label,
       count: legendCategoryCount(key, filterCounts),
       on: legendCategoryOn(key),
       icon: privateFriends ? lock : glyph,
-      onClick: () => toggleCategory(key, !legendCategoryOn(key)),
+      onChange: (on) => toggleCategory(key, on),
     }));
   });
   if (legendBestGuessDatasetCount(datasetCounts)) {
-    ml.append(legendPill({
+    ml.append(mapFilterCheckRow({
       key: "bestGuess",
       label: "Best-guess",
       count: legendBestGuessCount(),
       on: filters.bestGuess !== false,
       icon: legendGlyphIcon("commercial_rv_park", "#2563eb", true),
-      onClick: () => { filters.bestGuess = filters.bestGuess === false; render(); },
+      onChange: () => { filters.bestGuess = filters.bestGuess === false; render(); },
     }));
   }
   if (legendDraftDatasetCount()) {
-    ml.append(legendPill({
+    ml.append(mapFilterCheckRow({
       key: "draft",
       cls: "lg-draft",
       label: "Draft",
       count: legendDraftDatasetCount(),
       on: !!settings.showDrafts,
       icon: el("i", { class: "draftkey" }),
-      onClick: () => updateSetting("showDrafts", !settings.showDrafts),
+      onChange: (on) => updateSetting("showDrafts", on),
     }));
   }
-  ml.append(legendPill({
-    key: "coe",
-    cls: "lg-coe",
-    label: "COE Parks",
-    count: legendCoeCount(),
-    on: !!coeOn,
-    icon: legendGlyphIcon("coe", "#0f766e"),
-    onClick: () => toggleCoeLayer(),
-  }));
+  fillMapStatusFilters();
+  fillMapSourceFilters();
+  fillMapLayersList($("mapLayersList"));
+  fillMapLayersList($("mapLayersListPhone"));
+  syncFilterBadges();
+}
+let mapToolsReady = false;
+function closeMapToolsPanels() {
+  ["mapFiltersPanel", "mapLayersPanel"].forEach((id) => {
+    const panel = $(id);
+    if (!panel) return;
+    panel.classList.add("hidden");
+    panel.hidden = true;
+  });
+  ["filtersLayersBtn", "mapFiltersBtn", "mapLayersBtn"].forEach((id) => {
+    const btn = $(id);
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  });
+}
+function openMapToolsPanel(which) {
+  const phone = window.matchMedia("(max-width: 767px)").matches;
+  closeMapToolsPanels();
+  if (phone || which === "filters") {
+    const panel = $("mapFiltersPanel");
+    if (panel) { panel.classList.remove("hidden"); panel.hidden = false; }
+    const btn = phone ? $("filtersLayersBtn") : $("mapFiltersBtn");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+    const layersBlock = document.querySelector(".phone-layers-block");
+    if (layersBlock) layersBlock.classList.toggle("hidden", !phone);
+  }
+  if (!phone && which === "layers") {
+    const panel = $("mapLayersPanel");
+    if (panel) { panel.classList.remove("hidden"); panel.hidden = false; }
+    if ($("mapLayersBtn")) $("mapLayersBtn").setAttribute("aria-expanded", "true");
+  }
+}
+function initMapTools() {
+  if (mapToolsReady) return;
+  mapToolsReady = true;
+  if ($("legendAllBtn")) $("legendAllBtn").addEventListener("click", (e) => { e.preventDefault(); setLegendAll(true); });
+  if ($("legendNoneBtn")) $("legendNoneBtn").addEventListener("click", (e) => { e.preventDefault(); setLegendAll(false); });
+  if ($("filtersLayersBtn")) $("filtersLayersBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = $("mapFiltersPanel") && !$("mapFiltersPanel").hidden;
+    if (open) closeMapToolsPanels();
+    else openMapToolsPanel("filters");
+  });
+  if ($("mapFiltersBtn")) $("mapFiltersBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = $("mapFiltersPanel") && !$("mapFiltersPanel").hidden;
+    if (open) closeMapToolsPanels();
+    else openMapToolsPanel("filters");
+  });
+  if ($("mapLayersBtn")) $("mapLayersBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = $("mapLayersPanel") && !$("mapLayersPanel").hidden;
+    if (open) closeMapToolsPanels();
+    else openMapToolsPanel("layers");
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!$("mapFiltersPanel") || ($("mapFiltersPanel").hidden && $("mapLayersPanel") && $("mapLayersPanel").hidden)) return;
+    if (e.target.closest && (e.target.closest("#mapFiltersPanel") || e.target.closest("#mapLayersPanel") || e.target.closest("#mapToolsBar"))) return;
+    closeMapToolsPanels();
+  });
+  const phoneLayers = document.querySelector(".phone-layers-block");
+  if (phoneLayers) phoneLayers.classList.toggle("hidden", !window.matchMedia("(max-width: 767px)").matches);
 }
 
 /* ---------- Google Maps links ---------- */
@@ -6598,18 +6864,52 @@ function hdtBlock(p) {
     missing.length ? el("div", { class: "hdtmiss", text: "Not in the data yet: " + missing.join(", ") + ". Check before you roll." }) : null);
 }
 
+function pinHasStoredLocationType(p) {
+  return !!(p && String(p.location_type || "").trim());
+}
+function pinDotColor(p) {
+  if (pinHasStoredLocationType(p)) return pinGlyphFill(p);
+  return colorHex(p && p.color);
+}
+const STATUS_INFO_TEXT = "Confirmed: verified to fit 70+ ft HDT rigs via satellite, approaches, bridges, and/or firsthand stay. Best Guess: unverified — awaiting automated pipeline & satellite check. No Verified Fit: could not be confirmed for 70+ ft HDT rigs.";
+function statusLineWithInfo(st) {
+  const row = el("div", { class: "status-line" });
+  row.append(el("span", { text: "Status: " + st }));
+  const btn = el("button", { type: "button", class: "info-i" }, el("span", { text: "i" }));
+  btn.setAttribute("aria-label", "About Status");
+  btn.title = STATUS_INFO_TEXT;
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const pop = $("filterInfoPop");
+    if (!pop) { window.alert(STATUS_INFO_TEXT); return; }
+    pop.textContent = STATUS_INFO_TEXT;
+    pop.classList.remove("hidden");
+    const r = btn.getBoundingClientRect();
+    pop.style.left = Math.max(12, Math.min(r.left, window.innerWidth - pop.offsetWidth - 12)) + "px";
+    pop.style.top = Math.min(r.bottom + 6, window.innerHeight - pop.offsetHeight - 12) + "px";
+  });
+  row.append(btn);
+  return row;
+}
+function pinSubtitle(p) {
+  if (pinHasStoredLocationType(p)) return locationTypeLabel(pinLocationType(p));
+  const color = (p && p.color) || "";
+  const meaning = (p && p.meaning) || "";
+  return color && meaning ? color + " · " + meaning : (color || meaning);
+}
 function pinHead(p) {
   const c = itemCounts(p);
   const personal = typeof isPersonalPin === "function" && isPersonalPin(p);
   return el("summary", { class: "pinhead" },
-    el("span", { class: "dot", style: "background:" + colorHex(p.color) }),
+    el("span", { class: "dot", style: "background:" + pinDotColor(p) }),
     el("span", { class: "htext" },
       el("span", { class: "hline" },
         el("span", { class: "num", text: (personal ? "P" : (p.label || p.number)) + "." }),
         el("span", { class: "htitle", text: p.place || "" }),
         personal ? null : el("span", { class: "hcount", text: "(" + c.total + ")" })),
       el("span", { class: "hsub" },
-        el("span", { class: "meaning", text: personal ? PERSONAL_PIN_LABEL : (p.color + " · " + p.meaning) }),
+        el("span", { class: "meaning", text: personal ? PERSONAL_PIN_LABEL : pinSubtitle(p) }),
         el("span", { class: "hbreak", text: personal ? "Family & Friends" : (plural(c.parks, "park") + " · " + plural(c.videos, "HDT video")) })),
       personPill(p),
       personal ? null : el("span", { class: "hhdt" }, ...hdtChips(p), rigSafetyBadge(p))),
@@ -6739,7 +7039,7 @@ function notesBlock(text) {
   return box;
 }
 function pinCard(p, hoverView) {
-  const card = el("details", { class: "pin" + ((typeof isPersonalPin === "function" && isPersonalPin(p)) ? " personal" : ""), style: "--pc:" + colorHex(p.color) });
+  const card = el("details", { class: "pin" + ((typeof isPersonalPin === "function" && isPersonalPin(p)) ? " personal" : ""), style: "--pc:" + pinDotColor(p) });
   card.dataset.pin = String(typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number);
   const body = el("div", { class: "pinbody" });
   card.append(pinHead(p), body);
@@ -6754,12 +7054,11 @@ function pinCard(p, hoverView) {
   card.querySelector("summary").addEventListener("click", () => {
     requestAnimationFrame(() => { if (card.open) presentRigSafety(p); });
   });
+  const editRow = pinEditActionRow(p); if (editRow) body.append(editRow);
   if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
     body.append(personalLabelNode());
     personalPinButtons(p).forEach((b) => body.append(b));
   } else {
-    const editBtn = editPinButton(p); if (editBtn) body.append(editBtn);
-    const moveBtn = movePinButton(p); if (moveBtn) body.append(moveBtn);
     const visitedBtn = typeof markVisitedButton === "function" ? markVisitedButton(p) : null; if (visitedBtn) body.append(visitedBtn);
   }
   const pLine = personLine(p); if (pLine) body.append(pLine);
@@ -6779,13 +7078,15 @@ function pinCard(p, hoverView) {
 }
 
 /* ---------- Edit Mode: edit existing pin details only; OFF on every fresh load ---------- */
-const EDIT_CATEGORIES = [
-  ["Green", "Family"],
-  ["Orange", "Friends"],
-  ["Pink", "National Park"],
-  ["Blue", "Locations"],
-];
-const EDIT_MEANING = { Green: "Family", Orange: "Friends", Pink: "National Park", Blue: "Locations", Purple: "BTBT" };
+const LOCATION_TYPE_LEGACY = {
+  commercial_rv_park: ["Blue", "Locations"],
+  public_campground: ["Pink", "National Park"],
+  military_famcamp: ["Blue", "Military Family Camp"],
+  dispersed_public_land: ["Blue", "Dispersed/Public Land"],
+  overnight_parking: ["Blue", "Overnight Lot / Casino"],
+  host_club_stop: ["Purple", "Member Stay"],
+  friend: ["Orange", "Friends"],
+};
 function canEditPin(p) {
   if (typeof isPersonalPin === "function" && isPersonalPin(p)) return false;
   return !!(!isGuest() && !(typeof isViewer === "function" && isViewer()) && editModeOn && p && !isDraft(p) && !isStayAwayPin(p) && !isCoePark(p) && p.number != null && (p.layer === "btbt" || !p.layer || p.layer === "pins"));
@@ -6804,8 +7105,8 @@ function editPinButton(p) {
 function pinCollection(p) { return p && p.layer === "btbt" ? "btbt_pins" : "pins"; }
 function currentEditSiteType(p) {
   if (!p) return "";
-  if (typeof p.site_type === "string" && SITE_TYPE_KEYS.includes(p.site_type)) return p.site_type;
-  const flagged = SITE_TYPES.filter(([, field]) => p[field] === true).map(([k]) => k);
+  if (typeof p.site_type === "string" && SITE_TYPE_KEYS.includes(p.site_type)) return p.site_type === "unknown" ? "" : p.site_type;
+  const flagged = SITE_TYPES.filter(([, field]) => p[field] === true).map(([k]) => k).filter((k) => k !== "unknown");
   if (flagged.length === 1) return flagged[0];
   if (flagged.length > 1) return flagged[0];
   return "";
@@ -6822,8 +7123,12 @@ function syncEditModeUi() {
   const box = $("setEditMode"), pill = $("editModePill");
   if (box) box.checked = editModeOn;
   if (pill) {
-    pill.classList.toggle("hidden", !editModeOn);
-    pill.setAttribute("aria-pressed", String(editModeOn));
+    const admin = !isGuest() && !(typeof isViewer === "function" && isViewer());
+    pill.classList.toggle("hidden", !admin);
+    pill.classList.toggle("is-on", !!editModeOn);
+    pill.setAttribute("aria-pressed", String(!!editModeOn));
+    pill.textContent = editModeOn ? "Edit Mode ON" : "Edit Mode OFF";
+    pill.setAttribute("aria-label", editModeOn ? "Edit Mode is on. Tap to turn off." : "Edit Mode is off. Tap to turn on.");
   }
 }
 function setEditMode(on) {
@@ -6833,20 +7138,6 @@ function setEditMode(on) {
   if (!editModeOn) { closeEditPin(); cancelMovePin(); }
   syncEditModeUi();
   if (DATA) render();
-}
-function fillEditCategoryOptions(p) {
-  const sel = $("editCategory");
-  sel.textContent = "";
-  if (p && p.layer === "btbt") {
-    sel.append(el("option", { value: "Purple", text: "BTBT" }));
-    sel.value = "Purple";
-    sel.disabled = true;
-    return;
-  }
-  sel.disabled = false;
-  EDIT_CATEGORIES.forEach(([color, label]) => sel.append(el("option", { value: color, text: label })));
-  const color = EDIT_CATEGORIES.some(([c]) => c === p.color) ? p.color : "Blue";
-  sel.value = color;
 }
 function showEditPinError(text) {
   const err = $("editPinError");
@@ -6862,14 +7153,14 @@ function openEditPin(p) {
   $("editPinTitle").textContent = "Edit Pin " + (p.label || p.number);
   $("editPlace").value = p.place || "";
   $("editRegion").value = p.region || "";
-  fillEditCategoryOptions(p);
   if ($("editLocationType")) $("editLocationType").value = pinLocationType(p);
   if ($("editVisibility")) $("editVisibility").value = pinIsPrivate(p) ? "private" : "public";
   syncEditVisibilityLock();
   $("editPerson").value = pinPerson(p);
-  $("editStatus").value = ["confirmed", "best guess", "no verified fit"].includes(p.status) ? p.status : "best guess";
-  $("editFitVerified").checked = p.fit_verified === true;
   $("editSiteType").value = currentEditSiteType(p);
+  const sitePop = $("editSiteTypeInfoPop"), siteInfo = $("editSiteTypeInfo");
+  if (sitePop) sitePop.classList.add("hidden");
+  if (siteInfo) siteInfo.setAttribute("aria-expanded", "false");
   $("editNotes").value = p.notes || "";
   showEditPinError("");
   $("editPinSave").disabled = false;
@@ -6903,22 +7194,26 @@ function showEditToast(text, ms) {
   editToastTimer = setTimeout(() => { t.classList.add("hidden"); t.textContent = ""; }, ms || 2200);
 }
 function readEditUpdates() {
-  const color = $("editCategory").value;
   const person = $("editPerson").value.trim();
   const site = $("editSiteType").value;
-  return {
+  const locationType = $("editLocationType") ? $("editLocationType").value : pinLocationType(editPinTarget);
+  const updates = {
     place: $("editPlace").value.trim(),
     region: $("editRegion").value.trim(),
     person: person ? person : null,
-    color,
-    meaning: EDIT_MEANING[color] || color,
-    status: $("editStatus").value,
-    fit_verified: $("editFitVerified").checked,
-    site_type: site ? site : null,
     notes: $("editNotes").value,
-    location_type: $("editLocationType") ? $("editLocationType").value : pinLocationType(editPinTarget),
-    visibility: ($("editLocationType") && $("editLocationType").value === "dispersed_public_land") ? "public" : ($("editVisibility") ? $("editVisibility").value : "public"),
+    location_type: locationType,
+    visibility: (locationType === "dispersed_public_land") ? "public" : ($("editVisibility") ? $("editVisibility").value : "public"),
   };
+  const prevSite = editPinTarget ? currentEditSiteType(editPinTarget) : "";
+  const prevUnknown = !!(editPinTarget && !prevSite && pinSiteTypes(editPinTarget).includes("unknown"));
+  if (site) updates.site_type = site;
+  else if (!prevUnknown) updates.site_type = null;
+  if (editPinTarget && locationType && locationType !== pinLocationType(editPinTarget)) {
+    const legacy = LOCATION_TYPE_LEGACY[locationType];
+    if (legacy) { updates.color = legacy[0]; updates.meaning = legacy[1]; }
+  }
+  return updates;
 }
 function syncEditVisibilityLock() {
   const loc = $("editLocationType"), vis = $("editVisibility"), hint = $("editVisibilityHint");
@@ -6984,6 +7279,14 @@ function initEditPin() {
   $("editPinSave").addEventListener("click", saveEditPin);
   $("editMovePin").addEventListener("click", () => { if (editPinTarget) startMovePin(editPinTarget); });
   if ($("editLocationType")) $("editLocationType").addEventListener("change", syncEditVisibilityLock);
+  if ($("editSiteTypeInfo")) $("editSiteTypeInfo").addEventListener("click", (e) => {
+    e.preventDefault();
+    const pop = $("editSiteTypeInfoPop"), btn = $("editSiteTypeInfo");
+    if (!pop || !btn) return;
+    const open = pop.classList.contains("hidden");
+    pop.classList.toggle("hidden", !open);
+    btn.setAttribute("aria-expanded", String(open));
+  });
   $("editPinModal").addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.preventDefault(); closeEditPin(); }
   });
@@ -7125,6 +7428,15 @@ function movePinButton(p) {
     startMovePin(p);
   });
   return b;
+}
+function pinEditActionRow(p) {
+  const editBtn = editPinButton(p);
+  const moveBtn = movePinButton(p);
+  if (!editBtn && !moveBtn) return null;
+  const row = el("div", { class: "pin-edit-actions" });
+  if (editBtn) row.append(editBtn);
+  if (moveBtn) row.append(moveBtn);
+  return row;
 }
 function showMovePinError(text) {
   const err = $("movePinError");
@@ -7749,7 +8061,7 @@ let mapView = { x: 0, y: 0, w: PROJ.W, h: PROJ.H }, mapSel = null;
 function mapZoom() { return PROJ.W / mapView.w; }
 // Outline pins stay a constant screen unit via pinScale(); visual size then follows the live zoom curve.
 function pinScale() { const px = $("usmap").getBoundingClientRect().width || PROJ.W; return mapView.w / px; }
-const PIN_SCALE_POINTS = [[3, 1.12], [4, 1.14], [6, 1.18], [7, 1.20], [8, 1.24], [9, 1.26], [10, 1.30], [11, 1.34]];
+const PIN_HEIGHT_POINTS = [[4, 50], [6, 48], [7, 46], [8, 42], [9, 40], [10, 36], [11, 32], [14, 28]];
 const PIN_DETAIL_ZOOM = 8;
 const PIN_CLUSTER_ZOOM = 6.5;
 const PIN_CLUSTER_RADIUS_PX = 58;
@@ -7762,21 +8074,35 @@ function leafletEquivalentZoom() {
   }
   return 4 + Math.log2(Math.max(mapZoom(), 0.001));
 }
-function pinVisualScale(zoom) {
+function pinTouchBump() {
+  try {
+    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return 4;
+  } catch (_) {}
+  return (window.innerWidth || 0) <= 1024 ? 3 : 0;
+}
+function pinTargetHeight(zoom) {
   const z = zoom == null ? leafletEquivalentZoom() : zoom;
-  if (z <= PIN_SCALE_POINTS[0][0]) return PIN_SCALE_POINTS[0][1];
-  const last = PIN_SCALE_POINTS[PIN_SCALE_POINTS.length - 1];
-  if (z >= last[0]) return last[1];
-  for (let i = 1; i < PIN_SCALE_POINTS.length; i++) {
-    const [z1, s1] = PIN_SCALE_POINTS[i];
-    if (z <= z1) {
-      const [z0, s0] = PIN_SCALE_POINTS[i - 1];
-      const t = (z - z0) / Math.max(0.0001, z1 - z0);
-      return s0 + (s1 - s0) * t;
+  const pts = PIN_HEIGHT_POINTS;
+  let h = pts[pts.length - 1][1];
+  if (z <= pts[0][0]) h = pts[0][1];
+  else if (z >= pts[pts.length - 1][0]) h = pts[pts.length - 1][1];
+  else {
+    for (let i = 1; i < pts.length; i++) {
+      const [z1, h1] = pts[i];
+      if (z <= z1) {
+        const [z0, h0] = pts[i - 1];
+        const t = (z - z0) / Math.max(0.0001, z1 - z0);
+        h = h0 + (h1 - h0) * t;
+        break;
+      }
     }
   }
-  return 1;
+  return h + pinTouchBump();
 }
+function pinVisualScale(zoom) {
+  return pinTargetHeight(zoom) / LEAFLET_PIN_H;
+}
+function clusterVisualScale() { return 1.08; }
 function pinDetailVisible(zoom) {
   return (zoom == null ? leafletEquivalentZoom() : zoom) >= PIN_DETAIL_ZOOM - 0.001;
 }
@@ -7858,31 +8184,48 @@ function updateAdminZoomReadout() {
     pill.textContent = "Zoom " + mapZoom().toFixed(1) + "x";
   }
 }
+let lastPinPresentationKey = "";
 function syncPinZoomPresentation() {
   const z = leafletEquivalentZoom();
   const scale = pinVisualScale(z);
   const detail = pinDetailVisible(z);
-  document.documentElement.style.setProperty("--pin-visual-scale", String(scale));
+  const scaleText = String(scale);
+  const clusterText = String(clusterVisualScale());
+  const scaleKey = scale.toFixed(3);
+  const leafletOn = typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet();
+  const zoomText = leafletOn && typeof mainLeaflet !== "undefined" && mainLeaflet ? String(mainLeaflet.getZoom()) : "";
+  const key = [scaleText, clusterText, detail ? "1" : "0", leafletOn ? "L" : "O", zoomText, scaleKey].join("|");
   const leafletEl = $("mainLeaflet");
-  if (leafletEl) {
-    leafletEl.style.setProperty("--pin-visual-scale", String(scale));
-    leafletEl.classList.toggle("pins-detail-on", detail);
-    leafletEl.dataset.pinScale = scale.toFixed(3);
-    if (typeof mainLeaflet !== "undefined" && mainLeaflet) leafletEl.dataset.zoom = String(mainLeaflet.getZoom());
-  }
   const svg = $("usmap");
-  if (svg) {
-    svg.classList.toggle("pins-detail-on", detail);
-    svg.dataset.pinScale = scale.toFixed(3);
+  if (key === lastPinPresentationKey && leafletEl && leafletEl.dataset.pinScale === scaleKey) {
+    if (leafletEl && zoomText) leafletEl.dataset.zoom = zoomText;
+    updateAdminZoomReadout();
+    return;
   }
-  document.querySelectorAll("#pinLayer .mpin .pushpin-wrap").forEach((wrap) => {
-    const moving = wrap.parentNode && wrap.parentNode.classList && wrap.parentNode.classList.contains("moving");
-    wrap.setAttribute("transform", outlinePushpinWrapTransform(moving));
-  });
-  document.querySelectorAll("#pinLayer .pin-cluster-mark").forEach((g) => {
-    const s = pinScale();
-    g.setAttribute("transform", "translate(" + g.dataset.x + " " + g.dataset.y + ") scale(" + (s * scale) + ")");
-  });
+  lastPinPresentationKey = key;
+  if (leafletEl) {
+    if (leafletEl.style.getPropertyValue("--pin-visual-scale") !== scaleText) leafletEl.style.setProperty("--pin-visual-scale", scaleText);
+    if (leafletEl.style.getPropertyValue("--cluster-visual-scale") !== clusterText) leafletEl.style.setProperty("--cluster-visual-scale", clusterText);
+    leafletEl.classList.toggle("pins-detail-on", detail);
+    leafletEl.dataset.pinScale = scaleKey;
+    if (zoomText) leafletEl.dataset.zoom = zoomText;
+  }
+  if (svg) {
+    if (svg.style.getPropertyValue("--pin-visual-scale") !== scaleText) svg.style.setProperty("--pin-visual-scale", scaleText);
+    if (svg.style.getPropertyValue("--cluster-visual-scale") !== clusterText) svg.style.setProperty("--cluster-visual-scale", clusterText);
+    svg.classList.toggle("pins-detail-on", detail);
+    svg.dataset.pinScale = scaleKey;
+  }
+  if (!leafletOn) {
+    document.querySelectorAll("#pinLayer .mpin .pushpin-wrap").forEach((wrap) => {
+      const moving = wrap.parentNode && wrap.parentNode.classList && wrap.parentNode.classList.contains("moving");
+      wrap.setAttribute("transform", outlinePushpinWrapTransform(moving));
+    });
+    document.querySelectorAll("#pinLayer .pin-cluster-mark").forEach((g) => {
+      const s = pinScale();
+      g.setAttribute("transform", "translate(" + g.dataset.x + " " + g.dataset.y + ") scale(" + (s * clusterVisualScale()) + ")");
+    });
+  }
   updateAdminZoomReadout();
 }
 function zoomIntoPinCluster(members) {
@@ -8230,13 +8573,14 @@ function showDraftTip(t, p) {
     el("div", { class: "tt", text: p.draft_id + ". " + draftTitle(p) }),
     p.location && p.location !== draftTitle(p) ? el("div", { text: p.location }) : null);
   const who = personTipRow(p); if (who) t.append(who);
+  const draftTipEdit = pinEditActionRow(p); if (draftTipEdit) t.append(draftTipEdit);
   t.append(
     el("div", { class: "thdt" }, draftChip()),
     el("div", { class: "draft-coords" }, el("b", { text: "Coordinates" }), fmtCoords(p)));
   if (p.notes) t.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
   const draftCall = callButton(p);
   if (draftCall) t.append(draftCall);
-  t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), movePinButton(p), moreButton(p, '#list details.pin[data-draft="' + p.key + '"]', () => { draftOpen = true; })));
+  t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), moreButton(p, '#list details.pin[data-draft="' + p.key + '"]', () => { draftOpen = true; })));
   bindDetailActionBar(t);
 }
 // Stay-away spots get no Nearby sites list, status, site type or fit verdict: they are warnings, not places to stay.
@@ -8248,10 +8592,11 @@ function showStayAwayTip(t, p) {
     el("div", { class: "tt", text: p.id + ". " + stayAwayTitle(p) }),
     p.location && p.location !== stayAwayTitle(p) ? el("div", { text: p.location }) : null,
     hasLatLon(p) ? el("div", { class: "draft-coords" }, el("b", { text: "Coordinates" }), fmtCoords(p)) : null);
+  const stayTipEdit = pinEditActionRow(p); if (stayTipEdit) t.append(stayTipEdit);
   if (p.notes) t.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
   const stayCall = callButton(p);
   if (stayCall) t.append(stayCall);
-  t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), movePinButton(p)));
+  t.append(el("div", { class: "tip-actions" }, ...mapLinks(p)));
   bindDetailActionBar(t);
 }
 function showTip(g, p) {
@@ -8273,20 +8618,20 @@ function showTip(g, p) {
     positionTip(g, t, true);
     return;
   }
-  const lg = (DATA.legend || []).find((l) => l.color === p.color);
   const parks = pinParks(p).map((x) => x.name).filter(Boolean);
   const vids = pinVideos(p);
   const st = p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : "";
   const tipTitle = el("div", { class: "pin-details-title-row" });
   tipTitle.append(el("div", { class: "tt", text: (typeof isPersonalPin === "function" && isPersonalPin(p) ? "P" : (p.label || p.number)) + ". " + (p.place || "") }));
   const tipTracks = trainTracksToggle(p); if (tipTracks) tipTitle.append(tipTracks);
+  const tipEditRow = pinEditActionRow(p); if (tipEditRow) t.append(tipEditRow);
   t.append(tipTitle);
   if (typeof isPersonalPin === "function" && isPersonalPin(p)) t.append(personalLabelNode());
   const who = personTipRow(p); if (who) t.append(who);
-  t.append(el("div", null, el("span", { class: "dot", style: "background:" + colorHex(p.color) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
-      el("span", { text: (p.color || "") + (lg ? " · " + lg.meaning : p.meaning ? " · " + p.meaning : "") })));
+  t.append(el("div", null, el("span", { class: "dot", style: "background:" + pinDotColor(p) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
+      el("span", { text: pinSubtitle(p) })));
   if (!(typeof isPersonalPin === "function" && isPersonalPin(p))) {
-    t.append(el("div", { text: "Status: " + st }),
+    t.append(statusLineWithInfo(st),
       el("div", { text: "Site type: " + pinSiteTypes(p).map(siteTypeLabel).join(", ") }),
       el("div", { class: "thdt" }, ...hdtChips(p), rigSafetyBadge(p)));
     appendPinDetailLead(t, p);
@@ -8294,7 +8639,7 @@ function showTip(g, p) {
   appendPinFacts(t, p, { skipHookups: true });
   const warnList = warningListBlock(p); if (warnList) t.append(warnList);
   if (p.notes) t.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
-  t.style.setProperty("--pc", colorHex(p.color));
+  t.style.setProperty("--pc", pinDotColor(p));
   if (p.map_placement === "best guess") t.append(el("div", { class: "small", text: "Map spot is a best guess; check it against the wall map." }));
   const ua = unpoweredArea(p);
   if (ua) t.append(el("div", { class: "tdry", text: "Unpowered / dry-camp area" + (ua.area_type ? ": " + areaTypeLabel(ua.area_type) : "") + (bigRigCapacity(ua) ? " · " + hdtPlusLabel() + " HDT/big-rig capacity " + bigRigCapacity(ua) : "") }));
@@ -8306,7 +8651,7 @@ function showTip(g, p) {
   const go = moreButton(p, '#list details.pin[data-pin="' + (typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number) + '"]', () => { OPEN.add(typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number); saveOpen(); });
   const pinCall = callButton(p);
   if (pinCall) t.append(pinCall);
-  const personalActs = (typeof isPersonalPin === "function" && isPersonalPin(p)) ? personalPinButtons(p) : [editPinButton(p), movePinButton(p)];
+  const personalActs = (typeof isPersonalPin === "function" && isPersonalPin(p)) ? personalPinButtons(p) : [];
   const visitedBtn = (typeof markVisitedButton === "function" && !(typeof isPersonalPin === "function" && isPersonalPin(p))) ? markVisitedButton(p) : null;
   t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), ...personalActs, visitedBtn, go));
   t.classList.remove("hidden");
@@ -8973,9 +9318,11 @@ function resetSettings() {
 
 /* ---------- Filters drawer info glyphs ---------- */
 const FILTER_INFO = [
-  ["#catTitle", "Location Type", "Type of property: commercial RV park, public campground, overnight lot/casino, host/club stop, or your personal pins. Friends / Personal pins are strictly private to your own account and never shown to anyone else."],
-  ["#siteTypeTitle", "Overnight Site Type", "How the stop is used overnight: full RV park, dry/boondock camping, or other/unknown."],
-  ["#statusTitle", "Status", "Confirmed Fit, Needs Review, No Fit / Too Small, New, and Stay Away. Status is the only fit filter."],
+  ["#catTitle", "Location Type", "Type of property: commercial RV park, public campground, overnight lot/casino, Member Stay, or your personal pins. Friends / Personal pins are strictly private to your own account and never shown to anyone else."],
+  ["#siteTypeTitle", "Overnight Site Type", "How the stop is used overnight: RV Park, Boondock, or Other."],
+  ["#statusTitle", "Status", "Confirmed: verified to fit 70+ ft HDT rigs via satellite, approaches, bridges, and/or firsthand stay. Best Guess: unverified — awaiting automated pipeline & satellite check. No Verified Fit: could not be confirmed for 70+ ft HDT rigs."],
+  ["#mapStatusTitle", "Status", "Confirmed: verified to fit 70+ ft HDT rigs via satellite, approaches, bridges, and/or firsthand stay. Best Guess: unverified — awaiting automated pipeline & satellite check. No Verified Fit: could not be confirmed for 70+ ft HDT rigs."],
+  ["#statusDefsTitle", "Status", "Confirmed: verified to fit 70+ ft HDT rigs via satellite, approaches, bridges, and/or firsthand stay. Best Guess: unverified — awaiting automated pipeline & satellite check. No Verified Fit: could not be confirmed for 70+ ft HDT rigs."],
   ["#srcTitle", "Source / YouTube Channel", "Filter stops by the 70+ ft HDT YouTube creators or sources that covered them."],
   ["#hookTitle", "Hookups", "Filters parks with confirmed electric, water, or sewer info; parks marked Unknown are hidden when a specific hookup is chosen."],
 ];
@@ -8983,15 +9330,14 @@ let filterInfoOpenBtn = null;
 let filterInfoPinned = false;
 let filterInfoHideTimer = 0;
 function initFilterInfo() {
-  const drawer = $("pinsDrawer");
-  if (!drawer || $("filterInfoPop")) return;
+  if ($("filterInfoPop")) return;
   const pop = el("div", { class: "info-pop hidden", id: "filterInfoPop" });
   pop.setAttribute("role", "tooltip");
   pop.setAttribute("aria-live", "polite");
   document.body.append(pop);
   const hoverOk = window.matchMedia("(hover: hover) and (pointer: fine)");
   for (const [sel, title, text] of FILTER_INFO) {
-    const target = drawer.querySelector(sel);
+    const target = document.querySelector(sel);
     if (!target) continue;
     const b = el("button", { type: "button", class: "info-i" }, el("span", { text: "i" }));
     b.id = sel.slice(1) + "Info";
@@ -9042,7 +9388,10 @@ function initFilterInfo() {
     closeFilterInfo();
     b.focus({ preventScroll: true });
   }, true);
-  drawer.addEventListener("scroll", () => { if (filterInfoOpenBtn) placeFilterInfo(filterInfoOpenBtn); }, { passive: true });
+  const drawer = $("pinsDrawer");
+  if (drawer) drawer.addEventListener("scroll", () => { if (filterInfoOpenBtn) placeFilterInfo(filterInfoOpenBtn); }, { passive: true });
+  const mapFilters = $("mapFiltersPanel");
+  if (mapFilters) mapFilters.addEventListener("scroll", () => { if (filterInfoOpenBtn) placeFilterInfo(filterInfoOpenBtn); }, { passive: true });
   window.addEventListener("resize", () => closeFilterInfo());
 }
 function openFilterInfo(b, title, text, pinned) {
@@ -9099,7 +9448,7 @@ const SETTING_INFO = [
   ['label[for="setRigTractor"]', "Tractor Length", "Length of the tractor from bumper to the rear-mounted pin, in feet. Default is 31 ft."],
   ['label[for="setRigTrailer"]', "Trailer Length", "Trailer length from bumper to front cap, in feet. Default is 42 ft."],
   ['label[for="setRigLength"]', "Combined Length", "Overall combined length of tractor + trailer, bumper to bumper, in feet. Default 72 ft. Clear this field to fall back to 70+ ft labels. Verified pins were checked to the 70+ ft HDT standard."],
-  ["#setRigHeightLabel", "Rig Height", "Maximum height of either the tractor or the trailer, whichever is taller. Feet and inches are stored as total inches. Min overpass clearance is that height plus 1 inch, so a 13 ft 3 in rig needs 13 ft 4 in of posted clearance."],
+  ["#setRigHeightLabel", "Rig Height", "Enter your exact rig height. Red (Danger): bridge clearance is at or below your rig height. Yellow (Caution): clearance is exactly 1 inch higher. Green (OK / Clear): clearance is 2 or more inches higher. A 13 ft 3 in rig treats 13 ft 3 in or lower as red, 13 ft 4 in as yellow, and 13 ft 5 in or higher as green."],
   ['label[for="setRigKingpin"]', "Kingpin to Axle Center", "Measure from the kingpin to the midpoint between two axles, or to the center axle on a 3-axle rig. Default is 31 ft. Used for turning radius and off-tracking."],
   ['label[for="setRigGcw"]', "Gross Combined Weight", "Optional. Loaded tractor plus RV combined weight in pounds, for bridges with posted weight limits. Leave blank if you do not know it."],
   ['label[for="setRigAxle"]', "Heaviest Axle Weight", "Optional. Weight on the heaviest axle, in pounds, for bridges with posted axle limits. Leave blank if you do not know it."],
@@ -9257,7 +9606,7 @@ function initSettings() {
   $("settingsBackdrop").addEventListener("click", closeSettings);
   $("setReset").addEventListener("click", resetSettings);
   $("setEditMode").addEventListener("change", () => setEditMode($("setEditMode").checked));
-  $("editModePill").addEventListener("click", () => setEditMode(false));
+  $("editModePill").addEventListener("click", () => setEditMode(!editModeOn));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (disclaimerGateOpen()) return;
@@ -9439,7 +9788,7 @@ function exitCabPreview() {
 function sampleCabHazardPin() {
   const rig = getRigSettings();
   const sampleClear = 157;
-  const minClear = sampleClear < rig.minClearanceInches ? sampleClear : Math.max(12, rig.minClearanceInches - 1);
+  const minClear = sampleClear <= rig.rigHeightInches ? sampleClear : Math.max(12, rig.rigHeightInches);
   let tons = 18;
   if (rig.grossCombinedWeightLbs != null) tons = Math.max(1, Math.floor(rig.grossCombinedWeightLbs / 4000));
   return {
@@ -10802,12 +11151,11 @@ function detailsParkInfo(p) {
     if (p.notes) col.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
     return col;
   }
-  const lg = (DATA.legend || []).find((l) => l.color === p.color);
   const st = p.status ? p.status.charAt(0).toUpperCase() + p.status.slice(1) : "";
   col.append(
-    el("div", null, el("span", { class: "dot", style: "background:" + colorHex(p.color) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
-      el("span", { text: (p.color || "") + (lg ? " · " + lg.meaning : p.meaning ? " · " + p.meaning : "") })),
-    el("div", { text: "Status: " + st }),
+    el("div", null, el("span", { class: "dot", style: "background:" + pinDotColor(p) + ";width:11px;height:11px;margin-right:5px;vertical-align:-1px" }),
+      el("span", { text: pinSubtitle(p) })),
+    statusLineWithInfo(st),
     el("div", { text: "Site type: " + pinSiteTypes(p).map(siteTypeLabel).join(", ") }));
   if (pinLocationType(p) === "military_famcamp") {
     col.append(el("div", { text: "Location type: Military Family Camp" }));
@@ -11024,6 +11372,7 @@ function fillPinDetails(p) {
   holdParkMap();
   releaseSatPreviewObservers(body);
   body.textContent = "";
+  const detailsEditRow = pinEditActionRow(p); if (detailsEditRow) body.append(detailsEditRow);
   const titleRow = el("div", { class: "pin-details-title-row" });
   titleRow.append(el("div", { class: "pin-details-title tt", text: pinDetailsTitle(p) }));
   const tracks = trainTracksToggle(p); if (tracks) titleRow.append(tracks);
@@ -11080,8 +11429,6 @@ function fillPinDetails(p) {
   const actions = el("div", { class: "pin-details-actions tip-actions" });
   if (typeof isPersonalPin === "function" && isPersonalPin(p)) personalPinButtons(p).forEach((b) => actions.append(b));
   else {
-    const editBtn = editPinButton(p); if (editBtn) actions.append(editBtn);
-    const moveBtn = movePinButton(p); if (moveBtn) actions.append(moveBtn);
     const visitedBtn = typeof markVisitedButton === "function" ? markVisitedButton(p) : null; if (visitedBtn) actions.append(visitedBtn);
   }
   const zoomBtn = (typeof zoomParkButton === "function") ? zoomParkButton(p) : null; if (zoomBtn) actions.append(zoomBtn);
@@ -11473,7 +11820,7 @@ function initRigWizard() {
 /* ---------- Bridge hazards: exact FHWA NBI markers from pin.bridges.items ---------- */
 const BRIDGE_HAZARD_MIN_ZOOM = 20;
 const BRIDGE_CLEARANCE_MAX_REAL_IN = 240;
-const BRIDGE_TIGHT_MARGIN_IN = 2;
+const BRIDGE_TIGHT_MARGIN_IN = 1;
 let bridgesLayerPref = "auto";
 let bridgeHazardsDrawnCount = 0;
 let bridgeLayerZoomOn = false;
@@ -11507,16 +11854,17 @@ function evaluateBridgeHazard(item, rig) {
   const closed = bridgeItemClosed(item);
   const posted = bridgeItemWeightPosted(item);
   const backend = String((item && item.severity) || "").toLowerCase();
-  if (closed) return "warning";
-  if (clearIn != null && clearIn <= height) return "warning";
-  if (clearIn != null && clearIn <= height + BRIDGE_TIGHT_MARGIN_IN) return "caution";
+  if (closed) return "danger";
+  const tier = bridgeHeightTier(clearIn, height);
+  if (tier === "danger") return "danger";
+  if (tier === "warning") return "caution";
   if (posted) return "caution";
-  if (backend === "warning") {
-    if (clearIn != null && clearIn > height + BRIDGE_TIGHT_MARGIN_IN) return posted ? "caution" : "clear";
-    return "warning";
+  if (backend === "warning" || backend === "danger") {
+    if (clearIn != null && clearIn >= height + 2) return posted ? "caution" : "clear";
+    return "danger";
   }
   if (backend === "caution") {
-    if (clearIn != null && clearIn > height + BRIDGE_TIGHT_MARGIN_IN && !posted) return "clear";
+    if (clearIn != null && clearIn >= height + 2 && !posted) return "clear";
     return "caution";
   }
   return "clear";
@@ -11599,12 +11947,12 @@ function hazardPinsForLayer() {
   const consider = (p, force) => {
     pinBridgeItems(p).forEach((item) => {
       const sev = evaluateBridgeHazard(item, getRigSettings());
-      if (sev !== "warning" && sev !== "caution") return;
+      if (!bridgeHazardShown(sev)) return;
       const id = String(item.nbi_structure_id || (item.lat + "," + item.lon));
       const prev = seen.get(id);
       if (prev) {
-        if (prev.severity !== "warning" && sev === "warning") {
-          prev.severity = "warning";
+        if (!bridgeHazardIsRed(prev.severity) && bridgeHazardIsRed(sev)) {
+          prev.severity = sev;
           prev.item = item;
           prev.pin = p;
         }
@@ -11628,13 +11976,13 @@ function hazardPinsForLayer() {
 }
 function bridgeHazardLabel(rec) {
   const item = rec.item || {};
-  const sev = rec.severity === "warning" ? "WARNING" : "CAUTION";
+  const sev = bridgeHazardIsRed(rec.severity) ? "DANGER" : "CAUTION";
   return sev + " bridge hazard: " + (item.road_name || "bridge") + (item.reason ? ". " + item.reason : "");
 }
 function bridgeHazardPopHtml(rec) {
   const item = rec.item || {};
-  const sev = rec.severity === "warning" ? "warning" : "caution";
-  const badge = sev === "warning" ? "WARNING" : "CAUTION";
+  const sev = bridgeHazardIsRed(rec.severity) ? "danger" : "caution";
+  const badge = sev === "danger" ? "DANGER" : "CAUTION";
   const dist = finiteNum(item.distance_mi);
   const dir = item.direction ? String(item.direction) : "";
   const distLine = (dist != null ? dist + " mi" : "") + (dir ? (dist != null ? " " : "") + dir : "");
@@ -11733,8 +12081,8 @@ function syncBridgeMapNote() {
   note.textContent = text;
 }
 function bridgeHazardIcon(sev, extraClass) {
-  const fill = sev === "warning" ? "#e10600" : "#f5c400";
-  const ink = sev === "warning" ? "#fff" : "#111";
+  const fill = bridgeHazardIsRed(sev) ? "#e10600" : "#f5c400";
+  const ink = bridgeHazardIsRed(sev) ? "#fff" : "#111";
   const html = '<svg viewBox="0 0 28 26" width="28" height="26" aria-hidden="true"><polygon points="14,1 27,25 1,25" fill="#111"/><polygon points="14,4 24.2,23 3.8,23" fill="' + fill + '"/><text x="14" y="19" text-anchor="middle" font-size="12" font-weight="900" fill="' + ink + '">!</text></svg>';
   return L.divIcon({ className: "bridge-hazard-icon sev-" + sev + (extraClass ? " " + extraClass : ""), html, iconSize: [28, 26], iconAnchor: [14, 24], popupAnchor: [0, -22] });
 }
@@ -11748,7 +12096,7 @@ function drawParkBridgeHazards(p) {
   if (!p) return;
   pinBridgeItems(p).forEach((item) => {
     const sev = evaluateBridgeHazard(item, getRigSettings());
-    if (sev !== "warning" && sev !== "caution") return;
+    if (!bridgeHazardShown(sev)) return;
     const rec = { item, pin: p, severity: sev, nbi: String(item.nbi_structure_id || "") };
     const marker = L.marker([Number(item.lat), Number(item.lon)], {
       icon: bridgeHazardIcon(sev),
@@ -11767,7 +12115,7 @@ function syncFitHazardsBtn(p) {
   if (!btn) return;
   const n = p ? pinBridgeItems(p).filter((it) => {
     const sev = evaluateBridgeHazard(it, getRigSettings());
-    return sev === "warning" || sev === "caution";
+    return bridgeHazardShown(sev);
   }).length : 0;
   btn.classList.toggle("hidden", !n);
   btn.disabled = !n;
@@ -11779,7 +12127,7 @@ function fitParkHazards() {
   const pts = [[Number(parkMapPin.lat), Number(parkMapPin.lon)]];
   pinBridgeItems(parkMapPin).forEach((item) => {
     const sev = evaluateBridgeHazard(item, getRigSettings());
-    if (sev === "warning" || sev === "caution") pts.push([Number(item.lat), Number(item.lon)]);
+    if (bridgeHazardShown(sev)) pts.push([Number(item.lat), Number(item.lon)]);
   });
   if (pts.length < 2) return;
   try { parkLeaflet.fitBounds(pts, { padding: [28, 28], maxZoom: 14 }); } catch (_) {}
@@ -11812,7 +12160,7 @@ const MAIN_STREET_ATTR = "Esri World Street Map © Esri, HERE, Garmin, USGS, Int
 let mainLeaflet = null, mainSatLayer = null, mainSatLabelLayer = null, mainStreetLayer = null;
 let mainPinGroup = null, mainBridgeGroup = null, mainOverlayGroup = null, mainCoeGroup = null, mainNearbyCircle = null;
 let mainLayerPref = "satellite", mainLayer = "satellite", mainTileFails = 0, mainFellBack = false;
-let pinsDrawerOpen = false, mainTurningOn = true, mainLeafletReady = false;
+let pinsDrawerOpen = false, mainTurningOn = true, mainApproachesOn = true, mainRoutesOn = true, mainLeafletReady = false;
 let mainLeafletLayerRefreshTimer = null, mainLeafletRenderedZoom = null;
 const MAIN_LEAFLET_LAYER_REFRESH_MS = 110;
 function syncMainLeafletZoomUi() {
@@ -11821,21 +12169,23 @@ function syncMainLeafletZoomUi() {
   syncMainZoomButtons();
   syncPinZoomPresentation();
 }
+function refreshMainLeafletLayersNow() {
+  clearTimeout(mainLeafletLayerRefreshTimer);
+  mainLeafletLayerRefreshTimer = null;
+  if (!mainLeaflet) return;
+  syncStayAwayZoom();
+  syncBridgeLayerZoom();
+  if (DATA && mainMapIsLeaflet()) {
+    renderMainLeafletPins();
+    renderMainLeafletCoe();
+    renderMainLeafletBridges();
+    renderMainLeafletOverlays();
+  }
+  mainLeafletRenderedZoom = mainLeaflet.getZoom();
+}
 function scheduleMainLeafletLayerRefresh() {
   clearTimeout(mainLeafletLayerRefreshTimer);
-  mainLeafletLayerRefreshTimer = setTimeout(() => {
-    mainLeafletLayerRefreshTimer = null;
-    if (!mainLeaflet) return;
-    syncStayAwayZoom();
-    syncBridgeLayerZoom();
-    if (DATA && mainMapIsLeaflet()) {
-      renderMainLeafletPins();
-      renderMainLeafletCoe();
-      renderMainLeafletBridges();
-      renderMainLeafletOverlays();
-    }
-    mainLeafletRenderedZoom = mainLeaflet.getZoom();
-  }, MAIN_LEAFLET_LAYER_REFRESH_MS);
+  mainLeafletLayerRefreshTimer = setTimeout(refreshMainLeafletLayersNow, MAIN_LEAFLET_LAYER_REFRESH_MS);
 }
 const mainPinMarkers = new Map();
 const mainCoeMarkers = new Map();
@@ -11978,7 +12328,7 @@ function ensureMainLeaflet() {
   mainLeaflet.on("zoom", () => { syncMainLeafletZoomUi(); });
   mainLeaflet.on("zoomend", () => {
     syncMainLeafletZoomUi();
-    scheduleMainLeafletLayerRefresh();
+    refreshMainLeafletLayersNow();
   });
   mainLeaflet.on("moveend", () => {
     syncMainLeafletZoomUi();
@@ -12175,7 +12525,9 @@ function selectedPinHidesMarker() {
 function syncMainPinMarkers() {
   if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet()) renderMainLeafletPins();
 }
-function addLeafletPinMarker(p) {
+const warmedLeafletPinMarkers = new Map();
+let warmedLeafletPinStamp = "";
+function createLeafletPinMarker(p) {
   const moving = isMovingThisPin(p);
   const lat = moving ? movePinState.lat : p.lat, lon = moving ? movePinState.lon : p.lon;
   const marker = L.marker([lat, lon], {
@@ -12183,20 +12535,37 @@ function addLeafletPinMarker(p) {
     keyboard: true,
     draggable: false,
     pane: "mainPinPane",
-    riseOnHover: true,
+    riseOnHover: false,
     title: (typeof isStayAwayPin === "function" && isStayAwayPin(p)) ? "STAY AWAY — Do not bring a 70+ ft rig" : (p.place || p.name || ""),
     zIndexOffset: moving ? 1600 : 800,
   });
   bindLeafletPin(marker, p);
+  return marker;
+}
+function warmLeafletPinMarkers() {
+  if (!DATA || !mainLeaflet) return;
+  const stamp = String(DATA.updated_at || "") + ":" + String((DATA.pins && DATA.pins.length) || 0);
+  if (stamp !== warmedLeafletPinStamp) {
+    warmedLeafletPinMarkers.clear();
+    warmedLeafletPinStamp = stamp;
+  }
+  allPins().forEach((p) => {
+    if (!p || isDraft(p) || (typeof isStayAwayPin === "function" && isStayAwayPin(p))) return;
+    if (!Number.isFinite(p.lat) || !Number.isFinite(p.lon)) return;
+    const key = pinKey(p);
+    if (!warmedLeafletPinMarkers.has(key)) warmedLeafletPinMarkers.set(key, createLeafletPinMarker(p));
+  });
+}
+function addLeafletPinMarker(p) {
+  const moving = isMovingThisPin(p);
+  const key = pinKey(p);
+  let marker = (!moving && !editModeOn) ? warmedLeafletPinMarkers.get(key) : null;
+  if (marker) marker.setLatLng([p.lat, p.lon]);
+  else marker = createLeafletPinMarker(p);
   mainPinGroup.addLayer(marker);
-  mainPinMarkers.set(pinKey(p), marker);
+  mainPinMarkers.set(key, marker);
   bindMovingLeafletMarker(marker, p);
   bindEditModePinDrag(marker, p);
-  const node = marker.getElement() && marker.getElement().querySelector(".mpin");
-  if (node) {
-    node.dataset.key = pinKey(p);
-    if (typeof isStayAwayPin === "function" && isStayAwayPin(p)) node.title = "STAY AWAY — Do not bring a 70+ ft rig";
-  }
 }
 function addLeafletClusterMarker(members) {
   const count = members.length;
@@ -12211,12 +12580,37 @@ function addLeafletClusterMarker(members) {
   });
   mainPinGroup.addLayer(marker);
 }
+let mainLeafletPinsSig = "";
+function mainLeafletPinsSignature() {
+  const clustering = pinClusteringOn();
+  const zoom = mainLeaflet ? mainLeaflet.getZoom() : 0;
+  const q = $("q") ? $("q").value : "";
+  return [
+    clustering ? "c" + Number(zoom).toFixed(2) : "p",
+    (filters.statuses || []).join(","),
+    (filters.colors || []).join(","),
+    (filters.sources || []).join(","),
+    filters.bestGuess === false ? "0" : "1",
+    mapForce || "",
+    q,
+    movePinState ? [movePinState.lat, movePinState.lon, movePinState.key || ""].join(",") : "",
+    editModeOn ? "e" : "",
+    DATA && DATA.updated_at ? DATA.updated_at : "",
+    String((DATA && DATA.pins && DATA.pins.length) || 0),
+  ].join("|");
+}
 function renderMainLeafletPins() {
   if (!mainLeaflet || !mainPinGroup) return;
-  mainPinGroup.clearLayers();
-  mainPinMarkers.clear();
   if (!DATA) return;
   syncPinZoomPresentation();
+  const sig = mainLeafletPinsSignature();
+  if (!pinClusteringOn() && sig === mainLeafletPinsSig && mainPinMarkers.size) {
+    mainLeafletRenderedZoom = mainLeaflet.getZoom();
+    return;
+  }
+  mainPinGroup.clearLayers();
+  mainPinMarkers.clear();
+  mainLeafletPinsSig = sig;
   const shown = allPins().filter((p) => pinMatches(p) || pinKey(p) === mapForce);
   const placed = shown.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
   placed.sort((a, b) => (a.color === "Purple") - (b.color === "Purple") || b.lat - a.lat);
@@ -12266,8 +12660,8 @@ function pointInBridgeTriangle(px, py, ax, ay) {
   return !(hasNeg && hasPos);
 }
 function drawBridgeHazardTriangle(ctx, x, y, sev, selected) {
-  const fill = sev === "warning" ? "#e10600" : "#f5c400";
-  const ink = sev === "warning" ? "#fff" : "#111";
+  const fill = bridgeHazardIsRed(sev) ? "#e10600" : "#f5c400";
+  const ink = bridgeHazardIsRed(sev) ? "#fff" : "#111";
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(x, y - 23);
@@ -12449,7 +12843,7 @@ function renderMainLeafletOverlays() {
       if (pinMatches(p) && accessHasOverlayData(pinAccess(p))) pins.push(p);
     });
   }
-  if (mainTurningOn) {
+  if (mainRoutesOn) {
     pins.forEach((p) => {
       const access = pinAccess(p) || {};
       accessRouteSegments(access).forEach((seg, index) => {
@@ -12472,7 +12866,7 @@ function renderMainLeafletOverlays() {
     const meters = Number(settings.nearbyMi) * 1609.344;
     mainNearbyCircle = L.circle([selected.lat, selected.lon], { radius: meters, color: "#38bdf8", weight: 2, fillColor: "#38bdf8", fillOpacity: 0.08, pane: "mainOverlayPane", className: "nearby-radius" }).addTo(mainLeaflet);
   }
-  if (mainTurningOn) drawRecommendedApproach(selected);
+  if (mainApproachesOn) drawRecommendedApproach(selected);
   if (typeof renderVisitedStatesOverlay === "function") renderVisitedStatesOverlay();
 }
 const APPROACH_LABEL = "Suggested Last-Mile Approach — verify posted signs";
@@ -12568,6 +12962,7 @@ function renderMainLeaflet() {
   renderMainLeafletBridges();
   renderMainLeafletOverlays();
   renderMainLeafletCoe();
+  warmLeafletPinMarkers();
   syncPinsDrawerUi();
   const toggle = $("mainTurningToggle");
   if (toggle) toggle.setAttribute("aria-pressed", String(mainTurningOn));
@@ -12724,11 +13119,15 @@ function initMainMapUi() {
   if (bridges) bridges.addEventListener("click", () => toggleBridgeLayer());
   if (turns) turns.addEventListener("click", () => {
     mainTurningOn = !mainTurningOn;
+    mainApproachesOn = mainTurningOn;
+    mainRoutesOn = mainTurningOn;
     turningOverlaysOn = mainTurningOn;
     turns.setAttribute("aria-pressed", String(mainTurningOn));
     if (parkMapPin) drawParkOverlays(parkMapPin);
     renderMainLeaflet();
+    if (typeof fillLegend === "function" && DATA) fillLegend();
   });
+  if (typeof initMapTools === "function") initMapTools();
   if ($("rotateLeftBtn")) $("rotateLeftBtn").addEventListener("click", () => { ensureMainLeaflet(); nudgeMapBearing(mainLeaflet, -MAP_ROTATE_STEP); });
   if ($("rotateRightBtn")) $("rotateRightBtn").addEventListener("click", () => { ensureMainLeaflet(); nudgeMapBearing(mainLeaflet, MAP_ROTATE_STEP); });
   if ($("resetNorthBtn")) $("resetNorthBtn").addEventListener("click", () => { ensureMainLeaflet(); resetMapNorth(mainLeaflet); });
@@ -12906,11 +13305,13 @@ function aboutLegendItems() {
     try { const v = colorHex(name); return v && v !== "#999" ? v : fallback; } catch (_) { return fallback; }
   };
   return [
-    ["pin", hex("Green", "#2e9e4f"), "Green", "Family"],
-    ["pin", hex("Orange", "#f28c28"), "Orange", "Friends"],
-    ["pin", hex("Pink", "#e8559a"), "Pink", "National Park"],
-    ["pin", hex("Blue", "#2f6fdb"), "Blue", "Locations"],
-    ["pin", hex("Purple", "#6d28d9"), "Purple", "BTBT"],
+    ["pin", PIN_GLYPH_FILL.commercial_rv_park, "Commercial RV Park/Resort", "Pin color follows Location Type"],
+    ["pin", PIN_GLYPH_FILL.public_campground, "Public Campground", "Pin color follows Location Type"],
+    ["pin", PIN_GLYPH_FILL.overnight_parking, "Overnight Lot / Casino", "Pin color follows Location Type"],
+    ["pin", PIN_GLYPH_FILL.host_club_stop, "Member Stay", "Harvest Hosts, clubs, and member stays"],
+    ["pin", PIN_GLYPH_FILL.dispersed_public_land, "Dispersed/Public Land", "Pin color follows Location Type"],
+    ["pin", PIN_GLYPH_FILL.friend, "Friend", "Family and friend stays"],
+    ["pin", hex("Purple", "#6d28d9"), "BTBT", "Big Truck Big Travels"],
     ["sq", "", "Draft", "Amber square, work in progress"],
     ["sa", "", "Stay-away", "STAY AWAY — Do not bring a 70+ ft rig"],
     ["famcamp", "", "Military Family Camp", "Veteran and authorized DoD access"],
@@ -13044,7 +13445,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.26.5 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.27.1 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
