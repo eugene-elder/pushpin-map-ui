@@ -373,9 +373,12 @@ test.describe("Desktop dockable pin details", () => {
     await expect(panel.locator(".edit-pin-btn")).toBeVisible();
     await expect(panel.locator(".move-pin-btn")).toBeVisible();
     await panel.locator(".move-pin-btn").click();
-    await expect(page.locator("#movePinBar")).toBeVisible();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
     await page.locator("#movePinCancel").click();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
 
     await revealMapPin(page, "b90");
     await page.locator('.mpin[data-key="b90"]').click();

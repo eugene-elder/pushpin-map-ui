@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { mockApi, mockRecalcMoved, unlock, openSettings, attachConsoleGuard, useOutlineMap, revealMapPin, showStayAwayStatus } = require("./helpers");
+const { mockApi, mockRecalcMoved, unlock, openSettings, attachConsoleGuard, useOutlineMap, revealMapPin, showStayAwayStatus, movePinCoordText } = require("./helpers");
 
 const LEGEND = [
   { color: "Green", hex: "#2e7d32", meaning: "Family" },
@@ -137,7 +137,7 @@ async function boot(page) {
   const captured = await mockMoveApi(page);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
   return { errors, captured };
 }
 
@@ -177,15 +177,18 @@ async function openCard(page, selector) {
 
 async function moveByClick(page, button, lat, lon) {
   await button.click();
-  await expect(page.locator("#movePinBar")).toBeVisible();
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+  await expect(page.locator("#movePinSave")).toBeVisible();
+  await expect(page.locator("#movePinCancel")).toBeVisible();
   const dest = await mapPointFor(page, lat, lon);
   await page.mouse.click(dest.x, dest.y);
-  const preview = await page.locator("#movePinPreview").textContent();
+  const preview = await movePinCoordText(page);
   const match = /^Lat (-?\d+\.\d{6}) · Lon (-?\d+\.\d{6})$/.exec(preview);
   expect(match).toBeTruthy();
   await expect(page.locator("#editToast")).toBeHidden({ timeout: 6000 });
   await page.locator("#movePinSave").click();
-  await expect(page.locator("#movePinBar")).toBeHidden();
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+  await expect(page.locator("#movePinSave")).toBeHidden();
   await expect(page.locator("#editToast")).toHaveText("Pin moved and flagged for re-verification");
   return { lat: Number(match[1]), lon: Number(match[2]) };
 }

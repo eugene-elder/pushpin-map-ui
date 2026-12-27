@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.27.3</title>
+<title>HDT Pin Map · v2026.12.27.4</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.27.3"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.27.4"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -626,8 +626,22 @@
   .set-info dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; font-weight: 700; }
   #setReset { width: 100%; margin-top: 4px; min-height: 54px; color: var(--stop); border-color: var(--stop); background: var(--card); }
   /* ---------- Edit Mode: off on every fresh load; header pill + pin Edit buttons only while ON ---------- */
+  .edit-mode-group { display: flex; align-items: center; gap: 4px; flex: none; }
+  .edit-mode-group.is-moving { padding: 3px; border: 1px solid rgba(255,255,255,.62); border-radius: 999px; background: rgba(255,255,255,.08); }
   .edit-mode-pill { align-self: center; min-height: 44px; min-width: 44px; margin: 0; padding: 6px 12px; border-radius: 999px;
     background: rgba(255,255,255,.10); color: #fff; border: 2px solid rgba(255,255,255,.38); font-weight: 900; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+  #movePinCancel, #movePinSave { min-height: 44px; min-width: 44px; margin: 0; padding: 6px 10px; border-radius: 999px;
+    font-weight: 900; font-size: .78rem; letter-spacing: .02em; white-space: nowrap; }
+  #movePinCancel { background: rgba(255,255,255,.12); color: #fff; border: 1.5px solid rgba(255,255,255,.42); }
+  #movePinSave { background: #ffb000; color: #2a1a00; border: 1.5px solid #2a1a00; }
+  #movePinSave:disabled { opacity: .7; cursor: wait; }
+  #movePinCancel.hidden, #movePinSave.hidden { display: none !important; }
+  @media (max-width: 767px) {
+    html.move-pin-open .brand { display: none; }
+    .edit-mode-group.is-moving { max-width: calc(100vw - 120px); }
+    #movePinCancel, #movePinSave { padding: 4px 8px; font-size: .68rem; }
+    .edit-mode-group.is-moving .edit-mode-pill { padding: 4px 7px; font-size: .62rem; }
+  }
   .edit-mode-pill.is-on, .edit-mode-pill[aria-pressed="true"] { background: #ffb000; color: #2a1a00; border-color: #2a1a00; box-shadow: 0 0 0 2px rgba(255,176,0,.45); }
   .edit-mode-pill:active { transform: scale(.98); }
   html[data-theme=night] .edit-mode-pill { background: rgba(255,255,255,.10); color: #eef2f8; border-color: rgba(255,255,255,.38); }
@@ -644,21 +658,6 @@
   .pinbody > .edit-pin-btn, .pinbody > .move-pin-btn { width: 100%; margin: 8px 0 4px; }
   .maptip .tip-actions .edit-pin-btn, .maptip .tip-actions .move-pin-btn { grid-column: 1 / -1; margin: 0; }
   #editMovePin { width: 100%; min-height: 52px; margin: 4px 0 8px; }
-  #movePinBar { position: fixed; z-index: 82; left: 50%; bottom: calc(var(--dock) + 8px); transform: translateX(-50%);
-    width: min(560px, calc(100vw - 16px)); max-height: min(42vh, 280px); overflow: auto; background: var(--card); color: var(--ink); border: 3px solid #ffb000; border-radius: 18px;
-    box-shadow: var(--shadow-lg); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
-  #movePinBar.hidden { display: none !important; }
-  #movePinTitle { margin: 0 0 4px; font-size: 1.15rem; font-weight: 900; }
-  #movePinHint { margin: 0 0 6px; font-weight: 800; color: var(--ink); line-height: 1.25; }
-  @media (max-width: 600px) {
-    #movePinHint { font-size: .8rem; white-space: nowrap; letter-spacing: -.015em; }
-  }
-  #movePinPreview { margin: 0 0 8px; font-weight: 900; font-size: 1.2rem; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
-  #movePinError { margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--stop-bg); color: var(--stop); font-weight: 800; }
-  #movePinActions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  #movePinSave { background: var(--act); color: var(--act-ink); border-color: var(--act-line); font-weight: 900; min-height: 52px; }
-  #movePinSave:disabled { opacity: .7; cursor: wait; }
-  #movePinCancel { min-height: 52px; font-weight: 800; }
   html.move-recalc-open, html.move-recalc-open body { overflow: hidden; }
   #movePinRecalcBackdrop { position: fixed; inset: 0; z-index: 90; background: rgba(5,10,20,.62); }
   #movePinRecalcModal { position: fixed; z-index: 91; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -747,6 +746,7 @@
   #editToast { position: fixed; z-index: 80; left: 50%; bottom: calc(var(--dock) + 18px); transform: translateX(-50%);
     max-width: min(420px, calc(100vw - 24px)); padding: 12px 18px; border-radius: 14px; background: var(--go); color: #fff;
     font-weight: 900; box-shadow: var(--shadow-lg); text-align: center; }
+  #editToast.is-error { background: var(--stop); color: #fff; }
   html[data-theme=night] #editToast { color: #052e16; }
   @media (prefers-color-scheme: dark) { html[data-theme=auto] #editToast { color: #052e16; } }
   @media (max-width: 600px) {
@@ -1077,7 +1077,7 @@
   html.cab-preview, html.cab-preview body { overflow: hidden; height: 100%; background: #07090f; }
   html.cab-preview #lockBox, html.cab-preview #app, html.cab-preview #rigAlert, html.cab-preview #pinDetailsPanel,
   html.cab-preview #settingsBackdrop, html.cab-preview #settingsDrawer, html.cab-preview #aboutBackdrop, html.cab-preview #aboutModal, html.cab-preview #launchSplash, html.cab-preview #appMenuPanel, html.cab-preview #disclaimerGate,
-  html.cab-preview #editPinBackdrop, html.cab-preview #editPinModal, html.cab-preview #editToast, html.cab-preview #movePinBar,
+  html.cab-preview #editPinBackdrop, html.cab-preview #editPinModal, html.cab-preview #editToast, html.cab-preview #editModeGroup,
   html.cab-preview #movePinRecalcBackdrop, html.cab-preview #movePinRecalcModal { display: none !important; }
   #cabPreviewChrome { display: none; }
   html.cab-preview #cabPreviewChrome { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: #07090f; color: #fff; }
@@ -1360,7 +1360,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.27.3) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.27.4) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1517,7 +1517,6 @@
   #mainLeaflet .bridge-hazard { cursor: pointer; }
   .zoom-park-btn { min-height: 48px; font-weight: 800; }
   html.move-pin-open #mainLeaflet { cursor: crosshair; }
-  html.move-pin-open .mapcol { bottom: calc(var(--dock, 0px) + var(--move-bar-space, 188px)); height: auto; }
   html.move-pin-open .maplegend, html.move-pin-open .map-quick, html.move-pin-open .map-float-search { pointer-events: none; opacity: .55; }
   html.desktop-details.details-dock-bottom .layout,
   html.desktop-details.details-dock-left .layout,
@@ -1847,7 +1846,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.27.3) ---------- */
+  /* ---------- My Visited Map (v2026.12.27.4) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -1899,7 +1898,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.27.3 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.27.4 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2037,7 +2036,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.27.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.27.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2084,9 +2083,13 @@
         </div>
       </div>
       <div class="topactions">
-        <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="false" aria-label="Edit Mode is off. Tap to turn on.">Edit Mode OFF</button>
+        <div id="editModeGroup" class="edit-mode-group">
+          <button type="button" id="movePinCancel" class="move-pin-header-btn hidden">Cancel</button>
+          <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
+          <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="false" aria-label="Edit Mode is off. Tap to turn on.">Edit Mode OFF</button>
+        </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.27.3</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.27.4</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2335,7 +2338,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.27.3</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.27.4</span></div>
     </section>
   </div>
 
@@ -2744,16 +2747,6 @@
   </div>
 </div>
 <div class="hidden" id="editToast" role="status" aria-live="polite"></div>
-<div class="hidden" id="movePinBar" role="dialog" aria-modal="false" aria-labelledby="movePinTitle">
-  <h2 id="movePinTitle">Move Pin</h2>
-  <p id="movePinHint">Drag the pin to move it, or tap anywhere on the map</p>
-  <p id="movePinPreview" aria-live="polite">Lat 0.000000 · Lon 0.000000</p>
-  <p class="err hidden" id="movePinError" role="alert"></p>
-  <div id="movePinActions">
-    <button type="button" id="movePinCancel">Cancel</button>
-    <button type="button" id="movePinSave">Save / Confirm</button>
-  </div>
-</div>
 <div class="hidden" id="movePinRecalcBackdrop"></div>
 <div class="hidden" id="movePinRecalcModal" role="dialog" aria-modal="true" aria-labelledby="movePinRecalcTitle" aria-hidden="true">
   <div class="move-recalc-head">
@@ -2839,7 +2832,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.27.3</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.27.4</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3058,7 +3051,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.27.3";
+const UI_VERSION = "v2026.12.27.4";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4124,6 +4117,148 @@ function syncGuestUi() {
 }
 
 class ApiError extends Error { constructor(status, body) { super((body && body.error) || ("HTTP " + status)); this.status = status; this.body = body || {}; } }
+const CLIENT_ERROR_QUEUE_KEY = "pinmap_pending_errors";
+const CLIENT_ERROR_MAX_SESSION = 10;
+const CLIENT_ERROR_MAX_QUEUE = 20;
+let clientErrorCount = 0;
+const clientErrorSeen = new Set();
+let clientErrorBusy = false;
+function clientErrorWritePath(path) {
+  const p = String(path || "").split("?")[0];
+  return p === "/pin" || p === "/watched" || p === "/api/pins/recalc-moved" || p === "/personal-pins" || p.indexOf("/personal-pins/") === 0;
+}
+function compactClientError(entry) {
+  const src = entry && typeof entry === "object" ? entry : {};
+  return {
+    path: String(src.path || "").slice(0, 180),
+    method: String(src.method || "GET").slice(0, 12),
+    status: Number(src.status) || 0,
+    code: String(src.code || "").slice(0, 80),
+    message: String(src.message || "").slice(0, 240),
+    detail: String(src.detail || "").slice(0, 400),
+    app_version: UI_VERSION,
+  };
+}
+function queueClientError(entry) {
+  try {
+    const raw = localStorage.getItem(CLIENT_ERROR_QUEUE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const next = Array.isArray(list) ? list : [];
+    next.push(compactClientError(entry));
+    while (next.length > CLIENT_ERROR_MAX_QUEUE) next.shift();
+    localStorage.setItem(CLIENT_ERROR_QUEUE_KEY, JSON.stringify(next));
+  } catch (_) {}
+}
+async function postClientError(entry) {
+  const s = getSession();
+  if (!s) return "skip";
+  try {
+    const r = await fetch(API + "/client-error", {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + s.token,
+      },
+      body: JSON.stringify(compactClientError(entry)),
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      keepalive: true,
+    });
+    return r.ok ? "ok" : "fail";
+  } catch (_) {
+    return "offline";
+  }
+}
+function reportClientError(entry) {
+  try {
+    if (clientErrorBusy) return;
+    if (!getSession()) return;
+    const compact = compactClientError(entry);
+    if (compact.path === "/client-error") return;
+    const key = compact.path + "|" + compact.method + "|" + compact.status + "|" + compact.code + "|" + compact.message;
+    if (clientErrorSeen.has(key) || clientErrorCount >= CLIENT_ERROR_MAX_SESSION) return;
+    clientErrorSeen.add(key);
+    clientErrorCount += 1;
+    clientErrorBusy = true;
+    Promise.resolve().then(async () => {
+      try {
+        const result = await postClientError(compact);
+        if (result === "offline") queueClientError(compact);
+      } catch (_) {
+      } finally {
+        clientErrorBusy = false;
+      }
+    }).catch(() => { clientErrorBusy = false; });
+  } catch (_) {}
+}
+function reportFailedApiWrite(path, method, status, body) {
+  try {
+    const verb = String(method || "GET").toUpperCase();
+    if (verb === "GET" || !clientErrorWritePath(path)) return;
+    if (!(status === 0 || status >= 500)) return;
+    const payload = body && typeof body === "object" ? body : {};
+    reportClientError({
+      path,
+      method: verb,
+      status: status || 0,
+      code: payload.error || (status === 0 ? "network" : "http_" + status),
+      message: payload.message || payload.error || (status === 0 ? "network" : "HTTP " + status),
+      detail: payload.detail || payload.summary || "",
+    });
+  } catch (_) {}
+}
+async function flushPendingClientErrors() {
+  try {
+    if (!getSession() || clientErrorBusy) return;
+    const raw = localStorage.getItem(CLIENT_ERROR_QUEUE_KEY);
+    if (!raw) return;
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list) || !list.length) {
+      localStorage.removeItem(CLIENT_ERROR_QUEUE_KEY);
+      return;
+    }
+    const remaining = [];
+    for (let i = 0; i < list.length && i < CLIENT_ERROR_MAX_QUEUE; i++) {
+      const result = await postClientError(list[i]);
+      if (result !== "ok") remaining.push(list[i]);
+    }
+    if (remaining.length) localStorage.setItem(CLIENT_ERROR_QUEUE_KEY, JSON.stringify(remaining.slice(0, CLIENT_ERROR_MAX_QUEUE)));
+    else localStorage.removeItem(CLIENT_ERROR_QUEUE_KEY);
+  } catch (_) {}
+}
+function initClientErrorReporter() {
+  try {
+    window.addEventListener("error", (ev) => {
+      try {
+        reportClientError({
+          path: (ev && ev.filename) || (location && location.pathname) || "/",
+          method: "GET",
+          status: 0,
+          code: "window_error",
+          message: (ev && ev.message) || "uncaught error",
+          detail: ev && ev.error && ev.error.stack ? String(ev.error.stack).slice(0, 400) : "",
+        });
+      } catch (_) {}
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      try {
+        const reason = ev && ev.reason;
+        reportClientError({
+          path: (location && location.pathname) || "/",
+          method: "GET",
+          status: 0,
+          code: "unhandledrejection",
+          message: reason && reason.message ? String(reason.message) : String(reason || "unhandled rejection"),
+          detail: reason && reason.stack ? String(reason.stack).slice(0, 400) : "",
+        });
+      } catch (_) {}
+    });
+    window.addEventListener("online", () => { flushPendingClientErrors(); });
+    flushPendingClientErrors();
+  } catch (_) {}
+}
 async function api(path, opts) {
   opts = opts || {};
   const headers = { "Accept": "application/json" };
@@ -4131,10 +4266,11 @@ async function api(path, opts) {
   const s = getSession();
   if (!opts.noAuth) { if (!s) throw new ApiError(401, { error: "no_session" }); headers["Authorization"] = "Bearer " + s.token; }
   let r;
-  try { r = await fetch(API + path, { method: opts.method || "GET", headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", keepalive: !!opts.keepalive }); }
-  catch (_) { throw new ApiError(0, { error: "network" }); }
+  const method = opts.method || "GET";
+  try { r = await fetch(API + path, { method, headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", keepalive: !!opts.keepalive }); }
+  catch (_) { reportFailedApiWrite(path, method, 0, { error: "network" }); throw new ApiError(0, { error: "network" }); }
   let j = null; try { j = await r.json(); } catch (_) {}
-  if (!r.ok) throw new ApiError(r.status, j);
+  if (!r.ok) { reportFailedApiWrite(path, method, r.status, j); throw new ApiError(r.status, j); }
   return j;
 }
 function authFailed(e) { return e instanceof ApiError && e.status === 401 && e.body.error !== "bad_pin" && e.body.error !== "invalid_credentials"; }
@@ -4633,6 +4769,7 @@ async function load() {
     document.documentElement.classList.add("app-ready");
     if (mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
     setMsg(""); armAutoLock();
+    if (typeof flushPendingClientErrors === "function") flushPendingClientErrors();
     if (typeof isAdmin === "function" && isAdmin() && typeof refreshAdminPendingCount === "function") refreshAdminPendingCount();
     if (firstLoad) maybeOpenRigWizard();
   } catch (e) {
@@ -7328,12 +7465,13 @@ function closeEditPin() {
   $("editPinSave").disabled = false;
   $("editPinSave").textContent = "Save Changes";
 }
-function showEditToast(text, ms) {
+function showEditToast(text, ms, kind) {
   const t = $("editToast");
   t.textContent = text;
+  t.classList.toggle("is-error", kind === "error");
   t.classList.remove("hidden");
   clearTimeout(editToastTimer);
-  editToastTimer = setTimeout(() => { t.classList.add("hidden"); t.textContent = ""; }, ms || 2200);
+  editToastTimer = setTimeout(() => { t.classList.add("hidden"); t.classList.remove("is-error"); t.textContent = ""; }, ms || 2200);
 }
 function readEditUpdates() {
   const person = $("editPerson").value.trim();
@@ -7466,7 +7604,20 @@ function clientToLatLon(clientX, clientY) {
   const y = mapView.y + (clientY - r.top) / r.height * mapView.h;
   return unproject(x, y);
 }
-function movePinOpen() { const bar = $("movePinBar"); return !!(bar && !bar.classList.contains("hidden")); }
+function movePinOpen() { return !!(movePinState && document.documentElement.classList.contains("move-pin-open")); }
+function syncMovePinChrome(show) {
+  const on = !!(show && movePinState);
+  const group = $("editModeGroup");
+  const cancel = $("movePinCancel");
+  const save = $("movePinSave");
+  if (cancel) cancel.classList.toggle("hidden", !on);
+  if (save) save.classList.toggle("hidden", !on);
+  if (group) {
+    group.classList.toggle("is-moving", on);
+    if (!on) { delete group.dataset.lat; delete group.dataset.lon; }
+  }
+  document.documentElement.classList.toggle("move-pin-open", on);
+}
 function pinMoveIdentity(p) {
   if (!p) return null;
   if (isCoePark(p)) {
@@ -7503,13 +7654,6 @@ function isMovingThisPin(p) { return !!(movePinState && p && pinKey(p) === movin
 function canMovePin(p) {
   if (typeof isPersonalPin === "function" && isPersonalPin(p)) return !!(typeof canManagePersonalPins === "function" && canManagePersonalPins() && hasLatLon(p) && pinMoveIdentity(p));
   return !!(!isGuest() && !(typeof isViewer === "function" && isViewer()) && editModeOn && p && hasLatLon(p) && pinMoveIdentity(p));
-}
-function movePinHeading(p) {
-  if (isDraft(p)) return "Move draft " + p.draft_id;
-  if (isStayAwayPin(p)) return "Move stay-away " + p.id;
-  if (isCoePark(p)) return "Move " + (p.name || p.id || "COE park");
-  if (typeof isPersonalPin === "function" && isPersonalPin(p)) return "Move personal pin";
-  return "Move Pin " + (p.label || p.number);
 }
 function sameMoveId(a, b) {
   return a != null && a !== "" && b != null && b !== "" && String(a) === String(b);
@@ -7581,14 +7725,14 @@ function pinEditActionRow(p) {
   return row;
 }
 function showMovePinError(text) {
-  const err = $("movePinError");
-  if (!err) return;
-  err.textContent = text || "";
-  err.classList.toggle("hidden", !text);
+  if (text) showEditToast(text, 4200, "error");
 }
 function syncMovePinPreview() {
   if (!movePinState) return;
-  $("movePinPreview").textContent = "Lat " + fmtMoveCoord(movePinState.lat) + " · Lon " + fmtMoveCoord(movePinState.lon);
+  const group = $("editModeGroup");
+  if (!group) return;
+  group.dataset.lat = fmtMoveCoord(movePinState.lat);
+  group.dataset.lon = fmtMoveCoord(movePinState.lon);
 }
 function movingLeafletMarker() {
   const key = movingPinKey();
@@ -7622,13 +7766,7 @@ function resumeMainMapDrag() {
   try { if (mainLeaflet.dragging) mainLeaflet.dragging.enable(); } catch (_) {}
 }
 function syncMovePinMapSpace() {
-  const bar = $("movePinBar");
-  if (!bar || bar.classList.contains("hidden")) {
-    document.documentElement.style.removeProperty("--move-bar-space");
-    return;
-  }
-  const h = Math.ceil(bar.getBoundingClientRect().height) + 18;
-  document.documentElement.style.setProperty("--move-bar-space", h + "px");
+  document.documentElement.style.removeProperty("--move-bar-space");
 }
 function placeMovingPinFromDrag(clientX, clientY) {
   const dx = movePinDrag && Number.isFinite(movePinDrag.dx) ? movePinDrag.dx : 0;
@@ -7798,23 +7936,13 @@ function focusMovePinOnMap(p) {
   }
   if (typeof panMainPinIfOffscreen === "function") panMainPinIfOffscreen(p);
 }
-function movePinParkName(p) {
-  if (!p) return "this pin";
-  return p.place || p.name || p.label || pinDetailsTitle(p) || "this pin";
-}
 function showMovePinConfirmBar() {
   if (!movePinState) return;
-  const p = movePinState.pin;
-  $("movePinTitle").textContent = "Move " + movePinParkName(p) + " to this location?";
-  $("movePinHint").textContent = "Old: Lat " + fmtMoveCoord(movePinState.origLat) + " · Lon " + fmtMoveCoord(movePinState.origLon)
-    + "  →  New: Lat " + fmtMoveCoord(movePinState.lat) + " · Lon " + fmtMoveCoord(movePinState.lon);
   $("movePinSave").disabled = false;
   $("movePinSave").textContent = "Save";
   $("movePinCancel").textContent = "Cancel";
-  showMovePinError("");
   syncMovePinPreview();
-  $("movePinBar").classList.remove("hidden");
-  document.documentElement.classList.add("move-pin-open");
+  syncMovePinChrome(true);
   document.documentElement.classList.remove("move-pin-dragging");
   syncMovePinMapSpace();
 }
@@ -7844,20 +7972,11 @@ function startMovePin(p, opts) {
   movePinDrag = null;
   resetMapGestureState();
   keepParkLeafletGestures();
-  $("movePinTitle").textContent = movePinHeading(p);
-  $("movePinHint").textContent = "Drag the pin to move it, or tap anywhere on the map";
   $("movePinSave").disabled = false;
   $("movePinSave").textContent = "Save / Confirm";
   $("movePinCancel").textContent = "Cancel";
-  showMovePinError("");
   syncMovePinPreview();
-  if (!opts.silent) {
-    $("movePinBar").classList.remove("hidden");
-    document.documentElement.classList.add("move-pin-open");
-  } else {
-    $("movePinBar").classList.add("hidden");
-    document.documentElement.classList.remove("move-pin-open");
-  }
+  syncMovePinChrome(true);
   document.documentElement.classList.remove("move-pin-dragging");
   syncMovePinMapSpace();
   if (typeof mainLeaflet !== "undefined" && mainLeaflet) {
@@ -7882,12 +8001,10 @@ function cancelMovePin() {
   movePinDrag = null;
   resetMapGestureState();
   resumeMainMapDrag();
-  const bar = $("movePinBar");
-  if (bar) bar.classList.add("hidden");
+  syncMovePinChrome(false);
   document.documentElement.classList.remove("move-pin-open", "move-pin-dragging");
   syncMovePinMapSpace();
   if (typeof mainLeaflet !== "undefined" && mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
-  showMovePinError("");
   const saveBtn = $("movePinSave");
   if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Save / Confirm"; }
   if (wasOpen && DATA) renderMap();
@@ -8205,6 +8322,7 @@ async function runMovePinRecalc(state) {
     if (!response.ok) {
       let body = null;
       try { body = await response.json(); } catch (_) { body = {}; }
+      reportFailedApiWrite("/api/pins/recalc-moved", "POST", response.status, body);
       await handleMovePinRecalcFailure(state, response.status, body, "Could not update this pin (" + response.status + "). Pin data was reloaded.");
       return;
     }
@@ -8216,6 +8334,7 @@ async function runMovePinRecalc(state) {
     }
   } catch (e) {
     if (movePinRecalc && (movePinRecalc.dismissed || (e && (e.name === "AbortError" || e.code === 20)))) return;
+    reportFailedApiWrite("/api/pins/recalc-moved", "POST", 0, { error: "network" });
     await handleMovePinRecalcFailure(state, 0, { error: "network" }, "Can't reach the service. Pin data was reloaded. You can close this or retry.");
   }
 }
@@ -8248,7 +8367,7 @@ function finishMovePinUiAfterSave() {
   movePinSaving = false;
   resetMapGestureState();
   resumeMainMapDrag();
-  $("movePinBar").classList.add("hidden");
+  syncMovePinChrome(false);
   document.documentElement.classList.remove("move-pin-open", "move-pin-dragging");
   syncMovePinMapSpace();
   const saveBtn = $("movePinSave");
@@ -8334,7 +8453,7 @@ function bindMovePinAction(btn, fn) {
 function initMovePin() {
   bindMovePinAction($("movePinCancel"), cancelMovePin);
   bindMovePinAction($("movePinSave"), saveMovePin);
-  $("movePinBar").addEventListener("click", (e) => e.stopPropagation());
+  if ($("editModeGroup")) $("editModeGroup").addEventListener("click", (e) => e.stopPropagation());
   if ($("movePinRecalcOk")) bindMovePinAction($("movePinRecalcOk"), dismissMovePinRecalc);
   if ($("movePinRecalcRetry")) bindMovePinAction($("movePinRecalcRetry"), retryMovePinRecalc);
   if ($("movePinRecalcModal")) $("movePinRecalcModal").addEventListener("click", (e) => e.stopPropagation());
@@ -9507,7 +9626,7 @@ function initMap() {
   document.addEventListener("click", (e) => {
     if ((tipResizing || tipResizeDrag) && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) { endTipResize(); return; }
     if (consumeTipResizeClickGuard() && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) return;
-    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#appMenu") || e.target.closest("#aboutModal") || e.target.closest("#aboutBackdrop") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar") || e.target.closest("#movePinRecalcModal") || e.target.closest("#movePinRecalcBackdrop") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search") || e.target.closest("#adminInvitesModal") || e.target.closest("#adminInvitesBackdrop") || e.target.closest("#personalPinModal") || e.target.closest("#personalPinBackdrop"))) return;
+    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#appMenu") || e.target.closest("#aboutModal") || e.target.closest("#aboutBackdrop") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModePill") || e.target.closest("#editModeGroup") || e.target.closest("#movePinSave") || e.target.closest("#movePinCancel") || e.target.closest("#movePinRecalcModal") || e.target.closest("#movePinRecalcBackdrop") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search") || e.target.closest("#adminInvitesModal") || e.target.closest("#adminInvitesBackdrop") || e.target.closest("#personalPinModal") || e.target.closest("#personalPinBackdrop"))) return;
     if (isDesktopDetails()) return;
     if (detailLocked) { closeDetail(); hideTip(); }
   });
@@ -14080,7 +14199,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.27.3 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.27.4 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -15533,6 +15652,7 @@ initSettingInfo();
 initFilterInfo();
 initEditPin();
 initMovePin();
+initClientErrorReporter();
 initRigAlert();
 initTrainHornExplainer();
 initPinDetails();

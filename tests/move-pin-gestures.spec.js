@@ -7,6 +7,7 @@ const {
   useOutlineMap,
   closePinsDrawer,
   revealMapPin,
+  movePinCoordText,
 } = require("./helpers");
 
 const DATA = {
@@ -57,7 +58,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
   return errors;
 }
 
@@ -81,7 +82,9 @@ async function startMoveFromDetails(page) {
     if (!(await card.evaluate((el) => el.open))) await card.locator("summary.pinhead").click();
     await card.locator(".move-pin-btn").click();
   }
-  await expect(page.locator("#movePinBar")).toBeVisible();
+  await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
 }
 
 async function mapPointFor(page, lat, lon) {
@@ -96,7 +99,7 @@ async function mapPointFor(page, lat, lon) {
 }
 
 async function previewText(page) {
-  return page.locator("#movePinPreview").textContent();
+  return movePinCoordText(page);
 }
 
 async function pinchMap(page) {
@@ -139,15 +142,17 @@ test.describe("Move Pin pinch and double-click guards", () => {
 
     const zoomBefore = await page.locator("#usmap").getAttribute("viewBox");
     await pinchMap(page);
-    await expect(page.locator("#movePinPreview")).toHaveText(original);
+    expect(await previewText(page)).toBe(original);
     const zoomAfter = await page.locator("#usmap").getAttribute("viewBox");
     expect(zoomAfter).not.toBe(zoomBefore);
 
     await page.waitForTimeout(450);
     const mapBox = await page.locator("#usmap").boundingBox();
     await page.mouse.click(mapBox.x + mapBox.width * 0.42, mapBox.y + mapBox.height * 0.38);
-    await expect(page.locator("#movePinPreview")).not.toHaveText(original);
-    await expect(page.locator("#movePinBar")).toBeVisible();
+    expect(await previewText(page)).not.toBe(original);
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
     await expect(page.locator("#movePinSave")).toHaveText("Save / Confirm");
     await expect(page.locator("#movePinCancel")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
@@ -161,14 +166,15 @@ test.describe("Move Pin pinch and double-click guards", () => {
     const dest = await mapPointFor(page, 32.4, -98.1);
     const zoomBefore = await page.locator("#usmap").getAttribute("viewBox");
     await page.mouse.dblclick(dest.x, dest.y);
-    await expect(page.locator("#movePinPreview")).toHaveText(original);
+    expect(await previewText(page)).toBe(original);
     const zoomAfter = await page.locator("#usmap").getAttribute("viewBox");
     expect(zoomAfter).not.toBe(zoomBefore);
 
     await page.mouse.click(dest.x, dest.y);
-    await expect(page.locator("#movePinPreview")).not.toHaveText(original);
+    expect(await previewText(page)).not.toBe(original);
     await page.locator("#movePinCancel").click();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -183,7 +189,9 @@ test.describe("Move Pin pinch and double-click guards", () => {
     if (await liveTab.count()) await liveTab.click();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
     await page.locator("#pinDetailsPanel .move-pin-btn").click();
-    await expect(page.locator("#movePinBar")).toBeVisible();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
     if (await liveTab.count()) await liveTab.click();
     const handlers = await page.evaluate(() => {
       if (!parkLeaflet) return null;
@@ -204,7 +212,7 @@ test.describe("Move Pin pinch and double-click guards", () => {
       optionTouchZoom: true,
       optionDragging: true,
     });
-    await expect(page.locator("#movePinPreview")).toHaveText("Lat 31.000000 · Lon -99.000000");
+    expect(await previewText(page)).toBe("Lat 31.000000 · Lon -99.000000");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -214,14 +222,22 @@ test.describe("Move Pin pinch and double-click guards", () => {
     await closePinsDrawer(page);
     await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
-    await expect(page.locator("#mapTip .move-pin-btn")).toBeVisible();
-    await page.locator("#mapTip .move-pin-btn").click();
-    await expect(page.locator("#movePinBar")).toBeVisible();
+    const detailsMove = page.locator("#pinDetailsPanel .move-pin-btn");
+    const tipMove = page.locator("#mapTip .move-pin-btn");
+    if (await detailsMove.isVisible().catch(() => false)) await detailsMove.click();
+    else {
+      await expect(tipMove).toBeVisible();
+      await tipMove.click();
+    }
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
     const box = await page.locator("#usmap").boundingBox();
     await page.touchscreen.tap(box.x + box.width * 0.55, box.y + box.height * 0.55);
-    await expect(page.locator("#movePinPreview")).not.toHaveText("Lat 31.000000 · Lon -99.000000");
+    expect(await previewText(page)).not.toBe("Lat 31.000000 · Lon -99.000000");
     await page.locator("#movePinCancel").click();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });

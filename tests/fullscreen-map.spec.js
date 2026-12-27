@@ -10,6 +10,7 @@ const {
   revealMapPin,
   unclusterMapPins,
   mockRecalcMoved,
+  movePinCoordText,
 } = require("./helpers");
 
 const DATA = {
@@ -79,7 +80,7 @@ async function boot(page, opts = {}) {
   if (opts.viewport) await page.setViewportSize(opts.viewport);
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: !!opts.keepDrawerClosed });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   await unclusterMapPins(page);
   return errors;
@@ -397,13 +398,16 @@ test.describe("Full-screen interactive map", () => {
     await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
     await page.locator("#pinDetailsPanel .move-pin-btn").click();
-    await expect(page.locator("#movePinBar")).toBeVisible();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeVisible();
+    await expect(page.locator("#movePinCancel")).toBeVisible();
     await expect.poll(async () => Number(await page.locator("#mainLeaflet").getAttribute("data-zoom"))).toBeGreaterThanOrEqual(14);
     const box = await page.locator("#mainLeaflet").boundingBox();
     await page.mouse.click(box.x + box.width * 0.62, box.y + box.height * 0.42);
-    await expect(page.locator("#movePinPreview")).toContainText("Lat");
+    expect(await movePinCoordText(page)).toContain("Lat");
     await page.locator("#movePinSave").click();
-    await expect(page.locator("#movePinBar")).toBeHidden();
+    await expect(page.locator("#movePinBar")).toHaveCount(0);
+    await expect(page.locator("#movePinSave")).toBeHidden();
     expect(captured.posts.length).toBe(1);
     expect(captured.posts[0].body.lat).not.toBe(31);
     expect(errors, errors.join("\n")).toEqual([]);
@@ -454,7 +458,7 @@ test.describe("Full-screen interactive map", () => {
     });
     await unlock(page, { keepDrawerClosed: true });
     await unclusterMapPins(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.3");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.4");
     await expect(page.locator("#legendAllBtn")).toBeVisible();
     await expect(page.locator("#legendNoneBtn")).toBeVisible();
     const family = page.locator('#mapLegend button[data-legend="friend"]');
