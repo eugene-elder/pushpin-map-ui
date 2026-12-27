@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.27.1</title>
+<title>HDT Pin Map · v2026.12.27.2</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.27.1"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.27.2"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -657,6 +657,47 @@
   #movePinSave { background: var(--act); color: var(--act-ink); border-color: var(--act-line); font-weight: 900; min-height: 52px; }
   #movePinSave:disabled { opacity: .7; cursor: wait; }
   #movePinCancel { min-height: 52px; font-weight: 800; }
+  html.move-recalc-open, html.move-recalc-open body { overflow: hidden; }
+  #movePinRecalcBackdrop { position: fixed; inset: 0; z-index: 90; background: rgba(5,10,20,.62); }
+  #movePinRecalcModal { position: fixed; z-index: 91; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(560px, calc(100vw - 24px)); max-height: min(92vh, 92dvh); display: flex; flex-direction: column;
+    background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lg); }
+  #movePinRecalcModal.hidden, #movePinRecalcBackdrop.hidden { display: none !important; }
+  .move-recalc-head { padding: 14px 18px 10px; border-bottom: 1px solid var(--line2); }
+  .move-recalc-head h2 { margin: 0; font-size: 1.28rem; font-weight: 900; letter-spacing: -.02em; }
+  .move-recalc-sub { margin: 6px 0 0; color: var(--ink2); font-weight: 700; font-size: .92rem; line-height: 1.35; }
+  .move-recalc-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 16px 8px; }
+  #movePinRecalcList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .move-recalc-row { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start;
+    padding: 10px 12px; border-radius: 12px; background: var(--card2); border: 1.5px solid var(--line2); }
+  .move-recalc-row[data-status="running"] { border-color: var(--act); background: color-mix(in srgb, var(--act) 10%, var(--card2)); }
+  .move-recalc-row[data-status="done"] { border-color: var(--go); background: var(--go-bg); }
+  .move-recalc-row[data-status="skipped"] { border-color: var(--warn); background: var(--warn-bg); }
+  .move-recalc-icon { width: 28px; height: 28px; display: grid; place-items: center; font-weight: 900; font-size: 1.05rem; }
+  .move-recalc-spin { width: 18px; height: 18px; border: 2.5px solid var(--line); border-top-color: var(--act);
+    border-radius: 50%; animation: move-recalc-spin .7s linear infinite; }
+  @keyframes move-recalc-spin { to { transform: rotate(360deg); } }
+  .move-recalc-label { font-weight: 900; line-height: 1.25; }
+  .move-recalc-summary { margin: 4px 0 0; font-weight: 700; font-size: .9rem; line-height: 1.35; color: var(--ink2); }
+  .move-recalc-row[data-status="done"] .move-recalc-summary { color: var(--go); }
+  .move-recalc-row[data-status="skipped"] .move-recalc-summary { color: var(--warn); }
+  #movePinRecalcCommit { margin: 10px 0 0; font-weight: 800; }
+  #movePinRecalcNotice { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--go-bg); color: var(--go); font-weight: 800; }
+  #movePinRecalcError { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--stop-bg); color: var(--stop); font-weight: 800; }
+  #movePinRecalcNotice.hidden, #movePinRecalcError.hidden, #movePinRecalcRetry.hidden { display: none !important; }
+  .move-recalc-foot { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line2); background: var(--card); }
+  .move-recalc-foot.has-retry { grid-template-columns: 1fr 1fr; }
+  #movePinRecalcOk, #movePinRecalcRetry { min-height: 52px; font-weight: 900; }
+  #movePinRecalcOk { background: var(--act); color: var(--act-ink); border-color: var(--act-line); }
+  @media (max-width: 600px) {
+    #movePinRecalcModal { top: auto; left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-height: 94vh; max-height: 94dvh;
+      border-radius: 22px 22px 0 0; }
+    .move-recalc-head h2 { font-size: 1.18rem; }
+  }
+  @media (min-width: 601px) and (max-width: 1100px) {
+    #movePinRecalcModal { width: min(620px, calc(100vw - 40px)); }
+  }
   html.move-pin-open #usmap { cursor: crosshair; }
   html.move-pin-open #usmap .mpin.moving { cursor: grab; }
   html.move-pin-dragging #usmap .mpin.moving { cursor: grabbing; }
@@ -1034,7 +1075,8 @@
   html.cab-preview, html.cab-preview body { overflow: hidden; height: 100%; background: #07090f; }
   html.cab-preview #lockBox, html.cab-preview #app, html.cab-preview #rigAlert, html.cab-preview #pinDetailsPanel,
   html.cab-preview #settingsBackdrop, html.cab-preview #settingsDrawer, html.cab-preview #aboutBackdrop, html.cab-preview #aboutModal, html.cab-preview #launchSplash, html.cab-preview #appMenuPanel, html.cab-preview #disclaimerGate,
-  html.cab-preview #editPinBackdrop, html.cab-preview #editPinModal, html.cab-preview #editToast, html.cab-preview #movePinBar { display: none !important; }
+  html.cab-preview #editPinBackdrop, html.cab-preview #editPinModal, html.cab-preview #editToast, html.cab-preview #movePinBar,
+  html.cab-preview #movePinRecalcBackdrop, html.cab-preview #movePinRecalcModal { display: none !important; }
   #cabPreviewChrome { display: none; }
   html.cab-preview #cabPreviewChrome { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: #07090f; color: #fff; }
   .cab-preview-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 64px;
@@ -1246,7 +1288,7 @@
     .pin-details-resize, .pin-details-width { display: none !important; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.27.1) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.27.2) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1733,7 +1775,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.27.1) ---------- */
+  /* ---------- My Visited Map (v2026.12.27.2) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -1785,7 +1827,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.27.1 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.27.2 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -1923,7 +1965,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.27.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.27.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -1972,7 +2014,7 @@
       <div class="topactions">
         <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="false" aria-label="Edit Mode is off. Tap to turn on.">Edit Mode OFF</button>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.27.1</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.27.2</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2221,7 +2263,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.27.1</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.27.2</span></div>
     </section>
   </div>
 
@@ -2638,6 +2680,30 @@
     <button type="button" id="movePinSave">Save / Confirm</button>
   </div>
 </div>
+<div class="hidden" id="movePinRecalcBackdrop"></div>
+<div class="hidden" id="movePinRecalcModal" role="dialog" aria-modal="true" aria-labelledby="movePinRecalcTitle" aria-hidden="true">
+  <div class="move-recalc-head">
+    <h2 id="movePinRecalcTitle">Updating pin data…</h2>
+    <p class="move-recalc-sub" id="movePinRecalcSub">Saving the moved pin and refreshing nearby safety data.</p>
+  </div>
+  <div class="move-recalc-body">
+    <ol id="movePinRecalcList" aria-live="polite">
+      <li class="move-recalc-row" data-step="satellite" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">Satellite thumbnail</div><p class="move-recalc-summary">Waiting to start</p></div></li>
+      <li class="move-recalc-row" data-step="routes" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">Highway-to-entrance approaches &amp; swept path</div><p class="move-recalc-summary">Waiting to start</p></div></li>
+      <li class="move-recalc-row" data-step="bridges" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">Bridge clearances &amp; weight limits</div><p class="move-recalc-summary">Waiting to start</p></div></li>
+      <li class="move-recalc-row" data-step="railroads" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">Railroad &amp; train-horn check</div><p class="move-recalc-summary">Waiting to start</p></div></li>
+      <li class="move-recalc-row" data-step="videos" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">YouTube video lookup</div><p class="move-recalc-summary">Waiting to start</p></div></li>
+      <li class="move-recalc-row" data-step="nearby" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">25-mile nearby big-rig RV parks</div><p class="move-recalc-summary">Waiting to start</p></div></li>
+    </ol>
+    <p id="movePinRecalcCommit" data-status="pending">Saving moved pin: waiting</p>
+    <p class="hidden" id="movePinRecalcNotice" role="status"></p>
+    <p class="hidden" id="movePinRecalcError" role="alert"></p>
+  </div>
+  <div class="move-recalc-foot" id="movePinRecalcFoot">
+    <button type="button" class="hidden" id="movePinRecalcRetry">Retry</button>
+    <button type="button" id="movePinRecalcOk">OK — Continue in background</button>
+  </div>
+</div>
 
 <div id="satLightbox" class="hidden" role="dialog" aria-modal="true" aria-labelledby="satLightboxCap">
   <button type="button" id="satLightboxClose" aria-label="Close satellite snapshot">×</button>
@@ -2699,7 +2765,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.27.1</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.27.2</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -2918,7 +2984,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.27.1";
+const UI_VERSION = "v2026.12.27.2";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -7750,6 +7816,385 @@ function cancelMovePin() {
   if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Save / Confirm"; }
   if (wasOpen && DATA) renderMap();
 }
+const MOVE_RECALC_COLLECTIONS = { pins: true, btbt_pins: true, stay_away: true, draft_pins: true };
+const MOVE_RECALC_STEPS = [
+  ["satellite", "Satellite thumbnail"],
+  ["routes", "Highway-to-entrance approaches & swept path"],
+  ["bridges", "Bridge clearances & weight limits"],
+  ["railroads", "Railroad & train-horn check"],
+  ["videos", "YouTube video lookup"],
+  ["nearby", "25-mile nearby big-rig RV parks"],
+];
+let movePinRecalc = null;
+function shouldLiveRecalcMovedPin(state) {
+  return !!(state && typeof isAdmin === "function" && isAdmin() && MOVE_RECALC_COLLECTIONS[state.collection]);
+}
+function movePinRecalcOpen() {
+  const modal = $("movePinRecalcModal");
+  return !!(modal && !modal.classList.contains("hidden"));
+}
+function setMovePinRecalcIcon(row, status) {
+  const icon = row && row.querySelector(".move-recalc-icon");
+  if (!icon) return;
+  if (status === "running") icon.innerHTML = '<span class="move-recalc-spin"></span>';
+  else if (status === "done") icon.textContent = "✓";
+  else if (status === "skipped") icon.textContent = "⚠";
+  else icon.textContent = "•";
+}
+function resetMovePinRecalcUi() {
+  MOVE_RECALC_STEPS.forEach(([step]) => {
+    const row = document.querySelector('#movePinRecalcList .move-recalc-row[data-step="' + step + '"]');
+    if (!row) return;
+    row.dataset.status = "pending";
+    setMovePinRecalcIcon(row, "pending");
+    const summary = row.querySelector(".move-recalc-summary");
+    if (summary) summary.textContent = "Waiting to start";
+  });
+  const commit = $("movePinRecalcCommit");
+  if (commit) { commit.dataset.status = "pending"; commit.textContent = "Saving moved pin: waiting"; }
+  const notice = $("movePinRecalcNotice");
+  const err = $("movePinRecalcError");
+  if (notice) { notice.textContent = ""; notice.classList.add("hidden"); }
+  if (err) { err.textContent = ""; err.classList.add("hidden"); }
+  const retry = $("movePinRecalcRetry");
+  const foot = $("movePinRecalcFoot");
+  if (retry) retry.classList.add("hidden");
+  if (foot) foot.classList.remove("has-retry");
+  const ok = $("movePinRecalcOk");
+  if (ok) ok.textContent = "OK — Continue in background";
+}
+function updateMovePinRecalcStep(step, status, summary) {
+  const row = document.querySelector('#movePinRecalcList .move-recalc-row[data-step="' + step + '"]');
+  if (!row) return;
+  const next = status === "skipped" ? "skipped" : status === "done" ? "done" : status === "running" ? "running" : "pending";
+  row.dataset.status = next;
+  setMovePinRecalcIcon(row, next);
+  const line = row.querySelector(".move-recalc-summary");
+  if (!line) return;
+  if (next === "running") line.textContent = summary ? String(summary) : "Working…";
+  else if (next === "done" || next === "skipped") line.textContent = summary ? String(summary) : (next === "done" ? "Done" : "Skipped");
+  else line.textContent = "Waiting to start";
+}
+function updateMovePinRecalcCommit(status, summary) {
+  const commit = $("movePinRecalcCommit");
+  if (!commit) return;
+  const next = status === "done" ? "done" : status === "running" ? "running" : "pending";
+  commit.dataset.status = next;
+  if (next === "running") commit.textContent = summary ? String(summary) : "Saving moved pin…";
+  else if (next === "done") commit.textContent = summary ? String(summary) : "Moved pin saved";
+  else commit.textContent = "Saving moved pin: waiting";
+}
+function showMovePinRecalcNotice(text) {
+  const notice = $("movePinRecalcNotice");
+  if (!notice) return;
+  notice.textContent = text || "";
+  notice.classList.toggle("hidden", !text);
+  if (text) notice.scrollIntoView({ block: "nearest" });
+}
+function showMovePinRecalcError(text, retry) {
+  const err = $("movePinRecalcError");
+  if (err) {
+    err.textContent = text || "";
+    err.classList.toggle("hidden", !text);
+    if (text) err.scrollIntoView({ block: "nearest" });
+  }
+  const retryBtn = $("movePinRecalcRetry");
+  const foot = $("movePinRecalcFoot");
+  if (retryBtn) retryBtn.classList.toggle("hidden", !retry);
+  if (foot) foot.classList.toggle("has-retry", !!retry);
+  const ok = $("movePinRecalcOk");
+  if (ok && text) ok.textContent = "OK";
+}
+function openMovePinRecalcModal() {
+  resetMovePinRecalcUi();
+  $("movePinRecalcBackdrop").classList.remove("hidden");
+  $("movePinRecalcModal").classList.remove("hidden");
+  $("movePinRecalcModal").setAttribute("aria-hidden", "false");
+  document.documentElement.classList.add("move-recalc-open");
+}
+function closeMovePinRecalcModal() {
+  const modal = $("movePinRecalcModal");
+  const backdrop = $("movePinRecalcBackdrop");
+  if (modal) { modal.classList.add("hidden"); modal.setAttribute("aria-hidden", "true"); }
+  if (backdrop) backdrop.classList.add("hidden");
+  document.documentElement.classList.remove("move-recalc-open");
+}
+function clearPinSatelliteCache(p) {
+  if (!p || typeof pinSatelliteRef !== "function") return;
+  const filename = typeof satelliteFilename === "function" ? satelliteFilename(pinSatelliteRef(p)) : null;
+  if (!filename) return;
+  const url = satBlobCache.get(filename);
+  if (url) { try { URL.revokeObjectURL(url); } catch (_) {} }
+  satBlobCache.delete(filename);
+  satBlobMisses.delete(filename);
+  satBlobInflight.delete(filename);
+}
+function findMovedPinRecord(collection, number) {
+  if (collection === "coe") {
+    if (!COE || !Array.isArray(COE.parks)) return null;
+    return COE.parks.find((p) => sameMoveId(p.id, number) || sameMoveId(p.facility_id, number)) || null;
+  }
+  const key = collection === "btbt_pins" || collection === "stay_away" || collection === "draft_pins" ? collection : "pins";
+  const list = DATA && Array.isArray(DATA[key]) ? DATA[key] : [];
+  return list.find((rec) => {
+    if (!rec) return false;
+    if (key === "stay_away") return sameMoveId(rec.id, number);
+    if (key === "draft_pins") return sameMoveId(rec.draft_id, number);
+    if (key === "btbt_pins") return rec.number === number || sameMoveId(rec.number, number) || (rec.number == null && sameMoveId(rec.label, number));
+    return rec.number === number || sameMoveId(rec.number, number);
+  }) || null;
+}
+async function refreshMovedPinGeometry(collection, number) {
+  const key = collection + ":" + String(number);
+  pinGeometryCache.delete(key);
+  pinGeometryInflight.delete(key);
+  try {
+    const geo = await api("/pin-geometry?collection=" + encodeURIComponent(collection) + "&number=" + encodeURIComponent(number) + "&fresh=1");
+    pinGeometryCache.set(key, geo);
+    const pin = findMovedPinRecord(collection, number);
+    if (pin) applyPinGeometryEverywhere(pin, collection, number, geo);
+    refreshAfterPinEdit();
+  } catch (_) {}
+}
+async function reloadPinsAfterMoveRecalc() {
+  try {
+    const j = await fetchLiteOrFull("/data?lite=1", "/data");
+    if (typeof applyVeteranFromPayload === "function") applyVeteranFromPayload(j);
+    if (j && j.pins) DATA = j.pins;
+    if (j && Array.isArray(j.personal_pins)) PERSONAL_PINS = j.personal_pins;
+    invalidatePinCaches();
+    pinGeometryCache.clear();
+    pinGeometryInflight.clear();
+    refreshAfterPinEdit();
+  } catch (_) {}
+}
+function applyCompleteMovedPin(state, pin) {
+  const updates = {
+    lat: Number(pin && pin.lat != null ? pin.lat : state.lat),
+    lon: Number(pin && pin.lon != null ? pin.lon : state.lon),
+  };
+  const stored = storeMovedPin(state.collection, state.number, pin || updates, updates, true);
+  if (stored && pin && typeof pin === "object") {
+    const keepNumber = stored.number;
+    Object.assign(stored, pin, updates);
+    if (keepNumber != null) stored.number = keepNumber;
+    invalidatePinCaches();
+  }
+  return stored || findMovedPinRecord(state.collection, state.number);
+}
+function parseSseFrames(buffer) {
+  const parts = String(buffer || "").split(/\r?\n\r?\n/);
+  const rest = parts.pop();
+  const events = [];
+  parts.forEach((frame) => {
+    let eventName = "message";
+    const dataLines = [];
+    String(frame || "").split(/\r?\n/).forEach((line) => {
+      if (!line || line.charAt(0) === ":") return;
+      if (line.indexOf("event:") === 0) eventName = line.slice(6).trim() || "message";
+      else if (line.indexOf("data:") === 0) dataLines.push(line.slice(5).replace(/^ /, ""));
+    });
+    if (!dataLines.length) return;
+    let data = dataLines.join("\n");
+    try { data = JSON.parse(data); } catch (_) {}
+    events.push({ event: eventName, data });
+  });
+  return { events, rest: rest || "" };
+}
+function movePinRecalcErrorText(status, body, fallback) {
+  if (status === 409) {
+    const msg = body && (body.message || body.error);
+    return (msg ? String(msg) + " " : "This pin changed while you were moving it. ") + "Pin data was reloaded. You can close this or retry.";
+  }
+  if (status === 401) return "Your session expired. The pin move could not finish. Pin data was reloaded.";
+  if (status === 403) return "You do not have permission to move this pin. Pin data was reloaded.";
+  if (status === 400 && body && body.error === "bad_coordinates") {
+    return (body.message ? String(body.message) + " " : "Those coordinates are not valid. ") + "The pin was not moved.";
+  }
+  if (body && (body.message || body.summary || body.error)) return String(body.message || body.summary || body.error);
+  return fallback || "Could not update this pin. Pin data was reloaded.";
+}
+async function handleMovePinRecalcFailure(state, status, body, fallback) {
+  if (!movePinRecalc || movePinRecalc.dismissed) return;
+  movePinRecalc.failed = true;
+  showMovePinRecalcError(movePinRecalcErrorText(status, body, fallback), true);
+  await reloadPinsAfterMoveRecalc();
+}
+async function finishMovePinRecalcComplete(state, payload) {
+  if (!movePinRecalc) return;
+  movePinRecalc.completed = true;
+  const pin = payload && payload.pin ? payload.pin : null;
+  const stored = applyCompleteMovedPin(state, pin);
+  clearPinSatelliteCache(stored || state.pin);
+  if (payload && payload.updated_at && DATA) DATA.updated_at = payload.updated_at;
+  const bg = payload && payload.background && payload.background.message
+    ? String(payload.background.message)
+    : "Full AI & video review queued on the server — usually completes within ~60 minutes";
+  showMovePinRecalcNotice(bg);
+  const ok = $("movePinRecalcOk");
+  if (ok) ok.textContent = "OK";
+  refreshAfterPinEdit();
+  showEditToast(state.moved ? "Pin moved and flagged for re-verification" : "Pin position saved", 4200);
+  await refreshMovedPinGeometry(state.collection, state.number);
+}
+function handleMovePinRecalcEvent(state, evt) {
+  if (!evt) return;
+  const data = evt.data && typeof evt.data === "object" ? evt.data : {};
+  const name = String(evt.event || data.event || "message");
+  if (name === "error") {
+    handleMovePinRecalcFailure(state, data.status || 500, data, data.message || data.summary || "The pin update failed. Pin data was reloaded.");
+    return;
+  }
+  if (name === "complete") {
+    if (data.committed === false) {
+      handleMovePinRecalcFailure(state, 500, data, "The moved pin was not saved. Pin data was reloaded.");
+      return;
+    }
+    finishMovePinRecalcComplete(state, data);
+    return;
+  }
+  if (name === "commit" || data.step === "commit") {
+    updateMovePinRecalcCommit(data.status || "running", data.summary);
+    return;
+  }
+  const step = data.step;
+  if (step && MOVE_RECALC_STEPS.some(([key]) => key === step)) {
+    updateMovePinRecalcStep(step, data.status || "running", data.summary);
+  }
+}
+async function readMovePinRecalcStream(state, response) {
+  const reader = response.body && response.body.getReader ? response.body.getReader() : null;
+  if (!reader) throw new Error("no_stream");
+  if (movePinRecalc) movePinRecalc.reader = reader;
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    buffer += decoder.decode(chunk.value, { stream: true });
+    const parsed = parseSseFrames(buffer);
+    buffer = parsed.rest;
+    parsed.events.forEach((evt) => handleMovePinRecalcEvent(state, evt));
+  }
+  buffer += decoder.decode();
+  if (buffer.trim()) {
+    const parsed = parseSseFrames(buffer + "\n\n");
+    parsed.events.forEach((evt) => handleMovePinRecalcEvent(state, evt));
+  }
+}
+async function runMovePinRecalc(state) {
+  const s = getSession();
+  if (!s) {
+    await handleMovePinRecalcFailure(state, 401, { error: "no_session" });
+    return;
+  }
+  const controller = new AbortController();
+  movePinRecalc = {
+    state,
+    controller,
+    reader: null,
+    dismissed: false,
+    completed: false,
+    failed: false,
+  };
+  try {
+    const response = await fetch(API + "/api/pins/recalc-moved", {
+      method: "POST",
+      headers: {
+        "Accept": "text/event-stream, application/json",
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + s.token,
+      },
+      body: JSON.stringify({
+        collection: state.collection,
+        number: state.number,
+        lat: state.lat,
+        lon: state.lon,
+        original_lat: state.origLat,
+        original_lon: state.origLon,
+        dry_run: false,
+      }),
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: controller.signal,
+    });
+    if (movePinRecalc && movePinRecalc.dismissed) return;
+    if (response.status === 409) {
+      let body = null;
+      try { body = await response.json(); } catch (_) { body = { error: "conflict" }; }
+      await handleMovePinRecalcFailure(state, 409, body);
+      return;
+    }
+    if (!response.ok) {
+      let body = null;
+      try { body = await response.json(); } catch (_) { body = {}; }
+      await handleMovePinRecalcFailure(state, response.status, body, "Could not update this pin (" + response.status + "). Pin data was reloaded.");
+      return;
+    }
+    await readMovePinRecalcStream(state, response);
+    if (movePinRecalc && !movePinRecalc.dismissed && !movePinRecalc.completed && !movePinRecalc.failed) {
+      movePinRecalc.failed = true;
+      showMovePinRecalcError("The live update ended before it finished. Pin data was reloaded. You can close this or retry.", true);
+      await reloadPinsAfterMoveRecalc();
+    }
+  } catch (e) {
+    if (movePinRecalc && (movePinRecalc.dismissed || (e && (e.name === "AbortError" || e.code === 20)))) return;
+    await handleMovePinRecalcFailure(state, 0, { error: "network" }, "Can't reach the service. Pin data was reloaded. You can close this or retry.");
+  }
+}
+function dismissMovePinRecalc() {
+  if (!movePinRecalcOpen() && !movePinRecalc) return;
+  const pending = movePinRecalc;
+  if (pending) pending.dismissed = true;
+  try { if (pending && pending.reader) pending.reader.cancel(); } catch (_) {}
+  try { if (pending && pending.controller) pending.controller.abort(); } catch (_) {}
+  closeMovePinRecalcModal();
+  const state = pending && pending.state;
+  movePinRecalc = null;
+  if (state) {
+    Promise.resolve()
+      .then(() => reloadPinsAfterMoveRecalc())
+      .then(() => refreshMovedPinGeometry(state.collection, state.number))
+      .catch(() => {});
+  }
+}
+function retryMovePinRecalc() {
+  if (!movePinRecalc || !movePinRecalc.state) return;
+  const state = movePinRecalc.state;
+  try { if (movePinRecalc.reader) movePinRecalc.reader.cancel(); } catch (_) {}
+  try { if (movePinRecalc.controller) movePinRecalc.controller.abort(); } catch (_) {}
+  openMovePinRecalcModal();
+  runMovePinRecalc(state);
+}
+function finishMovePinUiAfterSave() {
+  movePinState = null;
+  movePinSaving = false;
+  resetMapGestureState();
+  resumeMainMapDrag();
+  $("movePinBar").classList.add("hidden");
+  document.documentElement.classList.remove("move-pin-open", "move-pin-dragging");
+  syncMovePinMapSpace();
+  const saveBtn = $("movePinSave");
+  if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Save / Confirm"; }
+}
+async function startAdminMovePinRecalc(state, lat, lon, moved) {
+  const recalcState = {
+    collection: state.collection,
+    number: state.number,
+    pin: state.pin,
+    lat,
+    lon,
+    origLat: Number(roundCoord(state.origLat)),
+    origLon: Number(roundCoord(state.origLon)),
+    moved: !!moved,
+  };
+  storeMovedPin(state.collection, state.number, { lat, lon }, { lat, lon }, moved);
+  finishMovePinUiAfterSave();
+  refreshAfterPinEdit();
+  openMovePinRecalcModal();
+  await runMovePinRecalc(recalcState);
+}
 async function saveMovePin() {
   if (!movePinState || movePinSaving) return;
   const state = movePinState;
@@ -7762,6 +8207,10 @@ async function saveMovePin() {
   saveBtn.textContent = "Saving...";
   showMovePinError("");
   try {
+    if (shouldLiveRecalcMovedPin(state)) {
+      await startAdminMovePinRecalc(state, lat, lon, moved);
+      return;
+    }
     let j = null;
     if (state.collection === "personal_pins") {
       j = await api("/personal-pins/" + encodeURIComponent(state.number), { method: "PUT", body: Object.assign({}, state.pin, updates, { label: state.pin.place || state.pin.name || state.pin.label }) });
@@ -7774,15 +8223,7 @@ async function saveMovePin() {
       storeMovedPin(state.collection, state.number, j.pin, updates, moved);
     }
     if (j && j.updated_at) DATA.updated_at = j.updated_at;
-    movePinState = null;
-    movePinSaving = false;
-    resetMapGestureState();
-    resumeMainMapDrag();
-    $("movePinBar").classList.add("hidden");
-    document.documentElement.classList.remove("move-pin-open", "move-pin-dragging");
-    syncMovePinMapSpace();
-    saveBtn.disabled = false;
-    saveBtn.textContent = "Save / Confirm";
+    finishMovePinUiAfterSave();
     refreshAfterPinEdit();
     showEditToast(moved ? "Pin moved and flagged for re-verification" : "Pin position saved", 4200);
   } catch (e) {
@@ -7818,6 +8259,10 @@ function initMovePin() {
   bindMovePinAction($("movePinCancel"), cancelMovePin);
   bindMovePinAction($("movePinSave"), saveMovePin);
   $("movePinBar").addEventListener("click", (e) => e.stopPropagation());
+  if ($("movePinRecalcOk")) bindMovePinAction($("movePinRecalcOk"), dismissMovePinRecalc);
+  if ($("movePinRecalcRetry")) bindMovePinAction($("movePinRecalcRetry"), retryMovePinRecalc);
+  if ($("movePinRecalcModal")) $("movePinRecalcModal").addEventListener("click", (e) => e.stopPropagation());
+  if ($("movePinRecalcBackdrop")) $("movePinRecalcBackdrop").addEventListener("click", (e) => e.stopPropagation());
   document.addEventListener("pointermove", (e) => {
     if (editPinDrag && !editPinDrag.moved) moveEditPinDrag(e);
     if (movePinDrag && !movePinDrag.suppressClick) moveMovingPinPointer(e);
@@ -8986,7 +9431,7 @@ function initMap() {
   document.addEventListener("click", (e) => {
     if ((tipResizing || tipResizeDrag) && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) { endTipResize(); return; }
     if (consumeTipResizeClickGuard() && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) return;
-    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#appMenu") || e.target.closest("#aboutModal") || e.target.closest("#aboutBackdrop") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search") || e.target.closest("#adminInvitesModal") || e.target.closest("#adminInvitesBackdrop") || e.target.closest("#personalPinModal") || e.target.closest("#personalPinBackdrop"))) return;
+    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#appMenu") || e.target.closest("#aboutModal") || e.target.closest("#aboutBackdrop") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModePill") || e.target.closest("#movePinBar") || e.target.closest("#movePinRecalcModal") || e.target.closest("#movePinRecalcBackdrop") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search") || e.target.closest("#adminInvitesModal") || e.target.closest("#adminInvitesBackdrop") || e.target.closest("#personalPinModal") || e.target.closest("#personalPinBackdrop"))) return;
     if (isDesktopDetails()) return;
     if (detailLocked) { closeDetail(); hideTip(); }
   });
@@ -13445,7 +13890,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.27.1 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.27.2 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";

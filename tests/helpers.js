@@ -118,8 +118,96 @@ async function mockApi(page, data, coe, opts) {
         body: JSON.stringify({ submissions: [], pending_count: 0 }),
       });
     }
+    if (url.includes("/pin-geometry")) {
+      const parsed = new URL(url);
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          collection: parsed.searchParams.get("collection") || "pins",
+          number: parsed.searchParams.get("number"),
+        }),
+      });
+    }
+    if (url.includes("/satellite/")) {
+      return route.fulfill({ status: 200, contentType: "image/png", body: TINY_PNG });
+    }
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
   });
+}
+
+function sseFrame(event, data) {
+  return "event: " + event + "\ndata: " + JSON.stringify(data) + "\n\n";
+}
+
+function defaultRecalcSseBody(reqBody, pin) {
+  const steps = [
+    ["satellite", "Satellite thumbnail refreshed for the new pin location."],
+    ["routes", "Highway-to-entrance approaches and swept path were recalculated."],
+    ["bridges", "Bridge clearances and weight limits were checked."],
+    ["railroads", "Railroad and train-horn check finished."],
+    ["videos", "YouTube video lookup finished."],
+    ["nearby", "Nearby big-rig RV parks within 25 miles were refreshed."],
+  ];
+  let body = "";
+  steps.forEach(([step, summary]) => {
+    body += sseFrame("step", { step, status: "running" });
+    body += sseFrame("step", { step, status: "done", summary });
+  });
+  body += sseFrame("commit", { status: "running" });
+  body += sseFrame("commit", { status: "done", summary: "Moved pin saved." });
+  body += sseFrame("complete", {
+    committed: true,
+    pin: pin || {
+      lat: reqBody.lat,
+      lon: reqBody.lon,
+      needs_reverification: true,
+    },
+    background: { message: "Full AI & video review queued on the server — usually completes within ~60 minutes" },
+    updated_at: "2026-12-27T16:00:00Z",
+  });
+  return body;
+}
+
+async function mockRecalcMoved(page, captured, opts) {
+  captured = captured || { posts: [] };
+  opts = opts || {};
+  await page.route("https://pinmap-service.eugene-elder.workers.dev/api/pins/recalc-moved", async (route) => {
+    const req = route.request();
+    const body = req.postDataJSON() || {};
+    captured.posts.push({
+      method: req.method(),
+      headers: req.headers(),
+      body,
+    });
+    if (opts.delayMs) await new Promise((resolve) => setTimeout(resolve, opts.delayMs));
+    if (opts.status === 409) {
+      return route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify(opts.body || { error: "conflict", message: "This pin was updated by someone else." }),
+      });
+    }
+    if (opts.status && opts.status !== 200) {
+      return route.fulfill({
+        status: opts.status,
+        contentType: "application/json",
+        body: JSON.stringify(opts.body || { error: "bad_save" }),
+      });
+    }
+    const pin = Object.assign({}, opts.pin || {}, {
+      lat: body.lat,
+      lon: body.lon,
+      needs_reverification: true,
+    });
+    return route.fulfill({
+      status: 200,
+      contentType: "text/event-stream",
+      headers: { "Cache-Control": "no-store" },
+      body: opts.sseBody || defaultRecalcSseBody(body, pin),
+    });
+  });
+  return captured;
 }
 
 async function acceptDisclaimerIfOpen(page) {
@@ -434,6 +522,9 @@ async function assertTouchTargets(page, selectors) {
 module.exports = {
   mockApi,
   mockTiles,
+  mockRecalcMoved,
+  sseFrame,
+  defaultRecalcSseBody,
   unlock,
   enterPin,
   dismissLaunchSplash,

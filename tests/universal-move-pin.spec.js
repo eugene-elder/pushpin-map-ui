@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const { mockApi, unlock, openSettings, attachConsoleGuard, useOutlineMap, revealMapPin, showStayAwayStatus } = require("./helpers");
+const { mockApi, mockRecalcMoved, unlock, openSettings, attachConsoleGuard, useOutlineMap, revealMapPin, showStayAwayStatus } = require("./helpers");
 
 const LEGEND = [
   { color: "Green", hex: "#2e7d32", meaning: "Family" },
@@ -114,6 +114,7 @@ function project(lat, lon) {
 async function mockMoveApi(page) {
   const captured = { posts: [] };
   await mockApi(page, DATA, COE);
+  await mockRecalcMoved(page, captured);
   await page.route("https://pinmap-service.eugene-elder.workers.dev/pin", async (route) => {
     const body = route.request().postDataJSON();
     captured.posts.push({ method: route.request().method(), headers: route.request().headers(), body });
@@ -136,7 +137,7 @@ async function boot(page) {
   const captured = await mockMoveApi(page);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.1");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.2");
   return { errors, captured };
 }
 
@@ -187,6 +188,15 @@ async function moveByClick(page, button, lat, lon) {
   await expect(page.locator("#movePinBar")).toBeHidden();
   await expect(page.locator("#editToast")).toHaveText("Pin moved and flagged for re-verification");
   return { lat: Number(match[1]), lon: Number(match[2]) };
+}
+
+async function closeRecalcIfOpen(page) {
+  const recalc = page.locator("#movePinRecalcModal");
+  if (await recalc.isVisible()) {
+    await expect(page.locator("#movePinRecalcOk")).toHaveText("OK");
+    await page.locator("#movePinRecalcOk").click();
+    await expect(recalc).toBeHidden();
+  }
 }
 
 test.describe("Universal Move Pin", () => {
@@ -246,17 +256,19 @@ test.describe("Universal Move Pin", () => {
     await expect(pinCard.locator(".move-pin-btn")).toBeVisible();
     await expect(pinCard.locator(".edit-pin-btn")).toBeVisible();
     let moved = await moveByClick(page, pinCard.locator(".move-pin-btn"), 33.2, -102.4);
-    expect(captured.posts.at(-1).body).toMatchObject({ collection: "pins", number: 1 });
-    expect(Object.keys(captured.posts.at(-1).body.updates).sort()).toEqual(["lat", "lon"]);
-    expect(captured.posts.at(-1).body.updates.lat).toBeCloseTo(moved.lat, 6);
-    expect(captured.posts.at(-1).body.updates.lon).toBeCloseTo(moved.lon, 6);
+    expect(captured.posts.at(-1).body).toMatchObject({ collection: "pins", number: 1, dry_run: false });
+    expect(captured.posts.at(-1).body.lat).toBeCloseTo(moved.lat, 6);
+    expect(captured.posts.at(-1).body.lon).toBeCloseTo(moved.lon, 6);
+    await closeRecalcIfOpen(page);
 
     const btbt = await openCard(page, '#list details.pin[data-pin="90"]');
     await expect(btbt.locator(".move-pin-btn")).toBeVisible();
     moved = await moveByClick(page, btbt.locator(".move-pin-btn"), 29.8, -94.2);
     expect(captured.posts.at(-1).body.collection).toBe("btbt_pins");
     expect(captured.posts.at(-1).body.number).toBe(90);
-    expect(Object.keys(captured.posts.at(-1).body.updates).sort()).toEqual(["lat", "lon"]);
+    expect(captured.posts.at(-1).body.lat).toBeCloseTo(moved.lat, 6);
+    expect(captured.posts.at(-1).body.lon).toBeCloseTo(moved.lon, 6);
+    await closeRecalcIfOpen(page);
 
     await showStayAwayStatus(page);
     await page.locator("#q").fill("Steep Lot");
@@ -267,8 +279,9 @@ test.describe("Universal Move Pin", () => {
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
     await expect(page.locator("#pinDetailsPanel .move-pin-btn")).toBeVisible();
     moved = await moveByClick(page, page.locator("#pinDetailsPanel .move-pin-btn"), 40.1, -100.4);
-    expect(captured.posts.at(-1).body).toMatchObject({ collection: "stay_away", number: "SA1" });
-    expect(Object.keys(captured.posts.at(-1).body.updates).sort()).toEqual(["lat", "lon"]);
+    expect(captured.posts.at(-1).body).toMatchObject({ collection: "stay_away", number: "SA1", dry_run: false });
+    expect(captured.posts.at(-1).body.lat).toBeCloseTo(moved.lat, 6);
+    expect(captured.posts.at(-1).body.lon).toBeCloseTo(moved.lon, 6);
     const stayMem = await page.evaluate(() => {
       const p = DATA.stay_away.find((x) => x.id === "SA1");
       return { lat: p.lat, lon: p.lon, needs: p.needs_reverification };
@@ -276,13 +289,14 @@ test.describe("Universal Move Pin", () => {
     expect(stayMem.needs).toBe(true);
     expect(stayMem.lat).toBeCloseTo(moved.lat, 6);
     expect(stayMem.lon).toBeCloseTo(moved.lon, 6);
+    await closeRecalcIfOpen(page);
     await page.locator("#q").fill("");
 
     const draft = await openCard(page, '#list details.pin[data-draft="d0"]');
     await expect(draft.locator(".edit-pin-btn")).toHaveCount(0);
     await expect(draft.locator(".move-pin-btn")).toBeVisible();
     moved = await moveByClick(page, draft.locator(".move-pin-btn"), 44.4, -99.3);
-    expect(captured.posts.at(-1).body).toMatchObject({ collection: "draft_pins", number: "D1" });
+    expect(captured.posts.at(-1).body).toMatchObject({ collection: "draft_pins", number: "D1", dry_run: false });
     const draftMem = await page.evaluate(() => {
       const p = DATA.draft_pins.find((x) => x.draft_id === "D1");
       return { lat: p.lat, lon: p.lon, needs: p.needs_reverification };
@@ -293,6 +307,7 @@ test.describe("Universal Move Pin", () => {
     const expectedDraft = project(draftMem.lat, draftMem.lon);
     expect(draftXY.x).toBeCloseTo(expectedDraft[0], 3);
     expect(draftXY.y).toBeCloseTo(expectedDraft[1], 3);
+    await closeRecalcIfOpen(page);
 
     await page.locator("#showCoe").click();
     await expect(page.locator("#coeLayer")).toBeVisible();
