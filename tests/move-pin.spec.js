@@ -68,14 +68,14 @@ async function boot(page, opts) {
   const captured = await mockMoveApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.4");
   return { errors, captured };
 }
 
 async function enableEditMode(page) {
   await openSettings(page);
   await page.locator("#setEditMode").check();
-  await expect(page.locator("#editModePill")).toBeVisible();
+  await expect(page.locator("#editModePill")).toHaveCount(0);
   await page.locator("#setClose").click();
   await expect(page.locator("#settingsDrawer.open")).toHaveCount(0);
 }

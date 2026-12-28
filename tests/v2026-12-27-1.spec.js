@@ -9,6 +9,7 @@ const {
   openAppMenu,
   revealMapPin,
   openPinsDrawer,
+  openSettings,
 } = require("./helpers");
 
 const DATA = {
@@ -62,7 +63,7 @@ async function boot(page, viewport) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, DATA, null, { role: "admin" });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.4");
   return errors;
 }
 
@@ -76,7 +77,7 @@ async function openVisited(page, width) {
   await expect(page.locator("#visitedMapView")).toBeVisible();
 }
 
-test.describe("HDT Pin Map v2026.12.28.3 three-layout UI", () => {
+test.describe("HDT Pin Map v2026.12.28.4 three-layout UI", () => {
   for (const viewport of VIEWPORTS) {
     test(`${viewport.name} keeps a clean toolbar, checkbox Filters/Layers, and no right-edge overflow`, async ({ page }) => {
       const errors = await boot(page, viewport);
@@ -84,11 +85,11 @@ test.describe("HDT Pin Map v2026.12.28.3 three-layout UI", () => {
       if (viewport.width <= 767) {
         const headerFit = await page.evaluate(() => {
           const brand = document.querySelector(".brand-name").getBoundingClientRect();
-          const pill = document.getElementById("editModePill").getBoundingClientRect();
+          const menu = document.getElementById("appMenuBtn").getBoundingClientRect();
           const pins = document.getElementById("pinsDrawerToggle").getBoundingClientRect();
           return {
             brandRight: brand.right,
-            pillLeft: pill.left,
+            menuLeft: menu.left,
             pinsRight: pins.right,
             brandLeft: brand.left,
             title: document.querySelector(".brand-name").textContent.replace(/\s+/g, " ").trim(),
@@ -96,10 +97,9 @@ test.describe("HDT Pin Map v2026.12.28.3 three-layout UI", () => {
         });
         expect(headerFit.title.startsWith("HDT Pin Map")).toBe(true);
         expect(headerFit.brandLeft).toBeGreaterThanOrEqual(headerFit.pinsRight - 1);
-        expect(headerFit.brandRight).toBeLessThanOrEqual(headerFit.pillLeft + 1);
+        expect(headerFit.brandRight).toBeLessThanOrEqual(headerFit.menuLeft + 1);
       }
-      await expect(page.locator("#editModePill")).toBeVisible();
-      await expect(page.locator("#editModePill")).toHaveText("Edit Mode OFF");
+      await expect(page.locator("#editModePill")).toHaveCount(0);
       await expect(page.locator("#fitUsBtn")).toBeVisible();
       await expect(page.locator("#locateBtn")).toBeVisible();
       await expect(page.locator("#mapBridgeBtn")).toBeHidden();
@@ -171,9 +171,10 @@ test.describe("HDT Pin Map v2026.12.28.3 three-layout UI", () => {
       await page.keyboard.press("Escape");
       await page.evaluate(() => { if (typeof closeMapToolsPanels === "function") closeMapToolsPanels(); });
 
-      await page.locator("#editModePill").click();
-      await expect(page.locator("#editModePill")).toHaveText("Edit Mode ON");
-      await expect(page.locator("#editModePill")).toHaveAttribute("aria-pressed", "true");
+      await openSettings(page);
+      await page.locator("#setEditMode").check();
+      await page.locator("#setClose").click();
+      await expect(page.locator("#editModePill")).toHaveCount(0);
       await revealMapPin(page, "m1");
       await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
       const tip = page.locator("#mapTip");

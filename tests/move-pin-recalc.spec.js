@@ -148,14 +148,14 @@ async function boot(page, viewport, mockOpts) {
   await installSseMock(page, mockOpts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.4");
   return errors;
 }
 
 async function enableEditMode(page) {
   await openSettings(page);
   await page.locator("#setEditMode").check();
-  await expect(page.locator("#editModePill")).toBeVisible();
+  await expect(page.locator("#editModePill")).toHaveCount(0);
   await page.locator("#setClose").click();
   await expect(page.locator("#settingsDrawer.open")).toHaveCount(0);
 }

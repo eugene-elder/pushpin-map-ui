@@ -59,7 +59,7 @@ async function boot(page, viewport) {
 async function enableEditMode(page) {
   await openSettings(page);
   await page.locator("#setEditMode").check();
-  await expect(page.locator("#editModePill")).toBeVisible();
+  await expect(page.locator("#editModePill")).toHaveCount(0);
   await page.locator("#setClose").click();
   await expect(page.locator("#settingsDrawer.open")).toHaveCount(0);
 }
@@ -82,18 +82,15 @@ async function assertHeaderMovePill(page) {
   await expect(page.locator("#editModeGroup")).toHaveClass(/is-moving/);
   await expect(page.locator("#movePinCancel")).toBeVisible();
   await expect(page.locator("#movePinSave")).toBeVisible();
-  await expect(page.locator("#editModePill")).toBeVisible();
-  await expect(page.locator("#editModePill")).toHaveText("Edit Mode ON");
+  await expect(page.locator("#editModePill")).toHaveCount(0);
 
   const group = page.locator("#editModeGroup");
   const cancel = await page.locator("#movePinCancel").boundingBox();
   const save = await page.locator("#movePinSave").boundingBox();
-  const pill = await page.locator("#editModePill").boundingBox();
   const header = await page.locator(".topbar").boundingBox();
   const box = await group.boundingBox();
-  expect(cancel && save && pill && header && box).toBeTruthy();
+  expect(cancel && save && header && box).toBeTruthy();
   expect(cancel.x + cancel.width).toBeLessThanOrEqual(save.x + 1);
-  expect(save.x + save.width).toBeLessThanOrEqual(pill.x + 1);
   expect(box.y).toBeGreaterThanOrEqual(header.y - 1);
   expect(box.y + box.height).toBeLessThanOrEqual(header.y + header.height + 2);
   expect(box.x).toBeGreaterThanOrEqual(0);
@@ -109,7 +106,7 @@ async function assertHeaderMovePill(page) {
   const map = await page.locator("#mainLeaflet").boundingBox();
   expect(map.y + map.height).toBeGreaterThan((page.viewportSize() || { height: 0 }).height - 8);
 
-  await assertTouchTargets(page, ["#movePinCancel", "#movePinSave", "#editModePill"]);
+  await assertTouchTargets(page, ["#movePinCancel", "#movePinSave"]);
   await assertNoHorizontalOverflow(page);
 }
 
@@ -120,19 +117,19 @@ async function saveShot(page, name) {
   return dest;
 }
 
-test.describe("HDT Pin Map v2026.12.28.3 top-header Move Pin pill and client error log", () => {
+test.describe("HDT Pin Map v2026.12.28.4 top-header Move Pin pill and client error log", () => {
   test("idle header shows only Edit Mode and hides Cancel/Save", async ({ page }) => {
     const errors = await boot(page, { width: 1280, height: 800 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.3");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.4");
     await expect(page.locator("#movePinBar")).toHaveCount(0);
     await expect(page.locator("#movePinCancel")).toBeHidden();
     await expect(page.locator("#movePinSave")).toBeHidden();
-    await expect(page.locator("#editModePill")).toBeVisible();
+    await expect(page.locator("#editModePill")).toHaveCount(0);
     await expect(page.locator("#editModeGroup")).not.toHaveClass(/is-moving/);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("desktop 1280x800 groups Cancel, Save, and Edit Mode ON in the top header", async ({ page }) => {
+  test("desktop 1280x800 groups Cancel and Save in the top header", async ({ page }) => {
     const errors = await boot(page, { width: 1280, height: 800 });
     await enableEditMode(page);
     await startMove(page);
@@ -150,7 +147,7 @@ test.describe("HDT Pin Map v2026.12.28.3 top-header Move Pin pill and client err
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("iPhone 390x844 groups Cancel, Save, and Edit Mode ON with no bottom bar", async ({ page }) => {
+  test("iPhone 390x844 groups Cancel and Save with no bottom bar", async ({ page }) => {
     const errors = await boot(page, { width: 390, height: 844 });
     await enableEditMode(page);
     await startMove(page);
@@ -231,14 +228,14 @@ test.describe("HDT Pin Map v2026.12.28.3 top-header Move Pin pill and client err
     expect(writeReport.headers.authorization).toBe("Bearer test-token");
     expect(writeReport.body.method).toBe("POST");
     expect(writeReport.body.status).toBe(502);
-    expect(writeReport.body.app_version).toBe("v2026.12.28.3");
+    expect(writeReport.body.app_version).toBe("v2026.12.28.4");
     expect(writeReport.body).toEqual(expect.objectContaining({
       path: "/api/pins/recalc-moved",
       method: "POST",
       status: 502,
       code: "upstream",
       message: "recalc failed",
-      app_version: "v2026.12.28.3",
+      app_version: "v2026.12.28.4",
     }));
 
     await page.evaluate(() => {
@@ -272,7 +269,7 @@ test.describe("HDT Pin Map v2026.12.28.3 top-header Move Pin pill and client err
     const queued = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmap_pending_errors") || "[]"));
     expect(queued.length).toBeGreaterThan(0);
     expect(queued.length).toBeLessThanOrEqual(20);
-    expect(queued[0].app_version).toBe("v2026.12.28.3");
+    expect(queued[0].app_version).toBe("v2026.12.28.4");
 
     failReports = false;
     await page.reload();
