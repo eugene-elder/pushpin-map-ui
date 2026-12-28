@@ -203,6 +203,13 @@ test("Forgot PIN is on the fresh Email + PIN screen and sends a reset link", asy
   await openFreshLock(page);
   await expect(page.locator("#forgotPinLink")).toBeVisible();
   await expect(page.locator("#forgotPinLink")).toHaveText("Forgot PIN?");
+  await expect(page.locator("#signInForm")).toHaveAttribute("autocomplete", "off");
+  await expect(page.locator("#signInForm")).toHaveAttribute("data-form-type", "other");
+  await expect(page.locator("#signInEmail")).toHaveAttribute("autocomplete", "email");
+  await expect(page.locator("#signInPin")).toHaveAttribute("data-form-type", "other");
+  await expect(page.locator("#signInPin")).toHaveAttribute("autocomplete", "off");
+  await expect(page.locator("#signInPin")).not.toHaveAttribute("autocomplete", "current-password");
+  await expect(page.locator("#signInPin")).toHaveAttribute("type", "text");
   await page.locator("#signInEmail").fill("pat.driver@example.com");
   await page.locator("#forgotPinLink").click();
   await expect(page.locator("#forgotPinView")).toBeVisible();
@@ -468,6 +475,7 @@ test("Screen Preview is hidden for guests and drivers, and visible for Admin", a
   await mockApi(page, DATA, null, { role: "guest" });
   await unlock(page, { pin: "0000" });
   await openSettings(page, { expand: false });
+  await expect(page.locator("#setAdminGroup")).toBeHidden();
   await expect(page.locator("#setCabPreviewGroup")).toBeHidden();
   await page.locator("#setClose").click();
   await clickLock(page);
@@ -475,6 +483,7 @@ test("Screen Preview is hidden for guests and drivers, and visible for Admin", a
   await mockApi(page, DATA, null, { role: "viewer" });
   await unlock(page);
   await openSettings(page, { expand: false });
+  await expect(page.locator("#setAdminGroup")).toBeHidden();
   await expect(page.locator("#setCabPreviewGroup")).toBeHidden();
   await page.locator("#setClose").click();
   await clickLock(page);
@@ -482,6 +491,7 @@ test("Screen Preview is hidden for guests and drivers, and visible for Admin", a
   await mockApi(page, DATA, null, { role: "admin" });
   await unlock(page);
   await openSettings(page);
+  await expect(page.locator("#setAdminGroup")).toBeVisible();
   await expect(page.locator("#setCabPreviewGroup")).toBeVisible();
   await expect(page.locator("#setCabPreviewGroup h3")).toHaveText("Screen Preview");
   await page.locator('#setCabPreviewGroup .info-i').click();

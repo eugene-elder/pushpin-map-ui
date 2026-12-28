@@ -122,6 +122,9 @@ async function mockAccountApi(page, opts) {
       return json(200, { ok: true, preferences: state.prefs, updated_at: "2026-12-25T16:00:00Z" });
     }
     if (pathName.includes("/admin/submissions")) return json(200, { submissions: [], pending_count: 0 });
+    if (pathName.includes("/admin/reports") || pathName.includes("/reports/stay-away") || pathName.includes("/reports/post-stay") || pathName.includes("/badges/me") || pathName.includes("/admin/call-queue")) {
+      return json(200, { ok: true, reports: [], badges: [], parks: [], queue: [], pending_count: 0 });
+    }
     if (pathName === "/coe_parks") return json(200, { parks: [], plotted_count: 0, total_count: 0 });
     return json(404, { error: "not_found" });
   });
@@ -329,10 +332,10 @@ test("Help / About Device vs Shared Data explains account sync and device-only i
   await page.locator("#menuHelpAbout").click();
   await expect(page.locator("#aboutModal")).toBeVisible();
   await expect(page.locator(".about-pv")).toContainText("Device vs. Shared Data");
-  await expect(page.locator(".about-pv")).toContainText("Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync to your private account");
+  await expect(page.locator(".about-pv")).toContainText("Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync across your devices under your account");
   await expect(page.locator(".about-pv")).toContainText("Sign-in and display choices stay on this device");
-  await expect(page.locator("#aboutPrivacy")).toContainText("Synced to your private account");
-  await expect(page.locator("#aboutPrivacy")).toContainText("My Rig dimensions, watched-video checkmarks, disclaimer acceptance, and train-horn alert settings");
+  await expect(page.locator("#aboutPrivacy")).toContainText("Synced across your phone, tablet, and desktop under your account");
+  await expect(page.locator("#aboutPrivacy")).toContainText("My Rig information, watched-video checkmarks, disclaimer acceptance, and train-horn alert settings");
   await expect(page.locator("#aboutPrivacy")).toContainText("Saved on this device only");
   await expect(page.locator("#aboutPrivacy")).toContainText("cleared when you tap Lock");
   await expect(page.locator("#aboutPrivacy")).toContainText("theme and map view");

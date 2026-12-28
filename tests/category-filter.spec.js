@@ -63,47 +63,7 @@ const DATA = {
 };
 
 async function mockCategoryApi(page) {
-  await mockApi(page);
-  await page.route("https://pinmap-service.eugene-elder.workers.dev/**", async (route) => {
-    const url = route.request().url();
-    const path = url.split("?")[0];
-    if (path.endsWith("/unlock") || path.endsWith("/auth/login")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ token: "test-token", expires_at: Date.now() + 12 * 60 * 60 * 1000 }),
-      });
-    }
-    if (path.endsWith("/data")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(DATA),
-      });
-    }
-    if (path.endsWith("/preferences")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ ok: true, preferences: {}, updated_at: "2026-12-25T16:00:00Z" }),
-      });
-    }
-    if (url.includes("/admin/submissions")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ submissions: [], pending_count: 0 }),
-      });
-    }
-    if (path.endsWith("/coe_parks") || path.endsWith("/coe")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ parks: [], plotted_count: 0, total_count: 0 }),
-      });
-    }
-    return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) });
-  });
+  await mockApi(page, DATA);
 }
 
 async function boot(page) {
@@ -251,7 +211,9 @@ test.describe("Location Type multi-select dropdown", () => {
     await openSettings(page);
     await expect(page.locator("#setShowStayAway")).toHaveCount(0);
     await expect(page.locator('label[for="setShowStayAway"]')).toHaveCount(0);
+    await expect(page.locator("#setAdminGroup")).toBeVisible();
     await expect(page.locator("#setShowDrafts")).toHaveCount(1);
+    await expect(page.locator("#setShowDrafts")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 

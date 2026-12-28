@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.28.2</title>
+<title>HDT Pin Map · v2026.12.28.3</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.2"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.3"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -617,6 +617,8 @@
   .set-sec-h h3 { flex: 1 1 auto; }
   .set-sec-chevron { flex: none; width: 1.1em; font-size: 1rem; line-height: 1; color: var(--muted); }
   .set-sec-body { padding: 0 16px 10px; }
+  #setAdminGroup .set-sec-body > .set-group { padding: 8px 12px 10px; margin: 10px 0 12px; }
+  #setAdminGroup .set-sec-body > .set-group > h3 { padding: 4px 0 6px; }
   .set-group.collapsed .set-sec-body { display: none; }
   .set-group.collapsed .set-sec-h { border-radius: var(--r); }
   .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; border-top: 1px solid var(--line2); }
@@ -786,11 +788,11 @@
   .rig-unit input { width: 100%; }
   .rig-readout { margin: 0 0 8px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--card2); border: 1px solid var(--line2);
     font-weight: 700; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; color: var(--ink); }
-  #setRigReset, #setWarnReset, #setAckClear, #setRigWizard { width: 100%; margin-top: 8px; min-height: 48px; }
+  #setWarnReset, #setAckClear, #setRigWizard { width: 100%; margin-top: 8px; min-height: 48px; }
   #setRigWizard { font-weight: 800; }
   .guest-badge { align-self: flex-start; display: inline-flex; align-items: center; min-height: 28px; margin-top: 4px; padding: 3px 10px; border-radius: 999px;
     background: var(--card2); color: var(--ink2); border: 1.5px solid var(--line); font-weight: 800; font-size: .74rem; letter-spacing: .03em; }
-  html.guest-mode #setEditModeGroup, html.guest-mode #editModePill, html.guest-mode .edit-pin-btn, html.guest-mode .move-pin-btn { display: none !important; }
+  html.guest-mode #setAdminGroup, html.guest-mode #setEditModeGroup, html.guest-mode #editModePill, html.guest-mode .edit-pin-btn, html.guest-mode .move-pin-btn { display: none !important; }
   .guest-watch-note { margin: 4px 0 8px; font-weight: 700; color: var(--ink2); }
   html.rig-wizard-open, html.rig-wizard-open body { overflow: hidden; }
   #rigWizardBackdrop { position: fixed; inset: 0; z-index: 74; background: rgba(5,10,20,.62); }
@@ -839,7 +841,7 @@
   .set-row > .set-name { flex: 1 1 auto; }
   .set-name > label { min-width: 0; font-weight: 600; }
   .set-name.set-reset { gap: 8px; }
-  .set-name.set-reset #setReset, .set-name.set-reset #setRigReset, .set-name.set-reset #setWarnReset, .set-name.set-reset #setAckClear { flex: 1 1 auto; width: auto; }
+  .set-name.set-reset #setReset, .set-name.set-reset #setWarnReset, .set-name.set-reset #setAckClear { flex: 1 1 auto; width: auto; }
   .set-info dt .info-i { margin: -10px 0 -10px -2px; vertical-align: middle; }
   .info-i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; margin: -6px 0; border: 0; border-radius: 50%; background: transparent; color: var(--card); }
   .info-i > span { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--card); font: italic 800 15px/1 Georgia, "Times New Roman", serif; }
@@ -1464,7 +1466,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.28.2) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.28.3) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1669,6 +1671,7 @@
   .tester-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
   .tester-field label { font-weight: 800; }
   .tester-field input, .tester-field select { width: 100%; min-height: 48px; font: inherit; font-size: 1.05rem; font-weight: 700; padding: 8px 12px; border-radius: 12px; box-sizing: border-box; }
+  .pin-mask { -webkit-text-security: disc; }
   #signInForm .tester-field input, #inviteBox .tester-field input,
   #forgotPinForm .tester-field input, #resetPinForm .tester-field input { border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; }
   #adminInvitesModal .tester-field input, #adminInvitesModal .tester-field select,
@@ -1685,7 +1688,7 @@
   #forgotPinMsg.ok, #resetPinMsg.ok { color: #083016; background: rgba(220,243,228,.94); border-radius: 12px; padding: 8px 12px; }
   #resetPinProblem { margin: 8px 0 4px; }
   #resetPinProblemText { margin: 0 0 10px; font-weight: 700; line-height: 1.4; }
-  #setChangePinGroup input[type=password], #setAccountGroup input[type=password] { width: 100%; min-height: 48px; font: inherit; font-size: 1.15rem; font-weight: 800; letter-spacing: .12em;
+  #setChangePinGroup .pin-mask, #setAccountGroup .pin-mask { width: 100%; min-height: 48px; font: inherit; font-size: 1.15rem; font-weight: 800; letter-spacing: .12em;
     color: var(--ink); background: var(--card2); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 8px 12px; box-sizing: border-box; }
   #setAccountGroup input[type=email] { width: 100%; min-height: 48px; font: inherit; font-size: 1.05rem; font-weight: 700;
     color: var(--ink); background: var(--card2); border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 8px 12px; box-sizing: border-box; }
@@ -1778,7 +1781,7 @@
   details.pin.personal .hbadges { max-width: 5.6rem; }
   details.pin.personal .hbadges .badge { white-space: normal; text-align: center; }
   .app-menu-item.hidden, #addPersonalPinBtn.hidden, #personalPinDelete.hidden { display: none !important; }
-  html.viewer-mode #setEditModeGroup, html.viewer-mode #editModePill, html.viewer-mode .edit-pin-btn, html.viewer-mode .move-pin-btn { display: none !important; }
+  html.viewer-mode #setAdminGroup, html.viewer-mode #setEditModeGroup, html.viewer-mode #editModePill, html.viewer-mode .edit-pin-btn, html.viewer-mode .move-pin-btn { display: none !important; }
   @media (max-height: 900px) {
     .login-tabs { margin: 0 0 10px; }
     .login-tabs button { min-height: 44px; }
@@ -1964,7 +1967,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.28.2) ---------- */
+  /* ---------- My Visited Map (v2026.12.28.3) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2025,7 +2028,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.28.2 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.28.3 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2087,7 +2090,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.28.2 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.28.3 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2102,7 +2105,9 @@
   .hdt-modal-body { overflow: auto; padding: 12px 14px 16px; }
   .hdt-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .hdt-modal-actions button, .report-stay-away-btn, #setReportStayAwayBtn, #badgesClose, #stayAwayConfirmContinue, #stayAwayConfirmCancel,
-  #stayAwaySubmitBtn, #postStayYes, #postStayNotNow, #postStayDismiss, #postStaySubmitBtn { min-height: 44px; font-weight: 800; }
+  #stayAwaySubmitBtn, #postStayYes, #postStayNotNow, #postStayDismiss, #postStaySubmitBtn,
+  #setResetConfirmCancel, #setResetConfirmReset { min-height: 44px; font-weight: 800; }
+  #setResetConfirmReset { color: var(--stop); border-color: var(--stop); }
   .report-stay-away-btn, #setReportStayAwayBtn { background: #c8102e; color: #fff; border-color: #8a0012; }
   #setReportStayAwayBtn { width: 100%; }
   html.guest-mode #setStayAwayGroup { display: none !important; }
@@ -2181,9 +2186,9 @@
       <p id="welcomeBack" class="lock-welcome">Welcome back</p>
       <p id="rememberedEmail" class="lock-remembered-email hidden"></p>
     </div>
-    <form id="signInForm">
-      <div class="tester-field" id="signInEmailField"><label for="signInEmail">Email</label><input id="signInEmail" type="email" autocomplete="username" inputmode="email" /></div>
-      <div class="tester-field"><label for="signInPin">PIN</label><input id="signInPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" /></div>
+    <form id="signInForm" autocomplete="off" data-form-type="other">
+      <div class="tester-field" id="signInEmailField"><label for="signInEmail">Email</label><input id="signInEmail" type="email" autocomplete="email" inputmode="email" /></div>
+      <div class="tester-field"><label for="signInPin">PIN</label><input id="signInPin" class="pin-mask" type="text" inputmode="numeric" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" spellcheck="false" autocapitalize="off" maxlength="12" /></div>
       <button type="submit" id="signInSubmit">Sign In</button>
     </form>
     <button type="button" id="forgotPinLink" class="lock-link">Forgot PIN?</button>
@@ -2201,9 +2206,9 @@
     <div id="resetPinView" class="hidden">
       <p class="lock-welcome">Set a new PIN</p>
       <p id="resetPinIdentity" class="lock-remembered-email hidden"></p>
-      <form id="resetPinForm">
-        <div class="tester-field"><label for="resetPinNew">New PIN</label><input id="resetPinNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" /></div>
-        <div class="tester-field"><label for="resetPinConfirm">Confirm New PIN</label><input id="resetPinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" /></div>
+      <form id="resetPinForm" autocomplete="off" data-form-type="other">
+        <div class="tester-field"><label for="resetPinNew">New PIN</label><input id="resetPinNew" class="pin-mask" type="text" inputmode="numeric" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" spellcheck="false" autocapitalize="off" maxlength="8" /></div>
+        <div class="tester-field"><label for="resetPinConfirm">Confirm New PIN</label><input id="resetPinConfirm" class="pin-mask" type="text" inputmode="numeric" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" spellcheck="false" autocapitalize="off" maxlength="8" /></div>
         <button type="submit" id="resetPinSubmit">Save new PIN</button>
       </form>
       <div id="resetPinProblem" class="hidden">
@@ -2214,7 +2219,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2226,9 +2231,9 @@
     <p>Welcome, <strong id="inviteName">Tester</strong></p>
     <p id="inviteEmail" class="small"></p>
     <p class="invite-note">Your PIN is one-way hashed on the server — neither the admin nor the server can ever read or recover it.</p>
-    <form id="inviteForm" class="hidden">
-      <div class="tester-field"><label for="invitePin">Personal PIN</label><input id="invitePin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" /></div>
-      <div class="tester-field"><label for="invitePinConfirm">Confirm PIN</label><input id="invitePinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" /></div>
+    <form id="inviteForm" class="hidden" autocomplete="off" data-form-type="other">
+      <div class="tester-field"><label for="invitePin">Personal PIN</label><input id="invitePin" class="pin-mask" type="text" inputmode="numeric" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" spellcheck="false" autocapitalize="off" maxlength="12" /></div>
+      <div class="tester-field"><label for="invitePinConfirm">Confirm PIN</label><input id="invitePinConfirm" class="pin-mask" type="text" inputmode="numeric" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" spellcheck="false" autocapitalize="off" maxlength="12" /></div>
       <div class="veteran-check" id="inviteVeteranBlock">
         <div class="veteran-check-row">
           <input type="checkbox" id="inviteVeteranCheck"/>
@@ -2267,7 +2272,7 @@
           <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="false" aria-label="Edit Mode is off. Tap to turn on.">Edit Mode OFF</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.28.2</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.28.3</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2498,7 +2503,7 @@
         <div class="toggles">
           <button type="button" class="xall" id="onlyVideos" aria-pressed="false" aria-label="Has videos" title="Has videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Has videos</span></button>
           <button type="button" class="xall" id="onlyUnwatched" aria-pressed="false" aria-label="Unwatched videos" title="Unwatched videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><mask id="uwSlash" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/><path d="M4.5 3.5l15 17" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask><g mask="url(#uwSlash)"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></g><path d="M4.5 3.5l15 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Unwatched</span></button>
-          <button type="button" class="xall" id="showDrafts" aria-pressed="true" aria-label="Drafts" title="Show the working draft pin from Site Builder (amber square)"><i class="draftkey" aria-hidden="true"></i><span>Drafts</span></button>
+          <button type="button" class="xall hidden" id="showDrafts" hidden aria-pressed="true" aria-label="Drafts" title="Show the working draft pin from Site Builder (amber square)"><i class="draftkey" aria-hidden="true"></i><span>Drafts</span></button>
           <button type="button" class="xall" id="showCoe" aria-pressed="false" aria-label="COE Parks" title="Show USACE / COE campgrounds as a separate map layer"><i class="coekey" aria-hidden="true"></i><span>COE Parks</span></button>
           <button type="button" class="xall" id="showBridges" aria-pressed="false" aria-label="Bridge Hazards" title="Show FHWA NBI bridge hazard markers. Auto-shown only when zoomed in to a local area around parks. Zoom in to enable Bridge Hazards."><i class="bridgekey" aria-hidden="true"></i><span>Bridge Hazards</span></button>
           <span id="bridgeZoomHintLegend" class="bridge-zoom-hint hidden" role="status">Zoom in for bridges</span>
@@ -2527,7 +2532,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.2</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.3</span></div>
     </section>
   </div>
 
@@ -2579,15 +2584,66 @@
     <button type="button" class="iconbtn" id="setClose" aria-label="Close settings" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="drawer-body">
-    <div class="set-group" id="setEditModeGroup">
-      <h3>Edit Mode</h3>
-      <div class="set-row"><label for="setEditMode">Edit Mode</label><input type="checkbox" id="setEditMode"/></div>
-      <p class="set-hint">Off on every fresh load so pins cannot be changed while driving. Turn this on to edit existing pin details. There is no Add Pin control yet.</p>
+    <div class="set-group hidden" id="setAdminGroup">
+      <h3>Admin</h3>
+      <div class="set-group" id="setEditModeGroup">
+        <h3>Edit Mode</h3>
+        <div class="set-row"><label for="setEditMode">Edit Mode</label><input type="checkbox" id="setEditMode"/></div>
+        <p class="set-hint">Off on every fresh load so pins cannot be changed while driving. Turn this on to edit existing pin details. There is no Add Pin control yet.</p>
+      </div>
+      <div class="set-group hidden" id="setCabPreviewGroup">
+        <h3>Screen Preview</h3>
+        <div class="screen-preview-switch" id="setScreenPreviewSwitch" role="group" aria-label="Screen Preview">
+          <button type="button" class="screen-preview-opt" id="setPreviewDesktop" aria-pressed="true">Desktop</button>
+          <button type="button" class="screen-preview-opt" id="setPreviewTablet" aria-pressed="false">Tablet</button>
+          <button type="button" class="screen-preview-opt" id="setPreviewPhone" aria-pressed="false">Phone</button>
+        </div>
+        <p class="set-hint" id="setCabPreviewHint">Admin preview of the live app as Desktop, landscape Tablet, or portrait Phone. Frames scale to fit this browser window, including portrait desktop monitors.</p>
+      </div>
+        <div class="set-row"><label for="setShowDrafts">Drafts (amber D1 square)</label><input type="checkbox" id="setShowDrafts"/></div>
+        <div class="set-sub" id="setWarnGroup">
+          <div class="set-sub-title" id="setWarnCatsTitle">Warning Categories</div>
+          <p class="set-hint">Alert keeps full Red/Amber cab alerts. Caution caps a category at Amber. Mute hides Red/Amber cab alerts but still shows a muted note on the pin.</p>
+          <div id="setWarnCats"></div>
+          <div class="set-row"><label for="setWarnSensitivity">Sensitivity</label>
+            <select id="setWarnSensitivity">
+              <option value="standard">Standard</option>
+              <option value="conservative">Conservative</option>
+              <option value="relaxed">Relaxed</option>
+            </select></div>
+          <p class="set-hint" id="setWarnSensHint">Standard: scores 1–2 Green, 3 Amber, 4–5 Red. Conservative: 1 Green, 2–3 Amber, 4–5 Red. Relaxed: 1–3 Green, 4 Amber, 5 Red.</p>
+          <button type="button" id="setWarnReset">Reset Preferences</button>
+          <button type="button" id="setAckClear">Clear Acknowledged Warnings</button>
+          <p class="set-hint hidden" id="setAckCount"></p>
+        </div>
+      <div class="set-group">
+        <h3>Startup filters</h3>
+        <p class="set-hint">Applied each time the app opens.</p>
+        <div class="set-row"><label for="setStartStatus">Status</label>
+          <select id="setStartStatus">
+            <option value="">All</option>
+            <option value="confirmed">Confirmed Fit</option>
+            <option value="best guess">Needs Review</option>
+            <option value="no verified fit">No Fit / Too Small</option>
+            <option value="new">New (last 7 days)</option>
+            <option value="stay_away">Stay Away</option>
+          </select></div>
+        <div class="set-sub" id="setStartSiteTypes" role="group" aria-labelledby="setStartSiteTypesTitle">
+          <div class="set-sub-title" id="setStartSiteTypesTitle">Overnight site type</div>
+          <p class="set-hint">Shows pins with any checked type. Leave all unchecked for every site type.</p>
+          <div class="set-row"><label for="setStartSt_rv_park">RV Park</label><input type="checkbox" id="setStartSt_rv_park" value="rv_park"/></div>
+          <div class="set-row"><label for="setStartSt_boondock">Boondock</label><input type="checkbox" id="setStartSt_boondock" value="boondock"/></div>
+          <div class="set-row"><label for="setStartSt_other">Other</label><input type="checkbox" id="setStartSt_other" value="other"/></div>
+          <div class="set-row"><label for="setStartSt_unknown">Unknown</label><input type="checkbox" id="setStartSt_unknown" value="unknown"/></div>
+        </div>
+        <div class="set-row"><label for="setStartVideos">Only pins with videos</label><input type="checkbox" id="setStartVideos"/></div>
+        <div class="set-row"><label for="setStartUnwatched">Only unwatched videos</label><input type="checkbox" id="setStartUnwatched"/></div>
+      </div>
     </div>
     <div class="set-group">
       <h3>Audio</h3>
       <div class="set-row"><label for="setTrainHornAlert">Play train-horn alert sound</label><input type="checkbox" id="setTrainHornAlert"/></div>
-      <p class="set-hint" id="setTrainHornHint">When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved to your private account so it follows you on phone, tablet, and desktop.</p>
+      <p class="set-hint" id="setTrainHornHint">When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Synced across your phone, tablet, and desktop under your account.</p>
       <button type="button" id="setTrainHornExplainerReset">Reset train-horn alerts</button>
       <p class="set-hint" id="setTrainHornExplainerHint">Clears the parks you already heard and brings back the first-time train-horn explanation.</p>
     </div>
@@ -2605,15 +2661,6 @@
           <option value="large">Large</option>
           <option value="xlarge">Extra large</option>
         </select></div>
-    </div>
-    <div class="set-group hidden" id="setCabPreviewGroup">
-      <h3>Screen Preview</h3>
-      <div class="screen-preview-switch" id="setScreenPreviewSwitch" role="group" aria-label="Screen Preview">
-        <button type="button" class="screen-preview-opt" id="setPreviewDesktop" aria-pressed="true">Desktop</button>
-        <button type="button" class="screen-preview-opt" id="setPreviewTablet" aria-pressed="false">Tablet</button>
-        <button type="button" class="screen-preview-opt" id="setPreviewPhone" aria-pressed="false">Phone</button>
-      </div>
-      <p class="set-hint" id="setCabPreviewHint">Admin preview of the live app as Desktop, landscape Tablet, or portrait Phone. Frames scale to fit this browser window, including portrait desktop monitors.</p>
     </div>
     <div class="set-group" id="setProfileGroup">
       <h3>Profile</h3>
@@ -2635,9 +2682,9 @@
       <p class="set-hint" id="setAccountEmailLabel">Signed in as</p>
       <p id="setAccountEmail"></p>
       <p class="set-hint hidden" id="setAccountAdminNote">This built-in admin sign-in does not use an email address.</p>
-      <form id="setChangeEmailForm">
+      <form id="setChangeEmailForm" autocomplete="off" data-form-type="other">
         <div class="set-field"><label for="setChangeEmailNew">New Email</label><input id="setChangeEmailNew" type="email" autocomplete="email" inputmode="email" /></div>
-        <div class="set-field"><label for="setChangeEmailPin">Current PIN</label><input id="setChangeEmailPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" /></div>
+        <div class="set-field"><label for="setChangeEmailPin">Current PIN</label><input id="setChangeEmailPin" class="pin-mask" type="text" inputmode="numeric" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" spellcheck="false" autocapitalize="off" maxlength="12" /></div>
         <button type="submit" id="setChangeEmailSubmit">Update Email</button>
       </form>
       <p class="small" id="setChangeEmailStatus" role="status" aria-live="polite"></p>
@@ -2645,17 +2692,17 @@
     <div class="set-group hidden" id="setChangePinGroup">
       <h3>Change PIN</h3>
       <p class="set-hint">Update the PIN you use to sign in. Other devices will ask for the new PIN.</p>
-      <form id="setChangePinForm">
-        <div class="set-field"><label for="setChangePinCurrent">Current PIN</label><input id="setChangePinCurrent" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" /></div>
-        <div class="set-field"><label for="setChangePinNew">New PIN</label><input id="setChangePinNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" /></div>
-        <div class="set-field"><label for="setChangePinConfirm">Confirm New PIN</label><input id="setChangePinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" /></div>
+      <form id="setChangePinForm" autocomplete="off" data-form-type="other">
+        <div class="set-field"><label for="setChangePinCurrent">Current PIN</label><input id="setChangePinCurrent" class="pin-mask" type="text" inputmode="numeric" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" spellcheck="false" autocapitalize="off" maxlength="12" /></div>
+        <div class="set-field"><label for="setChangePinNew">New PIN</label><input id="setChangePinNew" class="pin-mask" type="text" inputmode="numeric" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" spellcheck="false" autocapitalize="off" maxlength="8" /></div>
+        <div class="set-field"><label for="setChangePinConfirm">Confirm New PIN</label><input id="setChangePinConfirm" class="pin-mask" type="text" inputmode="numeric" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" spellcheck="false" autocapitalize="off" maxlength="8" /></div>
         <button type="submit" id="setChangePinSubmit">Update PIN</button>
       </form>
       <p class="small" id="setChangePinStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="set-group" id="setRigGroup">
       <h3>My Rig (HDT)</h3>
-      <p class="set-hint" id="setRigLocalNote">Saved to your private account so it follows you on phone, tablet, and desktop. Other drivers keep their own rig numbers.</p>
+      <p class="set-hint" id="setRigLocalNote">Synced across your phone, tablet, and desktop under your account. Your rig information stays private to you and isn't shared with other drivers.</p>
       <div class="set-field" id="setProfilePhoto">
         <div class="set-name" id="setProfilePhotoLabel">Profile Photo</div>
         <div class="profile-photo-box">
@@ -2669,7 +2716,7 @@
           </div>
         </div>
         <input type="file" id="setProfileFile" accept="image/*" class="hidden"/>
-        <p class="set-hint">Optional. Saved locally on this device and shown in the top-right Settings button. Other drivers keep their own photo.</p>
+        <p class="set-hint">Optional. Saved on this device and shown in the top-right Settings button. Your photo stays private to you and isn't shared with other drivers.</p>
         <p class="err hidden" id="setProfileError" role="alert"></p>
       </div>
       <button type="button" id="setRigWizard">Run Rig Setup Wizard</button>
@@ -2708,22 +2755,6 @@
         <input type="number" id="setRigAxle" inputmode="numeric" min="1" step="1" placeholder="Optional"/>
         <p class="set-hint">Optional — for bridges with posted axle limits</p>
       </div>
-      <button type="button" id="setRigReset">Reset to Defaults</button>
-      <div class="set-sub" id="setWarnGroup">
-        <div class="set-sub-title" id="setWarnCatsTitle">Warning Categories</div>
-        <p class="set-hint">Alert keeps full Red/Amber cab alerts. Caution caps a category at Amber. Mute hides Red/Amber cab alerts but still shows a muted note on the pin.</p>
-        <div id="setWarnCats"></div>
-        <div class="set-row"><label for="setWarnSensitivity">Sensitivity</label>
-          <select id="setWarnSensitivity">
-            <option value="standard">Standard</option>
-            <option value="conservative">Conservative</option>
-            <option value="relaxed">Relaxed</option>
-          </select></div>
-        <p class="set-hint" id="setWarnSensHint">Standard: scores 1–2 Green, 3 Amber, 4–5 Red. Conservative: 1 Green, 2–3 Amber, 4–5 Red. Relaxed: 1–3 Green, 4 Amber, 5 Red.</p>
-        <button type="button" id="setWarnReset">Reset Preferences</button>
-        <button type="button" id="setAckClear">Clear Acknowledged Warnings</button>
-        <p class="set-hint hidden" id="setAckCount"></p>
-      </div>
     </div>
     <div class="set-group" id="setStayAwayGroup">
       <h3>Stay Away</h3>
@@ -2752,7 +2783,6 @@
           <option value="3">3×</option>
           <option value="4">4×</option>
         </select></div>
-      <div class="set-row"><label for="setShowDrafts">Drafts (amber D1 square)</label><input type="checkbox" id="setShowDrafts"/></div>
     </div>
     <div class="set-group">
       <h3>List</h3>
@@ -2774,29 +2804,6 @@
           <option value="medium">Medium</option>
           <option value="large">Large</option>
         </select></div>
-    </div>
-    <div class="set-group">
-      <h3>Startup filters</h3>
-      <p class="set-hint">Applied each time the app opens.</p>
-      <div class="set-row"><label for="setStartStatus">Status</label>
-        <select id="setStartStatus">
-          <option value="">All</option>
-          <option value="confirmed">Confirmed Fit</option>
-          <option value="best guess">Needs Review</option>
-          <option value="no verified fit">No Fit / Too Small</option>
-          <option value="new">New (last 7 days)</option>
-          <option value="stay_away">Stay Away</option>
-        </select></div>
-      <div class="set-sub" id="setStartSiteTypes" role="group" aria-labelledby="setStartSiteTypesTitle">
-        <div class="set-sub-title" id="setStartSiteTypesTitle">Overnight site type</div>
-        <p class="set-hint">Shows pins with any checked type. Leave all unchecked for every site type.</p>
-        <div class="set-row"><label for="setStartSt_rv_park">RV Park</label><input type="checkbox" id="setStartSt_rv_park" value="rv_park"/></div>
-        <div class="set-row"><label for="setStartSt_boondock">Boondock</label><input type="checkbox" id="setStartSt_boondock" value="boondock"/></div>
-        <div class="set-row"><label for="setStartSt_other">Other</label><input type="checkbox" id="setStartSt_other" value="other"/></div>
-        <div class="set-row"><label for="setStartSt_unknown">Unknown</label><input type="checkbox" id="setStartSt_unknown" value="unknown"/></div>
-      </div>
-      <div class="set-row"><label for="setStartVideos">Only pins with videos</label><input type="checkbox" id="setStartVideos"/></div>
-      <div class="set-row"><label for="setStartUnwatched">Only unwatched videos</label><input type="checkbox" id="setStartUnwatched"/></div>
     </div>
     <div class="set-group">
       <h3>About</h3>
@@ -2821,7 +2828,7 @@
   </div>
   <div class="rig-wizard-body">
     <p class="rig-wizard-step" id="rigWizardStep">Step 1 of 4</p>
-    <p class="rig-wizard-lead" id="rigWizardLead">Enter the tractor and trailer lengths HDT Pin Map uses for fit and turning checks. Saved to your private account.</p>
+    <p class="rig-wizard-lead" id="rigWizardLead">Enter the tractor and trailer lengths HDT Pin Map uses for fit and turning checks. Synced across your phone, tablet, and desktop under your account.</p>
     <p class="err hidden" id="wizError" role="alert"></p>
     <div class="wiz-step" data-step="1">
       <div class="wiz-field">
@@ -2879,7 +2886,7 @@
           </div>
         </div>
         <input type="file" id="wizPhotoFile" accept="image/*" class="hidden"/>
-        <p class="set-hint">Saved locally on this device. Other drivers keep their own photo.</p>
+        <p class="set-hint">Saved on this device. Your photo stays private to you and isn't shared with other drivers.</p>
         <p class="err hidden" id="wizPhotoError" role="alert"></p>
       </div>
     </div>
@@ -3026,14 +3033,14 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.2</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.3</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
         <div class="about-count"><b id="aboutRouteCount">–</b><span>Approach Routes</span></div>
       </div>
     </div>
-    <div class="about-pv about-pv-main"><div class="tags"><span class="about-tag p">YOUR ACCOUNT</span><span class="about-tag s">SHARED DATA</span></div><b>Device vs. Shared Data:</b> Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync to your private account. Sign-in and display choices stay on this device. Public parks and Corps campgrounds are shared.</div>
+    <div class="about-pv about-pv-main"><div class="tags"><span class="about-tag p">YOUR ACCOUNT</span><span class="about-tag s">SHARED DATA</span></div><b>Device vs. Shared Data:</b> Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync across your devices under your account. Sign-in and display choices stay on this device. Public parks and Corps campgrounds are shared.</div>
     <section class="about-main">
       <div class="about-mhead"><h2 id="aboutTitle">About HDT Pin Map</h2></div>
       <div class="about-tabs" role="tablist" aria-label="About sections">
@@ -3087,7 +3094,7 @@
         <p><b>Personal PIN Security:</b> Your PIN is one-way hashed on the server — neither the administrator nor the server can ever read or recover your PIN.</p>
         <p><b>Account Info:</b> Your first name, last name, and email are stored only for invite access and account management (no ads, no tracking, never shared or sold).</p>
         <p><b>Your Private Family &amp; Friends Pins:</b> Any personal, Family, or Friend pins you add belong strictly to your account (Personal — Only visible to you), sync automatically across your phone, tablet, and computer, and are never visible to other drivers. Family and Friend pins cannot be submitted to the shared community map. A Visited-only public stop can be sent for admin review, but your personal pin still stays private in your account.</p>
-        <p><b>Synced to your private account:</b> Your Personal, Family, and Friends pins, My Rig dimensions, watched-video checkmarks, disclaimer acceptance, and train-horn alert settings follow you across phone, tablet, and desktop, and they stay with your account even if you clear this browser’s saved files.</p>
+        <p><b>Synced across your phone, tablet, and desktop under your account:</b> Your Personal, Family, and Friends pins, My Rig information, watched-video checkmarks, disclaimer acceptance, and train-horn alert settings stay with your account even if you clear this browser’s saved files.</p>
         <p><b>Saved on this device only:</b> Your short-lived sign-in stays on this device and is cleared when you tap Lock. Display choices such as theme and map view also stay on this device.</p>
         <p><b>Shared community map:</b> Verified public HDT RV parks and Corps of Engineers campgrounds are shared with other drivers.</p>
       </section>
@@ -3170,6 +3177,21 @@
 </div>
 
 <div id="hdtToast" class="hidden" hidden role="status" aria-live="polite"></div>
+
+<div class="hdt-modal-backdrop hidden" id="setResetConfirmBackdrop" hidden></div>
+<div class="hdt-modal hidden" id="setResetConfirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="setResetConfirmTitle">
+  <div class="hdt-modal-head">
+    <h2 id="setResetConfirmTitle">Are you sure?</h2>
+    <button type="button" id="setResetConfirmClose" aria-label="Close Reset to Defaults confirmation">×</button>
+  </div>
+  <div class="hdt-modal-body">
+    <p>This resets every setting on this page back to factory defaults. Your pins, your sign-in PIN, and your watched videos are not touched.</p>
+    <div class="hdt-modal-actions">
+      <button type="button" id="setResetConfirmCancel">Cancel</button>
+      <button type="button" id="setResetConfirmReset">Reset to Defaults</button>
+    </div>
+  </div>
+</div>
 
 <div class="hdt-modal-backdrop hidden" id="stayAwayConfirmBackdrop" hidden></div>
 <div class="hdt-modal hidden" id="stayAwayConfirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="stayAwayConfirmTitle">
@@ -3362,7 +3384,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.28.2";
+const UI_VERSION = "v2026.12.28.3";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4412,17 +4434,18 @@ function syncGuestUi() {
   }
   const group = $("setEditModeGroup");
   if (group) group.classList.toggle("hidden", guest || viewer);
+  if (typeof syncAdminSettingsUi === "function") syncAdminSettingsUi();
   if (guest || viewer) setEditMode(false);
   else if (typeof syncEditModeUi === "function") syncEditModeUi();
   const accountCopy = !guest && !!(typeof canSyncAccountPreferences === "function" && canSyncAccountPreferences());
   if ($("setRigLocalNote")) {
     $("setRigLocalNote").textContent = accountCopy
-      ? "Saved to your private account so it follows you on phone, tablet, and desktop. Other drivers keep their own rig numbers."
-      : "Saved on this device. Other drivers keep their own rig numbers.";
+      ? "Synced across your phone, tablet, and desktop under your account. Your rig information stays private to you and isn't shared with other drivers."
+      : "Saved on this device. Your rig information stays private to you and isn't shared with other drivers.";
   }
   if ($("setTrainHornHint")) {
     $("setTrainHornHint").textContent = accountCopy
-      ? "When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved to your private account so it follows you on phone, tablet, and desktop."
+      ? "When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Synced across your phone, tablet, and desktop under your account."
       : "When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved on this device.";
   }
 }
@@ -5208,7 +5231,11 @@ function coord(v) {
   if (typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) return Number(v);
   return null;
 }
+function canSeeDraftPins() {
+  return typeof isAdmin === "function" && isAdmin();
+}
 function draftPins() {
+  if (!canSeeDraftPins()) return [];
   if (draftPinsCache.pins && draftPinsCache.data === DATA) return draftPinsCache.pins;
   const raw = DATA && Array.isArray(DATA.draft_pins) ? DATA.draft_pins : [];
   const pins = raw.filter((d) => d && typeof d === "object" && !Array.isArray(d)).map((d, i) => Object.assign({}, d, {
@@ -5278,7 +5305,7 @@ function coeSearchMatch(p) {
 }
 
 function draftMatches(p) {
-  if (!settings.showDrafts) return false;
+  if (!canSeeDraftPins() || !settings.showDrafts) return false;
   if (categoryIsNone()) return false;
   if (statusIsNone()) return false;
   if (filters.q) {
@@ -7039,6 +7066,10 @@ function bindFilterControls() {
 }
 function syncDraftToggle() {
   const n = draftPins().length, b = $("showDrafts");
+  if (!b) return;
+  const admin = canSeeDraftPins();
+  b.classList.toggle("hidden", !admin);
+  b.hidden = !admin;
   b.setAttribute("aria-pressed", String(settings.showDrafts));
   b.title = (settings.showDrafts ? "Hide" : "Show") + " the working draft pin from Site Builder (amber square)" + (DATA ? " · " + (n ? plural(n, "draft") + " in the data" : "no draft in the data right now") : "");
 }
@@ -7333,7 +7364,7 @@ function activeFilterCount() {
   if (!statusIsAll()) n += 1;
   if (!sourceIsAll()) n += 1;
   if (filters.bestGuess === false) n += 1;
-  if (!settings.showDrafts) n += 1;
+  if (canSeeDraftPins() && !settings.showDrafts) n += 1;
   return n;
 }
 function syncFilterBadges() {
@@ -10561,20 +10592,6 @@ function commitOptionalNumber(id, key) {
   const i = $(id);
   i.value = settings[key] == null ? "" : String(settings[key]);
 }
-function resetRigSettings() {
-  settings.tractorLengthFt = DEFAULT_SETTINGS.tractorLengthFt;
-  settings.trailerLengthFt = DEFAULT_SETTINGS.trailerLengthFt;
-  settings.rigLengthFt = DEFAULT_SETTINGS.rigLengthFt;
-  settings.rigWidthFt = DEFAULT_SETTINGS.rigWidthFt;
-  settings.rigHeightInches = DEFAULT_SETTINGS.rigHeightInches;
-  settings.kingpinToAxleCenterFt = DEFAULT_SETTINGS.kingpinToAxleCenterFt;
-  settings.grossCombinedWeightLbs = DEFAULT_SETTINGS.grossCombinedWeightLbs;
-  settings.heaviestAxleWeightLbs = DEFAULT_SETTINGS.heaviestAxleWeightLbs;
-  saveSettings();
-  syncRigForm();
-  refreshRigSafety();
-  if (typeof syncRigPreferences === "function") syncRigPreferences(true);
-}
 function resetWarningPreferences() {
   settings.warningPrefs = { ...DEFAULT_WARNING_PREFS };
   settings.warningSensitivity = DEFAULT_SETTINGS.warningSensitivity;
@@ -10649,6 +10666,17 @@ function resetSettings() {
   refreshRigSafety();
   if (typeof syncRigPreferences === "function") syncRigPreferences(true);
   if (typeof syncTrainHornPreferences === "function") syncTrainHornPreferences(true);
+}
+function setResetConfirmOpen() {
+  const modal = $("setResetConfirmModal");
+  return !!(modal && !modal.classList.contains("hidden") && !modal.hidden);
+}
+function openSetResetConfirm() {
+  showHdtModal("setResetConfirmBackdrop", "setResetConfirmModal");
+  if ($("setResetConfirmCancel")) $("setResetConfirmCancel").focus();
+}
+function closeSetResetConfirm() {
+  hideHdtModal("setResetConfirmBackdrop", "setResetConfirmModal");
 }
 
 /* ---------- Filters drawer info glyphs ---------- */
@@ -10787,12 +10815,11 @@ const SETTING_INFO = [
   ['label[for="setRigKingpin"]', "Kingpin to Axle Center", "Measure from the kingpin to the midpoint between two axles, or to the center axle on a 3-axle rig. Default is 31 ft. Used for turning radius and off-tracking."],
   ['label[for="setRigGcw"]', "Gross Combined Weight", "Optional. Loaded tractor plus RV combined weight in pounds, for bridges with posted weight limits. Leave blank if you do not know it."],
   ['label[for="setRigAxle"]', "Heaviest Axle Weight", "Optional. Weight on the heaviest axle, in pounds, for bridges with posted axle limits. Leave blank if you do not know it."],
-  ["#setRigReset", "Reset rig defaults", "Puts only the My Rig dimensions back to tractor 31 ft, trailer 42 ft, combined 72 ft, 13 ft 3 in tall, kingpin 31 ft, and blank weights. Warning preferences stay as they are."],
   ["#setWarnCatsTitle", "Warning Categories", "Each warning category can Alert (full Red/Amber cab alerts), Caution (never louder than Amber), or Mute (no cab alert, still shown as a muted note on the pin)."],
   ['label[for="setWarnSensitivity"]', "Sensitivity", "Controls how strict your safety warnings are on this device. Standard is balanced for most drivers. Conservative warns earlier — good if you're new to big rigs. Relaxed alerts only on serious hazards — for experienced drivers who want fewer warnings. Warning colors appear on each park's safety badge, warning cards, and the slide-in alert banner."],
-  ["#setWarnReset", "Reset Preferences", "Puts Warning Categories back to Alert and Sensitivity back to Standard. Rig dimensions and acknowledged warnings stay as they are."],
+  ["#setWarnReset", "Reset Preferences", "Puts Warning Categories back to Alert and Sensitivity back to Standard. Rig information and acknowledged warnings stay as they are."],
   ["#setAckClear", "Clear Acknowledged Warnings", "Clears every warning you dismissed on this device, so those Red and Amber cab alerts can show again. This is a personal local dismissal, not a public all-clear."],
-  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts (back on), list and startup choices, My Rig dimensions, warning preferences, and acknowledged warnings. Your pins, PIN and watched videos are not touched."],
+  ["#setReset", "Reset to Defaults", "Resets every setting on this page back to factory defaults: theme, text size, map and satellite zooms, nearby radius, list choices, and My Rig information, plus warning preferences and acknowledged warnings. Your pins, your sign-in PIN, and your watched videos are not touched."],
   ["#setScreenPreviewSwitch", "Screen Preview", "Admin only. Desktop shows the normal full window. Tablet frames the live app as a landscape in-truck tablet. Phone frames it as a portrait phone. The preview scales to fit this browser window, including portrait desktop monitors. Use Desktop, Exit Preview, or Escape to return to the full window."],
 ];
 let infoOpenBtn = null;
@@ -10818,7 +10845,7 @@ function initSettingInfo() {
       }
     });
     if (target.tagName === "DT") { target.append(b); continue; }
-    const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" || target.id === "setRigReset" || target.id === "setWarnReset" || target.id === "setAckClear" ? " set-reset" : "") });
+    const w = el("div", { class: "set-name" + (target.classList.contains("set-label") ? " set-label" : "") + (target.id === "setReset" || target.id === "setWarnReset" || target.id === "setAckClear" ? " set-reset" : "") });
     target.classList.remove("set-label");
     target.replaceWith(w);
     w.append(target, b);
@@ -10868,6 +10895,7 @@ function startSiteTypeBoxes() { return [...$("setStartSiteTypes").querySelectorA
 function openSettings() {
   const d = $("settingsDrawer"), b = $("settingsBackdrop");
   syncSettingsForm();
+  if (typeof syncAdminSettingsUi === "function") syncAdminSettingsUi();
   syncCabPreviewControls();
   collapseAllSettingsSections();
   d.classList.remove("hidden"); b.classList.remove("hidden");
@@ -10931,7 +10959,6 @@ function initSettings() {
   $("setRigGcw").addEventListener("change", () => commitOptionalNumber("setRigGcw", "grossCombinedWeightLbs"));
   $("setRigAxle").addEventListener("input", () => persistOptionalNumber("setRigAxle", "heaviestAxleWeightLbs"));
   $("setRigAxle").addEventListener("change", () => commitOptionalNumber("setRigAxle", "heaviestAxleWeightLbs"));
-  $("setRigReset").addEventListener("click", resetRigSettings);
   $("setRigWizard").addEventListener("click", () => openRigWizard({ reopen: true }));
   $("setWarnSensitivity").addEventListener("change", () => updateSetting("warningSensitivity", $("setWarnSensitivity").value));
   $("setWarnReset").addEventListener("click", resetWarningPreferences);
@@ -10939,12 +10966,17 @@ function initSettings() {
   $("dockSettings").addEventListener("click", openSettings);
   $("setClose").addEventListener("click", closeSettings);
   $("settingsBackdrop").addEventListener("click", closeSettings);
-  $("setReset").addEventListener("click", resetSettings);
+  $("setReset").addEventListener("click", openSetResetConfirm);
+  if ($("setResetConfirmReset")) $("setResetConfirmReset").addEventListener("click", () => { closeSetResetConfirm(); resetSettings(); });
+  if ($("setResetConfirmCancel")) $("setResetConfirmCancel").addEventListener("click", closeSetResetConfirm);
+  if ($("setResetConfirmClose")) $("setResetConfirmClose").addEventListener("click", closeSetResetConfirm);
+  if ($("setResetConfirmBackdrop")) $("setResetConfirmBackdrop").addEventListener("click", closeSetResetConfirm);
   $("setEditMode").addEventListener("change", () => setEditMode($("setEditMode").checked));
   $("editModePill").addEventListener("click", () => setEditMode(!editModeOn));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (disclaimerGateOpen()) return;
+    if (typeof setResetConfirmOpen === "function" && setResetConfirmOpen()) { closeSetResetConfirm(); return; }
     if (aboutOpen()) { closeAbout(); return; }
     if (appMenuOpen()) { closeAppMenu(); return; }
     if (trainHornExplainerIsOpen()) { closeTrainHornExplainer(); return; }
@@ -11074,9 +11106,17 @@ function syncScreenPreviewPressed() {
     if (btn) btn.setAttribute("aria-pressed", String(mode === value));
   }
 }
+function syncAdminSettingsUi() {
+  const admin = typeof isAdmin === "function" && isAdmin();
+  const group = $("setAdminGroup");
+  if (group) group.classList.toggle("hidden", !admin);
+  if (typeof syncDraftToggle === "function") syncDraftToggle();
+  if (!admin && typeof setEditMode === "function") setEditMode(false);
+}
 function syncCabPreviewControls() {
   const group = $("setCabPreviewGroup");
   if (!group) return;
+  if (typeof syncAdminSettingsUi === "function") syncAdminSettingsUi();
   if (inCabPreviewFrame() || !isAdmin()) { group.classList.add("hidden"); syncScreenPreviewPressed(); return; }
   group.classList.remove("hidden");
   syncScreenPreviewPressed();
@@ -13855,7 +13895,7 @@ function showRigWizardStep(step) {
   document.querySelectorAll("#rigWizard .wiz-step").forEach((n) => n.classList.toggle("hidden", Number(n.dataset.step) !== rigWizardStep));
   $("rigWizardStep").textContent = "Step " + rigWizardStep + " of 4";
   const savedWhere = (typeof canSyncAccountPreferences === "function" && canSyncAccountPreferences())
-    ? "Saved to your private account."
+    ? "Synced across your phone, tablet, and desktop under your account."
     : "Saved on this device.";
   const leads = [
     "Enter the tractor and trailer lengths HDT Pin Map uses for fit and turning checks. " + savedWhere,
@@ -15613,7 +15653,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.28.2 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.28.3 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -17033,6 +17073,7 @@ function syncAccessUi() {
   if (isReadOnlyShared()) setEditMode(false);
   if (!isAdmin()) { adminPendingCount = 0; adminPendingReportCount = 0; syncAdminPendingBadges(); }
   if (typeof updateAdminZoomReadout === "function") updateAdminZoomReadout();
+  if (typeof syncAdminSettingsUi === "function") syncAdminSettingsUi();
 }
 function initAccessUi() {
   if ($("signInForm")) $("signInForm").addEventListener("submit", submitSignIn);
@@ -17095,7 +17136,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.28.2 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.28.3 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for 72 ft HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
