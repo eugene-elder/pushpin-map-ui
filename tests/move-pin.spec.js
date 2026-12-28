@@ -68,7 +68,7 @@ async function boot(page, opts) {
   const captured = await mockMoveApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.1");
   return { errors, captured };
 }
 
