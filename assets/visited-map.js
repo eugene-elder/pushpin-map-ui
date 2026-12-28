@@ -24,7 +24,8 @@
     const code = String(stateCode || "").trim().toUpperCase();
     if (!code) return null;
     if (customStatePhotoMap[code]) return String(customStatePhotoMap[code]);
-    if (STICKER_ART_CODES.indexOf(code) !== -1) return "assets/state-stickers/" + code + ".svg";
+    if (code === "DC") return "assets/state-stickers/DC.svg";
+    if (US_STATES.indexOf(code) !== -1) return "assets/state-stickers/" + code + ".webp";
     return null;
   }
 

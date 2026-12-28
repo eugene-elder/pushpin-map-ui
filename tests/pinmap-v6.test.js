@@ -8,16 +8,19 @@ const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
 
-test("app.html and index.html ship HDT Pin Map v2026.12.28.4 veteran FamCamp gate and glyph set", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.28.5 veteran FamCamp gate and glyph set", () => {
   assert.equal(html, indexHtml);
-  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.4"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.4<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.4/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.28\.4/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.5"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.5<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.5/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.28\.5/);
   assert.match(html, /id="inviteVeteranCheck"/);
   assert.match(html, /I am a veteran, active duty, or have authorized military base access \(DoD\/MWR\)/);
-  assert.match(html, /Check this box if you are a veteran, active-duty\/retired military member, or authorized DoD cardholder with military base access\. It unlocks the Military Family Camps locations on your map and is never shared publicly\./);
-  assert.match(html, /Why we ask: Checking this unlocks Military Family Camps and MWR RV parks on your map for eligible users \(veterans, active duty, retirees, and authorized DoD cardholders\)\. We never ask for military IDs or paperwork, and this setting is never shared publicly\./);
+  assert.match(html, /Why we ask: Turning on this checkbox unlocks military location data for Military Family Camps and MWR parks on your map\. Eligible users \(veterans, active duty, retirees, and authorized DoD cardholders\) would want to turn this on\. We will never ask for military ID or paperwork, and this setting or information is never shared publicly with anybody\./);
+  assert.match(html, /id="inviteVeteranHelp"/);
+  assert.match(html, /id="setVeteranHelp"/);
+  assert.match(html, /id="inviteVeteranPop"/);
+  assert.match(html, /id="setVeteranPop"/);
   assert.match(html, /id="setVeteranCheck"/);
   assert.match(html, /id="aboutFamcamp"/);
   assert.match(html, /Military Family Camps \(Veterans &amp; Authorized DoD Access\)/);

@@ -12,11 +12,12 @@ const {
   detailsRoot,
   dismissRigWizardIfOpen,
   revealMapPin,
+  openMapFilters,
 } = require("./helpers");
 
 const LABEL = "I am a veteran, active duty, or have authorized military base access (DoD/MWR)";
-const TIP = "Check this box if you are a veteran, active-duty/retired military member, or authorized DoD cardholder with military base access. It unlocks the Military Family Camps locations on your map and is never shared publicly.";
-const HELP = "Why we ask: Checking this unlocks Military Family Camps and MWR RV parks on your map for eligible users (veterans, active duty, retirees, and authorized DoD cardholders). We never ask for military IDs or paperwork, and this setting is never shared publicly.";
+const TIP = "Why we ask: Turning on this checkbox unlocks military location data for Military Family Camps and MWR parks on your map. Eligible users (veterans, active duty, retirees, and authorized DoD cardholders) would want to turn this on. We will never ask for military ID or paperwork, and this setting or information is never shared publicly with anybody.";
+const HELP = TIP;
 
 const COMMERCIAL = {
   number: 70,
@@ -232,6 +233,8 @@ async function mockVeteranApi(page, opts) {
       return json(200, { ok: true, user });
     }
     if (path === "/admin/submissions") return json(200, { submissions: [], pending_count: 0 });
+    if (path === "/admin/reports") return json(200, { reports: [], pending_count: 0 });
+    if (path === "/personal-pins") return json(200, { pins: [] });
     return json(404, { error: "not_found" });
   });
   return state;
@@ -241,6 +244,11 @@ async function openFamCampFilter(page) {
   await openPinsDrawer(page);
   await page.locator("#catTrigger").click();
   await expect(page.locator("#catMenu")).toBeVisible();
+}
+
+async function famCampLegend(page) {
+  await openMapFilters(page);
+  return page.locator('#mapLegend .map-filter-opt[data-legend="military_famcamp"]');
 }
 
 test("invite signup veteran checkbox is unchecked, labeled, and sent to accept-invite", async ({ page }) => {
@@ -255,6 +263,7 @@ test("invite signup veteran checkbox is unchecked, labeled, and sent to accept-i
   await expect(page.locator('label[for="inviteVeteranCheck"]')).toHaveText(LABEL);
   await expect(page.locator('label[for="inviteVeteranCheck"]')).toHaveAttribute("title", TIP);
   await expect(page.locator("#inviteVeteranHelp")).toHaveText(HELP);
+  await expect(page.locator("#inviteVeteranInfo")).toHaveAttribute("title", TIP);
   await page.locator("#inviteVeteranInfo").click();
   await expect(page.locator("#inviteVeteranPop")).toBeVisible();
   await expect(page.locator("#inviteVeteranPop")).toHaveText(TIP);
@@ -280,7 +289,7 @@ test("invite signup sends is_veteran false when the box stays unchecked", async 
   await page.locator("#inviteSubmit").click();
   await expect(page.locator("#app")).toBeVisible();
   expect(state.acceptBodies[0].is_veteran).toBe(false);
-  await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toHaveCount(0);
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="military_famcamp"]')).toHaveCount(0);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -294,7 +303,7 @@ test("viewer can toggle Military FamCamp access in Settings and the map updates"
   await page.locator("#signInSubmit").click();
   await page.locator("#app").waitFor({ state: "visible" });
   await dismissRigWizardIfOpen(page);
-  await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toHaveCount(0);
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="military_famcamp"]')).toHaveCount(0);
   await openFamCampFilter(page);
   await expect(page.locator('#catOptions input[type=checkbox][value="military_famcamp"]')).toHaveCount(0);
   await expect(page.locator('#catOptions input[type=checkbox][value="commercial_rv_park"]')).toHaveCount(1);
@@ -305,12 +314,18 @@ test("viewer can toggle Military FamCamp access in Settings and the map updates"
   await expect(page.locator("#setProfileGroup")).toBeVisible();
   await expect(page.locator("#setVeteranCheck")).toBeVisible();
   await expect(page.locator("#setVeteranCheck")).not.toBeChecked();
+  await expect(page.locator('label[for="setVeteranCheck"]')).toHaveAttribute("title", TIP);
+  await expect(page.locator("#setVeteranInfo")).toHaveAttribute("title", TIP);
+  await expect(page.locator("#setVeteranHelp")).toHaveText(HELP);
+  await page.locator("#setVeteranInfo").click();
+  await expect(page.locator("#setVeteranPop")).toBeVisible();
+  await expect(page.locator("#setVeteranPop")).toHaveText(TIP);
   await page.locator("#setVeteranCheck").check();
   await expect.poll(() => state.mePatches.length).toBe(1);
   expect(state.mePatches[0]).toEqual({ is_veteran: true });
   await expect(page.locator("#setVeteranStatus")).toContainText("Military Family Camps are now on your map.");
   await page.locator("#setClose").click();
-  await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toBeVisible();
+  await expect(await famCampLegend(page)).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-key="m12"]')).toBeVisible();
   expect(errors, errors.join("\n")).toEqual([]);
 });
@@ -322,8 +337,9 @@ test("Guest 0000 cannot see or change Military FamCamp access", async ({ page })
   await enterPin(page, "0000");
   await page.locator("#app").waitFor({ state: "visible" });
   await dismissRigWizardIfOpen(page);
-  await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toHaveCount(0);
-  await expect(page.locator('#mapLegend button[data-legend="coe"]')).toBeVisible();
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="military_famcamp"]')).toHaveCount(0);
+  await openPinsDrawer(page);
+  await expect(page.locator("#showCoe")).toBeVisible();
   await openFamCampFilter(page);
   await expect(page.locator('#catOptions input[type=checkbox][value="military_famcamp"]')).toHaveCount(0);
   await page.locator("#q").click();
@@ -338,7 +354,7 @@ test("admin always sees Military FamCamps and can toggle a tester from Admin / I
   const errors = attachConsoleGuard(page);
   const state = await mockVeteranApi(page, { role: "admin", isVeteran: true });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toBeVisible();
+  await expect(await famCampLegend(page)).toBeVisible();
   await openSettings(page);
   await expect(page.locator("#setVeteranCheck")).toBeChecked();
   await expect(page.locator("#setVeteranCheck")).toBeDisabled();
@@ -375,7 +391,7 @@ test("approved pushpin glyphs replace map numbers and keep numbers in Pin Detail
   const errors = attachConsoleGuard(page);
   await mockVeteranApi(page, { role: "admin", isVeteran: true });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.5");
 
   await revealMapPin(page, "m70");
   const commercial = page.locator('#mainLeaflet .mpin[data-key="m70"]');
@@ -404,11 +420,13 @@ test("approved pushpin glyphs replace map numbers and keep numbers in Pin Detail
   await expect(guess.locator("svg.pushpin circle.ring")).toHaveAttribute("stroke-dasharray", "4.5 3");
   await expect(guess.locator("svg.pushpin .guess-q")).toHaveText("?");
 
-  await expect(page.locator('#mapLegend button[data-legend="military_famcamp"] svg.pushpin path.head')).toHaveAttribute("fill", "#334155");
-  await expect(page.locator('#mapLegend button[data-legend="coe"]')).toBeVisible();
-
-  await page.locator('#mapLegend button[data-legend="coe"]').click();
-  await expect(page.locator('#mapLegend button[data-legend="coe"]')).toHaveAttribute("aria-pressed", "true");
+  await openMapFilters(page);
+  await expect(page.locator('#mapLegend .map-filter-opt[data-legend="military_famcamp"] svg.pushpin path[fill="#fbbf24"]')).toHaveCount(1);
+  await page.locator("#mapFiltersBtn").click();
+  await expect(page.locator("#mapFiltersPanel")).toBeHidden();
+  await openPinsDrawer(page);
+  await expect(page.locator("#showCoe")).toBeVisible();
+  await expect(page.locator("#showCoe")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator('#mainLeaflet .mpin[data-glyph="coe"]')).toBeVisible();
   await expect(page.locator('#mainLeaflet .mpin[data-glyph="coe"] svg.pushpin path.head')).toHaveAttribute("fill", "#0f766e");
 
@@ -437,8 +455,9 @@ test("veteran viewer sees FamCamp legend and filter while COE stays available", 
   await page.locator("#signInSubmit").click();
   await page.locator("#app").waitFor({ state: "visible" });
   await dismissRigWizardIfOpen(page);
-  await expect(page.locator('#mapLegend button[data-legend="military_famcamp"]')).toBeVisible();
-  await expect(page.locator('#mapLegend button[data-legend="coe"]')).toBeVisible();
+  await expect(await famCampLegend(page)).toBeVisible();
+  await openPinsDrawer(page);
+  await expect(page.locator("#showCoe")).toBeVisible();
   await openFamCampFilter(page);
   await expect(page.locator('#catOptions input[type=checkbox][value="military_famcamp"]')).toHaveCount(1);
   expect(errors, errors.join("\n")).toEqual([]);
