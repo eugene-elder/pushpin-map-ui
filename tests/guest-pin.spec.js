@@ -92,7 +92,7 @@ test.describe("Guest PIN read-only UI", () => {
 
     await expect(page.locator("#guestBadge")).toBeVisible();
     await expect(page.locator("#guestBadge")).toHaveText("Guest (read-only)");
-    await expect(page.locator("#editModePill")).toBeHidden();
+    await expect(page.locator("#editModePill")).toHaveCount(0);
     await expect(page.locator("#list .edit-pin-btn")).toHaveCount(0);
     await expect(page.locator("#list .move-pin-btn")).toHaveCount(0);
 
@@ -108,7 +108,7 @@ test.describe("Guest PIN read-only UI", () => {
       box.dispatchEvent(new Event("change"));
     });
     await page.locator("#setClose").click();
-    await expect(page.locator("#editModePill")).toBeHidden();
+    await expect(page.locator("#editModePill")).toHaveCount(0);
     await expect(page.locator("#list .edit-pin-btn")).toHaveCount(0);
     await expect(page.locator("#list .move-pin-btn")).toHaveCount(0);
 
@@ -161,7 +161,7 @@ test.describe("Guest PIN read-only UI", () => {
     await expect(page.locator("#setWarnGroup")).toBeVisible();
     await expect(page.locator("#setStartStatus")).toBeVisible();
     await page.locator("#setEditMode").check();
-    await expect(page.locator("#editModePill")).toBeVisible();
+    await expect(page.locator("#editModePill")).toHaveCount(0);
     await page.locator("#setClose").click();
 
     const card = await openGuestCard(page);

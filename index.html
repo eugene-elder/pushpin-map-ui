@@ -11,13 +11,16 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.28.3</title>
+<title>HDT Pin Map · v2026.12.28.4</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.3"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.4"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="stylesheet" href="vendor/leaflet.css"/>
+<link rel="stylesheet" id="ffCssDesktop" href="css/family-friends-desktop.css" media="(min-width: 1101px)"/>
+<link rel="stylesheet" id="ffCssTablet" href="css/family-friends-tablet.css" media="(min-width: 768px) and (max-width: 1100px)"/>
+<link rel="stylesheet" id="ffCssPhone" href="css/family-friends-phone.css" media="(max-width: 767px)"/>
 <style>
   /* ---------- theme tokens: "Sunlight" is high-contrast for a tablet on the dash; "Night" is for after dark ---------- */
   :root {
@@ -147,7 +150,6 @@
     .pins-drawer-toggle-label, .pins-drawer-toggle-count, .brand .hdt-tag { display: none; }
     .pins-drawer-toggle { width: 48px; padding: 0; }
     .brand-name { font-size: .98rem; }
-    .edit-mode-pill { padding: 4px 8px; font-size: .68rem; }
   }
   #msg:not(:empty) { max-width: 1680px; margin: 10px auto 0; padding: 10px 14px; border-radius: var(--r-sm); background: var(--card); border: 1px solid var(--line2); box-shadow: var(--shadow); font-weight: 600; }
 
@@ -643,11 +645,9 @@
   .set-info dt { color: var(--muted); }
   .set-info dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; font-weight: 700; }
   #setReset { width: 100%; margin-top: 4px; min-height: 54px; color: var(--stop); border-color: var(--stop); background: var(--card); }
-  /* ---------- Edit Mode: off on every fresh load; header pill + pin Edit buttons only while ON ---------- */
+  /* ---------- Edit Mode: off on every fresh load; pin Edit buttons only while ON ---------- */
   .edit-mode-group { display: flex; align-items: center; gap: 4px; flex: none; }
   .edit-mode-group.is-moving { padding: 3px; border: 1px solid rgba(255,255,255,.62); border-radius: 999px; background: rgba(255,255,255,.08); }
-  .edit-mode-pill { align-self: center; min-height: 44px; min-width: 44px; margin: 0; padding: 6px 12px; border-radius: 999px;
-    background: rgba(255,255,255,.10); color: #fff; border: 2px solid rgba(255,255,255,.38); font-weight: 900; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
   #movePinCancel, #movePinSave { min-height: 44px; min-width: 44px; margin: 0; padding: 6px 10px; border-radius: 999px;
     font-weight: 900; font-size: .78rem; letter-spacing: .02em; white-space: nowrap; }
   #movePinCancel { background: rgba(255,255,255,.12); color: #fff; border: 1.5px solid rgba(255,255,255,.42); }
@@ -658,15 +658,6 @@
     html.move-pin-open .brand { display: none; }
     .edit-mode-group.is-moving { max-width: calc(100vw - 120px); }
     #movePinCancel, #movePinSave { padding: 4px 8px; font-size: .68rem; }
-    .edit-mode-group.is-moving .edit-mode-pill { padding: 4px 7px; font-size: .62rem; }
-  }
-  .edit-mode-pill.is-on, .edit-mode-pill[aria-pressed="true"] { background: #ffb000; color: #2a1a00; border-color: #2a1a00; box-shadow: 0 0 0 2px rgba(255,176,0,.45); }
-  .edit-mode-pill:active { transform: scale(.98); }
-  html[data-theme=night] .edit-mode-pill { background: rgba(255,255,255,.10); color: #eef2f8; border-color: rgba(255,255,255,.38); }
-  html[data-theme=night] .edit-mode-pill.is-on, html[data-theme=night] .edit-mode-pill[aria-pressed="true"] { background: #ffc233; color: #2a1a00; border-color: #ffe08a; }
-  @media (prefers-color-scheme: dark) {
-    html[data-theme=auto] .edit-mode-pill { background: rgba(255,255,255,.10); color: #eef2f8; border-color: rgba(255,255,255,.38); }
-    html[data-theme=auto] .edit-mode-pill.is-on, html[data-theme=auto] .edit-mode-pill[aria-pressed="true"] { background: #ffc233; color: #2a1a00; border-color: #ffe08a; }
   }
   .edit-pin-btn, .move-pin-btn { min-height: 48px; min-width: 72px; padding: 8px 16px; font-weight: 900; background: #ffb000; color: #2a1a00; border: 2px solid #2a1a00; }
   html[data-theme=night] .edit-pin-btn, html[data-theme=night] .move-pin-btn { background: #ffc233; color: #2a1a00; border-color: #ffe08a; }
@@ -770,7 +761,6 @@
   @media (max-width: 600px) {
     #editPinModal { top: auto; left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-height: 94vh; max-height: 94dvh;
       border-radius: 22px 22px 0 0; }
-    .edit-mode-pill { font-size: .7rem; padding: 4px 10px; }
   }
   /* My Rig (HDT): compact numeric fields with 48px cab-friendly tap targets */
   .set-row input[type=number], .set-field input[type=number], .rig-unit input {
@@ -792,7 +782,7 @@
   #setRigWizard { font-weight: 800; }
   .guest-badge { align-self: flex-start; display: inline-flex; align-items: center; min-height: 28px; margin-top: 4px; padding: 3px 10px; border-radius: 999px;
     background: var(--card2); color: var(--ink2); border: 1.5px solid var(--line); font-weight: 800; font-size: .74rem; letter-spacing: .03em; }
-  html.guest-mode #setAdminGroup, html.guest-mode #setEditModeGroup, html.guest-mode #editModePill, html.guest-mode .edit-pin-btn, html.guest-mode .move-pin-btn { display: none !important; }
+  html.guest-mode #setAdminGroup, html.guest-mode #setEditModeGroup, html.guest-mode .edit-pin-btn, html.guest-mode .move-pin-btn { display: none !important; }
   .guest-watch-note { margin: 4px 0 8px; font-weight: 700; color: var(--ink2); }
   html.rig-wizard-open, html.rig-wizard-open body { overflow: hidden; }
   #rigWizardBackdrop { position: fixed; inset: 0; z-index: 74; background: rgba(5,10,20,.62); }
@@ -1466,7 +1456,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.28.3) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.28.4) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1676,6 +1666,8 @@
   #forgotPinForm .tester-field input, #resetPinForm .tester-field input { border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12); color: #fff; }
   #adminInvitesModal .tester-field input, #adminInvitesModal .tester-field select,
   #personalPinModal .tester-field input, #personalPinModal .tester-field select { border: 1.5px solid var(--line); background: var(--card2); color: var(--ink); }
+  #personalFfMooch { display: grid; gap: 8px; margin: 8px 0 10px; }
+  #personalFfMooch.hidden { display: none !important; }
   #addPersonalPinBtn { width: 100%; min-height: 48px; margin: 0 0 10px; font-weight: 800; }
   #signInSubmit, #inviteSubmit, #adminInviteSubmit, #personalPinSave,
   #forgotPinSubmit, #resetPinSubmit, #resetPinRequestNew { width: 100%; min-height: 52px; margin-top: 6px; font-weight: 900; background: #ffb000; color: #2a1a00; border-color: #c98400; }
@@ -1781,7 +1773,7 @@
   details.pin.personal .hbadges { max-width: 5.6rem; }
   details.pin.personal .hbadges .badge { white-space: normal; text-align: center; }
   .app-menu-item.hidden, #addPersonalPinBtn.hidden, #personalPinDelete.hidden { display: none !important; }
-  html.viewer-mode #setAdminGroup, html.viewer-mode #setEditModeGroup, html.viewer-mode #editModePill, html.viewer-mode .edit-pin-btn, html.viewer-mode .move-pin-btn { display: none !important; }
+  html.viewer-mode #setAdminGroup, html.viewer-mode #setEditModeGroup, html.viewer-mode .edit-pin-btn, html.viewer-mode .move-pin-btn { display: none !important; }
   @media (max-height: 900px) {
     .login-tabs { margin: 0 0 10px; }
     .login-tabs button { min-height: 44px; }
@@ -1967,7 +1959,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.28.3) ---------- */
+  /* ---------- My Visited Map (v2026.12.28.4) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2028,7 +2020,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.28.3 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.28.4 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2090,7 +2082,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.28.3 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.28.4 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2219,7 +2211,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2269,10 +2261,9 @@
         <div id="editModeGroup" class="edit-mode-group">
           <button type="button" id="movePinCancel" class="move-pin-header-btn hidden">Cancel</button>
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
-          <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="false" aria-label="Edit Mode is off. Tap to turn on.">Edit Mode OFF</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.28.3</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.28.4</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2532,7 +2523,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.3</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.4</span></div>
     </section>
   </div>
 
@@ -2941,6 +2932,48 @@
       <p class="set-hint hidden" id="editVisibilityHint">Dispersed/Public Land pins always stay public.</p>
     </div>
     <div class="edit-field"><label for="editNotes">Notes</label><textarea id="editNotes" rows="4"></textarea></div>
+    <div class="edit-ff-mooch hidden" id="editFfMooch" hidden>
+      <div class="edit-field"><label for="editPhone">Personal Phone</label><input type="tel" id="editPhone" autocomplete="off" data-form-type="other"/></div>
+      <div class="edit-field"><label for="editHookElectric">Electric</label>
+        <select id="editHookElectric">
+          <option value="">Not set</option>
+          <option value="15/20A">15/20A</option>
+          <option value="30A">30A</option>
+          <option value="50A">50A</option>
+          <option value="none">None</option>
+          <option value="unknown">Unknown</option>
+        </select></div>
+      <div class="edit-field"><label for="editHookWater">Water</label>
+        <select id="editHookWater">
+          <option value="">Not set</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+          <option value="unknown">Unknown</option>
+        </select></div>
+      <div class="edit-field"><label for="editHookSewer">Sewer</label>
+        <select id="editHookSewer">
+          <option value="">Not set</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+          <option value="unknown">Unknown</option>
+        </select></div>
+      <div class="edit-field"><label for="editDrivewayLevel">Is the driveway level?</label>
+        <select id="editDrivewayLevel">
+          <option value="">Not set</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="Needs blocks">Needs blocks</option>
+        </select></div>
+      <div class="edit-field"><label for="editOverheadClearance">Overhead clearance</label>
+        <select id="editOverheadClearance">
+          <option value="">Not set</option>
+          <option value="Clear">Clear</option>
+          <option value="Watch branches">Watch branches</option>
+          <option value="Tight">Tight</option>
+        </select></div>
+      <div class="edit-field"><label for="editOverheadNote">Overhead note</label><input type="text" id="editOverheadNote" autocomplete="off" placeholder="Optional — tree branches, wires"/></div>
+      <div class="edit-field"><label for="editGateCode">Gate code</label><input type="text" id="editGateCode" autocomplete="off" data-form-type="other"/></div>
+    </div>
   </div>
   <div class="edit-pin-foot">
     <button type="button" id="editPinCancel">Cancel</button>
@@ -3033,7 +3066,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.3</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.4</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3324,6 +3357,48 @@
       </div>
     </details>
     <div class="tester-field"><label for="personalPinNotes">Notes</label><input id="personalPinNotes" type="text" maxlength="4000" /></div>
+    <div class="personal-ff-mooch hidden" id="personalFfMooch" hidden>
+      <div class="tester-field"><label for="personalPinPhone">Personal Phone</label><input type="tel" id="personalPinPhone" autocomplete="off" data-form-type="other"/></div>
+      <div class="tester-field"><label for="personalPinHookElectric">Electric</label>
+        <select id="personalPinHookElectric">
+          <option value="">Not set</option>
+          <option value="15/20A">15/20A</option>
+          <option value="30A">30A</option>
+          <option value="50A">50A</option>
+          <option value="none">None</option>
+          <option value="unknown">Unknown</option>
+        </select></div>
+      <div class="tester-field"><label for="personalPinHookWater">Water</label>
+        <select id="personalPinHookWater">
+          <option value="">Not set</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+          <option value="unknown">Unknown</option>
+        </select></div>
+      <div class="tester-field"><label for="personalPinHookSewer">Sewer</label>
+        <select id="personalPinHookSewer">
+          <option value="">Not set</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+          <option value="unknown">Unknown</option>
+        </select></div>
+      <div class="tester-field"><label for="personalPinDrivewayLevel">Is the driveway level?</label>
+        <select id="personalPinDrivewayLevel">
+          <option value="">Not set</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+          <option value="Needs blocks">Needs blocks</option>
+        </select></div>
+      <div class="tester-field"><label for="personalPinOverheadClearance">Overhead clearance</label>
+        <select id="personalPinOverheadClearance">
+          <option value="">Not set</option>
+          <option value="Clear">Clear</option>
+          <option value="Watch branches">Watch branches</option>
+          <option value="Tight">Tight</option>
+        </select></div>
+      <div class="tester-field"><label for="personalPinOverheadNote">Overhead note</label><input type="text" id="personalPinOverheadNote" autocomplete="off" placeholder="Optional — tree branches, wires"/></div>
+      <div class="tester-field"><label for="personalPinGateCode">Gate code</label><input type="text" id="personalPinGateCode" autocomplete="off" data-form-type="other"/></div>
+    </div>
     <div class="personal-submit-box" id="personalPinSubmitBox">
       <label for="personalPinSubmitShared"><input type="checkbox" id="personalPinSubmitShared"/> <span>Submit to shared HDT community map (admin-reviewed)</span></label>
       <p class="small" id="personalPinSubmitHint">Only submit public RV parks or stops. Your personal pin stays private in your account either way.</p>
@@ -3384,7 +3459,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.28.3";
+const UI_VERSION = "v2026.12.28.4";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -5685,6 +5760,216 @@ function pinLocationType(p) {
   return "commercial_rv_park";
 }
 function locationTypeLabel(k) { return LOCATION_TYPE_LABEL[k] || titleCase(k); }
+function isFamilyFriendPin(p) {
+  if (!p || isCoePark(p) || isDraft(p) || isStayAwayPin(p)) return false;
+  if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
+    const tags = typeof personalPinTags === "function" ? personalPinTags(p) : (Array.isArray(p.tags) ? p.tags : []);
+    if (tags.includes("family") || tags.includes("friend")) return true;
+    const meaning = String((p && p.meaning) || "").trim();
+    return meaning === "Family" || meaning === "Friends";
+  }
+  const loc = String((p && p.location_type) || "").trim();
+  if (loc === "military_famcamp" || loc === "commercial_rv_park" || loc === "public_campground" || loc === "dispersed_public_land" || loc === "overnight_parking" || loc === "host_club_stop") return false;
+  if (loc === "friend" || loc === "family") return true;
+  if (typeof pinLocationType === "function" && pinLocationType(p) === "friend") return true;
+  const meaning = String((p && p.meaning) || "").trim();
+  return meaning === "Family" || meaning === "Friends";
+}
+const FF_CSS_MEDIA = {
+  desktop: "(min-width: 1101px)",
+  tablet: "(min-width: 768px) and (max-width: 1100px)",
+  phone: "(max-width: 767px)",
+};
+function familyFriendsScreen() {
+  if (typeof inCabPreviewFrame === "function" && inCabPreviewFrame()) {
+    try {
+      const mode = window.parent.document.documentElement.dataset.screenPreview;
+      if (mode === "phone" || mode === "tablet" || mode === "desktop") return mode;
+    } catch (_) {}
+    const w = window.innerWidth;
+    if (w <= 767) return "phone";
+    return "tablet";
+  }
+  const w = window.innerWidth;
+  if (w <= 767) return "phone";
+  if (w <= 1100) return "tablet";
+  return "desktop";
+}
+function syncFamilyFriendsStylesheets() {
+  const screen = familyFriendsScreen();
+  document.documentElement.dataset.ffScreen = screen;
+  const preview = typeof inCabPreviewFrame === "function" && inCabPreviewFrame();
+  [["ffCssDesktop", "desktop"], ["ffCssTablet", "tablet"], ["ffCssPhone", "phone"]].forEach(([id, name]) => {
+    const link = document.getElementById(id);
+    if (!link) return;
+    link.media = preview ? (name === screen ? "all" : "not all") : FF_CSS_MEDIA[name];
+  });
+}
+function setFamilyFriendFlag(node, on) {
+  if (!node) return;
+  node.classList.toggle("pin-family-friend", !!on);
+  if (on) node.setAttribute("data-pin-kind", "family-friend");
+  else node.removeAttribute("data-pin-kind");
+}
+function applyFamilyFriendChrome(p) {
+  const on = isFamilyFriendPin(p);
+  setFamilyFriendFlag($("pinDetailsPanel"), on);
+}
+function clearFamilyFriendChrome() {
+  setFamilyFriendFlag($("pinDetailsPanel"), false);
+}
+function ffText(v) { return v == null ? "" : String(v).trim(); }
+function ffHookElectric(h) {
+  const v = ffText(h && h.electric);
+  if (!v) return "";
+  if (/^15\s*[-\/]?\s*20a$/i.test(v) || v === "15-20A") return "15/20A";
+  if (/^none$/i.test(v)) return "None";
+  if (/^unknown$/i.test(v)) return "Unknown";
+  return v;
+}
+function ffHookYesNo(v) {
+  if (v == null || v === "") return "";
+  if (v === true || v === "yes" || v === "Yes" || v === "at_site" || v === "dump_station") return "Yes";
+  if (v === false || v === "no" || v === "No" || v === "none") return "No";
+  if (v === "unknown" || v === "Unknown") return "Unknown";
+  return ffText(v);
+}
+function familyFriendMoochItems(p) {
+  const items = [];
+  const h = hookupsOf(p) || {};
+  const elec = ffHookElectric(h);
+  const water = ffHookYesNo(h.water);
+  const sewer = ffHookYesNo(h.sewer);
+  if (elec) items.push(["Electric", elec]);
+  if (water) items.push(["Water", water]);
+  if (sewer) items.push(["Sewer", sewer]);
+  const drive = ffText(p && p.driveway_level);
+  if (drive) items.push(["Is the driveway level?", drive]);
+  const over = ffText(p && p.overhead_clearance);
+  const note = ffText(p && p.overhead_clearance_note);
+  if (over || note) items.push(["Overhead clearance", [over, note].filter(Boolean).join(" — ")]);
+  const gate = ffText(p && p.gate_code);
+  if (gate) items.push(["Gate code", gate]);
+  return items;
+}
+function familyFriendMoochBlock(p) {
+  const items = familyFriendMoochItems(p);
+  if (!items.length) return null;
+  const wrap = el("div", { class: "ff-mooch" });
+  wrap.append(el("h3", { text: "Moochdocking" }));
+  const grid = el("div", { class: "ff-mooch-grid" });
+  items.forEach(([k, v]) => {
+    grid.append(el("div", { class: "ff-mooch-item" }, el("div", { class: "k", text: k }), el("div", { class: "v", text: v })));
+  });
+  wrap.append(grid);
+  return wrap;
+}
+function familyFriendNotesBlock(p) {
+  if (!p || !ffText(p.notes)) return null;
+  const wrap = el("div", { class: "ff-notes" });
+  wrap.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
+  return wrap;
+}
+function syncEditFamilyFriendFields(p) {
+  const box = $("editFfMooch");
+  const loc = $("editLocationType") ? $("editLocationType").value : (p ? pinLocationType(p) : "");
+  const on = !!(p && (isFamilyFriendPin(p) || loc === "friend"));
+  setFamilyFriendFlag($("editPinModal"), on);
+  if (!box) return;
+  box.classList.toggle("hidden", !on);
+  if (on) box.removeAttribute("hidden");
+  else box.setAttribute("hidden", "");
+  if (!on || !p) return;
+  fillFamilyFriendMoochFields(EDIT_FF_IDS, p);
+}
+function clearFamilyFriendMoochFields(ids) {
+  if (!ids) return;
+  Object.keys(ids).forEach((key) => { if ($(ids[key])) $(ids[key]).value = ""; });
+}
+function fillFamilyFriendMoochFields(ids, p) {
+  if (!ids || !p) return;
+  if ($(ids.phone)) $(ids.phone).value = pinPhone(p) || "";
+  const h = hookupsOf(p) || {};
+  if ($(ids.electric)) {
+    const elec = ffText(h.electric);
+    $(ids.electric).value = !elec ? "" : (/^15/.test(elec) ? "15/20A" : (/^none$/i.test(elec) ? "none" : (/^unknown$/i.test(elec) ? "unknown" : elec)));
+  }
+  if ($(ids.water)) {
+    const water = ffHookYesNo(h.water);
+    $(ids.water).value = water === "Yes" ? "yes" : water === "No" ? "no" : water === "Unknown" ? "unknown" : "";
+  }
+  if ($(ids.sewer)) {
+    const sewer = ffHookYesNo(h.sewer);
+    $(ids.sewer).value = sewer === "Yes" ? "yes" : sewer === "No" ? "no" : sewer === "Unknown" ? "unknown" : "";
+  }
+  if ($(ids.driveway)) $(ids.driveway).value = ffText(p.driveway_level);
+  if ($(ids.overhead)) $(ids.overhead).value = ffText(p.overhead_clearance);
+  if ($(ids.note)) $(ids.note).value = ffText(p.overhead_clearance_note);
+  if ($(ids.gate)) $(ids.gate).value = ffText(p.gate_code);
+}
+function readFamilyFriendMoochFields(ids) {
+  const phone = ids.phone && $(ids.phone) ? $(ids.phone).value.trim() : "";
+  const electric = ids.electric && $(ids.electric) ? $(ids.electric).value : "";
+  const water = ids.water && $(ids.water) ? $(ids.water).value : "";
+  const sewer = ids.sewer && $(ids.sewer) ? $(ids.sewer).value : "";
+  const updates = {
+    phone: phone || "",
+    driveway_level: ids.driveway && $(ids.driveway) ? ($(ids.driveway).value || "") : "",
+    overhead_clearance: ids.overhead && $(ids.overhead) ? ($(ids.overhead).value || "") : "",
+    overhead_clearance_note: ids.note && $(ids.note) ? $(ids.note).value.trim() : "",
+    gate_code: ids.gate && $(ids.gate) ? $(ids.gate).value.trim() : "",
+  };
+  if (electric || water || sewer) {
+    updates.hookups = { electric: electric || "", water: water || "", sewer: sewer || "" };
+  } else updates.hookups = null;
+  return updates;
+}
+const EDIT_FF_IDS = {
+  phone: "editPhone",
+  electric: "editHookElectric",
+  water: "editHookWater",
+  sewer: "editHookSewer",
+  driveway: "editDrivewayLevel",
+  overhead: "editOverheadClearance",
+  note: "editOverheadNote",
+  gate: "editGateCode",
+};
+const PERSONAL_FF_IDS = {
+  phone: "personalPinPhone",
+  electric: "personalPinHookElectric",
+  water: "personalPinHookWater",
+  sewer: "personalPinHookSewer",
+  driveway: "personalPinDrivewayLevel",
+  overhead: "personalPinOverheadClearance",
+  note: "personalPinOverheadNote",
+  gate: "personalPinGateCode",
+};
+function readFamilyFriendUpdates(updates) {
+  const loc = updates && updates.location_type;
+  const on = loc === "friend";
+  if (!on) return updates;
+  return Object.assign(updates, readFamilyFriendMoochFields(EDIT_FF_IDS));
+}
+function personalFamilyFriendSelected() {
+  const tags = typeof selectedPersonalTags === "function" ? selectedPersonalTags() : [];
+  return tags.includes("family") || tags.includes("friend");
+}
+function setMoochBoxVisible(box, on) {
+  if (!box) return;
+  box.classList.toggle("hidden", !on);
+  if (on) box.removeAttribute("hidden");
+  else box.setAttribute("hidden", "");
+}
+function syncPersonalFamilyFriendFields(pin, fill) {
+  const on = personalFamilyFriendSelected();
+  setFamilyFriendFlag($("personalPinModal"), on);
+  setMoochBoxVisible($("personalFfMooch"), on);
+  if (fill && on && pin) fillFamilyFriendMoochFields(PERSONAL_FF_IDS, pin);
+}
+function readPersonalFamilyFriendUpdates(body) {
+  if (!personalFamilyFriendSelected()) return body;
+  return Object.assign(body, readFamilyFriendMoochFields(PERSONAL_FF_IDS));
+}
 function locationTypeMatches(p) {
   if (categoryIsNone()) return false;
   if (categoryIsAll()) return true;
@@ -6089,6 +6374,7 @@ function playTrainHorn() {
 }
 function maybePlayTrainHorn(p) {
   if (!p || p.train_noise !== true) return;
+  if (typeof isFamilyFriendPin === "function" && isFamilyFriendPin(p)) return;
   const key = typeof pinKey === "function" ? pinKey(p) : String(p.number || p.key || "");
   if (trainHornPinHeard(key)) return;
   if (!trainHornEnabled()) return;
@@ -7973,16 +8259,8 @@ function applySiteTypeFlags(p, siteType) {
 }
 function editPinOpen() { const m = $("editPinModal"); return !!(m && !m.classList.contains("hidden")); }
 function syncEditModeUi() {
-  const box = $("setEditMode"), pill = $("editModePill");
+  const box = $("setEditMode");
   if (box) box.checked = editModeOn;
-  if (pill) {
-    const admin = !isGuest() && !(typeof isViewer === "function" && isViewer());
-    pill.classList.toggle("hidden", !admin);
-    pill.classList.toggle("is-on", !!editModeOn);
-    pill.setAttribute("aria-pressed", String(!!editModeOn));
-    pill.textContent = editModeOn ? "Edit Mode ON" : "Edit Mode OFF";
-    pill.setAttribute("aria-label", editModeOn ? "Edit Mode is on. Tap to turn off." : "Edit Mode is off. Tap to turn on.");
-  }
 }
 function setEditMode(on) {
   const next = !!(on && !isGuest() && !(typeof isViewer === "function" && isViewer()));
@@ -7991,6 +8269,7 @@ function setEditMode(on) {
   if (!editModeOn) { closeEditPin(); cancelMovePin(); }
   syncEditModeUi();
   if (DATA) render();
+  if (typeof refreshOpenPinDetails === "function") refreshOpenPinDetails();
 }
 function showEditPinError(text) {
   const err = $("editPinError");
@@ -8015,6 +8294,7 @@ function openEditPin(p) {
   if (sitePop) sitePop.classList.add("hidden");
   if (siteInfo) siteInfo.setAttribute("aria-expanded", "false");
   $("editNotes").value = p.notes || "";
+  if (typeof syncEditFamilyFriendFields === "function") syncEditFamilyFriendFields(p);
   showEditPinError("");
   $("editPinSave").disabled = false;
   $("editPinSave").textContent = "Save Changes";
@@ -8035,6 +8315,9 @@ function closeEditPin() {
   document.documentElement.classList.remove("edit-open");
   editPinTarget = null;
   editSaving = false;
+  if (typeof setFamilyFriendFlag === "function") setFamilyFriendFlag($("editPinModal"), false);
+  const ffBox = $("editFfMooch");
+  if (ffBox) { ffBox.classList.add("hidden"); ffBox.setAttribute("hidden", ""); }
   showEditPinError("");
   $("editPinSave").disabled = false;
   $("editPinSave").textContent = "Save Changes";
@@ -8067,6 +8350,7 @@ function readEditUpdates() {
     const legacy = LOCATION_TYPE_LEGACY[locationType];
     if (legacy) { updates.color = legacy[0]; updates.meaning = legacy[1]; }
   }
+  if (typeof readFamilyFriendUpdates === "function") readFamilyFriendUpdates(updates);
   return updates;
 }
 function syncEditVisibilityLock() {
@@ -8095,6 +8379,7 @@ function mergeUpdatedPin(collection, number, updated, updates) {
 function refreshAfterPinEdit() {
   fillLegend(); fillChips(); fillStatusCounts(); fillSiteTypeCounts();
   render();
+  if (typeof refreshOpenPinDetails === "function") refreshOpenPinDetails();
 }
 async function saveEditPin() {
   if (!editPinTarget || editSaving) return;
@@ -8132,7 +8417,10 @@ function initEditPin() {
   $("editPinBackdrop").addEventListener("click", closeEditPin);
   $("editPinSave").addEventListener("click", saveEditPin);
   $("editMovePin").addEventListener("click", () => { if (editPinTarget) startMovePin(editPinTarget); });
-  if ($("editLocationType")) $("editLocationType").addEventListener("change", syncEditVisibilityLock);
+  if ($("editLocationType")) $("editLocationType").addEventListener("change", () => {
+    syncEditVisibilityLock();
+    if (typeof syncEditFamilyFriendFields === "function") syncEditFamilyFriendFields(editPinTarget);
+  });
   if ($("editSiteTypeInfo")) $("editSiteTypeInfo").addEventListener("click", (e) => {
     e.preventDefault();
     const pop = $("editSiteTypeInfoPop"), btn = $("editSiteTypeInfo");
@@ -10352,7 +10640,7 @@ function initMap() {
   document.addEventListener("click", (e) => {
     if ((tipResizing || tipResizeDrag) && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) { endTipResize(); return; }
     if (consumeTipResizeClickGuard() && e.target.closest && (e.target.closest("#usmap") || e.target.closest("#mapTip"))) return;
-    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#appMenu") || e.target.closest("#aboutModal") || e.target.closest("#aboutBackdrop") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModePill") || e.target.closest("#editModeGroup") || e.target.closest("#movePinSave") || e.target.closest("#movePinCancel") || e.target.closest("#movePinRecalcModal") || e.target.closest("#movePinRecalcBackdrop") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search") || e.target.closest("#adminInvitesModal") || e.target.closest("#adminInvitesBackdrop") || e.target.closest("#personalPinModal") || e.target.closest("#personalPinBackdrop"))) return;
+    if (e.target.closest && (e.target.closest(".mpin") || e.target.closest(".bridge-hazard") || e.target.closest("#usmap") || e.target.closest("#mainLeaflet") || e.target.closest("#mapTip") || e.target.closest("#bridgeHazardPop") || e.target.closest("#pinDetailsPanel") || e.target.closest("#list") || e.target.closest("#pinsDrawer") || e.target.closest("#pinsDrawerToggle") || e.target.closest("#mapLegend") || e.target.closest("#rigAlert") || e.target.closest("#settingsDrawer") || e.target.closest("#settingsBackdrop") || e.target.closest("#appMenu") || e.target.closest("#aboutModal") || e.target.closest("#aboutBackdrop") || e.target.closest("#dockSettings") || e.target.closest("#showCoe") || e.target.closest("#showBridges") || e.target.closest("#coeFilters") || e.target.closest("#parkMapPanel") || e.target.closest("#satLightbox") || e.target.closest("#editPinModal") || e.target.closest("#editPinBackdrop") || e.target.closest("#trainHornExplainer") || e.target.closest("#trainHornBackdrop") || e.target.closest("#editModeGroup") || e.target.closest("#movePinSave") || e.target.closest("#movePinCancel") || e.target.closest("#movePinRecalcModal") || e.target.closest("#movePinRecalcBackdrop") || e.target.closest(".layer-switcher") || e.target.closest(".map-quick") || e.target.closest(".mapctl") || e.target.closest(".map-float-search") || e.target.closest("#adminInvitesModal") || e.target.closest("#adminInvitesBackdrop") || e.target.closest("#personalPinModal") || e.target.closest("#personalPinBackdrop"))) return;
     if (isDesktopDetails()) return;
     if (detailLocked) { closeDetail(); hideTip(); }
   });
@@ -10972,7 +11260,6 @@ function initSettings() {
   if ($("setResetConfirmClose")) $("setResetConfirmClose").addEventListener("click", closeSetResetConfirm);
   if ($("setResetConfirmBackdrop")) $("setResetConfirmBackdrop").addEventListener("click", closeSetResetConfirm);
   $("setEditMode").addEventListener("change", () => setEditMode($("setEditMode").checked));
-  $("editModePill").addEventListener("click", () => setEditMode(!editModeOn));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (disclaimerGateOpen()) return;
@@ -11200,9 +11487,14 @@ function toggleCabPreviewTheme() {
   postCabPreview("theme", cur === "night" ? "day" : "night");
 }
 function initCabPreview() {
+  if (typeof syncFamilyFriendsStylesheets === "function") {
+    syncFamilyFriendsStylesheets();
+    window.addEventListener("resize", syncFamilyFriendsStylesheets);
+  }
   if (inCabPreviewFrame()) {
     document.documentElement.classList.add("cab-preview-frame");
     syncCabPreviewControls();
+    if (typeof syncFamilyFriendsStylesheets === "function") syncFamilyFriendsStylesheets();
     window.addEventListener("message", (e) => {
       if (e.origin !== location.origin || !e.data || e.data.type !== "cab-preview") return;
       if (e.data.action === "theme" && (e.data.value === "day" || e.data.value === "night")) updateSetting("theme", e.data.value);
@@ -13508,19 +13800,22 @@ function fillPinDetails(p, opts) {
   bindPinDetailsSectionScroll(body);
   if (typeof closeFilterInfo === "function") closeFilterInfo();
   body.textContent = "";
+  const familyFriend = typeof isFamilyFriendPin === "function" && isFamilyFriendPin(p);
+  if (typeof applyFamilyFriendChrome === "function") applyFamilyFriendChrome(p);
   const detailsEditRow = pinEditActionRow(p); if (detailsEditRow) body.append(detailsEditRow);
   const titleRow = el("div", { class: "pin-details-title-row" });
   titleRow.append(el("div", { class: "pin-details-title tt", text: pinDetailsTitle(p) }));
-  const tracks = trainTracksToggle(p); if (tracks) titleRow.append(tracks);
+  const tracks = familyFriend ? null : trainTracksToggle(p); if (tracks) titleRow.append(tracks);
   body.append(titleRow);
   const primaryActions = el("div", { class: "pin-details-primary-actions" + (isStayAwayPin(p) ? " pin-details-stay-actions" : "") });
   const primaryCall = callButton(p); if (primaryCall) primaryActions.append(primaryCall);
   if (pinMapLatLon(p)) primaryActions.append(...mapLinks(p));
   if (primaryActions.childNodes.length) body.append(primaryActions);
-  const stayAwayReportBtn = typeof reportStayAwayButton === "function" ? reportStayAwayButton(p) : null;
+  const stayAwayReportBtn = familyFriend ? null : (typeof reportStayAwayButton === "function" ? reportStayAwayButton(p) : null);
   if (stayAwayReportBtn) body.append(stayAwayReportBtn);
   const loc = pinDetailsLocation(p);
   if (loc) body.append(el("div", { class: "pin-details-loc", text: loc }));
+  if (familyFriend && ffText(p.address)) body.append(el("div", { class: "ff-address", text: ffText(p.address) }));
   if (isStayAwayPin(p)) {
     const alert = el("div", { class: "pin-details-stay-alert" });
     alert.append(stayAwayBanner(p));
@@ -13528,15 +13823,18 @@ function fillPinDetails(p, opts) {
   }
   if (typeof isPersonalPin === "function" && isPersonalPin(p)) body.append(personalLabelNode());
   const fit = el("div", { class: "pin-details-fit" });
-  if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p) && !(typeof isPersonalPin === "function" && isPersonalPin(p))) {
+  if (!familyFriend && !isCoePark(p) && !isDraft(p) && !isStayAwayPin(p) && !(typeof isPersonalPin === "function" && isPersonalPin(p))) {
     for (const node of hdtChips(p).concat(rigSafetyBadge(p))) if (node) fit.append(node);
   }
-  else {
+  else if (!familyFriend) {
     const badge = rigSafetyBadge(p); if (badge) fit.append(badge);
     if (isDraft(p)) fit.append(draftChip());
   }
   if (fit.childNodes.length) body.append(fit);
-  if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p) && !(typeof isPersonalPin === "function" && isPersonalPin(p))) {
+  if (familyFriend) {
+    const mooch = familyFriendMoochBlock(p); if (mooch) body.append(mooch);
+    const notes = familyFriendNotesBlock(p); if (notes) body.append(notes);
+  } else if (!isCoePark(p) && !isDraft(p) && !isStayAwayPin(p) && !(typeof isPersonalPin === "function" && isPersonalPin(p))) {
     appendPinDetailLead(body, p);
     appendPinFacts(body, p, { skipHookups: true });
     renderDetailsWarnings(p, body);
@@ -13547,17 +13845,19 @@ function fillPinDetails(p, opts) {
     if (isCoePark(p)) renderDetailsWarnings(p, body);
   }
   const left = el("div", { class: "pin-details-left" });
-  left.append(
-    wrapPinSection("videos", "Videos (" + pinVideos(p).length + ")", detailsVideosCol(p), "pin-details-videos"),
-    wrapPinSection("weight", "Weight Limit", detailsWeightCol(p), "pin-details-weight"),
-    wrapPinSection("fit", "Access & Fit", detailsAccessCol(p), "pin-details-access"),
-    wrapPinSection("approach", "Access & Approach", detailsApproachCol(p), "pin-details-approach"),
-    wrapPinSection("park", "Park Info", detailsParkInfo(p), "pin-details-park"),
-    wrapPinSection("fees", "Fees (" + pinFees(p).length + ")", detailsFeesCol(p), "pin-details-fees", {
-      title: "Fees",
-      text: FEES_INFO_TEXT,
-    })
-  );
+  if (!familyFriend) {
+    left.append(
+      wrapPinSection("videos", "Videos (" + pinVideos(p).length + ")", detailsVideosCol(p), "pin-details-videos"),
+      wrapPinSection("weight", "Weight Limit", detailsWeightCol(p), "pin-details-weight"),
+      wrapPinSection("fit", "Access & Fit", detailsAccessCol(p), "pin-details-access"),
+      wrapPinSection("approach", "Access & Approach", detailsApproachCol(p), "pin-details-approach"),
+      wrapPinSection("park", "Park Info", detailsParkInfo(p), "pin-details-park"),
+      wrapPinSection("fees", "Fees (" + pinFees(p).length + ")", detailsFeesCol(p), "pin-details-fees", {
+        title: "Fees",
+        text: FEES_INFO_TEXT,
+      })
+    );
+  }
   if (!isDraft(p) && !isStayAwayPin(p) && !isCoePark(p)) {
     const nearby = el("div", { class: "pin-details-col pin-details-nearby pin-details-nearby-open" });
     nearby.append(el("h3", { text: "Nearby Locations" }), nearbyBlock(p));
@@ -13650,6 +13950,7 @@ function closePinDetails() {
     detailsBody.textContent = "";
   }
   document.documentElement.classList.remove("details-dock-bottom", "details-dock-left", "details-dock-right", "details-dock-float");
+  if (typeof clearFamilyFriendChrome === "function") clearFamilyFriendChrome();
   if (typeof mainLeaflet !== "undefined" && mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
   hideParkMap();
   highlightDetailsPin(null);
@@ -15653,7 +15954,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.28.3 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.28.4 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -16367,6 +16668,8 @@ function closePersonalPinModal() {
   if (m) m.classList.add("hidden");
   if (b) b.classList.add("hidden");
   personalPinEditing = null;
+  if (typeof setFamilyFriendFlag === "function") setFamilyFriendFlag(m, false);
+  if (typeof setMoochBoxVisible === "function") setMoochBoxVisible($("personalFfMooch"), false);
 }
 function selectedPersonalTags() {
   const tags = [];
@@ -16490,6 +16793,7 @@ function openPersonalPinModal(pin) {
   $("personalPinPerson").value = pin && pin.person ? pin.person : "";
   $("personalPinRegion").value = pin && pin.region ? pin.region : "";
   $("personalPinNotes").value = pin && pin.notes ? pin.notes : "";
+  if (typeof clearFamilyFriendMoochFields === "function") clearFamilyFriendMoochFields(PERSONAL_FF_IDS);
   const tags = pin ? personalPinTags(pin) : ["family"];
   if ($("personalPinTagFamily")) $("personalPinTagFamily").checked = tags.includes("family");
   if ($("personalPinTagFriend")) $("personalPinTagFriend").checked = tags.includes("friend");
@@ -16502,6 +16806,7 @@ function openPersonalPinModal(pin) {
   $("personalPinMsg").textContent = "";
   syncPersonalSubmitUi();
   if (typeof fillPersonalVisitedFields === "function") fillPersonalVisitedFields(pin);
+  if (typeof syncPersonalFamilyFriendFields === "function") syncPersonalFamilyFriendFields(pin, true);
   $("personalPinBackdrop").classList.remove("hidden");
   $("personalPinModal").classList.remove("hidden");
   $("personalPinLabel").focus();
@@ -16512,7 +16817,7 @@ function personalPinFormBody() {
   const visitedOnly = tags.includes("visited") && !tags.includes("family") && !tags.includes("friend");
   const submitShared = visitedOnly && $("personalPinSubmitShared") && $("personalPinSubmitShared").checked;
   const publicType = ($("personalPinPublicType") && $("personalPinPublicType").value) || "commercial_rv_park";
-  return {
+  const body = {
     label: ($("personalPinLabel").value || "").trim(),
     place: ($("personalPinLabel").value || "").trim(),
     person: ($("personalPinPerson").value || "").trim(),
@@ -16526,6 +16831,8 @@ function personalPinFormBody() {
     state_code: tags.includes("visited") && $("personalPinStateCode") ? (($("personalPinStateCode").value || "").trim().toUpperCase() || null) : null,
     visited_date: tags.includes("visited") && $("personalPinVisitedDate") ? (($("personalPinVisitedDate").value || "").trim() || null) : null,
   };
+  if (typeof readPersonalFamilyFriendUpdates === "function") readPersonalFamilyFriendUpdates(body);
+  return body;
 }
 async function savePersonalPinForm(ev) {
   if (ev) ev.preventDefault();
@@ -16572,6 +16879,7 @@ async function savePersonalPinForm(ev) {
     }
     closePersonalPinModal();
     render();
+    if (typeof refreshOpenPinDetails === "function") refreshOpenPinDetails();
     if (typeof syncVisitedMapFromAccount === "function") syncVisitedMapFromAccount();
     setMsg("Personal pin saved.", "ok");
   } catch (e) {
@@ -17119,7 +17427,7 @@ function initAccessUi() {
   if ($("personalPinSearchBtn")) $("personalPinSearchBtn").addEventListener("click", searchPersonalPinPlace);
   if ($("personalPinSearch")) $("personalPinSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); searchPersonalPinPlace(); } });
   ["personalPinTagFamily", "personalPinTagFriend", "personalPinTagVisited", "personalPinSubmitShared"].forEach((id) => {
-    if ($(id)) $(id).addEventListener("change", () => { syncPersonalSubmitUi(); if (typeof syncPersonalVisitedFields === "function") syncPersonalVisitedFields(); });
+    if ($(id)) $(id).addEventListener("change", () => { syncPersonalSubmitUi(); if (typeof syncPersonalVisitedFields === "function") syncPersonalVisitedFields(); if (typeof syncPersonalFamilyFriendFields === "function") syncPersonalFamilyFriendFields(personalPinEditing, false); });
   });
   if ($("personalPinLat")) $("personalPinLat").addEventListener("change", applyManualPersonalCoords);
   if ($("personalPinLon")) $("personalPinLon").addEventListener("change", applyManualPersonalCoords);
@@ -17136,7 +17444,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.28.3 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.28.4 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for 72 ft HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],

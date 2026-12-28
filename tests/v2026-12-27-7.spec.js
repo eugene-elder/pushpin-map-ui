@@ -67,7 +67,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.4");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -114,7 +114,7 @@ async function saveShot(page, name) {
   else await page.locator("#parkMapPanel").screenshot({ path: path.join(ARTIFACT_DIR, name) });
 }
 
-test.describe("HDT Pin Map v2026.12.28.3 approach-route labels", () => {
+test.describe("HDT Pin Map v2026.12.28.4 approach-route labels", () => {
   test("park geometry map hides approach-route labels until hover or click", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
     await openParkMap(page);
@@ -331,7 +331,7 @@ const LONG_ROAD_PIN = {
   },
 };
 
-test.describe("HDT Pin Map v2026.12.28.3 Park Map vs Approach zoom", () => {
+test.describe("HDT Pin Map v2026.12.28.4 Park Map vs Approach zoom", () => {
   test("Park Map zooms tightly onto the campground while Approach fits the full long entrance road", async ({ page }) => {
     const errors = attachConsoleGuard(page);
     await page.setViewportSize({ width: 1366, height: 1024 });

@@ -178,7 +178,7 @@ async function boot(page, opts) {
   const captured = await mockEditApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.4");
   return { errors, captured };
 }
 
@@ -186,7 +186,7 @@ async function enableEditMode(page) {
   await openSettings(page);
   await expect(page.locator("#setEditMode")).not.toBeChecked();
   await page.locator("#setEditMode").check();
-  await expect(page.locator("#editModePill")).toBeVisible();
+  await expect(page.locator("#editModePill")).toHaveCount(0);
   await page.locator("#setClose").click();
   await expect(page.locator("#settingsDrawer.open")).toHaveCount(0);
 }
@@ -209,9 +209,7 @@ test.describe("Edit Mode", () => {
   test("hides Edit buttons when Edit Mode is OFF and shows them when ON", async ({ page }) => {
     const { errors } = await boot(page);
     await expect(page.locator("#setEditMode")).toHaveCount(1);
-    await expect(page.locator("#editModePill")).toBeVisible();
-    await expect(page.locator("#editModePill")).toHaveText("Edit Mode OFF");
-    await expect(page.locator("#editModePill")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#editModePill")).toHaveCount(0);
     await expect(page.locator(".edit-pin-btn")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /add pin/i })).toHaveCount(0);
 
@@ -223,7 +221,7 @@ test.describe("Edit Mode", () => {
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
 
     await enableEditMode(page);
-    await expect(page.locator("#editModePill")).toHaveText("Edit Mode ON");
+    await expect(page.locator("#editModePill")).toHaveCount(0);
     const edited = await openPinCard(page, 1);
     await expect(edited.locator(".edit-pin-btn")).toBeVisible();
     if (await page.locator("#pinDetailsPanel").isVisible()) await page.locator("#pinDetailsClose").click();
@@ -255,10 +253,11 @@ test.describe("Edit Mode", () => {
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
 
-    await page.locator("#editModePill").click();
-    await expect(page.locator("#editModePill")).toBeVisible();
-    await expect(page.locator("#editModePill")).toHaveText("Edit Mode OFF");
-    await expect(page.locator("#editModePill")).toHaveAttribute("aria-pressed", "false");
+    await openSettings(page);
+    await page.locator("#setEditMode").uncheck();
+    await page.locator("#setClose").click();
+    await expect(page.locator("#editModePill")).toHaveCount(0);
+    await expect(page.locator("#setEditMode")).not.toBeChecked();
     await expect(page.locator(".edit-pin-btn")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -317,6 +316,12 @@ test.describe("Edit Mode", () => {
         notes: "Saved from Edit Mode",
         location_type: "friend",
         visibility: "public",
+        phone: "",
+        hookups: null,
+        driveway_level: "",
+        overhead_clearance: "",
+        overhead_clearance_note: "",
+        gate_code: "",
       },
     });
 
@@ -362,8 +367,10 @@ test.describe("Edit Mode", () => {
     await enableEditMode(page);
     await page.reload();
     await page.locator("#app").waitFor({ state: "visible" });
-    await expect(page.locator("#editModePill")).toBeVisible();
-    await expect(page.locator("#editModePill")).toHaveText("Edit Mode OFF");
+    await expect(page.locator("#editModePill")).toHaveCount(0);
+    await openSettings(page);
+    await expect(page.locator("#setEditMode")).not.toBeChecked();
+    await page.locator("#setClose").click();
     await expect(page.locator(".edit-pin-btn")).toHaveCount(0);
 
     await enableEditMode(page);
@@ -393,7 +400,7 @@ test.describe("Edit Mode", () => {
         await expect(page.locator("#editPinModal")).toBeVisible();
         await expect(page.locator("#editPinSave")).toBeVisible();
         await expect(page.locator("#editPinCancel")).toBeVisible();
-        await assertTouchTargets(page, ["#editPinSave", "#editPinCancel", "#editModePill", "#editPlace", "#editMovePin"]);
+        await assertTouchTargets(page, ["#editPinSave", "#editPinCancel", "#editPlace", "#editMovePin"]);
         await assertNoHorizontalOverflow(page);
         expect(errors, errors.join("\n")).toEqual([]);
       });

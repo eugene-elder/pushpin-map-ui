@@ -1,0 +1,169 @@
+/* Family & Friends pin details — Desktop. Every rule is scoped to the Family & Friends flag. */
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"],
+#editPinModal.pin-family-friend[data-pin-kind="family-friend"],
+#personalPinModal.pin-family-friend[data-pin-kind="family-friend"] {
+  --ff-layout: desktop;
+  --ff-accent: #2e7d32;
+  --ff-accent-soft: #e8f5e9;
+  --ff-pad: 16px;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] {
+  border-color: #2e7d32;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-head {
+  background: linear-gradient(180deg, #e8f5e9 0%, var(--card) 100%);
+  border-bottom: 2px solid #2e7d32;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-body {
+  padding: 16px 18px 65vh;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-title {
+  font-size: 1.35rem;
+  color: #1b5e20;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-loc {
+  font-size: 1rem;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .ff-address {
+  margin: 0 0 10px;
+  color: var(--ink2);
+  font-weight: 700;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .ff-mooch {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 2px solid #2e7d32;
+  border-radius: 14px;
+  background: #f4fbf5;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .ff-mooch h3 {
+  margin: 0 0 10px;
+  font-size: .78rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #1b5e20;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .ff-mooch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .ff-mooch-item {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1.5px solid #c8e6c9;
+  border-radius: 10px;
+  background: #fff;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .ff-mooch-item .k {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .ff-mooch-item .v {
+  margin-top: 2px;
+  font-weight: 800;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .ff-notes {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--card2);
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-sec[data-section="videos"],
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-sec[data-section="weight"],
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-sec[data-section="fit"],
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-sec[data-section="approach"],
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-sec[data-section="park"],
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-sec[data-section="fees"],
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .report-stay-away-btn,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .train-tracks-btn,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .hookups-block,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .gatehouse-block,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-warn-block,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-length-site,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .sat-tabs,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-videos,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-fees,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] a[href*="youtube.com"],
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] a[href*="youtu.be"] {
+  display: none !important;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-cols {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+}
+
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"][data-dock="left"] .pin-details-cols,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"][data-dock="right"] .pin-details-cols,
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"][data-dock="float"] .pin-details-cols {
+  grid-template-columns: 1fr;
+}
+
+#editPinModal.pin-family-friend[data-pin-kind="family-friend"] .edit-ff-mooch {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 4px;
+  padding: 12px;
+  border: 2px solid #2e7d32;
+  border-radius: 12px;
+  background: #f4fbf5;
+}
+
+#editPinModal.pin-family-friend[data-pin-kind="family-friend"] .edit-ff-mooch .edit-field {
+  margin: 0;
+}
+
+html[data-theme=night] #pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-head {
+  background: linear-gradient(180deg, #14301a 0%, var(--card) 100%);
+}
+
+html[data-theme=night] #pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .ff-mooch,
+html[data-theme=night] #editPinModal.pin-family-friend[data-pin-kind="family-friend"] .edit-ff-mooch {
+  background: #122016;
+  border-color: #4caf50;
+}
+
+html[data-theme=night] #pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .ff-mooch-item {
+  background: #1b2740;
+  border-color: #4a5d82;
+}
+
+#personalPinModal.pin-family-friend[data-pin-kind="family-friend"] .personal-ff-mooch {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 10px;
+  padding: 10px;
+  border: 2px solid #2e7d32;
+  border-radius: 12px;
+  background: #f4fbf5;
+}
+
+#personalPinModal.pin-family-friend[data-pin-kind="family-friend"] .personal-ff-mooch .tester-field {
+  margin: 0;
+}
+
+html[data-theme=night] #personalPinModal.pin-family-friend[data-pin-kind="family-friend"] .personal-ff-mooch {
+  background: #122016;
+  border-color: #4caf50;
+}

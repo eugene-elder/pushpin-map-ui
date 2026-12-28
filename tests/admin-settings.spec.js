@@ -68,6 +68,23 @@ test.describe("Unified Admin Settings section", () => {
     await expectAdminControlsVisible(page);
     await expect(page.locator("#setSatZoom")).toBeVisible();
     await expect(page.locator("#setDaysNew")).toBeVisible();
+    await expect(page.locator("#editModePill")).toHaveCount(0);
+    await expect(page.locator("#setEditMode")).not.toBeChecked();
+    await page.locator("#setEditMode").check();
+    await page.locator("#setClose").click();
+    await expect(page.locator("#editModePill")).toHaveCount(0);
+    await expect(page.locator("#movePinCancel")).toBeHidden();
+    await expect(page.locator("#movePinSave")).toBeHidden();
+    await page.evaluate(() => {
+      const pin = allPins().find((p) => Number(p.number) === 1);
+      openPinDetails(pin);
+    });
+    await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toBeVisible();
+    await openSettings(page);
+    await page.locator("#setEditMode").uncheck();
+    await page.locator("#setClose").click();
+    await expect(page.locator("#editModePill")).toHaveCount(0);
+    await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 

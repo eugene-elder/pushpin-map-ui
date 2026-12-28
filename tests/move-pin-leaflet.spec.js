@@ -86,7 +86,7 @@ async function boot(page, viewport) {
   if (viewport) await page.setViewportSize(viewport);
   const captured = await mockMoveApi(page);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.4");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return { errors, captured };
 }
@@ -94,7 +94,7 @@ async function boot(page, viewport) {
 async function enableEditMode(page) {
   await openSettings(page);
   await page.locator("#setEditMode").check();
-  await expect(page.locator("#editModePill")).toBeVisible();
+  await expect(page.locator("#editModePill")).toHaveCount(0);
   await page.locator("#setClose").click();
   await expect(page.locator("#settingsDrawer.open")).toHaveCount(0);
 }
@@ -182,7 +182,7 @@ async function assertMoveChrome(page) {
     await expect(page.locator("#movePinSave")).toHaveText("Save / Confirm");
     await expect(page.locator("#movePinCancel")).toBeVisible();
   await expect(page.locator("#editModeGroup")).toHaveClass(/is-moving/);
-  await expect(page.locator("#editModePill")).toBeVisible();
+  await expect(page.locator("#editModePill")).toHaveCount(0);
   await expect(page.locator("#mainLeaflet .mpin.moving")).toBeVisible();
   await expect(page.locator("#mainLeaflet .mpin.moving .move-halo")).toBeVisible();
   await expect(page.locator("#parkMapPanel")).toBeHidden();
@@ -193,7 +193,7 @@ async function assertMoveChrome(page) {
   expect(header).toBeTruthy();
   expect(group.y).toBeGreaterThanOrEqual(header.y - 1);
   expect(group.y + group.height).toBeLessThanOrEqual(header.y + header.height + 2);
-  await assertTouchTargets(page, ["#movePinSave", "#movePinCancel", "#editModePill"]);
+  await assertTouchTargets(page, ["#movePinSave", "#movePinCancel"]);
   await assertNoHorizontalOverflow(page);
 }
 
