@@ -267,6 +267,8 @@ test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
     await expect(page.locator("#setStartStatus option[value='no verified fit']")).toHaveText("No Fit / Too Small");
     await expect(page.locator(".hdt-tag")).toHaveAttribute("title", /70\+ ft HDT standard/);
     await openSettings(page);
+    await expect(page.locator("#setAdminGroup")).toBeVisible();
+    await expect(page.locator("#setStartStatus")).toBeVisible();
     await expect(page.locator("#setStartFit")).toHaveCount(0);
     await expect(page.locator("#setSatZoomHint")).toContainText("72+ ft HDT/big-rig turn-in");
     await page.locator("#setRigLength").fill("68");

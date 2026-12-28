@@ -20,7 +20,6 @@ const RIG_TARGETS = [
   "#setRigKingpin",
   "#setRigGcw",
   "#setRigAxle",
-  "#setRigReset",
   "#setWarnSensitivity",
   "#setWarnReset",
   "#setAckClear",
@@ -39,6 +38,8 @@ test.describe("My Rig (HDT) settings", () => {
     const errors = await boot(page);
     await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.3");
     await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
+    await expect(page.locator("#setRigReset")).toHaveCount(0);
+    await expect(page.locator("#setReset")).toHaveText("Reset to Defaults");
     await expect(page.locator("#setRigTractor")).toHaveValue("31");
     await expect(page.locator("#setRigTrailer")).toHaveValue("42");
     await expect(page.locator('label[for="setRigLength"]')).toHaveText("Combined Length (ft)");
@@ -93,6 +94,7 @@ test.describe("My Rig (HDT) settings", () => {
     await expect(page.getByText("Loaded tractor + RV combined (for bridge weight limits)")).toBeVisible();
     await expect(page.getByText("Optional — for bridges with posted axle limits")).toBeVisible();
     await expect(page.getByText("For turning radius & off-tracking: measure kingpin to midpoint between 2 axles (or center axle on 3-axle rigs). Default 31 ft.")).toBeVisible();
+    await expect(page.locator("#setAdminGroup")).toBeVisible();
     await expect(page.locator("#setWarnCatsTitle")).toHaveText("Warning Categories");
     await expect(page.locator("#setWarnSensitivity")).toHaveValue("standard");
     await expect(page.locator("#setWarnCat_low_clearance")).toHaveValue("alert");
@@ -166,24 +168,54 @@ test.describe("My Rig (HDT) settings", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("clamps inches to 0–11 and Reset to Defaults restores rig fields only", async ({ page }) => {
+  test("clamps inches to 0–11", async ({ page }) => {
     const errors = await boot(page);
-    await page.locator("#setTheme").selectOption("night");
+    await expect(page.locator("#setRigReset")).toHaveCount(0);
     await page.locator("#setRigHeightIn").fill("15");
     await expect(page.locator("#setRigHeightIn")).toHaveValue("11");
     await expect(page.locator("#setRigReadout")).toHaveText(`13' 11" (167 in) · Red ≤ 13' 11" · Yellow 14' 0" · Green ≥ 14' 1"`);
     await page.locator("#setRigHeightIn").fill("-2");
     await expect(page.locator("#setRigHeightIn")).toHaveValue("0");
     await expect(page.locator("#setRigReadout")).toHaveText(`13' 0" (156 in) · Red ≤ 13' 0" · Yellow 13' 1" · Green ≥ 13' 2"`);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
 
+  test("Reset to Defaults asks for confirmation, Cancel keeps settings, and Confirm resets them", async ({ page }) => {
+    const errors = await boot(page);
+    await expect(page.locator("#setRigReset")).toHaveCount(0);
+    await page.locator("#setReset").scrollIntoViewIfNeeded();
+    await page.locator('#settingsDrawer button[aria-label="About Reset to Defaults"]').click();
+    await expect(page.locator("#infoPop")).toContainText("Resets every setting on this page back to factory defaults: theme, text size, map and satellite zooms, nearby radius, list choices, and My Rig information, plus warning preferences and acknowledged warnings. Your pins, your sign-in PIN, and your watched videos are not touched.");
+
+    await page.locator("#setTheme").selectOption("night");
     await page.locator("#setRigTractor").fill("28");
     await page.locator("#setRigTrailer").fill("38");
     await page.locator("#setRigLength").fill("80");
     await page.locator("#setRigKingpin").fill("20");
     await page.locator("#setRigGcw").fill("50000");
     await page.locator("#setRigAxle").fill("20000");
-    await page.locator("#setRigReset").click();
+    await page.locator("#setRigLength").dispatchEvent("change");
 
+    await page.locator("#setReset").click();
+    await expect(page.locator("#setResetConfirmModal")).toBeVisible();
+    await expect(page.locator("#setResetConfirmTitle")).toHaveText("Are you sure?");
+    await expect(page.locator("#setResetConfirmCancel")).toHaveText("Cancel");
+    await expect(page.locator("#setResetConfirmReset")).toHaveText("Reset to Defaults");
+    await page.locator("#setResetConfirmCancel").click();
+    await expect(page.locator("#setResetConfirmModal")).toBeHidden();
+    await expect(page.locator("#setTheme")).toHaveValue("night");
+    await expect(page.locator("#setRigTractor")).toHaveValue("28");
+    await expect(page.locator("#setRigTrailer")).toHaveValue("38");
+    await expect(page.locator("#setRigLength")).toHaveValue("80");
+    await expect(page.locator("#setRigKingpin")).toHaveValue("20");
+    await expect(page.locator("#setRigGcw")).toHaveValue("50000");
+    await expect(page.locator("#setRigAxle")).toHaveValue("20000");
+
+    await page.locator("#setReset").click();
+    await expect(page.locator("#setResetConfirmModal")).toBeVisible();
+    await page.locator("#setResetConfirmReset").click();
+    await expect(page.locator("#setResetConfirmModal")).toBeHidden();
+    await expect(page.locator("#setTheme")).toHaveValue("auto");
     await expect(page.locator("#setRigTractor")).toHaveValue("31");
     await expect(page.locator("#setRigTrailer")).toHaveValue("42");
     await expect(page.locator("#setRigLength")).toHaveValue("72");
@@ -193,7 +225,6 @@ test.describe("My Rig (HDT) settings", () => {
     await expect(page.locator("#setRigKingpin")).toHaveValue("31");
     await expect(page.locator("#setRigGcw")).toHaveValue("");
     await expect(page.locator("#setRigAxle")).toHaveValue("");
-    await expect(page.locator("#setTheme")).toHaveValue("night");
 
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmapSettings")));
     expect(stored.tractorLengthFt).toBe(31);
@@ -203,7 +234,7 @@ test.describe("My Rig (HDT) settings", () => {
     expect(stored.kingpinToAxleCenterFt).toBe(31);
     expect(stored.grossCombinedWeightLbs).toBeNull();
     expect(stored.heaviestAxleWeightLbs).toBeNull();
-    expect(stored.theme).toBe("night");
+    expect(stored.theme).toBe("auto");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 

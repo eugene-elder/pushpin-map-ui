@@ -235,6 +235,9 @@ async function mockPinmap(page, opts) {
       return json(200, { ok: true, submission });
     }
     if (pathName === "/admin/users" && method === "GET") return json(200, { users: state.users });
+    if (pathName.includes("/admin/reports") || pathName.includes("/reports/stay-away") || pathName.includes("/reports/post-stay") || pathName.includes("/badges/me") || pathName.includes("/admin/call-queue")) {
+      return json(200, { ok: true, reports: [], badges: [], parks: [], queue: [], pending_count: 0 });
+    }
     if (pathName === "/admin/invites" && method === "POST") {
       const body = req.postDataJSON() || {};
       const user = {

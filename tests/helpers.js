@@ -357,6 +357,7 @@ async function expandSettingsSections(page) {
   const n = await headers.count();
   for (let i = 0; i < n; i++) {
     const header = headers.nth(i);
+    if (!(await header.isVisible())) continue;
     if ((await header.getAttribute("aria-expanded")) !== "true") await header.click();
   }
 }

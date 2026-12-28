@@ -28,6 +28,13 @@ test("app.html and index.html ship HDT Pin Map v2026.12.28.3 unified sign-in", (
   assert.match(lock, /class="lock-title">HDT Pin Map/);
   assert.match(lock, /id="signInEmail"/);
   assert.match(lock, /id="signInPin"/);
+  assert.match(lock, /id="signInForm"[^>]*autocomplete="off"[^>]*data-form-type="other"/);
+  assert.match(lock, /id="signInEmail"[^>]*autocomplete="email"/);
+  assert.match(lock, /id="signInPin"[^>]*type="text"[^>]*autocomplete="off"[^>]*data-form-type="other"/);
+  assert.doesNotMatch(lock, /id="signInPin"[^>]*autocomplete="current-password"/);
+  assert.doesNotMatch(html, /autocomplete="current-password"/);
+  assert.doesNotMatch(html, /autocomplete="new-password"/);
+  assert.match(html, /\.pin-mask \{ -webkit-text-security: disc; \}/);
   assert.match(lock, /id="signInSubmit"/);
   assert.doesNotMatch(lock, /Forgot PIN or email\?/);
   assert.doesNotMatch(lock, /text or email Eugene/);

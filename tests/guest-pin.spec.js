@@ -3,6 +3,7 @@ const {
   mockApi,
   unlock,
   openSettings,
+  openPinsDrawer,
   attachConsoleGuard,
 } = require("./helpers");
 
@@ -74,6 +75,7 @@ async function captureWrites(page) {
 }
 
 async function openGuestCard(page) {
+  await openPinsDrawer(page);
   const card = page.locator('#list details.pin[data-pin="1"]');
   if (!(await card.evaluate((el) => el.open))) await card.locator("summary.pinhead").click();
   await expect(card).toHaveJSProperty("open", true);
@@ -95,8 +97,11 @@ test.describe("Guest PIN read-only UI", () => {
     await expect(page.locator("#list .move-pin-btn")).toHaveCount(0);
 
     await openSettings(page);
+    await expect(page.locator("#setAdminGroup")).toBeHidden();
     await expect(page.locator("#setEditModeGroup")).toBeHidden();
     await expect(page.locator("#setEditMode")).toBeHidden();
+    await expect(page.locator("#setWarnGroup")).toBeHidden();
+    await expect(page.locator("#setStartStatus")).toBeHidden();
     await page.evaluate(() => {
       const box = document.getElementById("setEditMode");
       box.checked = true;
@@ -151,7 +156,10 @@ test.describe("Guest PIN read-only UI", () => {
     expect(session.role).toBe("admin");
 
     await openSettings(page);
+    await expect(page.locator("#setAdminGroup")).toBeVisible();
     await expect(page.locator("#setEditModeGroup")).toBeVisible();
+    await expect(page.locator("#setWarnGroup")).toBeVisible();
+    await expect(page.locator("#setStartStatus")).toBeVisible();
     await page.locator("#setEditMode").check();
     await expect(page.locator("#editModePill")).toBeVisible();
     await page.locator("#setClose").click();

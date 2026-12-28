@@ -7,6 +7,7 @@ const {
   assertNoHorizontalOverflow,
   expandFirstWarning,
   revealMapPin,
+  clickLock,
 } = require("./helpers");
 
 const LEGEND = [
@@ -290,6 +291,39 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await expect(page.locator("#setRigHeightIn")).toHaveValue("6");
     expect(errors, errors.join("\n")).toEqual([]);
   });
+
+  test("Warning Categories and Sensitivity stay in the Admin section for Admin and hide for guest and viewer", async ({ page }) => {
+    const errors = attachConsoleGuard(page);
+
+    await mockApi(page, PINS, null, { role: "admin" });
+    await unlock(page);
+    await openSettings(page);
+    await expect(page.locator("#setAdminGroup")).toBeVisible();
+    await expect(page.locator("#setWarnGroup")).toBeVisible();
+    await expect(page.locator("#setWarnCatsTitle")).toHaveText("Warning Categories");
+    await expect(page.locator("#setWarnSensitivity")).toBeVisible();
+    await expect(page.locator("#setWarnReset")).toBeVisible();
+    await expect(page.locator("#setAckClear")).toBeVisible();
+    await page.locator("#setClose").click();
+    await clickLock(page);
+
+    await mockApi(page, PINS, null, { role: "guest" });
+    await unlock(page, { pin: "0000" });
+    await openSettings(page);
+    await expect(page.locator("#setAdminGroup")).toBeHidden();
+    await expect(page.locator("#setWarnGroup")).toBeHidden();
+    await expect(page.locator("#setWarnSensitivity")).toBeHidden();
+    await page.locator("#setClose").click();
+    await clickLock(page);
+
+    await mockApi(page, PINS, null, { role: "viewer" });
+    await unlock(page);
+    await openSettings(page);
+    await expect(page.locator("#setAdminGroup")).toBeHidden();
+    await expect(page.locator("#setWarnGroup")).toBeHidden();
+    await expect(page.locator("#setWarnSensitivity")).toBeHidden();
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
 });
 
 for (const viewport of [
@@ -303,7 +337,8 @@ for (const viewport of [
     test(`${viewport.name} ${theme.name}: warning prefs, cab alerts, and ack controls stay readable with no overflow`, async ({ page }) => {
       const errors = await boot(page, { viewport, theme: theme.value });
       await openSettings(page);
-      await page.locator("#setRigGroup").scrollIntoViewIfNeeded();
+      await page.locator("#setAdminGroup").scrollIntoViewIfNeeded();
+      await expect(page.locator("#setAdminGroup")).toBeVisible();
       await expect(page.locator("#setWarnCatsTitle")).toBeVisible();
       await expect(page.locator("#setWarnCat_low_clearance")).toBeVisible();
       await expect(page.locator("#setWarnSensitivity")).toBeVisible();
@@ -317,19 +352,14 @@ for (const viewport of [
       await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
 
       await tapPin(page, 3);
-      if (viewport.width >= 900) {
-        await expect(page.locator("#pinDetailsPanel")).toBeVisible();
-        await expect(page.locator("#rigAlert.open")).toHaveCount(0);
-        await expandFirstWarning(page);
-        await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
-        const ok = await page.locator("#pinDetailsPanel .warn-ok").boundingBox();
-        expect(ok.height).toBeGreaterThanOrEqual(44);
-      } else {
-        await expect(page.locator("#rigAlert.open")).toBeVisible();
-        await expect(page.locator("#rigAlertTitle")).toHaveText("RIG HAZARD");
-        const ok = await page.locator("#rigAlert .warn-ok").boundingBox();
-        expect(ok.height).toBeGreaterThanOrEqual(44);
-      }
+      await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+      await expect(page.locator("#rigAlert.open")).toHaveCount(0);
+      const warnToggle = page.locator("#pinDetailsPanel .pin-warn-toggle");
+      await warnToggle.waitFor({ state: "visible" });
+      if ((await warnToggle.getAttribute("aria-expanded")) !== "true") await warnToggle.click();
+      await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
+      const ok = await page.locator("#pinDetailsPanel .warn-ok").boundingBox();
+      expect(ok.height).toBeGreaterThanOrEqual(44);
       await assertNoHorizontalOverflow(page);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
       expect(errors, errors.join("\n")).toEqual([]);
