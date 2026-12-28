@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Utah — Delicate Arch red rocks">
+  <title>Utah — Delicate Arch red rocks</title>
+  <defs>
+    <linearGradient id="sky-UT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-UT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-UT)"/>
+  <circle cx="86" cy="76" r="32" fill="#f0c14a"/><circle cx="86" cy="76" r="19.84" fill="#d9a441"/>
+      <path d="M0 250 L400 230 L400 400 L0 400 Z" fill="#c4532a"/>
+      <path d="M0 310 L400 292 L400 400 L0 400 Z" fill="#a33b28"/>
+      <path d="M118 300 C 118 150, 282 150, 282 300 L246 300 C 246 188, 154 188, 154 300 Z" fill="#8a4a30"/>
+      <path d="M154 300 C 154 210, 246 210, 246 300" fill="url(#sky-UT)"/>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

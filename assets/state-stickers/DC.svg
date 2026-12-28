@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="District of Columbia — Capitol, monument, and cherry blossoms">
+  <title>District of Columbia — Capitol, monument, and cherry blossoms</title>
+  <defs>
+    <linearGradient id="sky-DC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-DC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-DC)"/>
+  <circle cx="78" cy="70" r="26" fill="#f0c14a"/><circle cx="78" cy="70" r="16.12" fill="#d9a441"/>
+      <path d="M0 292 C 70 252, 130 302, 200 274 C 270 246, 330 300, 400 284 L400 400 L0 400 Z" fill="#3d6848"/>
+      <rect x="58" y="196" width="176" height="96" fill="#f4e6c4"/>
+      <rect x="48" y="184" width="196" height="16" fill="#d7b07a"/>
+      <rect x="118" y="150" width="56" height="36" fill="#f4e6c4"/>
+      <path d="M118 150 A28 36 0 0 1 174 150 Z" fill="#d9a441"/>
+      <rect x="140" y="112" width="12" height="24" fill="#2a2118"/>
+      <rect x="128" y="228" width="28" height="64" fill="#1c3a4a"/>
+      <polygon points="300,108 318,292 282,292" fill="#f7f1e6" stroke="#2a2118" stroke-width="4"/>
+      <g fill="#e8a0b0">
+        <circle cx="42" cy="312" r="16"/><circle cx="68" cy="328" r="14"/><circle cx="34" cy="338" r="12"/>
+        <circle cx="348" cy="318" r="16"/><circle cx="372" cy="334" r="13"/>
+      </g>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

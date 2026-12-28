@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Maine — coastal lighthouse and pine cliffs">
+  <title>Maine — coastal lighthouse and pine cliffs</title>
+  <defs>
+    <linearGradient id="sky-ME" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-ME" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-ME)"/>
+  <circle cx="86" cy="74" r="30" fill="#f0c14a"/><circle cx="86" cy="74" r="18.6" fill="#d9a441"/>
+      <path d="M0 210 L90 170 L150 230 L150 400 L0 400 Z" fill="#8a4a30"/>
+      <path d="M0 250 Q 40 238 80 250 T 160 250 T 240 250 T 320 250 T 400 250 L400 400 L0 400 Z" fill="#3a7480"/>
+      <g transform="translate(248 236) scale(1.35)">
+    <polygon points="0,-78 18,-58 -18,-58" fill="#a33b28"/>
+    <rect x="-12" y="-58" width="24" height="78" fill="#f4e6c4"/>
+    <rect x="-12" y="-40" width="24" height="10" fill="#a33b28"/>
+    <rect x="-12" y="-18" width="24" height="10" fill="#a33b28"/>
+    <rect x="-16" y="18" width="32" height="10" fill="#2a2118"/>
+    <rect x="-6" y="-52" width="12" height="12" fill="#f0c14a"/>
+  </g>
+      <g transform="translate(48 250) scale(1.2)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#2a4a36"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#2a4a36"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#2a4a36"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g> <g transform="translate(86 268) scale(1.4)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#2a4a36"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#2a4a36"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#2a4a36"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g> <g transform="translate(330 300) scale(1.3)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#2a4a36"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#2a4a36"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#2a4a36"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g> <g transform="translate(368 318) scale(1.1)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#2a4a36"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#2a4a36"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#2a4a36"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

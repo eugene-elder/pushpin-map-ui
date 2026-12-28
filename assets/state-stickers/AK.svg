@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Alaska — Denali, glaciers, and northern lights">
+  <title>Alaska — Denali, glaciers, and northern lights</title>
+  <defs>
+    <linearGradient id="sky-AK" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c3a4a"/>
+      <stop offset="0.48" stop-color="#2c5a68"/>
+      <stop offset="1" stop-color="#c46a48"/>
+    </linearGradient>
+    <linearGradient id="sea-AK" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-AK)"/>
+  <path d="M20 70 C 80 30, 140 90, 200 50 C 260 16, 320 80, 380 40" fill="none" stroke="#7dcea0" stroke-width="10" opacity=".85"/>
+      <path d="M10 100 C 90 60, 150 120, 230 78 C 300 46, 340 110, 400 70" fill="none" stroke="#d9a441" stroke-width="7" opacity=".7"/>
+      <polygon points="40,250 130,92 210,250" fill="#1c3a4a"/>
+      <polygon points="130,92 168,150 108,150" fill="#f7f1e6"/>
+      <polygon points="170,250 250,120 340,250" fill="#2a4a5a"/>
+      <polygon points="250,120 278,168 226,168" fill="#f7f1e6"/>
+      <path d="M0 250 L400 250 L400 400 L0 400 Z" fill="#d9e6ea"/>
+      <path d="M0 280 Q 80 260 160 286 T 320 276 T 400 290 L400 400 L0 400 Z" fill="#b7cdd4"/>
+      <g transform="translate(50 330) scale(1.2)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#1c3a4a"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#1c3a4a"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#1c3a4a"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g> <g transform="translate(340 324) scale(1.3)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#1c3a4a"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#1c3a4a"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#1c3a4a"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

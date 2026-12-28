@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Georgia — peach, live oaks, and red clay">
+  <title>Georgia — peach, live oaks, and red clay</title>
+  <defs>
+    <linearGradient id="sky-GA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-GA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-GA)"/>
+  <circle cx="86" cy="78" r="32" fill="#f0c14a"/><circle cx="86" cy="78" r="19.84" fill="#d9a441"/>
+      <path d="M0 240 C 70 200, 130 250, 200 222 C 270 194, 330 248, 400 232 L400 400 L0 400 Z" fill="#b85a32"/> <path d="M0 286 C 70 246, 130 296, 200 268 C 270 240, 330 294, 400 278 L400 400 L0 400 Z" fill="#a33b28"/>
+      <circle cx="214" cy="196" r="62" fill="#c4532a"/>
+      <circle cx="214" cy="196" r="62" fill="#d9a441" opacity=".35"/>
+      <path d="M214 134 C 230 150, 236 176, 214 196" fill="none" stroke="#2a4a36" stroke-width="8"/>
+      <ellipse cx="236" cy="142" rx="22" ry="10" fill="#3d6848" transform="rotate(24 236 142)"/>
+      <g transform="translate(50 318) scale(1.3)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#2a4a36"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#2a4a36"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#2a4a36"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g> <g transform="translate(340 312) scale(1.4)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#2a4a36"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#2a4a36"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#2a4a36"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

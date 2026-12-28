@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Wisconsin — Door County lighthouse and north woods">
+  <title>Wisconsin — Door County lighthouse and north woods</title>
+  <defs>
+    <linearGradient id="sky-WI" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-WI" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-WI)"/>
+  <circle cx="310" cy="74" r="30" fill="#f0c14a"/><circle cx="310" cy="74" r="18.6" fill="#d9a441"/>
+      <path d="M0 240 Q 40 228 80 240 T 160 240 T 240 240 T 320 240 T 400 240 L400 400 L0 400 Z" fill="#3a7480"/>
+      <g transform="translate(130 230) scale(1.3)">
+    <polygon points="0,-78 18,-58 -18,-58" fill="#a33b28"/>
+    <rect x="-12" y="-58" width="24" height="78" fill="#f4e6c4"/>
+    <rect x="-12" y="-40" width="24" height="10" fill="#a33b28"/>
+    <rect x="-12" y="-18" width="24" height="10" fill="#a33b28"/>
+    <rect x="-16" y="18" width="32" height="10" fill="#2a2118"/>
+    <rect x="-6" y="-52" width="12" height="12" fill="#f0c14a"/>
+  </g>
+      <g transform="translate(48 300) scale(1.3)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#2a4a36"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#2a4a36"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#2a4a36"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g> <g transform="translate(300 292) scale(1.4)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#2a4a36"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#2a4a36"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#2a4a36"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g> <g transform="translate(346 310) scale(1.2)">
+    <polygon points="0,-46 16,-18 -16,-18" fill="#2a4a36"/>
+    <polygon points="0,-30 20,-2 -20,-2" fill="#2a4a36"/>
+    <polygon points="0,-14 24,16 -24,16" fill="#2a4a36"/>
+    <rect x="-4" y="16" width="8" height="14" fill="#2a2118"/>
+  </g>
+      <path d="M0 320 L400 308 L400 400 L0 400 Z" fill="#d7b07a"/>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

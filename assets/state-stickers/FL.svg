@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Florida — palms, ocean wave, and sunshine">
+  <title>Florida — palms, ocean wave, and sunshine</title>
+  <defs>
+    <linearGradient id="sky-FL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-FL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-FL)"/>
+  <circle cx="200" cy="86" r="50" fill="#f0c14a"/><circle cx="200" cy="86" r="31" fill="#d9a441"/>
+      <path d="M0 228 Q 40 216 80 228 T 160 228 T 240 228 T 320 228 T 400 228 L400 400 L0 400 Z" fill="#3a7480"/>
+      <path d="M40 268 Q 90 236 140 268 T 240 260 T 340 276" fill="none" stroke="#f4e6c4" stroke-width="8"/>
+      <path d="M0 300 Q 80 268 160 308 T 320 292 T 400 318 L400 400 L0 400 Z" fill="#d7b07a"/>
+      <g fill="#2a4a36">
+        <path d="M86 214 C 78 250, 82 292, 96 332 L110 332 C 96 292, 98 250, 104 214 Z"/>
+        <path d="M98 214 C 40 176, 18 214, 92 226 C 28 236, 36 278, 98 240"/>
+        <path d="M98 214 C 156 170, 184 214, 104 226 C 176 238, 168 280, 104 240"/>
+        <path d="M98 214 C 70 168, 118 150, 108 214"/>
+        <path d="M292 230 C 286 262, 290 300, 302 336 L314 336 C 304 300, 304 262, 308 230 Z"/>
+        <path d="M302 230 C 250 196, 232 232, 298 242 C 240 252, 248 290, 302 256"/>
+        <path d="M302 230 C 354 192, 378 232, 308 242 C 372 254, 364 292, 308 256"/>
+        <path d="M302 230 C 278 188, 322 172, 312 230"/>
+      </g>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="South Carolina — palmetto, moon, and shore">
+  <title>South Carolina — palmetto, moon, and shore</title>
+  <defs>
+    <linearGradient id="sky-SC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c3a4a"/>
+      <stop offset="0.48" stop-color="#3a5a68"/>
+      <stop offset="1" stop-color="#c46a48"/>
+    </linearGradient>
+    <linearGradient id="sea-SC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-SC)"/>
+  <circle cx="300" cy="86" r="34" fill="#f4e6c4"/>
+      <path d="M0 240 Q 40 228 80 240 T 160 240 T 240 240 T 320 240 T 400 240 L400 400 L0 400 Z" fill="#3a7480"/>
+      <path d="M0 300 L400 286 L400 400 L0 400 Z" fill="#d7b07a"/>
+      <g fill="#2a4a36">
+        <path d="M150 176 C 144 230, 150 286, 164 336 L178 336 C 166 286, 168 230, 172 176 Z"/>
+        <path d="M164 176 C 96 132, 70 176, 158 190 C 78 204, 90 252, 164 206"/>
+        <path d="M164 176 C 232 128, 262 176, 170 190 C 254 206, 244 254, 170 206"/>
+        <path d="M164 176 C 130 124, 186 108, 176 176"/>
+      </g>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

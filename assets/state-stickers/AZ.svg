@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Arizona — Grand Canyon and saguaro sunset">
+  <title>Arizona — Grand Canyon and saguaro sunset</title>
+  <defs>
+    <linearGradient id="sky-AZ" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-AZ" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-AZ)"/>
+  <circle cx="200" cy="86" r="48" fill="#f0c14a"/><circle cx="200" cy="86" r="29.759999999999998" fill="#d9a441"/>
+      <path d="M0 170 L70 150 L110 188 L160 132 L210 176 L260 120 L320 170 L400 140 L400 400 L0 400 Z" fill="#c4532a"/>
+      <path d="M0 220 L80 200 L140 240 L200 188 L270 236 L340 198 L400 230 L400 400 L0 400 Z" fill="#a33b28"/>
+      <path d="M0 280 L90 262 L160 300 L230 250 L310 296 L400 268 L400 400 L0 400 Z" fill="#6e2e22"/>
+      <g fill="#2a4a36">
+        <rect x="62" y="214" width="14" height="92" rx="6"/>
+        <rect x="40" y="246" width="28" height="12" rx="6"/>
+        <rect x="70" y="236" width="26" height="12" rx="6"/>
+        <rect x="318" y="228" width="14" height="86" rx="6"/>
+        <rect x="300" y="258" width="24" height="12" rx="6"/>
+        <rect x="326" y="248" width="24" height="12" rx="6"/>
+      </g>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

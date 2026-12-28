@@ -86,7 +86,7 @@ async function boot(page, viewport) {
   if (viewport) await page.setViewportSize(viewport);
   const captured = await mockMoveApi(page);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.1");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.2");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return { errors, captured };
 }

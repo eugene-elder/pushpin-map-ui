@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Indiana — covered bridge and cornfields">
+  <title>Indiana — covered bridge and cornfields</title>
+  <defs>
+    <linearGradient id="sky-IN" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-IN" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-IN)"/>
+  <circle cx="310" cy="76" r="32" fill="#f0c14a"/><circle cx="310" cy="76" r="19.84" fill="#d9a441"/>
+      <path d="M0 230 C 70 190, 130 240, 200 212 C 270 184, 330 238, 400 222 L400 400 L0 400 Z" fill="#d9a441"/> <path d="M0 280 C 70 240, 130 290, 200 262 C 270 234, 330 288, 400 272 L400 400 L0 400 Z" fill="#c4923a"/>
+      <rect x="96" y="188" width="208" height="78" fill="#a33b28"/>
+      <polygon points="86,188 200,128 314,188" fill="#c4532a"/>
+      <rect x="176" y="214" width="48" height="52" fill="#2a2118"/>
+      <g fill="#3d6848">
+        <rect x="48" y="250" width="8" height="70"/><ellipse cx="52" cy="248" rx="16" ry="28"/>
+        <rect x="340" y="246" width="8" height="74"/><ellipse cx="344" cy="244" rx="16" ry="28"/>
+      </g>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

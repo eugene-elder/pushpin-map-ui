@@ -155,17 +155,17 @@ async function firstListPinText(page) {
   return (await card.innerText()).replace(/\s+/g, " ");
 }
 
-test.describe("HDT Pin Map v2026.12.28.1 search bar and pin-number search", () => {
-  test("version is v2026.12.28.1", async ({ page }) => {
+test.describe("HDT Pin Map v2026.12.28.2 search bar and pin-number search", () => {
+  test("version is v2026.12.28.2", async ({ page }) => {
     await boot(page, { width: 1280, height: 800 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.1");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.2");
     await expect(page.locator("#q")).toHaveAttribute("placeholder", "Search place, park, #pin, state, video");
   });
 
   for (const viewport of VIEWPORTS) {
     test(`Report Stay Away is off the main screen and search stays clear on ${viewport.name}`, async ({ page }) => {
       const errors = await boot(page, viewport);
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.1");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.2");
       await expect(page.locator("#mapReportStayAwayBtn")).toHaveCount(0);
       await expect(page.locator(".topbar button", { hasText: "Report Stay Away" })).toHaveCount(0);
       await expect(page.locator(".map-quick button", { hasText: "Report Stay Away" })).toHaveCount(0);
