@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Texas — Alamo, Lone Star, bluebonnets, and longhorn">
+  <title>Texas — Alamo, Lone Star, bluebonnets, and longhorn</title>
+  <defs>
+    <linearGradient id="sky-TX" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-TX" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-TX)"/>
+  <circle cx="322" cy="70" r="28" fill="#f0c14a"/><circle cx="322" cy="70" r="17.36" fill="#d9a441"/>
+      <path d="M0 258 C 70 218, 130 268, 200 240 C 270 212, 330 266, 400 250 L400 400 L0 400 Z" fill="#6b8f3a"/>
+      <g fill="#d8c39a" stroke="#2a2118" stroke-width="3">
+        <path d="M58 268 L58 176 L86 176 L86 156 Q 145 108 204 156 L204 176 L232 176 L232 268 Z"/>
+        <rect x="128" y="206" width="36" height="62" fill="#2a2118"/>
+        <rect x="86" y="196" width="18" height="22" fill="#1c3a4a"/>
+        <rect x="186" y="196" width="18" height="22" fill="#1c3a4a"/>
+      </g>
+      <polygon points="312,108 324,140 358,140 330,160 340,194 312,174 284,194 294,160 266,140 300,140" fill="#d9a441" stroke="#2a2118" stroke-width="3"/>
+      <g fill="#2a2118" transform="translate(214 286)">
+        <ellipse cx="58" cy="28" rx="46" ry="16"/>
+        <path d="M18 22 C -18 -8, -28 18, 8 28 C -6 18, 8 8, 22 20"/>
+        <path d="M98 22 C 134 -8, 144 18, 108 28 C 122 18, 108 8, 94 20"/>
+        <circle cx="96" cy="22" r="10"/>
+        <rect x="30" y="40" width="8" height="30"/><rect x="78" y="40" width="8" height="30"/>
+      </g>
+      <g fill="#4a5cb8">
+        <circle cx="46" cy="332" r="9"/><circle cx="66" cy="346" r="8"/><circle cx="38" cy="354" r="7"/>
+        <circle cx="338" cy="338" r="9"/><circle cx="358" cy="350" r="8"/>
+      </g>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

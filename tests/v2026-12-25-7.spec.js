@@ -132,6 +132,9 @@ async function mockVisitedApi(page, opts) {
     }
     if (pathName.includes("/admin/submissions")) return json(200, { submissions: [], pending_count: 0 });
     if (pathName === "/coe_parks") return json(200, { parks: [], plotted_count: 0, total_count: 0 });
+    if (pathName.includes("/admin/reports") || pathName.includes("/reports/") || pathName.includes("/badges/me") || pathName.includes("/admin/call-queue") || pathName.includes("/admin/users")) {
+      return json(200, { ok: true, reports: [], badges: [], parks: [], queue: [], users: [] });
+    }
     return json(404, { error: "not_found" });
   });
   return state;
@@ -167,7 +170,7 @@ test("My Visited Map renders 50 states, AK/HI insets, 13 provinces, and union pr
     personalPins: [VISITED_PIN],
   });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.2");
   await openVisitedMap(page);
   await expect(page.locator("#visitedPrivacyBadge")).toContainText("Private to your account");
   await expect(page.locator("#visitedMapCaption")).toBeVisible();

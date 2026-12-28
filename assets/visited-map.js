@@ -17,6 +17,17 @@
     Canada: PROVINCES.slice(),
   };
 
+  const customStatePhotoMap = Object.create(null);
+  const STICKER_ART_CODES = US_STATES.concat(["DC"]);
+
+  function getStateStickerArtwork(stateCode) {
+    const code = String(stateCode || "").trim().toUpperCase();
+    if (!code) return null;
+    if (customStatePhotoMap[code]) return String(customStatePhotoMap[code]);
+    if (STICKER_ART_CODES.indexOf(code) !== -1) return "assets/state-stickers/" + code + ".svg";
+    return null;
+  }
+
   const STICKER = {
     WA: "#0f766e", OR: "#c2410c", CA: "#1d4ed8", NV: "#b45309", ID: "#047857", MT: "#be123c", WY: "#0369a1",
     UT: "#a16207", CO: "#0e7490", AZ: "#c2410c", NM: "#7c3aed", AK: "#0f766e", HI: "#be123c",
@@ -61,6 +72,7 @@
   let visitedPinch = null;
   let visitedSuppressTap = false;
   let visitedZoomBound = false;
+  let visitedPopCode = null;
 
   function $(id) { return document.getElementById(id); }
   function guest() { return typeof isGuest === "function" && isGuest(); }
@@ -119,7 +131,57 @@
 
   function fillFor(code, visited) {
     if (!visited) return "#d5dbe3";
+    if (getStateStickerArtwork(code)) return "url(#vm-sticker-" + code + ")";
     return STICKER[code] || "#0f766e";
+  }
+
+  function stickerPatternId(code) {
+    return "vm-sticker-" + code;
+  }
+
+  function refreshStickerArtwork(svg) {
+    if (!svg) return;
+    STICKER_ART_CODES.forEach((code) => {
+      const img = svg.querySelector("#" + stickerPatternId(code) + " image");
+      const href = getStateStickerArtwork(code);
+      if (!img || !href) return;
+      img.setAttribute("href", href);
+      img.setAttributeNS("http://www.w3.org/1999/xlink", "href", href);
+    });
+  }
+
+  function buildStickerDefs(svg) {
+    const defs = svgEl("defs");
+    STICKER_ART_CODES.forEach((code) => {
+      const shape = DATA.shapes[code];
+      const href = getStateStickerArtwork(code);
+      if (!shape || !shape.bbox || !href) return;
+      const x0 = Number(shape.bbox[0]);
+      const y0 = Number(shape.bbox[1]);
+      const w = Math.max(1, Number(shape.bbox[2]) - x0);
+      const h = Math.max(1, Number(shape.bbox[3]) - y0);
+      const pattern = svgEl("pattern", {
+        id: stickerPatternId(code),
+        patternUnits: "userSpaceOnUse",
+        patternContentUnits: "userSpaceOnUse",
+        x: String(x0),
+        y: String(y0),
+        width: String(w),
+        height: String(h),
+      });
+      const img = svgEl("image", {
+        href: href,
+        x: "0",
+        y: "0",
+        width: String(w),
+        height: String(h),
+        preserveAspectRatio: "xMidYMid slice",
+      });
+      img.setAttributeNS("http://www.w3.org/1999/xlink", "href", href);
+      pattern.append(img);
+      defs.append(pattern);
+    });
+    svg.append(defs);
   }
 
   function svgEl(name, attrs) {
@@ -312,16 +374,34 @@
   function paintShapes() {
     const svg = $("visitedMapSvg");
     if (!svg) return;
+    refreshStickerArtwork(svg);
+    const now = visitedUnion();
     svg.querySelectorAll(".vm-shape").forEach((path) => {
       const code = path.getAttribute("data-code");
-      const visited = isVisited(code);
+      const visited = now.has(code);
+      const art = !!getStateStickerArtwork(code);
       path.classList.toggle("visited", visited);
       path.classList.toggle("unvisited", !visited);
+      path.classList.toggle("vm-art", visited && art);
+      path.classList.toggle("vm-sticker-pop", visited && code === visitedPopCode);
       path.setAttribute("fill", fillFor(code, visited));
     });
-    svg.querySelectorAll(".vm-label").forEach((lab) => {
-      lab.classList.toggle("visited", isVisited(lab.getAttribute("data-code")));
+    svg.querySelectorAll(".vm-label, .vm-callout[data-code]").forEach((lab) => {
+      lab.classList.toggle("visited", now.has(lab.getAttribute("data-code")));
     });
+    svg.querySelectorAll(".vm-label-pill").forEach((pill) => {
+      const on = now.has(pill.getAttribute("data-code"));
+      pill.classList.toggle("visited", on);
+      pill.setAttribute("visibility", on ? "visible" : "hidden");
+    });
+    if (visitedPopCode) {
+      const popped = visitedPopCode;
+      visitedPopCode = null;
+      setTimeout(() => {
+        const path = svg.querySelector('.vm-shape[data-code="' + popped + '"]');
+        if (path) path.classList.remove("vm-sticker-pop");
+      }, 520);
+    }
   }
 
   function buildSvg() {
@@ -329,6 +409,7 @@
     if (!svg || built) return;
     svg.setAttribute("viewBox", DATA.viewBox || "0 0 1000 780");
     svg.textContent = "";
+    buildStickerDefs(svg);
     svg.append(svgEl("rect", { class: "vm-sea", x: "0", y: "0", width: "1000", height: "780" }));
     const insets = DATA.insets || {};
     ["ak", "hi"].forEach((key) => {
@@ -368,6 +449,17 @@
         lab.textContent = code;
         svg.append(lab);
       } else {
+        const pill = svgEl("rect", {
+          class: "vm-label-pill",
+          x: String(shape.cx - 12),
+          y: String(shape.cy - 8),
+          width: "24",
+          height: "15",
+          rx: "4",
+          "data-code": code,
+          visibility: "hidden",
+        });
+        svg.append(pill);
         const lab = svgEl("text", { class: "vm-label", x: shape.cx, y: shape.cy + 3, "data-code": code });
         lab.textContent = code;
         svg.append(lab);
@@ -389,8 +481,10 @@
 
   async function toggleVisitedState(code) {
     if (!canSaveVisited()) return;
+    const turningOn = !visitedStates.includes(code);
     if (visitedStates.includes(code)) visitedStates = visitedStates.filter((c) => c !== code);
     else visitedStates = visitedStates.concat([code]);
+    visitedPopCode = turningOn ? code : null;
     renderVisitedMap();
     await persistVisitedStates();
   }
@@ -649,4 +743,6 @@
   root.fillPersonalVisitedFields = fillPersonalVisitedFields;
   root.fillPersonalStateFromName = fillPersonalStateFromName;
   root.visitedUnionCodes = function () { return Array.from(visitedUnion()); };
+  root.getStateStickerArtwork = getStateStickerArtwork;
+  root.customStatePhotoMap = customStatePhotoMap;
 })(typeof window !== "undefined" ? window : globalThis);

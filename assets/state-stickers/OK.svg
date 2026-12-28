@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Oklahoma — red dirt, bison, and prairie sky">
+  <title>Oklahoma — red dirt, bison, and prairie sky</title>
+  <defs>
+    <linearGradient id="sky-OK" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-OK" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-OK)"/>
+  <circle cx="200" cy="86" r="46" fill="#f0c14a"/><circle cx="200" cy="86" r="28.52" fill="#d9a441"/>
+      <path d="M0 240 C 70 200, 130 250, 200 222 C 270 194, 330 248, 400 232 L400 400 L0 400 Z" fill="#c4532a"/> <path d="M0 290 C 70 250, 130 300, 200 272 C 270 244, 330 298, 400 282 L400 400 L0 400 Z" fill="#a33b28"/>
+      <g transform="translate(118 248)" fill="#2a2118">
+        <ellipse cx="70" cy="40" rx="62" ry="28"/>
+        <circle cx="124" cy="22" r="18"/>
+        <rect x="28" y="60" width="12" height="32"/><rect x="96" y="60" width="12" height="32"/>
+      </g>
+      <rect x="312" y="214" width="10" height="86" fill="#1c3a4a"/>
+      <polygon points="292,214 342,214 317,186" fill="#1c3a4a"/>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

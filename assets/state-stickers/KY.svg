@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Kentucky — bluegrass, horse, and bourbon barrel">
+  <title>Kentucky — bluegrass, horse, and bourbon barrel</title>
+  <defs>
+    <linearGradient id="sky-KY" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-KY" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-KY)"/>
+  <circle cx="86" cy="76" r="30" fill="#f0c14a"/><circle cx="86" cy="76" r="18.6" fill="#d9a441"/>
+      <path d="M0 236 C 70 196, 130 246, 200 218 C 270 190, 330 244, 400 228 L400 400 L0 400 Z" fill="#3d6848"/> <path d="M0 286 C 70 246, 130 296, 200 268 C 270 240, 330 294, 400 278 L400 400 L0 400 Z" fill="#2a4a36"/>
+      <g fill="#2a2118" transform="translate(78 168)">
+        <path d="M46 86 C 70 70, 128 68, 156 86 C 150 112, 70 118, 48 104 Z"/>
+        <path d="M150 78 C 176 52, 188 78, 168 96 C 186 92, 196 118, 170 112"/>
+        <path d="M52 86 C 28 70, 18 96, 40 108 C 22 118, 34 78, 58 92"/>
+        <path d="M58 104 L50 156 L66 156 L70 108 Z"/>
+        <path d="M86 108 L82 158 L98 158 L100 110 Z"/>
+        <path d="M124 106 L128 158 L144 158 L140 106 Z"/>
+        <path d="M46 92 L28 78 L40 70 L58 86 Z"/>
+      </g>
+      <ellipse cx="308" cy="286" rx="38" ry="20" fill="#8a4a30"/>
+      <rect x="270" y="286" width="76" height="40" fill="#a33b28"/>
+      <ellipse cx="308" cy="326" rx="38" ry="20" fill="#8a4a30"/>
+      <path d="M278 306 H338" stroke="#d9a441" stroke-width="4"/>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>

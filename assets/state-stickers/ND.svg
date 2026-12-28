@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="North Dakota — badlands bison and prairie">
+  <title>North Dakota — badlands bison and prairie</title>
+  <defs>
+    <linearGradient id="sky-ND" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7ebc8"/>
+      <stop offset="0.48" stop-color="#e8b57a"/>
+      <stop offset="1" stop-color="#c96a48"/>
+    </linearGradient>
+    <linearGradient id="sea-ND" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a7480"/>
+      <stop offset="1" stop-color="#245860"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky-ND)"/>
+  <circle cx="310" cy="76" r="32" fill="#f0c14a"/><circle cx="310" cy="76" r="19.84" fill="#d9a441"/>
+      <path d="M0 200 L50 170 L90 210 L140 150 L190 206 L250 160 L310 208 L400 176 L400 400 L0 400 Z" fill="#8a4a30"/>
+      <path d="M0 270 C 70 230, 130 280, 200 252 C 270 224, 330 278, 400 262 L400 400 L0 400 Z" fill="#d9a441"/>
+      <g transform="translate(120 250)" fill="#2a2118">
+        <ellipse cx="70" cy="40" rx="62" ry="28"/>
+        <circle cx="124" cy="22" r="18"/>
+        <path d="M136 10 L150 0 L140 18"/>
+        <rect x="28" y="60" width="12" height="32"/><rect x="96" y="60" width="12" height="32"/>
+      </g>
+  <rect x="10" y="10" width="380" height="380" fill="none" stroke="#2a2118" stroke-width="8"/>
+  <rect x="20" y="20" width="360" height="360" fill="none" stroke="#f4e6c4" stroke-width="3"/>
+</svg>
