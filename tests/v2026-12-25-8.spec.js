@@ -198,6 +198,9 @@ async function mockV8(page, opts) {
       state.writes.push({ method, path: pathName });
       return json(200, { ok: true, deleted_user_id: id });
     }
+    if (pathName === "/admin/reports" && method === "GET") {
+      return json(200, { reports: [], pending_count: 0 });
+    }
     if (pathName === "/admin/submissions" && method === "GET") {
       if (state.submissionsFail) return json(500, { error: "server_error" });
       const status = url.searchParams.get("status") || "pending";
@@ -234,7 +237,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const state = await mockV8(page, opts);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.6");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
   return { errors, state };
 }
 
@@ -256,7 +259,7 @@ test("HDT Pin Map branding appears on lock, topbar, Help / About, disclaimer, vi
   const errors = attachConsoleGuard(page);
   await mockV8(page);
   await page.goto("/app.html");
-  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.27.6");
+  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.27.7");
   await dismissLaunchSplash(page);
   await expect(page.locator(".lock-title")).toHaveText("HDT Pin Map");
   await page.screenshot({ path: "/opt/cursor/artifacts/hdt-lock-branding.png", fullPage: false });
@@ -340,7 +343,7 @@ test("Help / About is full width with stats, Device vs Shared Data, and one Map 
   await expect(page.locator("#aboutModal")).toBeVisible();
   await expect(page.locator(".about-rail")).toHaveCount(0);
   await expect(page.locator("#aboutStatsBar")).toBeVisible();
-  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.6");
+  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.27.7");
   await expect(page.locator("#aboutPinCount")).toBeVisible();
   await expect(page.locator("#aboutBridgeCount")).toBeVisible();
   await expect(page.locator("#aboutRouteCount")).toBeVisible();
@@ -553,7 +556,7 @@ test("Stay-Away pins stay on the map with a red warning and no legend or filter 
   await expect(stayPanel.locator(".sa-banner")).toContainText("Steep drop at the pad.");
   await expect(stayPanel.locator(".sa-banner a.dirlink, .sa-banner a.coe-call, .sa-banner a.satlink")).toHaveCount(0);
   await expect(stayPanel.locator(".pin-details-primary-actions a.dirlink").first()).toContainText("Directions");
-  await expect(stayPanel.locator(".pin-details-primary-actions a.satlink")).toContainText("Satellite View");
+  await expect(stayPanel.locator(".pin-details-primary-actions a.satlink")).toContainText("Satellite");
   const stayOrder = await stayPanel.evaluate((panel) => {
     const actions = panel.querySelector(".pin-details-primary-actions");
     const alert = panel.querySelector(".pin-details-stay-alert");

@@ -7,9 +7,9 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-test("app.html and index.html ship Approach Routes UI at v2026.12.27.6", () => {
+test("app.html and index.html ship Approach Routes UI at v2026.12.27.7", () => {
   assert.equal(html, indexHtml);
-  assert.match(html, /const UI_VERSION = "v2026\.12\.27\.6"/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.27\.7"/);
   assert.match(html, /const DISCLAIMER_VERSION = "2026-12-25\.2"/);
   assert.match(html, /id="turningOverlayToggle"[^>]*>Approach</);
   assert.match(html, /id="mainTurningToggle"[^>]*>Approach Routes</);
@@ -32,6 +32,21 @@ test("route overlay drawing keeps only kind approach segments and skips legacy i
   const drawMain = html.slice(html.indexOf("function renderMainLeafletOverlays()"), html.indexOf("const APPROACH_LABEL"));
   assert.match(drawMain, /accessRouteSegments\(access\)/);
   assert.doesNotMatch(drawMain, /turn-seg/);
+});
+
+test("approach-route labels stay off the map until hover or tap", () => {
+  const draw = html.slice(html.indexOf("function drawApproachSegmentOnGroup(group, map, seg, index, pane)"), html.indexOf("function drawParkPads(access)"));
+  assert.match(html, /function bindApproachRouteLabelInteraction\(map, line, hit, label, className\)/);
+  assert.match(html, /permanent: false, sticky: true/);
+  assert.match(html, /className: "approach-route-hit"/);
+  assert.match(html, /APPROACH_ROUTE_HIT_WEIGHT = 28/);
+  assert.match(draw, /bindApproachRouteLabelInteraction/);
+  assert.match(draw, /addApproachHitLine/);
+  assert.doesNotMatch(draw, /L\.marker\(mid, labelOpts\)/);
+  assert.doesNotMatch(draw, /L\.divIcon\(\{ className: "approach-route-label/);
+  const fallback = html.slice(html.indexOf("function drawRecommendedApproach(p)"), html.indexOf("function renderMainLeafletCoe()"));
+  assert.match(fallback, /bindApproachRouteLabelInteraction/);
+  assert.doesNotMatch(fallback, /L\.marker\(labelAt/);
 });
 
 test("recommended_approach is a fallback only when no kind approach segments exist", () => {

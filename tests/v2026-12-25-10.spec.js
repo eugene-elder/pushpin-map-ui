@@ -175,6 +175,7 @@ async function mockPinRecoveryApi(page, opts) {
       });
     }
     if (pathName.includes("/admin/submissions")) return json(200, { submissions: [], pending_count: 0 });
+    if (pathName.includes("/admin/reports")) return json(200, { reports: [], pending_count: 0 });
     if (pathName === "/coe_parks") return json(200, { parks: [], plotted_count: 0, total_count: 0 });
     return json(404, { error: "not_found" });
   });
@@ -336,7 +337,7 @@ test("Settings Change PIN stays hidden for guest 0000", async ({ page }) => {
   const errors = attachConsoleGuard(page);
   await mockPinRecoveryApi(page, { role: "guest" });
   await unlock(page, { pin: "0000" });
-  await openSettings(page);
+  await openSettings(page, { expand: false });
   await expect(page.locator("#setChangePinGroup")).toBeHidden();
   await expect(page.locator("#setAccountGroup")).toBeHidden();
   await expect(page.locator("#setChangeEmailForm")).toBeHidden();
@@ -399,15 +400,14 @@ test("double-clicking the pin detail pane opens the full-screen park map", async
   await page.locator("#pinDetailsPanel .pin-details-title").dblclick();
   await expect(page.locator("#parkMapPanel")).toHaveClass(/park-map-fullscreen/);
   await expect(page.locator("#parkMapExitFullscreen")).toBeVisible();
-  await expect(page.locator("#parkSatBtn")).toBeVisible();
-  await expect(page.locator("#parkStreetBtn")).toBeVisible();
-  await expect(page.locator("#turningOverlayToggle")).toBeVisible();
-  await expect(page.locator("#turningOverlayToggle")).toHaveText("Approach");
+  await expect(page.locator("#parkSatBtn")).toBeHidden();
+  await expect(page.locator("#parkStreetBtn")).toBeHidden();
+  await expect(page.locator("#turningOverlayToggle")).toBeHidden();
   await expect(page.locator("#parkOpenGoogleMaps")).toBeVisible();
   await expect(page.locator("#parkOpenGoogleMaps")).toHaveAttribute("aria-label", "Open in Google Maps");
-  await expect(page.locator("#parkRotateLeft")).toBeVisible();
-  await expect(page.locator("#parkRotateRight")).toBeVisible();
-  await expect(page.locator("#parkResetNorth")).toBeVisible();
+  await expect(page.locator("#parkRotateLeft")).toBeHidden();
+  await expect(page.locator("#parkRotateRight")).toBeHidden();
+  await expect(page.locator("#parkResetNorth")).toBeHidden();
 
   await page.locator("#parkMapExitFullscreen").click();
   await expect(page.locator("#parkMapPanel")).not.toHaveClass(/park-map-fullscreen/);

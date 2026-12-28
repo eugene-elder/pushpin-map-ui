@@ -16,19 +16,41 @@ function sliceFn(source, name, nextName) {
   return source.slice(start, end);
 }
 
-test("app.html and index.html ship HDT Pin Map v2026.12.27.6 Pin Details Videos section", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.27.7 Pin Details Videos section", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.27.6");
-  assert.match(html, /const UI_VERSION = "v2026\.12\.27\.6"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.27\.6<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.27\.6/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.27\.6/);
+  assert.equal(version.version, "v2026.12.27.7");
+  assert.match(html, /const UI_VERSION = "v2026\.12\.27\.7"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.27\.7<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.27\.7/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.27\.7/);
   assert.match(html, /function detailsVideosCol/);
   assert.match(html, /function detailsVideoSource/);
   assert.match(html, /wrapPinSection\("videos", "Videos \(" \+ pinVideos\(p\)\.length \+ "\)", detailsVideosCol\(p\), "pin-details-videos"\)/);
   assert.match(html, /GMAPS_PIN_ICON/);
-  assert.match(html, /sat\.append\("Satellite"\)/);
+  assert.match(html, /gmaps-pin-badge/);
+  assert.match(html, /sat\.append\(gmapsPinBadge\(\), "Satellite"\)/);
+  assert.match(html, /dir\.append\(gmapsPinBadge\(\), "Directions"\)/);
+  assert.match(html, /padding: 12px 14px 65vh/);
+  assert.match(html, /function scrollPinDetailsHeaderIntoPlace/);
+  assert.match(html, /keepScroll: true/);
+  assert.match(html, /function parkCampgroundFitPoints/);
+  assert.match(html, /PARK_MAP_CLOSE_ENTRANCE_MI = 0\.25/);
+  assert.match(html, /parkMapFitMode = "park"/);
+  assert.match(html, /parkMapFitMode = "approach"/);
+  assert.match(html, /#pinDetailsPanel #parkMapPanel \.park-map-head/);
+  assert.match(html, /id="srcChannelSearch"[^>]*placeholder="Search channels…"/);
+  assert.match(html, /aria-label="Search YouTube channels"/);
+  assert.match(html, /No matching channels/);
+  assert.match(html, /function applySourceChannelFilter/);
+  assert.match(html, /function fillSourceCounts/);
+  assert.match(html, /function sourceCountPins/);
+  assert.match(html, /function showOnlyStatusOnMap/);
+  assert.match(html, /Show only " \+ n \+ " " \+ label \+ " pins on map/);
+  assert.match(html, /fill="#EA4335"/);
+  assert.match(html, /fill="#4285F4"/);
+  assert.match(html, /fill="#FBBC04"/);
+  assert.match(html, /fill="#34A853"/);
   assert.match(html, /id="pinDetailsHead"/);
   assert.doesNotMatch(html, /id="pinDetailsDrag"/);
   assert.doesNotMatch(html, />⋮⋮</);

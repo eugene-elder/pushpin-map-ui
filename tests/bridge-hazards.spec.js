@@ -209,7 +209,7 @@ async function hideGlobalHazards(page) {
 test.describe("FHWA NBI bridge hazard markers", () => {
   test("selecting a pin renders exact yellow caution and red warning triangle markers", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.6");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
     await expect(page.locator("#bridgeLayer .bridge-hazard")).toHaveCount(0);
 
     await selectPin(page, "m1");
@@ -224,8 +224,8 @@ test.describe("FHWA NBI bridge hazard markers", () => {
     await expect(page.locator("#bridgeLayer circle")).toHaveCount(0);
 
     await expect(page.locator("#parkLeaflet")).toBeVisible();
-    await expect(page.locator("#fitHazardsBtn")).toBeVisible();
-    await page.locator("#fitHazardsBtn").click();
+    await expect(page.locator("#fitHazardsBtn")).toBeHidden();
+    await page.evaluate(() => fitParkHazards());
     await expect(page.locator("#parkLeaflet .bridge-hazard-icon.sev-caution")).toHaveCount(2);
     await expect(page.locator("#parkLeaflet .bridge-hazard-icon.sev-danger")).toHaveCount(1);
     expect(errors, errors.join("\n")).toEqual([]);

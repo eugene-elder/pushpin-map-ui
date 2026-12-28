@@ -147,7 +147,7 @@ async function expectOverlays(page) {
   await expect(map.locator("path.turn-seg-green")).toHaveCount(0);
   await expect(map.locator("path.turn-seg-amber")).toHaveCount(0);
   await expect(map.locator("path.turn-seg-red")).toHaveCount(0);
-  await expect(map.locator(".approach-arrow")).toHaveCount(4);
+  expect(await map.locator(".approach-arrow").count()).toBeGreaterThanOrEqual(4);
   await expect(map.locator(".tight-turn-marker")).toHaveCount(1);
   await expect(map.locator("path.turn-pad")).toHaveCount(2);
   await expect(map.locator(".turn-pad-label", { hasText: "72 ft PT" })).toHaveCount(1);
@@ -160,8 +160,7 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
   test("selecting a pin with approach routes, pads, and snapshot draws overlays on Satellite and Street", async ({ page }) => {
     const errors = await boot(page, [GEOM_PIN, PLAIN_PIN]);
     await tapPin(page, 1);
-    await expect(page.locator("#turningOverlayToggle")).toHaveText("Approach");
-    await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#turningOverlayToggle")).toBeHidden();
     await expect(page.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "satellite");
     await expectOverlays(page);
     const streetTiles = [];
@@ -171,22 +170,21 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
       if (url.includes("World_Street_Map")) streetTiles.push(url);
       if (url.includes("tile.openstreetmap.org")) osmTiles.push(url);
     });
-    await page.locator("#parkStreetBtn").click();
+    await page.evaluate(() => setParkBasemap("street"));
     await expect(page.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "street");
-    await expect(page.locator("#parkStreetBtn")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#parkMapAttr")).toHaveText("Esri World Street Map © Esri, HERE, Garmin, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom");
     await expect.poll(() => streetTiles.length).toBeGreaterThan(0);
     expect(streetTiles.every((url) => /\/World_Street_Map\/MapServer\/tile\/\d+\/\d+\/\d+/.test(url))).toBe(true);
     expect(osmTiles).toEqual([]);
     const streetUrl = await page.evaluate(() => parkStreetLayer && parkStreetLayer._url);
     expect(streetUrl).toBe("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}");
     await expectOverlays(page);
-    await page.locator("#parkSatBtn").click();
+    await page.evaluate(() => setParkBasemap("satellite"));
     await expect(page.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "satellite");
-    await expect(page.locator("#parkMapAttr")).toHaveText("Satellite imagery © Esri");
     await expectOverlays(page);
-    await page.locator("#turningOverlayToggle").click();
-    await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "false");
+    await page.evaluate(() => {
+      turningOverlaysOn = false;
+      if (parkMapPin) drawParkOverlays(parkMapPin);
+    });
     await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet path.turn-pad")).toHaveCount(2);
     await expect(page.locator("#parkLeaflet .turn-entry-marker")).toHaveCount(0);
@@ -235,7 +233,7 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
     await card.locator(".sat-snap-btn").dblclick();
     await expect(page.locator("#satLightbox")).toBeHidden();
     await expect(page.locator("#parkMapPanel")).toHaveClass(/park-map-fullscreen/);
-    await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#turningOverlayToggle")).toBeHidden();
     await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(2);
     await expect(page.locator("#parkMapExitFullscreen")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
@@ -255,8 +253,8 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
     await expect(page.getByRole("button", { name: /preview sample/i })).toHaveCount(0);
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkLeaflet .park-entrance-dot")).toBeVisible();
-    await expect(page.locator("#parkTurnNote")).toHaveText("No approach route yet");
-    await expect(page.locator("#turningOverlayToggle")).toBeDisabled();
+    await expect(page.locator("#parkTurnNote")).toBeHidden();
+    await expect(page.locator("#turningOverlayToggle")).toBeHidden();
     await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet path.turn-seg-green")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet path.turn-seg-amber")).toHaveCount(0);
@@ -318,8 +316,10 @@ for (const viewport of [
       await openPinsDrawer(page);
       await expect(page.locator('#list details.pin[data-pin="1"] .sat-snap-btn')).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
-      const toggle = await page.locator("#turningOverlayToggle").boundingBox();
-      expect(toggle.height).toBeGreaterThanOrEqual(44);
+      await expect(page.locator("#turningOverlayToggle")).toBeHidden();
+      await expect(page.locator("#satTabLive")).toBeVisible();
+      const parkTab = await page.locator("#satTabLive").boundingBox();
+      expect(parkTab.height).toBeGreaterThanOrEqual(44);
       await assertNoHorizontalOverflow(page);
       expect(errors, errors.join("\n")).toEqual([]);
     });

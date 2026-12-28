@@ -104,10 +104,10 @@ async function dragBy(page, locator, dx, dy) {
   await page.mouse.up();
 }
 
-test.describe("HDT Pin Map v2026.12.27.6 pin detail polish", () => {
+test.describe("HDT Pin Map v2026.12.27.7 pin detail polish", () => {
   test("desktop left dock shows Google Maps pins, Satellite label, wrap, Videos count, and resize edge", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.6");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
     const panel = await openPin(page, "m1");
     await panel.getByRole("button", { name: "Left", exact: true }).click();
     await expect(panel).toHaveAttribute("data-dock", "left");
@@ -115,8 +115,11 @@ test.describe("HDT Pin Map v2026.12.27.6 pin detail polish", () => {
     const dir = panel.locator(".pin-details-primary-actions a.dirlink").first();
     const sat = panel.locator(".pin-details-primary-actions a.satlink");
     await expect(dir).toContainText("Directions");
+    await expect(dir.locator(".gmaps-pin-badge")).toHaveCount(1);
     await expect(dir.locator("svg.gmaps-pin")).toHaveCount(1);
+    await expect(dir.locator("svg.gmaps-pin path[fill='#EA4335']")).toHaveCount(1);
     await expect(sat).toHaveText("Satellite");
+    await expect(sat.locator(".gmaps-pin-badge")).toHaveCount(1);
     await expect(sat.locator("svg.gmaps-pin")).toHaveCount(1);
     await expect(sat).not.toContainText("Satellite View");
 

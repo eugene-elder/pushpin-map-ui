@@ -193,10 +193,10 @@ async function boot(page, opts) {
   return errors;
 }
 
-test.describe("HDT Pin Map v2026.12.27.6", () => {
+test.describe("HDT Pin Map v2026.12.27.7", () => {
   test("multi-select Location Type, Status, and Source filters work with All/None", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.6");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
     await expect(page.locator("#catTriggerLabel")).toHaveText("Location Type: All");
     await expect(page.locator("#statusTriggerLabel")).toHaveText("Status: Confirmed Fit");
     await expect(page.locator("#srcTriggerLabel")).toHaveText("Source: All");
@@ -326,7 +326,7 @@ test.describe("HDT Pin Map v2026.12.27.6", () => {
     await revealMapPin(page, "m1");
     await page.locator('#mainLeaflet .mpin[data-key="m1"]').dispatchEvent("click");
     await expect(page.locator("#mainLeaflet .approach-line")).toHaveCount(1);
-    await expect(page.locator("#mainLeaflet .approach-label").first()).toContainText("Suggested Last-Mile Approach — verify posted signs");
+    await expect(page.locator("#mainLeaflet .approach-label")).toHaveCount(0);
 
     await page.locator("#pinDetailsClose").click();
     await page.locator("#pinsDrawerToggle").click();

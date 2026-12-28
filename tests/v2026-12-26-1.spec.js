@@ -263,12 +263,12 @@ async function boot(page, data, fetches) {
   await mockLiteApi(page, data, fetches);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.6");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
 
-test.describe("HDT Pin Map v2026.12.27.6 lite startup, zoom stability, and unnumbered pins", () => {
+test.describe("HDT Pin Map v2026.12.27.7 lite startup, zoom stability, and unnumbered pins", () => {
   test("startup fetches /data?lite=1 and Pin Details hydrates /pin-geometry once", async ({ page }) => {
     const fetches = emptyFetches();
     const errors = await boot(page, LITE_DATA, fetches);
@@ -286,6 +286,15 @@ test.describe("HDT Pin Map v2026.12.27.6 lite startup, zoom stability, and unnum
 
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(2);
+    await expect(page.locator("#parkLeaflet .leaflet-tooltip.approach-route-label")).toHaveCount(0);
+    if (await page.locator("#satTabSnapshot").count()) await page.locator("#satTabSnapshot").click();
+    await page.evaluate(() => {
+      parkOverlayGroup.eachLayer((layer) => {
+        if (layer && layer.openTooltip && layer.options && String(layer.options.className || "").includes("approach-route-a")) {
+          layer.openTooltip();
+        }
+      });
+    });
     await expect(page.locator("#pinDetailsPanel")).toContainText("From I-24 Westbound (Exit 11)");
     await expect(page.locator("#pinDetailsPanel")).toContainText("Low Clearance");
     await expect(page.locator("#pinDetailsPanel")).toContainText("LOW OVERPASS: 12' 6\"");
@@ -293,11 +302,13 @@ test.describe("HDT Pin Map v2026.12.27.6 lite startup, zoom stability, and unnum
     const snapTab = page.locator("#satTabSnapshot");
     if (await snapTab.count()) {
       await snapTab.click();
-      await expect(page.locator("#pinDetailsPanel .sat-approach-preview")).toBeVisible();
+      await expect(page.locator("#parkLeaflet")).toBeVisible();
+      await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(2);
       await page.locator("#satTabLive").click();
     }
 
-    await page.locator("#parkMapFullscreenBtn").click();
+    await expect(page.locator("#parkMapFullscreenBtn")).toBeHidden();
+    await page.locator("#parkLeaflet").dblclick();
     await expect(page.locator("#parkMapPanel")).toHaveClass(/park-map-fullscreen/);
     await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(2);
     await page.locator("#parkMapExitFullscreen").click();

@@ -121,6 +121,7 @@ async function mockSignInApi(page, opts) {
       });
     }
     if (pathName.includes("/admin/submissions")) return json(200, { submissions: [], pending_count: 0 });
+    if (pathName.includes("/admin/reports")) return json(200, { reports: [], pending_count: 0 });
     if (pathName === "/coe_parks") return json(200, { parks: [], plotted_count: 0, total_count: 0 });
     return json(404, { error: "not_found" });
   });
@@ -368,19 +369,25 @@ test("full-screen satellite view keeps turning, layer, zoom, and rotation contro
 
   await revealMapPin(page, "m1");
   await page.locator('#mainLeaflet .mpin[data-key="m1"]').click();
-  await expect(page.locator("#parkMapFullscreenBtn")).toBeVisible();
-  await page.locator("#parkMapFullscreenBtn").click();
+  await expect(page.locator("#parkMapFullscreenBtn")).toBeHidden();
+  await page.locator("#parkLeaflet").dblclick();
   await expect(page.locator("#parkMapPanel")).toHaveClass(/park-map-fullscreen/);
-  for (const id of ["#parkSatBtn", "#parkStreetBtn", "#turningOverlayToggle", "#parkRotateLeft", "#parkRotateRight", "#parkResetNorth", "#parkMapExitFullscreen"]) {
-    await expect(page.locator(id)).toBeVisible();
+  for (const id of ["#parkSatBtn", "#parkStreetBtn", "#turningOverlayToggle", "#parkRotateLeft", "#parkRotateRight", "#parkResetNorth"]) {
+    await expect(page.locator(id)).toBeHidden();
   }
+  await expect(page.locator("#parkMapExitFullscreen")).toBeVisible();
   await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(2);
-  await page.locator("#turningOverlayToggle").click();
-  await expect(page.locator("#turningOverlayToggle")).toHaveAttribute("aria-pressed", "false");
+  await page.evaluate(() => {
+    turningOverlaysOn = false;
+    if (parkMapPin) drawParkOverlays(parkMapPin);
+  });
   await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(0);
-  await page.locator("#turningOverlayToggle").click();
+  await page.evaluate(() => {
+    turningOverlaysOn = true;
+    if (parkMapPin) drawParkOverlays(parkMapPin);
+  });
   await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(2);
-  await page.locator("#parkRotateLeft").click();
+  await page.evaluate(() => nudgeMapBearing(parkLeaflet, -15));
   await expect.poll(async () => {
     const bearing = await page.evaluate(() => parkLeaflet.getBearing());
     return ((bearing + 540) % 360) - 180;
@@ -388,12 +395,12 @@ test("full-screen satellite view keeps turning, layer, zoom, and rotation contro
   const parkZoom = await page.evaluate(() => parkLeaflet.getZoom());
   await page.locator("#parkLeaflet .leaflet-control-zoom-in").click();
   await expect.poll(async () => page.evaluate(() => parkLeaflet.getZoom())).toBeGreaterThan(parkZoom);
-  await page.locator("#parkResetNorth").click();
+  await page.evaluate(() => resetMapNorth(parkLeaflet));
   await expect.poll(async () => Math.abs(await page.evaluate(() => parkLeaflet.getBearing()))).toBeLessThan(1);
-  await page.locator("#parkStreetBtn").click();
-  await expect(page.locator("#parkStreetBtn")).toHaveAttribute("aria-pressed", "true");
-  await page.locator("#parkSatBtn").click();
-  await expect(page.locator("#parkSatBtn")).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => setParkBasemap("street"));
+  await expect(page.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "street");
+  await page.evaluate(() => setParkBasemap("satellite"));
+  await expect(page.locator("#parkLeaflet")).toHaveAttribute("data-basemap", "satellite");
   await page.locator("#parkMapExitFullscreen").click();
   await expect(page.locator("#parkMapPanel")).not.toHaveClass(/park-map-fullscreen/);
 

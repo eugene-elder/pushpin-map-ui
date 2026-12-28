@@ -297,7 +297,10 @@ async function enterPin(page, digits) {
 async function dismissRigWizardIfOpen(page) {
   const wiz = page.locator("#rigWizard");
   if (await wiz.isVisible()) {
-    await page.locator("#wizSkip").click();
+    await page.evaluate(() => {
+      const skip = document.getElementById("wizSkip");
+      if (skip) skip.click();
+    });
     await wiz.waitFor({ state: "hidden" });
   }
 }
