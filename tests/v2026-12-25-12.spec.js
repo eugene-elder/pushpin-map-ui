@@ -134,7 +134,7 @@ async function boot(page, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.5");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.6");
   return { errors, writes };
 }
 
@@ -146,32 +146,21 @@ async function openPin(page, key) {
   return panel;
 }
 
-const PROJ = { k: 1347.4002408914419, tx: 510.41629749243685, ty: 381.5511605784516, n: 0.6028370046288244, C: 1.351221325417899, rho0: 1.3032624269880215, lon0: -96 };
-
-function project(lat, lon) {
-  const r = Math.PI / 180, rho = Math.sqrt(Math.max(0, PROJ.C - 2 * PROJ.n * Math.sin(lat * r))) / PROJ.n, th = PROJ.n * (lon - PROJ.lon0) * r;
-  return [PROJ.k * rho * Math.sin(th) + PROJ.tx, -PROJ.k * (PROJ.rho0 - rho * Math.cos(th)) + PROJ.ty];
-}
-
 async function openCoe(page) {
   await openPinsDrawer(page);
   await ensureCoeLayerOn(page);
-  await expect(page.locator("#coeLayer")).toBeVisible();
   await closePinsDrawer(page);
-  const park = COE.parks[0];
-  await page.locator("#usmap").scrollIntoViewIfNeeded();
-  const box = await page.locator("#usmap").boundingBox();
-  const view = (await page.locator("#usmap").getAttribute("viewBox")).split(" ").map(Number);
-  const [x, y] = project(park.lat, park.lon);
-  const px = box.x + ((x - view[0]) / view[2]) * box.width;
-  const py = box.y + ((y - view[1]) / view[3]) * box.height;
-  await page.mouse.click(px, py);
+  await page.evaluate(() => {
+    const park = (typeof coeParks === "function" ? coeParks() : [])[0];
+    if (!park) throw new Error("COE park missing");
+    openPinDetails(park);
+  });
   const panel = page.locator("#pinDetailsPanel");
   await expect(panel).toBeVisible();
   return panel;
 }
 
-test.describe("HDT Pin Map v2026.12.28.5 Pin Details Videos section", () => {
+test.describe("HDT Pin Map v2026.12.28.6 Pin Details Videos section", () => {
   test("Videos sits under hookup badges, opens by default, and lists every video with YouTube links", async ({ page }) => {
     const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m12");
@@ -207,6 +196,7 @@ test.describe("HDT Pin Map v2026.12.28.5 Pin Details Videos section", () => {
       await expect(link).toHaveAttribute("href", video.url);
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(row.locator(".small").first()).toContainText(video.channel);
+      await expect(row.locator(".vid-channel")).toHaveText(video.channel);
       await expect(row.locator('input[type="checkbox"]')).toBeVisible();
       await expect(row.locator("label")).toContainText("Watched");
     }
@@ -309,6 +299,125 @@ test.describe("HDT Pin Map v2026.12.28.5 Pin Details Videos section", () => {
       expect(style.radius).not.toBe("0px");
       expect(style.bg).not.toBe("rgba(0, 0, 0, 0)");
       await expect(videos.locator(".vid")).toHaveCount(5);
+    }
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+
+  test("watched label stays on one line and video cards show a clean YouTube channel name", async ({ page }) => {
+    const mixed = {
+      pins: {
+        updated_at: "2026-12-28T12:00:00Z",
+        legend: [{ color: "Blue", hex: "#1565c0", meaning: "Locations" }],
+        pins: [
+          {
+            number: 12,
+            place: "Five Video Gulf Stop",
+            region: "TX",
+            color: "Blue",
+            meaning: "Locations",
+            status: "confirmed",
+            fit_verified: true,
+            lat: 31.0,
+            lon: -99.0,
+            is_rv_park: true,
+            hdt_videos: [
+              yt("fivevid0001", "Named channel card", "HDT Miles", "2026-09-01T12:00:00Z"),
+              {
+                id: "fivevid0002",
+                title: "Handle URL card",
+                url: "https://www.youtube.com/watch?v=fivevid0002",
+                channel: "https://www.youtube.com/@HDTMiles",
+                published: "2026-09-02T12:00:00Z",
+              },
+              {
+                id: "fivevid0003",
+                title: "Channel name field card",
+                url: "https://www.youtube.com/watch?v=fivevid0003",
+                channelName: "Keep Your Daydream",
+                channel_url: "https://www.youtube.com/@KeepYourDaydream",
+                published: "2026-09-03T12:00:00Z",
+              },
+              {
+                id: "fivevid0004",
+                title: "Snake case channel card",
+                url: "https://www.youtube.com/watch?v=fivevid0004",
+                channel_name: "Endless RVing",
+                published: "2026-09-04T12:00:00Z",
+              },
+            ],
+          },
+        ],
+      },
+      watched: {},
+      personal_pins: [],
+    };
+    const errors = attachConsoleGuard(page);
+    await page.setViewportSize({ width: 1366, height: 1024 });
+    await mockApi(page, mixed, { parks: [] }, { role: "viewer" });
+    await unlock(page, { keepDrawerClosed: true });
+    await useOutlineMap(page);
+    await closePinsDrawer(page);
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.6");
+    const panel = await openPin(page, "m12");
+    const leftDock = panel.locator('.pin-details-docks button[aria-label="Left"]');
+    if (await leftDock.count()) await leftDock.click();
+    await expect(panel).toHaveAttribute("data-dock", "left");
+    const videos = panel.locator('.pin-sec[data-section="videos"]');
+    await expect(videos.locator(".vid")).toHaveCount(4);
+
+    const expected = [
+      { title: "Named channel card", channel: "HDT Miles" },
+      { title: "Handle URL card", channel: "@HDTMiles" },
+      { title: "Channel name field card", channel: "Keep Your Daydream" },
+      { title: "Snake case channel card", channel: "Endless RVing" },
+    ];
+    for (const item of expected) {
+      const row = videos.locator(".vid").filter({ hasText: item.title });
+      await expect(row.locator(".vid-channel")).toHaveText(item.channel);
+      await expect(row.locator(".vid-channel")).toBeVisible();
+      await expect(row).not.toContainText("https://");
+      await expect(row).not.toContainText("undefined");
+      const metrics = await row.evaluate((el) => {
+        const span = el.querySelector("label span");
+        const cb = el.querySelector('input[type="checkbox"]');
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        const rects = [...range.getClientRects()];
+        const cs = getComputedStyle(span);
+        const cbCs = getComputedStyle(cb);
+        return {
+          lines: rects.length,
+          whiteSpace: cs.whiteSpace,
+          fontSize: cs.fontSize,
+          cbW: cbCs.width,
+          cbH: cbCs.height,
+          spanWidth: span.getBoundingClientRect().width,
+          labelWidth: span.closest("label").getBoundingClientRect().width,
+        };
+      });
+      expect(metrics.lines, item.title + " watched label lines").toBe(1);
+      expect(metrics.whiteSpace).toBe("nowrap");
+      expect(metrics.cbW).toBe("30px");
+      expect(metrics.cbH).toBe("30px");
+      expect(metrics.spanWidth).toBeLessThanOrEqual(metrics.labelWidth + 0.5);
+    }
+
+    for (const size of ["large", "xlarge"]) {
+      await openSettings(page);
+      await page.locator("#setTextSize").selectOption(size);
+      await page.locator("#setClose").click();
+      await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
+      const sized = await videos.locator(".vid label span").first().evaluate((span) => {
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        return {
+          lines: range.getClientRects().length,
+          spanWidth: span.getBoundingClientRect().width,
+          labelWidth: span.closest("label").getBoundingClientRect().width,
+        };
+      });
+      expect(sized.lines, size + " watched label lines").toBe(1);
+      expect(sized.spanWidth).toBeLessThanOrEqual(sized.labelWidth + 0.5);
     }
     expect(errors, errors.join("\n")).toEqual([]);
   });

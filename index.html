@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.28.5</title>
+<title>HDT Pin Map · v2026.12.28.6</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.5"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.6"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -393,7 +393,9 @@
   .vid { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line2); }
   .vid input[type=checkbox] { width: 30px; height: 30px; flex: none; margin: 0; accent-color: var(--go); cursor: pointer; }
   .vid label { flex: none; display: flex; align-items: center; gap: 4px; min-height: 56px; font-size: .68rem; font-weight: 800; color: var(--muted); flex-direction: column; justify-content: center; width: 60px; border-radius: 12px; background: var(--card2); cursor: pointer; text-transform: uppercase; letter-spacing: .03em; }
+  .vid label span { font-size: .54rem; line-height: 1.15; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; text-align: center; }
   .vid.done label { background: var(--go-bg); color: var(--go); }
+  .vid .vid-channel { font-weight: 700; }
   .vid .t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
   .vid .t a { display: inline-block; padding: 4px 0; font-weight: 700; text-decoration: none; }
   .vid.done .t a { color: var(--muted); font-weight: 600; }
@@ -1456,7 +1458,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.28.5) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.28.6) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1959,7 +1961,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.28.5) ---------- */
+  /* ---------- My Visited Map (v2026.12.28.6) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2020,7 +2022,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.28.5 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.28.6 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2082,7 +2084,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.28.5 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.28.6 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2211,7 +2213,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.5</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.6</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2263,7 +2265,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.28.5</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.28.6</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2523,7 +2525,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.5</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.6</span></div>
     </section>
   </div>
 
@@ -3066,7 +3068,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.5</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.6</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3459,7 +3461,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.28.5";
+const UI_VERSION = "v2026.12.28.6";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -7917,11 +7919,74 @@ const thumbSizer = typeof ResizeObserver === "function" ? new ResizeObserver((en
 window.addEventListener("resize", () => sizeThumbs(document.querySelectorAll("#list .vid")));
 
 /* ---------- video rows (watched checkbox saves to the service) ---------- */
+function youtubeChannelRef(raw) {
+  const s = typeof raw === "string" ? raw.trim() : "";
+  if (!s || /^undefined$/i.test(s) || /^null$/i.test(s)) return null;
+  const looksUrl = /^https:\/\//i.test(s) || /^(?:www\.)?(?:youtube\.com|youtu\.be)\//i.test(s);
+  if (!looksUrl) {
+    if (s.charAt(0) === "@" && /^@[A-Za-z0-9._-]{2,}$/.test(s)) return { name: s, url: "https://www.youtube.com/" + s };
+    return { name: s, url: null };
+  }
+  const href = /^https:\/\//i.test(s) ? s : "https://" + s.replace(/^\/+/, "");
+  try {
+    const u = new URL(href);
+    if (!/(^|\.)youtube\.com$/i.test(u.hostname)) return null;
+    const parts = u.pathname.split("/").filter(Boolean).map((p) => decodeURIComponent(p));
+    if (parts[0] && parts[0].charAt(0) === "@" && /^@[A-Za-z0-9._-]{2,}$/.test(parts[0])) {
+      return { name: parts[0], url: "https://www.youtube.com/" + parts[0] };
+    }
+    if ((parts[0] === "c" || parts[0] === "user") && parts[1]) {
+      return { name: parts[1], url: "https://www.youtube.com/" + parts[0] + "/" + encodeURIComponent(parts[1]) };
+    }
+    if (parts[0] === "channel" && parts[1]) {
+      return { name: "", url: "https://www.youtube.com/channel/" + encodeURIComponent(parts[1]) };
+    }
+  } catch (_) {}
+  return null;
+}
+function videoChannelName(v) {
+  if (!v || typeof v !== "object") return "";
+  const nameFields = [v.channel, v.channelName, v.channel_name, v.author, v.channelTitle, v.channel_title, v.uploader];
+  for (const field of nameFields) {
+    const ref = youtubeChannelRef(field);
+    if (ref && ref.name) return ref.name;
+  }
+  const urlFields = [v.channel_url, v.channelUrl, v.channel_link, v.author_url, v.channel];
+  for (const field of urlFields) {
+    const ref = youtubeChannelRef(field);
+    if (ref && ref.name) return ref.name;
+  }
+  return "";
+}
+function videoChannelHref(v) {
+  if (!v || typeof v !== "object") return null;
+  const fields = [v.channel_url, v.channelUrl, v.channel_link, v.author_url, v.channel, v.channelName, v.channel_name, v.author];
+  for (const field of fields) {
+    const ref = youtubeChannelRef(field);
+    if (ref && ref.url) return safeUrl(ref.url);
+  }
+  const name = videoChannelName(v);
+  if (name.charAt(0) === "@") return "https://www.youtube.com/" + name;
+  return null;
+}
+function videoMetaLine(v) {
+  const meta = el("div", { class: "small" });
+  const name = videoChannelName(v);
+  const href = videoChannelHref(v);
+  const date = fmtDate(v && (v.published || v.published_at));
+  if (name) {
+    const channel = el("span", { class: "vid-channel", text: name });
+    if (href) channel.title = href;
+    meta.append(channel);
+  }
+  if (name && date) meta.append(document.createTextNode(" · "));
+  if (date) meta.append(document.createTextNode(date));
+  return meta;
+}
 function videoRow(v) {
   const done = isWatched(v);
   const cb = el("input", { type: "checkbox", checked: done, id: "w_" + v.id });
   const url = safeUrl(v.url);
-  const meta = [v.channel, fmtDate(v.published)].filter(Boolean).join(" · ");
   const thumb = thumbLink(v, url);
   const row = el("div", { class: "vid" + (done ? " done" : "") },
     el("label", { htmlFor: "w_" + v.id }, cb, el("span", { text: "Watched" })),
@@ -7929,7 +7994,7 @@ function videoRow(v) {
     el("div", { class: "t" },
       url ? el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: v.title }) : el("span", { text: v.title }),
       isNew(v) ? newBadge() : null,
-      el("div", { class: "small", text: meta }),
+      videoMetaLine(v),
       v.match_note ? el("div", { class: "small", text: v.match_note }) : null));
   cb.addEventListener("change", async () => {
     const want = cb.checked; cb.disabled = true; setMsg("Saving…");
@@ -15954,7 +16019,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.28.5 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.28.6 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -17444,7 +17509,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.28.5 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.28.6 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for 72 ft HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],

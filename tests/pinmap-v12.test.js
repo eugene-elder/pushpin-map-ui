@@ -16,14 +16,14 @@ function sliceFn(source, name, nextName) {
   return source.slice(start, end);
 }
 
-test("app.html and index.html ship HDT Pin Map v2026.12.28.5 Pin Details Videos section", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.28.6 Pin Details Videos section", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.28.5");
-  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.5"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.5<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.5/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.28\.5/);
+  assert.equal(version.version, "v2026.12.28.6");
+  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.6"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.6<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.6/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.28\.6/);
   assert.match(html, /function detailsVideosCol/);
   assert.match(html, /function detailsVideoSource/);
   assert.match(html, /wrapPinSection\("videos", "Videos \(" \+ pinVideos\(p\)\.length \+ "\)", detailsVideosCol\(p\), "pin-details-videos"\)/);
@@ -73,4 +73,11 @@ test("app.html and index.html ship HDT Pin Map v2026.12.28.5 Pin Details Videos 
   assert.doesNotMatch(park, /videoRow\(/);
   assert.match(html, /\.pin-details-videos \.vid:first-of-type/);
   assert.match(html, /html\[data-theme=night\] \.pin-details-videos \.vid label/);
+  assert.match(html, /\.vid input\[type=checkbox\] \{ width: 30px; height: 30px;/);
+  assert.match(html, /\.vid label span \{ font-size: \.54rem; line-height: 1\.15; white-space: nowrap;/);
+  assert.match(html, /function youtubeChannelRef/);
+  assert.match(html, /function videoChannelName/);
+  assert.match(html, /function videoChannelHref/);
+  assert.match(html, /v\.channelName, v\.channel_name, v\.author/);
+  assert.match(html, /class: "vid-channel"/);
 });
