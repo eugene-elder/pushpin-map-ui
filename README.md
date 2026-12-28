@@ -7,7 +7,7 @@ Satellite fit-view images live in the private `eugene-elder/pushpin-map-data` re
 
 ## Driver reports, badges, and admin review
 - Red Stay Away pins stay off the zoomed-out overview map. They appear after you zoom in to the close-up park view. Filtering Status to Stay Away only, searching for a Stay Away spot, or opening one from Admin review still shows that pin.
-- **Report Stay Away** is in Pin Details and on the map. Drivers confirm first, then check the 11-item HDT Stay Away list. Reports go to admin review before other drivers see them.
+- **Report Stay Away** is in Pin Details and in Settings. Drivers confirm first, then check the 11-item HDT Stay Away list. Reports go to admin review before other drivers see them.
 - If location is allowed, HDT Pin Map can quietly note a stop near an unverified park. It never asks on arrival, pin view, or Directions. After 12 hours and after the driver has left, it may ask for a quick Easy Fit / Tight / Stay Away report.
 - **My Badges** shows the 17 HDT Driver Badges and progress.
 - Admins get **Pending Driver Reports** with one-click Satellite review, plus a **Phone Verification Queue** with the 5-part park call script. The queue does not place calls.
