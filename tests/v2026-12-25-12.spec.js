@@ -134,7 +134,7 @@ async function boot(page, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.1");
   return { errors, writes };
 }
 
@@ -171,7 +171,7 @@ async function openCoe(page) {
   return panel;
 }
 
-test.describe("HDT Pin Map v2026.12.27.7 Pin Details Videos section", () => {
+test.describe("HDT Pin Map v2026.12.28.1 Pin Details Videos section", () => {
   test("Videos sits under hookup badges, opens by default, and lists every video with YouTube links", async ({ page }) => {
     const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m12");
@@ -194,7 +194,7 @@ test.describe("HDT Pin Map v2026.12.27.7 Pin Details Videos section", () => {
         weightTop: document.querySelector('#pinDetailsPanel .pin-sec[data-section="weight"]').getBoundingClientRect().top,
       };
     });
-    expect(order.secs).toEqual(["videos", "weight", "fit", "approach", "park"]);
+    expect(order.secs).toEqual(["videos", "weight", "fit", "approach", "park", "fees"]);
     expect(order.hooksBottom).toBeGreaterThan(0);
     expect(order.videosTop).toBeGreaterThan(order.hooksBottom - 1);
     expect(order.weightTop).toBeGreaterThan(order.videosTop);
