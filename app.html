@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.27.6</title>
+<title>HDT Pin Map · v2026.12.27.7</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.27.6"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.27.7"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -222,8 +222,11 @@
   .list-sort .flabel { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .list-sort select { min-height: 40px; min-width: 148px; border-radius: 10px; background-color: var(--card); font-size: .92rem; }
   .catdd-opt .catdd-count { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 800; }
+  button.catdd-count { border: 0; background: transparent; padding: 0 2px; min-height: 0; min-width: 0; color: var(--link); text-decoration: underline; cursor: pointer; font: inherit; font-weight: 800; }
+  button.catdd-count:hover, button.catdd-count:focus-visible { color: var(--brand); }
   .catdd-opt.stayaway { color: #8a0012; }
   .catdd-opt.stayaway .catdd-count { color: #8a0012; }
+  .catdd-opt.stayaway button.catdd-count { color: #8a0012; }
   .src-tree { display: flex; flex-direction: column; }
   .src-parent { gap: 6px; }
   .src-parent .src-check { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; cursor: pointer; }
@@ -234,6 +237,10 @@
   .src-children.hidden { display: none; }
   .src-child { min-height: 42px; padding-left: 8px; font-weight: 650; }
   .src-child .catdd-name { font-weight: 650; }
+  .src-channel-search { flex: none; padding: 8px; border-bottom: 1px solid var(--line2); background: var(--card); }
+  .src-channel-search input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; background: var(--card2); font-size: .95rem; font-weight: 600; }
+  .src-channel-empty { margin: 8px 12px 10px; color: var(--muted); font-weight: 700; }
+  .map-tools-panel .src-channel-search { padding: 0 0 8px; border-bottom: 0; background: transparent; }
   html[data-theme=night] .catdd-opt.stayaway, html[data-theme=night] .catdd-opt.stayaway .catdd-count { color: #ffb4b4; }
   @media (prefers-color-scheme: dark) {
     html[data-theme=auto] .catdd-opt.stayaway, html[data-theme=auto] .catdd-opt.stayaway .catdd-count { color: #ffb4b4; }
@@ -317,6 +324,13 @@
   .approach-route-label { background: #0f172a; color: #fff; border: 2px solid #fff; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 800; white-space: nowrap; max-width: min(240px, 70vw); overflow: hidden; text-overflow: ellipsis; }
   .approach-route-label.dir-a { border-color: #2563eb; }
   .approach-route-label.dir-b { border-color: #ea580c; }
+  .leaflet-tooltip.approach-route-label, .leaflet-tooltip.approach-label { background: #0f172a; color: #fff; border: 2px solid #fff; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 800; white-space: nowrap; max-width: min(240px, 70vw); overflow: hidden; text-overflow: ellipsis; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+  .leaflet-tooltip.approach-route-label.dir-a { border-color: #2563eb; }
+  .leaflet-tooltip.approach-route-label.dir-b { border-color: #ea580c; }
+  .leaflet-tooltip.approach-label { border-color: #f59e0b; }
+  .leaflet-tooltip-top.approach-route-label:before, .leaflet-tooltip-top.approach-label:before { border-top-color: #0f172a; }
+  .leaflet-tooltip-bottom.approach-route-label:before, .leaflet-tooltip-bottom.approach-label:before { border-bottom-color: #0f172a; }
+  path.approach-route-hit { cursor: pointer; }
   .tight-turn-marker { background: #7f1d1d; color: #fff; border: 2px solid #fff; border-radius: 999px; font-weight: 900; font-size: 10px; padding: 2px 6px; white-space: nowrap; text-align: center; line-height: 14px; box-sizing: border-box; }
   .approach-pop { max-width: 260px; font-weight: 700; line-height: 1.35; }
   .approach-pop strong { display: block; margin-bottom: 4px; }
@@ -395,8 +409,10 @@
   a.dirlink { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin: 6px 8px 0 0; padding: 6px 16px; border: 2px solid var(--act-line); border-radius: 12px; color: var(--link); background: var(--card); text-decoration: none; font-size: .95rem; font-weight: 800; }
   a.dirlink:not(.satlink) { background: var(--act); color: var(--act-ink); }
   a.dirlink svg { width: 20px; height: 20px; flex: none; }
-  a.dirlink svg.gmaps-pin { width: 22px; height: 22px; filter: drop-shadow(0 0 1px rgba(255,255,255,.9)); }
-  a.dirlink:not(.satlink) svg.gmaps-pin { filter: drop-shadow(0 0 1.4px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.28)); }
+  a.dirlink .gmaps-pin-badge { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: #FFFFFF; border: 1px solid rgba(15,23,42,.16); box-shadow: 0 1px 2px rgba(0,0,0,.14); flex: none; }
+  html[data-theme=night] a.dirlink .gmaps-pin-badge { border-color: rgba(255,255,255,.55); box-shadow: 0 0 0 1px rgba(0,0,0,.28), 0 1px 3px rgba(0,0,0,.35); }
+  @media (prefers-color-scheme: dark) { html[data-theme=auto] a.dirlink .gmaps-pin-badge { border-color: rgba(255,255,255,.55); box-shadow: 0 0 0 1px rgba(0,0,0,.28), 0 1px 3px rgba(0,0,0,.35); } }
+  a.dirlink svg.gmaps-pin { width: 16px; height: 20px; filter: none; }
   .pin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 6px; }
   .pin-actions a.dirlink { margin: 0; }
 
@@ -982,7 +998,7 @@
   #parkOpenGoogleMaps svg { display: block; width: 22px; height: 28px; }
   #parkMapPanel.park-map-fullscreen #parkOpenGoogleMaps { display: inline-flex; }
   .park-map-rotate { display: flex; flex-wrap: wrap; gap: 8px; }
-  .park-map-rotate button { min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; }
+  .park-map-rotate button { width: 44px; height: 44px; min-height: 44px; min-width: 44px; padding: 0; border-radius: 999px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
   #fitHazardsBtn { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; font-weight: 800; }
   #fitHazardsBtn[aria-pressed=true] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
   #parkMapFullscreenBtn { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; font-weight: 800; }
@@ -1003,6 +1019,14 @@
   }
   #parkMapPanel.park-map-fullscreen .park-map-head { flex: none; }
   #parkMapPanel.park-map-fullscreen #parkMapFullscreenBtn { display: none; }
+  #parkMapPanel.park-map-fullscreen .park-map-title,
+  #parkMapPanel.park-map-fullscreen .park-map-rotate,
+  #parkMapPanel.park-map-fullscreen #parkSatBtn,
+  #parkMapPanel.park-map-fullscreen #parkStreetBtn,
+  #parkMapPanel.park-map-fullscreen #turningOverlayToggle,
+  #parkMapPanel.park-map-fullscreen #fitHazardsBtn,
+  #parkMapPanel.park-map-fullscreen .park-turn-note,
+  #parkMapPanel.park-map-fullscreen .park-map-attr { display: none !important; }
   #parkMapPanel.park-map-fullscreen #parkMapExitFullscreen { display: inline-flex; align-items: center; justify-content: center; }
   #parkMapPanel.park-map-fullscreen #parkLeaflet {
     flex: 1 1 auto; width: 100%; height: auto !important; min-height: 0; border-radius: 0;
@@ -1209,7 +1233,7 @@
     html.details-height-resizing, html.details-height-resizing * { cursor: row-resize !important; }
     .pin-details-body {
       flex: 1 1 auto; min-width: 0; min-height: 0; max-width: 100%; overflow-x: hidden; overflow-y: auto;
-      -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 14px 72px; background: var(--card);
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 14px 65vh; background: var(--card);
       border-radius: 0 0 12px 12px;
     }
     #pinDetailsPanel .pin-details-body,
@@ -1307,6 +1331,9 @@
     }
     .pin-details-nearby, .pin-details-sat-open { margin: 0 0 8px; }
     #pinDetailsPanel #parkMapPanel { margin: 8px 0 0; }
+    #pinDetailsPanel #parkMapPanel .park-map-head,
+    #pinDetailsPanel #parkMapPanel .park-turn-note,
+    #pinDetailsPanel #parkMapPanel .park-map-attr { display: none !important; }
     #pinDetailsPanel #parkLeaflet { height: 220px; }
     #pinDetailsPanel[data-dock="bottom"] #parkLeaflet { height: 200px; }
     html.desktop-details .layout { padding-bottom: 12px; }
@@ -1361,7 +1388,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.27.6) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.27.7) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1389,7 +1416,8 @@
   .mapctl button { width: auto; min-width: 48px; padding: 0 10px; font-size: .82rem; font-weight: 800; }
   .mapctl button.iconish { width: 48px; padding: 0; font-size: 1.5rem; }
   .map-rotate { position: absolute; right: 10px; bottom: 186px; z-index: 46; display: flex; flex-direction: column; gap: 6px; }
-  .map-rotate button { min-height: 48px; min-width: 48px; padding: 0 8px; border-radius: 14px; font-weight: 900; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); box-shadow: var(--shadow); }
+  .map-rotate button { width: 48px; height: 48px; min-height: 48px; min-width: 48px; padding: 0; border-radius: 14px; font-weight: 900; background: var(--card); color: var(--ink); border: 1.5px solid var(--line); box-shadow: var(--shadow); display: inline-flex; align-items: center; justify-content: center; }
+  .map-rotate button svg, .park-map-rotate button svg { display: block; width: 22px; height: 22px; pointer-events: none; }
   html.main-layer-outline .map-rotate { display: none; }
   #mapNote { display: none; }
   .maptip { z-index: 50; }
@@ -1860,7 +1888,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.27.6) ---------- */
+  /* ---------- My Visited Map (v2026.12.27.7) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -1912,7 +1940,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.27.6 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.27.7 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -1974,7 +2002,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.27.6 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.27.7 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2002,9 +2030,13 @@
     border-radius: 14px; box-shadow: var(--shadow-lg); padding: 10px 12px 12px; }
   #adminReviewOverlay.hidden, #adminReviewOverlay[hidden] { display: none !important; }
   #adminReviewOverlay h2 { margin: 0 0 8px; font-size: 1.05rem; }
+  #adminReviewOverlay .admin-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  #adminReviewOverlay .admin-review-head h2 { margin: 0; flex: 1 1 auto; }
+  #adminReviewOverlay #adminReviewClose { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.4rem; font-weight: 900; }
   #adminReviewOverlay .admin-review-grid { display: grid; gap: 6px; font-size: .86rem; }
   #adminReviewOverlay .admin-review-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   #adminReviewOverlay .admin-review-actions button { min-height: 44px; font-weight: 800; }
+  #adminReviewOverlay #adminReviewCancel { grid-column: 1 / -1; }
   .badge-group { margin: 0 0 14px; }
   .badge-group h3 { margin: 0 0 8px; font-size: 1rem; }
   .badge-card { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; margin: 0 0 8px; background: var(--card2); }
@@ -2097,7 +2129,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.27.6</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.27.7</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2150,7 +2182,7 @@
           <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="false" aria-label="Edit Mode is off. Tap to turn on.">Edit Mode OFF</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.27.6</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.27.7</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2206,6 +2238,10 @@
             <h3 id="mapStatusTitle">Status</h3>
             <div id="mapStatusFilters" role="group" aria-label="Status filters"></div>
             <h3>Source / YouTube Channel</h3>
+            <div class="src-channel-search">
+              <input type="search" id="mapSrcChannelSearch" placeholder="Search channels…" aria-label="Search YouTube channels" autocomplete="off"/>
+            </div>
+            <p class="src-channel-empty hidden" id="mapSrcChannelSearchEmpty" hidden>No matching channels</p>
             <div id="mapSourceFilters" role="group" aria-label="Source filters"></div>
             <div class="phone-layers-block">
               <h3>Map Layers</h3>
@@ -2226,9 +2262,9 @@
           </div>
           <div id="adminReviewOverlay" class="hidden" hidden role="dialog" aria-labelledby="adminReviewTitle"></div>
           <div class="map-rotate" role="group" aria-label="Map rotation">
-            <button type="button" id="rotateLeftBtn" aria-label="Rotate left" title="Rotate left">↺</button>
-            <button type="button" id="rotateRightBtn" aria-label="Rotate right" title="Rotate right">↻</button>
-            <button type="button" id="resetNorthBtn" aria-label="Reset North" title="Reset North">N</button>
+            <button type="button" id="rotateLeftBtn" aria-label="Rotate left" title="Rotate left"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+            <button type="button" id="rotateRightBtn" aria-label="Rotate right" title="Rotate right"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
+            <button type="button" id="resetNorthBtn" aria-label="Reset north" title="Reset north"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><text x="12" y="6.4" text-anchor="middle" font-size="6.2" font-weight="900" fill="currentColor">N</text><path fill="currentColor" d="M12 7.2 15.6 18.4 12 16.1 8.4 18.4Z"/></svg></button>
           </div>
           <div class="mapctl">
             <button type="button" class="iconish" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
@@ -2262,9 +2298,9 @@
               </a>
             </div>
             <div class="park-map-rotate" role="group" aria-label="Satellite rotation">
-              <button type="button" id="parkRotateLeft" aria-label="Rotate left" title="Rotate left">Rotate left</button>
-              <button type="button" id="parkRotateRight" aria-label="Rotate right" title="Rotate right">Rotate right</button>
-              <button type="button" id="parkResetNorth" aria-label="Reset North" title="Reset North">Reset North</button>
+              <button type="button" id="parkRotateLeft" aria-label="Rotate left" title="Rotate left"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+              <button type="button" id="parkRotateRight" aria-label="Rotate right" title="Rotate right"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
+              <button type="button" id="parkResetNorth" aria-label="Reset north" title="Reset north"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><text x="12" y="6.4" text-anchor="middle" font-size="6.2" font-weight="900" fill="currentColor">N</text><path fill="currentColor" d="M12 7.2 15.6 18.4 12 16.1 8.4 18.4Z"/></svg></button>
             </div>
             <button type="button" id="fitHazardsBtn" class="hidden" aria-pressed="false">Fit Hazards</button>
             <button type="button" id="parkMapExitFullscreen" class="hidden" hidden>Exit Full Screen</button>
@@ -2309,6 +2345,10 @@
               <button type="button" id="srcAll">All</button>
               <button type="button" id="srcClear">None</button>
             </div>
+            <div class="src-channel-search">
+              <input type="search" id="srcChannelSearch" placeholder="Search channels…" aria-label="Search YouTube channels" autocomplete="off"/>
+            </div>
+            <p class="src-channel-empty hidden" id="srcChannelSearchEmpty" hidden>No matching channels</p>
             <div class="catdd-opts" id="srcOptions"></div>
           </div>
         </div>
@@ -2402,7 +2442,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.27.6</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.27.7</span></div>
     </section>
   </div>
 
@@ -2901,7 +2941,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.27.6</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.27.7</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3237,7 +3277,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.27.6";
+const UI_VERSION = "v2026.12.27.7";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4516,7 +4556,7 @@ function showLock(msg, cls) {
   if (msg !== undefined) pinMsg(msg, cls);
   if (typeof focusSignInField === "function") focusSignInField();
 }
-function lockNow(msg) { clearSession(); clearUserPreferenceCache(); showLock(msg || "Locked."); }
+function lockNow(msg) { if (typeof resetAdminReportsAutoOpen === "function") resetAdminReportsAutoOpen(); clearSession(); clearUserPreferenceCache(); showLock(msg || "Locked."); }
 function armAutoLock() {
   clearTimeout(lockTimer);
   const s = getSession(); if (!s) return;
@@ -4963,7 +5003,11 @@ async function load() {
     if (mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
     setMsg(""); armAutoLock();
     if (typeof flushPendingClientErrors === "function") flushPendingClientErrors();
-    if (typeof isAdmin === "function" && isAdmin() && typeof refreshAdminPendingCount === "function") refreshAdminPendingCount();
+    if (typeof isAdmin === "function" && isAdmin() && typeof refreshAdminPendingCount === "function") {
+      refreshAdminPendingCount().then(() => {
+        if (typeof maybeAutoOpenPendingDriverReports === "function") return maybeAutoOpenPendingDriverReports();
+      }).catch(() => {});
+    }
     if (typeof startHdtDriverFeatures === "function") startHdtDriverFeatures();
     if (firstLoad) maybeOpenRigWizard();
   } catch (e) {
@@ -6622,10 +6666,64 @@ function buildStatusMenu() {
   $("statusClear").addEventListener("click", () => setStatuses([]));
   syncStatusUi();
 }
+let sourceChannelQuery = "";
+function sourceChannelQueryNorm() {
+  return String(sourceChannelQuery || "").trim().toLowerCase();
+}
+function sourceChannelNameMatches(name, q) {
+  if (!q) return true;
+  return String(name || "").toLowerCase().includes(q);
+}
+function setSourceChannelEmpty(id, show) {
+  const empty = $(id);
+  if (!empty) return;
+  empty.classList.toggle("hidden", !show);
+  if (show) empty.removeAttribute("hidden");
+  else empty.setAttribute("hidden", "");
+}
+function applySourceChannelFilter() {
+  const q = sourceChannelQueryNorm();
+  ["srcChannelSearch", "mapSrcChannelSearch"].forEach((id) => {
+    const input = $(id);
+    if (input && input.value !== sourceChannelQuery) input.value = sourceChannelQuery;
+  });
+  let drawerVisible = 0;
+  if ($("srcOptions")) {
+    $("srcOptions").querySelectorAll(".src-tree").forEach((tree) => {
+      const show = sourceChannelNameMatches(tree.dataset.source, q);
+      tree.classList.toggle("hidden", !show);
+      if (show) drawerVisible += 1;
+    });
+  }
+  setSourceChannelEmpty("srcChannelSearchEmpty", !!q && drawerVisible === 0);
+  let mapVisible = 0;
+  if ($("mapSourceFilters")) {
+    $("mapSourceFilters").querySelectorAll(".map-filter-opt").forEach((row) => {
+      const label = (row.querySelector(".lg-label") && row.querySelector(".lg-label").textContent) || "";
+      const show = sourceChannelNameMatches(label, q);
+      row.classList.toggle("hidden", !show);
+      if (show) mapVisible += 1;
+    });
+  }
+  setSourceChannelEmpty("mapSrcChannelSearchEmpty", !!q && mapVisible === 0);
+}
+function bindSourceChannelSearch(id) {
+  const input = $(id);
+  if (!input || input.dataset.bound === "1") return;
+  input.dataset.bound = "1";
+  input.addEventListener("input", () => {
+    sourceChannelQuery = input.value;
+    applySourceChannelFilter();
+  });
+  input.addEventListener("click", (e) => e.stopPropagation());
+  input.addEventListener("keydown", (e) => e.stopPropagation());
+}
 function buildSourceMenu() {
   srcDropMenu = bindDropMenu({ trigger: "srcTrigger", menu: "srcMenu", wrap: "srcDropdown" });
   $("srcAll").addEventListener("click", () => setSources(null));
   $("srcClear").addEventListener("click", () => setSources([]));
+  bindSourceChannelSearch("srcChannelSearch");
+  bindSourceChannelSearch("mapSrcChannelSearch");
   fillSourceOptions();
 }
 function sourceTreeSignature() {
@@ -6683,6 +6781,28 @@ function fillSourceOptions() {
     });
   }
   syncSourceUi();
+  fillSourceCounts();
+}
+function sourceCountPins() {
+  const matchingPins = allPins().filter(pinMatches);
+  const stays = statusIsOn("stay_away") ? stayAwayPins().filter((p) => stayAwayBaseMatches(p)) : [];
+  return matchingPins.concat(stays);
+}
+function fillSourceCounts() {
+  if (!$("srcOptions")) return;
+  withFilterOverride({ sources: null }, () => {
+    const counts = tallySourceCounts(sourceCountPins());
+    $("srcOptions").querySelectorAll(".src-tree").forEach((tree) => {
+      const parent = tree.dataset.source || "";
+      const parentCount = tree.querySelector(".src-parent .catdd-count");
+      if (parentCount) parentCount.textContent = "(" + (counts.get(parent) || 0) + ")";
+      tree.querySelectorAll(".src-child").forEach((row) => {
+        const cb = row.querySelector("input[type=checkbox]");
+        const count = row.querySelector(".catdd-count");
+        if (cb && count) count.textContent = "(" + (counts.get(cb.value) || 0) + ")";
+      });
+    });
+  });
 }
 function setStatuses(next) {
   const want = new Set(next);
@@ -6690,6 +6810,64 @@ function setStatuses(next) {
   filters.status = statusIsAll() ? "" : (filters.statuses.length === 1 ? filters.statuses[0] : "");
   syncStatusUi();
   render();
+}
+function matchingPinsForStatus(value) {
+  if (value === "stay_away") return stayAwayPins().filter((p) => stayAwayMatches(p) && hasLatLon(p));
+  return allPins().filter((p) => pinMatches(p) && hasLatLon(p));
+}
+function fitMainMapToStatusPins(pins) {
+  const pts = (pins || []).filter((p) => p && hasLatLon(p));
+  if (!pts.length) return;
+  if (pts.length === 1 && typeof isStayAwayPin === "function" && isStayAwayPin(pts[0])) stayAwayRevealKey = pts[0].key;
+  if (!mainMapIsLeaflet()) {
+    if (pts.length === 1) flyToMainPin(pts[0], 12);
+    return;
+  }
+  ensureMainLeaflet();
+  if (!mainLeaflet) return;
+  try { mainLeaflet.invalidateSize(); } catch (_) {}
+  if (pts.length === 1) {
+    mainLeaflet.setView([Number(pts[0].lat), Number(pts[0].lon)], 12, { animate: false });
+    return;
+  }
+  const pad = typeof mainMapVisiblePadding === "function" ? mainMapVisiblePadding() : { left: 48, top: 48, right: 48, bottom: 48 };
+  try {
+    mainLeaflet.fitBounds(pts.map((p) => [Number(p.lat), Number(p.lon)]), {
+      paddingTopLeft: [Math.max(48, pad.left || 0), Math.max(48, pad.top || 0)],
+      paddingBottomRight: [Math.max(48, pad.right || 0), Math.max(48, pad.bottom || 0)],
+      maxZoom: 12,
+      animate: false,
+    });
+  } catch (_) {}
+}
+function showOnlyStatusOnMap(value) {
+  setStatuses([value]);
+  if (statusDropMenu && typeof statusDropMenu.close === "function") statusDropMenu.close();
+  if (typeof setPinsDrawer === "function") setPinsDrawer(false);
+  if (typeof closePinDetails === "function") closePinDetails();
+  fitMainMapToStatusPins(matchingPinsForStatus(value));
+  render();
+}
+function syncStatusCountControl(row, value, n, label) {
+  let count = row.querySelector(".catdd-count");
+  const wantButton = n > 0;
+  if (!count || (wantButton && count.tagName !== "BUTTON") || (!wantButton && count.tagName !== "SPAN")) {
+    const next = wantButton ? el("button", { type: "button", class: "catdd-count" }) : el("span", { class: "catdd-count" });
+    if (count) count.replaceWith(next);
+    else row.append(next);
+    count = next;
+    if (wantButton) {
+      count.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        showOnlyStatusOnMap(value);
+      });
+      count.addEventListener("pointerdown", (e) => e.stopPropagation());
+    }
+  }
+  count.textContent = "(" + n + ")";
+  if (wantButton) count.setAttribute("aria-label", "Show only " + n + " " + label + " pins on map");
+  else count.removeAttribute("aria-label");
 }
 function toggleStatus(key, on) {
   const next = filters.statuses.filter((c) => c !== key);
@@ -6738,6 +6916,7 @@ function syncSourceUi() {
     const parentRow = tree.querySelector(".src-parent");
     if (parentRow) parentRow.setAttribute("aria-selected", String(state === "checked"));
   });
+  applySourceChannelFilter();
 }
 function hookBoxes(id) { return [...$(id).querySelectorAll("input[type=checkbox]")]; }
 function syncHookBox(boxId, allId, selected) {
@@ -6852,7 +7031,7 @@ function fillStatusCounts() {
       const name = row.querySelector(".catdd-name");
       if (name) name.textContent = label;
       const n = value === "stay_away" ? stayN : (matchCounts[value] != null ? matchCounts[value] : matching.filter((p) => statusMatches(p, value)).length);
-      row.querySelector(".catdd-count").textContent = "(" + n + ")";
+      syncStatusCountControl(row, value, n, label);
     });
   }
   syncStatusUi();
@@ -6901,15 +7080,7 @@ function fillChips() {
   });
   syncCategoryUi();
   fillSourceOptions();
-  if ($("srcOptions")) withFilterOverride({ sources: null }, () => {
-    const matchingPins = allPins().filter(pinMatches);
-    const counts = tallySourceCounts(matchingPins.concat(stayAwayPins()));
-    $("srcOptions").querySelectorAll(".catdd-opt").forEach((row) => {
-      const cb = row.querySelector("input[type=checkbox]");
-      const count = row.querySelector(".catdd-count");
-      if (cb && count) count.textContent = "(" + (counts.get(cb.value) || 0) + ")";
-    });
-  });
+  fillSourceCounts();
 }
 function legendCategoryOn(color) {
   if (color === "StayAway") return statusIsOn("stay_away");
@@ -7037,6 +7208,7 @@ function fillMapSourceFilters() {
     const cb = box.lastChild.querySelector("input");
     if (cb) cb.indeterminate = state === "mixed";
   });
+  applySourceChannelFilter();
 }
 function fillMapLayersList(box) {
   if (!box) return;
@@ -7228,17 +7400,20 @@ function satelliteUrl(p) {
   const c = ll[0] + "," + ll[1];
   return "https://www.google.com/maps?q=" + c + "&ll=" + c + "&t=k&z=" + z;
 }
-const GMAPS_PIN_ICON = '<svg class="gmaps-pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 1.55c-4.22 0-7.65 3.36-7.65 7.52 0 5.58 7.65 13.38 7.65 13.38s7.65-7.8 7.65-13.38c0-4.16-3.43-7.52-7.65-7.52z" fill="#fff"/><path d="M12 2.45c-3.66 0-6.62 2.9-6.62 6.52 0 4.86 6.62 11.72 6.62 11.72s6.62-6.86 6.62-11.72c0-3.62-2.96-6.52-6.62-6.52z" fill="#EA4335"/><circle cx="12" cy="9" r="3.35" fill="#fff"/><circle cx="12" cy="9" r="2.2" fill="#4285F4"/><path d="M12 6.8A2.2 2.2 0 0 1 14.2 9H12z" fill="#FBBC05"/><path d="M9.8 9A2.2 2.2 0 0 0 12 11.2V9z" fill="#34A853"/><path d="M14.2 9A2.2 2.2 0 0 1 12 11.2V9z" fill="#EA4335"/></svg>';
+const GMAPS_PIN_ICON = '<svg class="gmaps-pin" viewBox="0 0 24 32" aria-hidden="true" focusable="false"><path fill="#34A853" d="M12 31.2S22.4 20.6 22.4 12.2C22.4 6.6 17.8 2 12 2v29.2z"/><path fill="#FBBC04" d="M12 31.2S1.6 20.6 1.6 12.2C1.6 6.6 6.2 2 12 2v29.2z"/><path fill="#EA4335" d="M12 2c5.6 0 10.4 4.5 10.4 10.2 0 2.3-.8 4.6-2.1 6.7L12 12.4V2z"/><path fill="#4285F4" d="M12 2C6.4 2 1.6 6.5 1.6 12.2c0 2.3.8 4.6 2.1 6.7L12 12.4V2z"/><circle cx="12" cy="12.2" r="3.5" fill="#fff"/></svg>';
+function gmapsPinBadge() {
+  const badge = el("span", { class: "gmaps-pin-badge", "aria-hidden": "true" });
+  badge.innerHTML = GMAPS_PIN_ICON;
+  return badge;
+}
 function mapLinks(p) {
   if (!pinMapLatLon(p) && !(p && p.satellite_url)) return [];
   const dir = el("a", { class: "dirlink", href: directionsUrl(p), target: "_blank", rel: "noopener noreferrer" });
-  dir.innerHTML = GMAPS_PIN_ICON;
-  dir.append("Directions");
+  dir.append(gmapsPinBadge(), "Directions");
   const what = isCoePark(p) ? ("COE park " + p.name) : pinWhat(p);
   dir.setAttribute("aria-label", "Directions from your current location to " + what);
   const sat = el("a", { class: "dirlink satlink", href: satelliteUrl(p), target: "_blank", rel: "noopener noreferrer" });
-  sat.innerHTML = GMAPS_PIN_ICON;
-  sat.append("Satellite");
+  sat.append(gmapsPinBadge(), "Satellite");
   sat.setAttribute("aria-label", "Open Google Maps satellite view for " + what);
   sat._pin = p;
   return [dir, sat];
@@ -11234,7 +11409,11 @@ function openApproachParkMapFullscreen(p) {
   hydratePinGeometryForUi(p);
   showParkMap(p);
   applyDetailsSatTab("live");
-  if (parkMapPin) drawParkOverlays(parkMapPin);
+  parkMapFitMode = "approach";
+  if (parkMapPin) {
+    drawParkOverlays(parkMapPin);
+    fitParkMapView(parkMapPin);
+  }
   syncTurningOverlayControl(parkMapHasApproachOverlay(p));
   enterParkMapFullscreen();
 }
@@ -11516,6 +11695,7 @@ function ensureParkLeaflet() {
   const stampZoom = () => { const el = $("parkLeaflet"); if (el && parkLeaflet) el.dataset.zoom = String(parkLeaflet.getZoom()); };
   parkLeaflet.on("zoom zoomend", stampZoom);
   parkLeaflet.on("moveend zoomend", syncParkGoogleMapsLink);
+  bindApproachTooltipDismiss(parkLeaflet);
   stampZoom();
   setParkBasemap(parkBasemap);
   return parkLeaflet;
@@ -11583,6 +11763,79 @@ function drawTightTurnMarkers(group, access, pane) {
     group.addLayer(marker);
   });
 }
+const APPROACH_ROUTE_HIT_WEIGHT = 28;
+function approachRouteLabelText(seg) {
+  const label = (seg && seg.label) || "Approach";
+  const dist = approachDistanceText(seg);
+  return dist ? label + " · " + dist : label;
+}
+function approachRouteTooltipOptions(className) {
+  return { permanent: false, sticky: true, direction: "top", opacity: 0.96, className: className || "approach-route-label" };
+}
+function closeApproachRouteTooltips(map) {
+  if (!map) return;
+  const closeOn = (layer) => {
+    if (!layer) return;
+    if (layer._approachLabelPinned) layer._approachLabelPinned = false;
+    if (typeof layer.closeTooltip === "function") {
+      try { layer.closeTooltip(); } catch (_) {}
+    }
+    if (typeof layer.eachLayer === "function") layer.eachLayer(closeOn);
+  };
+  map.eachLayer(closeOn);
+}
+function bindApproachTooltipDismiss(map) {
+  if (!map || map._approachTooltipDismissBound) return;
+  map._approachTooltipDismissBound = true;
+  map.on("click", () => closeApproachRouteTooltips(map));
+  map.on("popupclose", () => closeApproachRouteTooltips(map));
+}
+function addApproachHitLine(group, coords, pane) {
+  const opts = { color: "#000000", weight: APPROACH_ROUTE_HIT_WEIGHT, opacity: 0, fill: false, className: "approach-route-hit", lineCap: "round", lineJoin: "round", interactive: true };
+  if (pane) opts.pane = pane;
+  const hit = L.polyline(coords, opts);
+  group.addLayer(hit);
+  return hit;
+}
+function bindApproachRouteLabelInteraction(map, line, hit, label, className) {
+  if (!line || !label) return;
+  const opts = approachRouteTooltipOptions(className);
+  line.bindTooltip(label, opts);
+  line._approachLabelPinned = false;
+  const pinOpen = (e) => {
+    if (e && e.originalEvent) {
+      try { L.DomEvent.stopPropagation(e.originalEvent); } catch (_) {}
+    }
+    line._approachLabelPinned = true;
+    try { line.openTooltip(e && e.latlng); } catch (_) { try { line.openTooltip(); } catch (__) {} }
+  };
+  line.on("click", pinOpen);
+  line.on("mouseout", () => {
+    if (!line._approachLabelPinned) return;
+    setTimeout(() => { if (line._approachLabelPinned) try { line.openTooltip(); } catch (_) {} }, 0);
+  });
+  if (hit) {
+    hit.on("mouseover", (e) => { try { line.openTooltip(e && e.latlng); } catch (_) {} });
+    hit.on("mousemove", (e) => {
+      const tip = line.getTooltip && line.getTooltip();
+      if (tip && e && e.latlng) tip.setLatLng(e.latlng);
+    });
+    hit.on("mouseout", () => {
+      if (line._approachLabelPinned) {
+        setTimeout(() => { if (line._approachLabelPinned) try { line.openTooltip(); } catch (_) {} }, 0);
+        return;
+      }
+      try { line.closeTooltip(); } catch (_) {}
+    });
+    hit.on("click", (e) => {
+      if (e && e.originalEvent) {
+        try { L.DomEvent.stop(e.originalEvent); } catch (_) {}
+      }
+      line.fire("click", e || {});
+    });
+  }
+  bindApproachTooltipDismiss(map);
+}
 function drawApproachSegmentOnGroup(group, map, seg, index, pane) {
   const coords = cleanCoords(seg && seg.coords);
   if (coords.length < 2) return;
@@ -11590,19 +11843,14 @@ function drawApproachSegmentOnGroup(group, map, seg, index, pane) {
   const lineOpts = { color: style.color, weight: 7, opacity: 0.95, className: style.className, lineCap: "round", lineJoin: "round" };
   if (style.dashArray) lineOpts.dashArray = style.dashArray;
   if (pane) lineOpts.pane = pane;
+  const hit = addApproachHitLine(group, coords, pane);
   const line = L.polyline(coords, lineOpts);
-  const tip = approachTooltipText(seg);
-  if (tip) line.bindTooltip(tip, { sticky: true });
+  const tip = approachTooltipText(seg) || approachRouteLabelText(seg);
+  bindApproachRouteLabelInteraction(map, line, hit, tip, "approach-route-label dir-" + (style.dir === 0 ? "a" : "b"));
   line.bindPopup(approachPopupNode(seg), { className: "approach-popup" });
   group.addLayer(line);
   const showArrows = !pane || (map && map.getZoom && map.getZoom() >= LEAFLET_APPROACH_ARROW_MIN_ZOOM);
   if (showArrows) drawApproachArrowsOnMap(map, group, coords, style.color, pane, seg.label || "Approach direction");
-  const mid = coords[Math.floor(coords.length / 2)];
-  const label = (seg.label || "Approach") + (approachDistanceText(seg) ? " · " + approachDistanceText(seg) : "");
-  const labelIcon = L.divIcon({ className: "approach-route-label dir-" + (style.dir === 0 ? "a" : "b"), html: escapeHtml(label), iconSize: [220, 22], iconAnchor: [110, 28] });
-  const labelOpts = { icon: labelIcon, keyboard: false, interactive: false, title: label };
-  if (pane) labelOpts.pane = pane;
-  group.addLayer(L.marker(mid, labelOpts));
 }
 function drawParkPads(access) {
   (Array.isArray(access.pads) ? access.pads : []).forEach((pad) => {
@@ -11637,8 +11885,9 @@ function drawParkOverlays(p) {
   if (segments.length) {
     segments.forEach((seg, index) => drawApproachSegmentOnGroup(parkOverlayGroup, parkLeaflet, seg, index));
   } else if (fallback.length >= 2) {
+    const hit = addApproachHitLine(parkOverlayGroup, fallback, null);
     const line = L.polyline(fallback, { color: "#f59e0b", weight: 6, opacity: 0.95, dashArray: "10 8", className: "approach-line", lineCap: "round", lineJoin: "round" });
-    line.bindTooltip(APPROACH_LABEL, { sticky: true, className: "approach-label", direction: "top" });
+    bindApproachRouteLabelInteraction(parkLeaflet, line, hit, APPROACH_LABEL, "approach-label");
     parkOverlayGroup.addLayer(line);
     drawApproachArrowsOnMap(parkLeaflet, parkOverlayGroup, fallback, "#f59e0b", null, APPROACH_LABEL);
   }
@@ -12006,13 +12255,79 @@ function syncParkGoogleMapsLink() {
 function parkMapFullscreenOpen() {
   return !!parkMapFullscreen;
 }
+let parkMapFitMode = "park";
+const PARK_MAP_CLOSE_ENTRANCE_MI = 0.25;
+const PARK_MAP_TIGHT_ZOOM = 18;
+function parkCampgroundPolygonCoords(access) {
+  if (!access || typeof access !== "object") return [];
+  const raw = access.polygon || access.campground_polygon || access.park_polygon || access.boundary || access.outline;
+  if (!raw) return [];
+  if (raw && raw.type === "Polygon" && Array.isArray(raw.coordinates) && Array.isArray(raw.coordinates[0])) {
+    return raw.coordinates[0].map((c) => [Number(c[1]), Number(c[0])]).filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1]));
+  }
+  if (Array.isArray(raw) && raw.length && Array.isArray(raw[0]) && raw[0].length >= 2 && typeof raw[0][0] !== "object") {
+    return cleanCoords(raw);
+  }
+  return cleanCoords((raw && (raw.coords || raw.coordinates)) || []);
+}
+function parkHasCampgroundShape(p) {
+  const access = pinAccess(p) || {};
+  const pads = Array.isArray(access.pads) ? access.pads : [];
+  if (pads.some((pad) => cleanCoords(pad && pad.coords).length >= 3)) return true;
+  return parkCampgroundPolygonCoords(access).length >= 3;
+}
+function parkCampgroundCenter(p) {
+  if (hasLatLon(p)) return { lat: Number(p.lat), lon: Number(p.lon) };
+  const access = pinAccess(p) || {};
+  const segs = accessRouteSegments(access);
+  for (let i = 0; i < segs.length; i++) {
+    const coords = cleanCoords(segs[i] && segs[i].coords);
+    if (coords.length) return { lat: coords[coords.length - 1][0], lon: coords[coords.length - 1][1] };
+  }
+  const eLat = finiteNum(access.entrance_lat), eLon = finiteNum(access.entrance_lon);
+  if (eLat != null && eLon != null) return { lat: eLat, lon: eLon };
+  return { lat: 0, lon: 0 };
+}
+function parkCampgroundFitPoints(p) {
+  const pts = [];
+  const add = (lat, lon) => {
+    if (Number.isFinite(lat) && Number.isFinite(lon)) pts.push([lat, lon]);
+  };
+  const access = pinAccess(p) || {};
+  parkCampgroundPolygonCoords(access).forEach((c) => add(c[0], c[1]));
+  (Array.isArray(access.pads) ? access.pads : []).forEach((pad) => cleanCoords(pad && pad.coords).forEach((c) => add(c[0], c[1])));
+  if (pts.length) {
+    if (hasLatLon(p)) add(p.lat, p.lon);
+    return pts;
+  }
+  const center = parkCampgroundCenter(p);
+  add(center.lat, center.lon);
+  const eLat = finiteNum(access.entrance_lat), eLon = finiteNum(access.entrance_lon);
+  if (eLat != null && eLon != null && milesBetween(center, { lat: eLat, lon: eLon }) <= PARK_MAP_CLOSE_ENTRANCE_MI) {
+    add(eLat, eLon);
+  }
+  accessRouteSegments(access).forEach((seg) => {
+    const coords = cleanCoords(seg && seg.coords);
+    if (!coords.length) return;
+    const end = coords[coords.length - 1];
+    if (milesBetween(center, { lat: end[0], lon: end[1] }) <= PARK_MAP_CLOSE_ENTRANCE_MI) add(end[0], end[1]);
+  });
+  return pts;
+}
 function fitParkMapView(p) {
   if (!parkLeaflet || !p) return;
-  const pts = parkFitPoints(p);
-  if (pts.length >= 2 && parkMapHasApproachOverlay(p)) {
-    try { parkLeaflet.fitBounds(pts, { padding: [28, 28], maxZoom: 16, animate: false }); return; } catch (_) {}
+  if (parkMapFitMode === "approach") {
+    const pts = parkFitPoints(p);
+    if (pts.length >= 2) {
+      try { parkLeaflet.fitBounds(pts, { padding: [28, 28], maxZoom: 16, animate: false }); return; } catch (_) {}
+    }
   }
-  parkLeaflet.setView([p.lat, p.lon], 19, { animate: false });
+  const pts = parkCampgroundFitPoints(p);
+  if (parkHasCampgroundShape(p) && pts.length >= 2) {
+    try { parkLeaflet.fitBounds(pts, { padding: [18, 18], maxZoom: 19, animate: false }); return; } catch (_) {}
+  }
+  const center = parkCampgroundCenter(p);
+  parkLeaflet.setView([center.lat, center.lon], PARK_MAP_TIGHT_ZOOM, { animate: false });
 }
 function syncParkMapFullscreenUi() {
   const panel = $("parkMapPanel");
@@ -12217,7 +12532,10 @@ function renderDetailsWarnings(p, host) {
     e.stopPropagation();
     detailsWarnSectionOpen = !detailsWarnSectionOpen;
     detailsWarnActive = detailsWarnSectionOpen ? 0 : null;
-    fillPinDetails(detailsPin || p);
+    fillPinDetails(detailsPin || p, {
+      keepScroll: true,
+      anchorHeader: () => $("pinDetailsBody") && $("pinDetailsBody").querySelector(".pin-warn-toggle"),
+    });
   });
   block.append(toggle);
   const section = el("div", { id: "pinWarnSection" });
@@ -12392,7 +12710,13 @@ function wrapPinSection(key, title, contentNode, extraClass) {
     e.preventDefault();
     e.stopPropagation();
     detailsSectionOpen[key] = !detailsSectionIsOpen(key, danger);
-    if (detailsPin) fillPinDetails(detailsPin);
+    if (detailsPin) fillPinDetails(detailsPin, {
+      keepScroll: true,
+      anchorHeader: () => {
+        const body = $("pinDetailsBody");
+        return body && body.querySelector('.pin-sec[data-section="' + key + '"] .pin-sec-h');
+      },
+    });
   });
   const body = el("div", { class: "pin-sec-body" });
   if (contentNode) {
@@ -12420,12 +12744,8 @@ function pinHasStaticSatPreview(p) { return pinHasApproachRoutes(p) || !!pinSate
 function pinHasLiveSatMap(p) { return parkMapShouldShow(p); }
 function pinHasTracedPath(p) { return accessRouteSegments(pinAccess(p)).length > 0; }
 function defaultDetailsSatTab(p) {
-  const hasSnap = pinHasStaticSatPreview(p);
-  const hasLive = pinHasLiveSatMap(p);
-  if (hasLive && pinHasTracedPath(p)) return "live";
-  if (!pinHasTracedPath(p) && hasSnap) return "snapshot";
-  if (hasLive) return "live";
-  return hasSnap ? "snapshot" : "live";
+  if (pinHasLiveSatMap(p)) return "live";
+  return pinHasStaticSatPreview(p) ? "snapshot" : "live";
 }
 function applyDetailsSatTab(tab) {
   detailsSatTab = tab === "snapshot" ? "snapshot" : "live";
@@ -12433,25 +12753,21 @@ function applyDetailsSatTab(tab) {
   const snapPane = $("pinDetailsSnapPane");
   const liveTab = $("satTabLive");
   const snapTab = $("satTabSnapshot");
-  const showLive = detailsSatTab === "live";
+  const showApproach = detailsSatTab === "snapshot";
   if (livePane) {
-    livePane.classList.toggle("hidden", !showLive);
-    if (showLive) livePane.removeAttribute("hidden");
-    else livePane.setAttribute("hidden", "");
+    livePane.classList.remove("hidden");
+    livePane.removeAttribute("hidden");
   }
   if (snapPane) {
-    snapPane.classList.toggle("hidden", showLive);
-    if (!showLive) snapPane.removeAttribute("hidden");
-    else snapPane.setAttribute("hidden", "");
+    snapPane.classList.add("hidden");
+    snapPane.setAttribute("hidden", "");
   }
-  if (liveTab) liveTab.setAttribute("aria-selected", String(showLive));
-  if (snapTab) snapTab.setAttribute("aria-selected", String(!showLive));
-  if (showLive) {
-    keepParkLeafletGestures();
-    invalidateParkLeafletSize();
-  } else if (snapPane) {
-    snapPane.querySelectorAll(".sat-approach-preview").forEach(fitApproachSatPreview);
-  }
+  if (liveTab) liveTab.setAttribute("aria-selected", String(!showApproach));
+  if (snapTab) snapTab.setAttribute("aria-selected", String(showApproach));
+  parkMapFitMode = showApproach ? "approach" : "park";
+  if (parkMapPin) fitParkMapView(parkMapPin);
+  keepParkLeafletGestures();
+  invalidateParkLeafletSize();
 }
 function detailsSatCol(p) {
   const col = el("div", { class: "pin-details-col pin-details-sat" });
@@ -12468,24 +12784,16 @@ function detailsSatCol(p) {
     liveTab.setAttribute("aria-controls", "pinDetailsLivePane");
     const snapTab = el("button", { type: "button", class: "sat-tab", text: "Approach", id: "satTabSnapshot" });
     snapTab.setAttribute("role", "tab");
-    snapTab.setAttribute("aria-controls", "pinDetailsSnapPane");
+    snapTab.setAttribute("aria-controls", "pinDetailsLivePane");
     liveTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); applyDetailsSatTab("live"); });
     snapTab.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); applyDetailsSatTab("snapshot"); });
     tabs.append(liveTab, snapTab);
     col.append(tabs);
   }
-  const snapPane = el("div", { class: "sat-pane sat-pane-snapshot", id: "pinDetailsSnapPane" });
-  snapPane.setAttribute("role", "tabpanel");
-  const accessCard = accessGeometryCard(p);
-  if (accessCard) {
-    const sat = accessCard.querySelector(".sat-snap");
-    if (sat) snapPane.append(sat);
-  }
   const livePane = el("div", { class: "sat-pane sat-pane-live", id: "pinDetailsLivePane" });
   livePane.setAttribute("role", "tabpanel");
   const slot = el("div", { id: "pinDetailsParkSlot" });
   livePane.append(slot);
-  if (hasSnap) col.append(snapPane);
   col.append(livePane);
   return col;
 }
@@ -12502,11 +12810,41 @@ function holdParkMap() {
   }
   if (park.parentElement !== hold) hold.append(park);
 }
-function fillPinDetails(p) {
+const PIN_DETAILS_SECTION_GAP = 5;
+function pinDetailsStickyAnchorTop() {
+  const body = $("pinDetailsBody");
+  const head = $("pinDetailsHead");
+  const bodyTop = body ? body.getBoundingClientRect().top : 0;
+  const headBottom = head ? head.getBoundingClientRect().bottom : bodyTop;
+  return Math.max(bodyTop, headBottom) + PIN_DETAILS_SECTION_GAP;
+}
+function scrollPinDetailsHeaderIntoPlace(header) {
+  const body = $("pinDetailsBody");
+  if (!body || !header) return;
+  const delta = header.getBoundingClientRect().top - pinDetailsStickyAnchorTop();
+  const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+  body.scrollTop = Math.min(maxScroll, Math.max(0, (body.scrollTop || 0) + delta));
+}
+function bindPinDetailsSectionScroll(body) {
+  if (!body || body._pinDetailsSectionScrollBound) return;
+  body._pinDetailsSectionScrollBound = true;
+  body.addEventListener("toggle", (e) => {
+    const details = e.target;
+    if (!(details instanceof HTMLDetailsElement) || !body.contains(details)) return;
+    const summary = details.querySelector(":scope > summary") || details.querySelector("summary");
+    requestAnimationFrame(() => {
+      scrollPinDetailsHeaderIntoPlace(summary || details);
+      requestAnimationFrame(() => scrollPinDetailsHeaderIntoPlace(summary || details));
+    });
+  }, true);
+}
+function fillPinDetails(p, opts) {
+  opts = opts || {};
   const body = $("pinDetailsBody");
   if (!body || !p) return;
   holdParkMap();
   releaseSatPreviewObservers(body);
+  bindPinDetailsSectionScroll(body);
   body.textContent = "";
   const detailsEditRow = pinEditActionRow(p); if (detailsEditRow) body.append(detailsEditRow);
   const titleRow = el("div", { class: "pin-details-title-row" });
@@ -12571,10 +12909,15 @@ function fillPinDetails(p) {
   }
   const zoomBtn = (typeof zoomParkButton === "function") ? zoomParkButton(p) : null; if (zoomBtn) actions.append(zoomBtn);
   if (actions.childNodes.length) body.append(actions);
-  body.scrollTop = 0;
+  if (!opts.keepScroll) body.scrollTop = 0;
   bindDetailActionBar(body);
   placeParkMapForViewport();
   applyDetailsSatTab(detailsSatTab);
+  if (typeof opts.anchorHeader === "function") {
+    const place = () => scrollPinDetailsHeaderIntoPlace(opts.anchorHeader());
+    place();
+    requestAnimationFrame(() => { place(); requestAnimationFrame(place); });
+  }
 }
 function highlightDetailsPin(p) {
   if (mapSel) mapSel.classList.remove("sel");
@@ -13534,6 +13877,7 @@ function ensureMainLeaflet() {
     }
     if (handleMainBridgeCanvasClick(e)) return;
     hideBridgeHazardPop();
+    closeApproachRouteTooltips(mainLeaflet);
     if (typeof handleStayAwayMapTap === "function" && e && e.latlng && handleStayAwayMapTap(e.latlng.lat, e.latlng.lng)) return;
     if (isDesktopDetails()) return;
     hideTip(); closeDetail();
@@ -14114,8 +14458,9 @@ function drawRecommendedApproach(p) {
   if (pinHasApproachRoutes(p)) return;
   const coords = approachCoords(p);
   if (coords.length < 2) return;
+  const hit = addApproachHitLine(mainOverlayGroup, coords, "mainOverlayPane");
   const line = L.polyline(coords, { color: "#f59e0b", weight: 6, opacity: 0.95, dashArray: "10 8", className: "approach-line", pane: "mainOverlayPane", lineCap: "round", lineJoin: "round" });
-  line.bindTooltip(APPROACH_LABEL, { sticky: true, className: "approach-label", direction: "top" });
+  bindApproachRouteLabelInteraction(mainLeaflet, line, hit, APPROACH_LABEL, "approach-label");
   mainOverlayGroup.addLayer(line);
   if (mainLeaflet.getZoom() >= LEAFLET_APPROACH_ARROW_MIN_ZOOM) {
     approachArrowPlacements(coords).forEach((arrow) => {
@@ -14123,9 +14468,6 @@ function drawRecommendedApproach(p) {
       mainOverlayGroup.addLayer(L.marker(arrow.latlng, { icon, keyboard: false, interactive: false, pane: "mainOverlayPane", title: APPROACH_LABEL }));
     });
   }
-  const labelAt = coords[Math.floor(coords.length / 2)];
-  const labelIcon = L.divIcon({ className: "approach-label", html: APPROACH_LABEL, iconSize: [280, 22], iconAnchor: [140, 28] });
-  mainOverlayGroup.addLayer(L.marker(labelAt, { icon: labelIcon, keyboard: false, interactive: false, pane: "mainOverlayPane", title: APPROACH_LABEL }));
 }
 function renderMainLeafletCoe() {
   if (!mainCoeGroup) return;
@@ -14645,7 +14987,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.27.6 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.27.7 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -15717,6 +16059,9 @@ async function loadAdminUsers() {
   renderAdminUsers(j.users || []);
 }
 let adminPendingCount = 0;
+let adminPendingReportCount = 0;
+let adminReportsAutoOpened = false;
+let adminReviewReturnToList = false;
 let adminSubmissionFilter = "pending";
 function setMenuBadge(node, count) {
   if (!node) return;
@@ -15725,23 +16070,51 @@ function setMenuBadge(node, count) {
   node.classList.toggle("hidden", n <= 0);
   node.hidden = n <= 0;
 }
+function adminMenuPendingTotal() {
+  if (!isAdmin()) return 0;
+  return (Number(adminPendingCount) || 0) + (Number(adminPendingReportCount) || 0);
+}
 function syncAdminPendingBadges() {
-  const n = isAdmin() ? adminPendingCount : 0;
+  const submissions = isAdmin() ? (Number(adminPendingCount) || 0) : 0;
+  const reports = isAdmin() ? (Number(adminPendingReportCount) || 0) : 0;
+  const n = submissions + reports;
   setMenuBadge($("appMenuPendingBadge"), n);
   setMenuBadge($("menuAdminPendingBadge"), n);
-  setMenuBadge($("adminTabPendingBadge"), n);
+  setMenuBadge($("adminTabPendingBadge"), submissions);
+  setMenuBadge($("adminTabReportsBadge"), reports);
   const menuBtn = $("appMenuBtn");
-  if (menuBtn) menuBtn.setAttribute("aria-label", n > 0 ? "Menu, " + n + " pending submissions" : "Menu");
+  if (menuBtn) menuBtn.setAttribute("aria-label", n > 0 ? "Menu, " + n + " pending items" : "Menu");
+}
+function resetAdminReportsAutoOpen() {
+  adminReportsAutoOpened = false;
+  adminReviewReturnToList = false;
 }
 async function refreshAdminPendingCount() {
-  if (!isAdmin()) { adminPendingCount = 0; syncAdminPendingBadges(); return; }
+  if (!isAdmin()) { adminPendingCount = 0; adminPendingReportCount = 0; syncAdminPendingBadges(); return; }
   try {
     const j = await api("/admin/submissions?status=pending");
     adminPendingCount = Number(j.pending_count != null ? j.pending_count : ((j.submissions || []).filter((s) => s.status === "pending").length)) || 0;
-    syncAdminPendingBadges();
   } catch (e) {
     if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
   }
+  try {
+    const reports = await api("/admin/reports?status=pending");
+    const rows = Array.isArray(reports && reports.reports) ? reports.reports : [];
+    adminPendingReportCount = Number(reports && reports.pending_count != null ? reports.pending_count : rows.length) || 0;
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+  }
+  syncAdminPendingBadges();
+}
+async function maybeAutoOpenPendingDriverReports() {
+  if (!isAdmin() || isGuest() || adminReportsAutoOpened) return;
+  adminReportsAutoOpened = true;
+  if ((Number(adminPendingReportCount) || 0) < 1) return;
+  await openAdminPendingReportsList();
+}
+async function openAdminPendingReportsList() {
+  if (!isAdmin()) return;
+  await openAdminInvites("reports");
 }
 function setAdminTab(which) {
   const tab = which === "submissions" || which === "reports" || which === "callqueue" ? which : "invites";
@@ -15851,7 +16224,7 @@ async function reviewAdminSubmission(id, action) {
     if ($("adminSubmissionsList")) $("adminSubmissionsList").prepend(el("div", { class: "small", text: "Could not update that submission." }));
   }
 }
-async function openAdminInvites() {
+async function openAdminInvites(tab) {
   if (!isAdmin()) return;
   closeAppMenu();
   $("adminInvitesBackdrop").classList.remove("hidden");
@@ -15859,13 +16232,17 @@ async function openAdminInvites() {
   $("adminInviteMsg").textContent = "";
   $("adminInviteResult").classList.add("hidden");
   $("adminInviteResult").textContent = "";
-  setAdminTab("invites");
+  const which = tab === "reports" || tab === "submissions" || tab === "callqueue" ? tab : "invites";
+  setAdminTab(which);
   try { await loadAdminUsers(); }
   catch (e) {
     if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
     $("adminUsersList").textContent = "Could not load testers.";
   }
   try { await refreshAdminPendingCount(); } catch (_) {}
+  if (which === "reports") {
+    try { await loadAdminReports(); } catch (_) {}
+  }
 }
 async function submitAdminInvite(ev) {
   if (ev) ev.preventDefault();
@@ -16028,7 +16405,7 @@ function syncAccessUi() {
   if (typeof syncChangePinUi === "function") syncChangePinUi();
   if (typeof syncAccountUi === "function") syncAccountUi();
   if (isReadOnlyShared()) setEditMode(false);
-  if (!isAdmin()) { adminPendingCount = 0; syncAdminPendingBadges(); }
+  if (!isAdmin()) { adminPendingCount = 0; adminPendingReportCount = 0; syncAdminPendingBadges(); }
   if (typeof updateAdminZoomReadout === "function") updateAdminZoomReadout();
 }
 function initAccessUi() {
@@ -16092,7 +16469,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.27.6 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.27.7 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for 72 ft HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
@@ -16490,7 +16867,13 @@ function renderAdminReviewOverlay(report) {
   }) : [];
   const rig = report.rig || {};
   box.textContent = "";
-  box.append(el("h2", { id: "adminReviewTitle", text: "Driver report review" }));
+  const head = el("div", { class: "admin-review-head" });
+  head.append(el("h2", { id: "adminReviewTitle", text: "Driver report review" }));
+  const closeBtn = el("button", { type: "button", id: "adminReviewClose", text: "×" });
+  closeBtn.setAttribute("aria-label", "Close review");
+  closeBtn.addEventListener("click", () => closeAdminReviewOverlay());
+  head.append(closeBtn);
+  box.append(head);
   const grid = el("div", { class: "admin-review-grid" });
   const rows = [
     ["Park", report.pin_name || pin.place || "Unknown park"],
@@ -16514,6 +16897,9 @@ function renderAdminReviewOverlay(report) {
     btn.addEventListener("click", () => decideAdminReport(id));
     actions.append(btn);
   });
+  const cancel = el("button", { type: "button", id: "adminReviewCancel", text: "Close" });
+  cancel.addEventListener("click", () => closeAdminReviewOverlay());
+  actions.append(cancel);
   box.append(actions);
   box.classList.remove("hidden");
   box.hidden = false;
@@ -16525,8 +16911,15 @@ function hideAdminReviewOverlay() {
   box.hidden = true;
   adminReviewReport = null;
 }
+async function closeAdminReviewOverlay() {
+  const reopen = adminReviewReturnToList;
+  hideAdminReviewOverlay();
+  adminReviewReturnToList = false;
+  if (reopen) await openAdminPendingReportsList();
+}
 async function openAdminReportReview(report) {
   if (!report) return;
+  adminReviewReturnToList = true;
   closeAdminInvites();
   const pin = pinForReport(report);
   const lat = Number(report.lat != null ? report.lat : pin && pin.lat);
@@ -16548,12 +16941,9 @@ async function loadAdminReports() {
   try {
     const j = await api("/admin/reports?status=pending");
     const rows = Array.isArray(j.reports) ? j.reports : [];
+    adminPendingReportCount = Number(j && j.pending_count != null ? j.pending_count : rows.length) || 0;
+    syncAdminPendingBadges();
     list.textContent = "";
-    if ($("adminTabReportsBadge")) {
-      $("adminTabReportsBadge").textContent = rows.length ? String(rows.length) : "";
-      $("adminTabReportsBadge").classList.toggle("hidden", !rows.length);
-      $("adminTabReportsBadge").hidden = !rows.length;
-    }
     if (!rows.length) { list.append(el("p", { class: "small", text: "No pending driver reports." })); return; }
     rows.forEach((report) => {
       const row = el("button", { type: "button", class: "admin-report-row" });
@@ -16572,13 +16962,10 @@ async function decideAdminReport(decision) {
   try {
     await api("/admin/reports/" + encodeURIComponent(adminReviewReport.id) + "/decide", { method: "POST", body: { decision } });
     hideAdminReviewOverlay();
+    adminReviewReturnToList = false;
     hdtToast("Saved: " + decision.replace(/_/g, " ") + ".");
     try { await load(); } catch (_) {}
-    if (typeof openAdminInvites === "function") {
-      await openAdminInvites();
-      setAdminTab("reports");
-      await loadAdminReports();
-    }
+    await openAdminPendingReportsList();
   } catch (e) {
     if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
     hdtToast("Could not save that decision.");

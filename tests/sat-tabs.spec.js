@@ -100,7 +100,7 @@ async function boot(page, pins, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.6");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
   return errors;
 }
 
@@ -131,10 +131,9 @@ test.describe("Tabbed satellite views in Pin Details", () => {
 
     await panel.getByRole("tab", { name: "Approach" }).click();
     await expect(panel.locator("#satTabSnapshot")).toHaveAttribute("aria-selected", "true");
-    await expect(panel.locator(".sat-approach-preview")).toBeVisible();
-    await expect(panel.locator(".sat-approach-preview polyline.approach-route")).toHaveCount(1);
-    await expect(panel.locator(".sat-snap-cap")).toHaveText("Click to expand · Double-click for interactive map");
-    await expect(page.locator("#parkLeaflet")).toBeHidden();
+    await expect(page.locator("#parkLeaflet")).toBeVisible();
+    await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(1);
+    await expect(page.locator("#pinDetailsPanel .park-map-head")).toBeHidden();
 
     await panel.getByRole("tab", { name: "Park Map" }).click();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
@@ -151,20 +150,19 @@ test.describe("Tabbed satellite views in Pin Details", () => {
     const errors = await boot(page, [SNAPSHOT_ONLY_PIN], { viewport: { width: 1440, height: 900 } });
     await openDesktopPin(page, "m2");
     const panel = page.locator("#pinDetailsPanel");
-    await expect(panel.locator("#satTabSnapshot")).toHaveAttribute("aria-selected", "true");
-    await expect(panel.locator(".sat-snap-btn")).toBeVisible();
-    await expect(panel.locator(".sat-snap-btn img")).toHaveAttribute("src", /turning-snapshot\.png/);
+    await expect(panel.locator("#satTabLive")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#parkLeaflet")).toBeVisible();
     await expect(page.locator("#parkTurnNote")).toBeHidden();
-    await expect(page.locator("#parkLeaflet")).toBeHidden();
+    await expect(page.locator("#parkMapTitle")).toBeHidden();
 
     await panel.getByRole("tab", { name: "Park Map" }).click();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
-    await expect(page.locator("#parkTurnNote")).toHaveText("No approach route yet");
+    await expect(page.locator("#parkTurnNote")).toBeHidden();
     const live = await leafletBox(page);
     expect(live.width).toBeGreaterThan(80);
     expect(live.height).toBeGreaterThan(80);
     await panel.getByRole("tab", { name: "Approach" }).click();
-    await expect(panel.locator(".sat-snap-btn")).toBeVisible();
+    await expect(page.locator("#parkLeaflet")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -174,7 +172,8 @@ test.describe("Tabbed satellite views in Pin Details", () => {
     const panel = page.locator("#pinDetailsPanel");
     await expect(panel.locator(".sat-tabs")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet")).toBeVisible();
-    await expect(page.locator("#parkTurnNote")).toHaveText("No approach route yet");
+    await expect(page.locator("#parkTurnNote")).toBeHidden();
+    await expect(page.locator("#parkMapTitle")).toBeHidden();
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -185,7 +184,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
       const panel = page.locator("#pinDetailsPanel");
       await panel.getByRole("button", { name: dock === "float" ? "Float" : dock[0].toUpperCase() + dock.slice(1) }).click();
       await expect(panel).toHaveAttribute("data-dock", dock);
-      await expect(panel.locator("#satTabSnapshot")).toHaveAttribute("aria-selected", "true");
+      await expect(panel.locator("#satTabLive")).toHaveAttribute("aria-selected", "true");
       await panel.getByRole("tab", { name: "Park Map" }).click();
       await expect(page.locator("#parkLeaflet")).toBeVisible();
       const live = await leafletBox(page);
@@ -213,7 +212,7 @@ test.describe("Tabbed satellite views in Pin Details", () => {
       expect(liveBox.height).toBeGreaterThanOrEqual(44);
       expect(snapBox.height).toBeGreaterThanOrEqual(44);
       await snapTab.click();
-      await expect(page.locator("#pinDetailsPanel .sat-snap-btn")).toBeVisible();
+      await expect(page.locator("#parkLeaflet")).toBeVisible();
       await liveTab.click();
       await expect(page.locator("#parkLeaflet")).toBeVisible();
       await assertNoHorizontalOverflow(page);
@@ -221,14 +220,16 @@ test.describe("Tabbed satellite views in Pin Details", () => {
     });
   }
 
-  test("phone layout keeps the park map and list snapshot without a desktop tab bar", async ({ page }) => {
+  test("phone layout keeps the simplified Satellite view card and list snapshot", async ({ page }) => {
     const errors = await boot(page, [SNAPSHOT_ONLY_PIN], { viewport: { width: 390, height: 844 } });
     await revealMapPin(page, "m2");
     await page.locator('.mpin[data-key="m2"]').click();
-    await expect(page.locator("#pinDetailsPanel")).toBeHidden();
+    await expect(page.locator("#pinDetailsPanel")).toBeVisible();
+    await expect(page.locator("#pinDetailsPanel .pin-details-sat > h3")).toHaveText("Satellite View");
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
-    await expect(page.locator("#satTabLive")).toHaveCount(0);
+    await expect(page.locator("#satTabLive")).toBeVisible();
+    await expect(page.locator("#parkMapTitle")).toBeHidden();
     await page.locator("#pinsDrawerToggle").click();
     const card = page.locator('#list details.pin[data-pin="2"]');
     if (!(await card.evaluate((el) => el.open))) await card.locator("summary.pinhead").click();

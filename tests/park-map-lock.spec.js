@@ -3,7 +3,6 @@ const {
   mockApi,
   unlock,
   attachConsoleGuard,
-  assertTouchTargets,
   closePinsDrawer,
   revealMapPin,
 } = require("./helpers");
@@ -83,19 +82,19 @@ test.describe("Click-to-open locked satellite panel", () => {
     const center = await pinCenter(page, 1);
     await page.mouse.click(center.x, center.y);
     await expect(page.locator("#parkMapPanel")).toBeVisible();
-    await expect(page.locator("#parkMapTitle")).toContainText("First Satellite Park");
+    await expect(page.locator("#pinDetailsPanel .pin-details-title")).toContainText("First Satellite Park");
     await expect(page.locator("#parkMapClose")).toHaveCount(0);
     await expect(page.locator("#parkMapPanel").getByRole("button", { name: "Close" })).toHaveCount(0);
-    await expect(page.locator("#parkSatBtn")).toHaveText("Satellite");
-    await expect(page.locator("#parkStreetBtn")).toHaveText("Street");
-    await expect(page.locator("#turningOverlayToggle")).toHaveText("Approach");
-    await expect(page.locator("#parkMapFullscreenBtn")).toHaveText("Full Screen");
-    await expect(page.locator("#parkMapPanel .park-map-pills button")).toHaveCount(4);
-    await assertTouchTargets(page, ["#parkSatBtn", "#parkStreetBtn", "#turningOverlayToggle", "#parkMapFullscreenBtn"]);
+    await expect(page.locator("#pinDetailsPanel .pin-details-sat > h3")).toHaveText("Satellite View");
+    await expect(page.locator("#parkSatBtn")).toBeHidden();
+    await expect(page.locator("#parkStreetBtn")).toBeHidden();
+    await expect(page.locator("#turningOverlayToggle")).toBeHidden();
+    await expect(page.locator("#parkMapFullscreenBtn")).toBeHidden();
+    await expect(page.locator("#parkMapTitle")).toBeHidden();
     await page.mouse.move(12, 12);
     await page.waitForTimeout(400);
     await expect(page.locator("#parkMapPanel")).toBeVisible();
-    await expect(page.locator("#parkMapTitle")).toContainText("First Satellite Park");
+    await expect(page.locator("#pinDetailsPanel .pin-details-title")).toContainText("First Satellite Park");
     await page.locator("#parkLeaflet").hover();
     await page.mouse.move(12, 12);
     await page.waitForTimeout(400);
@@ -108,23 +107,23 @@ test.describe("Click-to-open locked satellite panel", () => {
     await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
     await expect(page.locator("#parkMapPanel")).toBeVisible();
-    await expect(page.locator("#parkMapTitle")).toContainText("First Satellite Park");
+    await expect(page.locator("#pinDetailsPanel .pin-details-title")).toContainText("First Satellite Park");
     await expect(page.locator("#parkMapClose")).toHaveCount(0);
-    await expect(page.locator("#parkSatBtn")).toBeVisible();
-    await expect(page.locator("#parkStreetBtn")).toBeVisible();
-    await expect(page.locator("#turningOverlayToggle")).toBeVisible();
+    await expect(page.locator("#parkSatBtn")).toBeHidden();
+    await expect(page.locator("#parkStreetBtn")).toBeHidden();
+    await expect(page.locator("#turningOverlayToggle")).toBeHidden();
 
     await page.locator("#mainLeaflet").click({ position: { x: 220, y: 180 } });
     await expect(page.locator("#parkMapPanel")).toBeVisible();
     await revealMapPin(page, "m2");
     await page.locator('.mpin[data-key="m2"]').click();
     await expect(page.locator("#parkMapPanel")).toBeVisible();
-    await expect(page.locator("#parkMapTitle")).toContainText("Second Satellite Park");
+    await expect(page.locator("#pinDetailsPanel .pin-details-title")).toContainText("Second Satellite Park");
     await expect(page.locator("#parkMapPanel").getByRole("button", { name: "Close" })).toHaveCount(0);
     await page.mouse.move(12, 12);
     await page.waitForTimeout(300);
     await expect(page.locator("#parkMapPanel")).toBeVisible();
-    await expect(page.locator("#parkMapTitle")).toContainText("Second Satellite Park");
+    await expect(page.locator("#pinDetailsPanel .pin-details-title")).toContainText("Second Satellite Park");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });

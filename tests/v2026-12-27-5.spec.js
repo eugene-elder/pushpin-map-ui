@@ -131,7 +131,7 @@ async function mockFeatureApi(page, opts) {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ reports: opts.reports || [PENDING_REPORT], pending_count: 1 }),
+        body: JSON.stringify({ reports: opts.reports || [PENDING_REPORT], pending_count: (opts.reports || [PENDING_REPORT]).length }),
       });
     }
     if (url.includes("/badges/me")) {
@@ -166,7 +166,7 @@ async function boot(page, viewport, opts) {
     await page.addInitScript((gps) => { window.__hdtPinMapGps = gps; }, opts.gps);
   }
   if (opts.beforeUnlock) await opts.beforeUnlock(page);
-  await unlock(page);
+  await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
   return { errors, captured };
 }
@@ -192,10 +192,10 @@ async function openStayAwayChecklist(page) {
   await expect(page.locator("#stayAwayFormModal")).toBeVisible();
 }
 
-test.describe("HDT Pin Map v2026.12.27.6 driver reports, badges, and admin review", () => {
+test.describe("HDT Pin Map v2026.12.27.7 driver reports, badges, and admin review", () => {
   test("Report Stay Away asks for confirmation, shows the 11-item checklist, and requires an Other note", async ({ page }) => {
     const { errors, captured } = await boot(page, { width: 1280, height: 800 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.6");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
     await openStayAwayChecklist(page);
     await expect(page.locator("#stayAwayReasonList .stay-away-reason")).toHaveCount(11);
     await expect(page.locator("#stayAwayReasonList")).toContainText("Too tight / sharp turns for 72 ft HDT");
@@ -306,9 +306,8 @@ test.describe("HDT Pin Map v2026.12.27.6 driver reports, badges, and admin revie
 
   test("admin one-click Satellite review shows decision info and four decision buttons", async ({ page }) => {
     const { errors, captured } = await boot(page, { width: 1280, height: 800 }, { role: "admin" });
-    await openAppMenu(page);
-    await page.locator("#menuAdminInvites").click();
-    await page.locator("#adminTabReports").click();
+    await expect(page.locator("#adminInvitesModal")).toBeVisible();
+    await expect(page.locator("#adminTabReports")).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("#adminReportsList")).toContainText("Unverified Canyon Park");
     await page.locator("#adminReportsList .admin-report-row").click();
     await expect(page.locator("#adminReviewOverlay")).toBeVisible();
@@ -331,6 +330,9 @@ test.describe("HDT Pin Map v2026.12.27.6 driver reports, badges, and admin revie
     await saveShot(page, "hdt-pin-map-admin-review-desktop.png");
     await page.locator('#adminReviewOverlay button[data-decision="confirmed_fit"]').click();
     await expect(page.locator("#hdtToast")).toContainText("confirmed fit");
+    await expect(page.locator("#adminReviewOverlay")).toBeHidden();
+    await expect(page.locator("#adminInvitesModal")).toBeVisible();
+    await expect(page.locator("#adminTabReports")).toHaveAttribute("aria-selected", "true");
     expect(captured.decide[0]).toMatchObject({ decision: "confirmed_fit" });
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -365,7 +367,7 @@ test.describe("HDT Pin Map v2026.12.27.6 driver reports, badges, and admin revie
   });
 
   test("Phone Verification Queue shows the 5-part script and queued parks", async ({ page }) => {
-    const { errors, captured } = await boot(page, { width: 1280, height: 800 }, { role: "admin" });
+    const { errors, captured } = await boot(page, { width: 1280, height: 800 }, { role: "admin", reports: [] });
     await openAppMenu(page);
     await page.locator("#menuAdminInvites").click();
     await page.locator("#adminTabCallQueue").click();
@@ -469,8 +471,8 @@ test.describe("HDT Pin Map v2026.12.27.6 driver reports, badges, and admin revie
       total_count: 1,
     };
     await mockApi(page, clusterData, coe);
-    await mockFeatureApi(page);
-    await unlock(page);
+    await mockFeatureApi(page, { reports: [] });
+    await unlock(page, { keepDrawerClosed: true });
     await showAllStatuses(page);
     await closePinsDrawer(page);
     await page.evaluate(() => { mainLeaflet.setView([31.02, -99.02], 4, { animate: false }); });

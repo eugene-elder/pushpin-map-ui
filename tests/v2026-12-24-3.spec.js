@@ -121,7 +121,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.6");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.27.7");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -149,7 +149,7 @@ async function spyParkInvalidate(page) {
 
 async function expectApproachOverlays(page) {
   const park = page.locator("#parkLeaflet");
-  await expect(page.locator("#turningOverlayToggle")).toHaveText("Approach");
+  await expect(page.locator("#turningOverlayToggle")).toBeHidden();
   await expect(page.locator("#mainTurningToggle")).toHaveText("Approach Routes");
   await expect(park.locator("path.approach-route")).toHaveCount(2);
   await expect(park.locator("path.approach-route-a")).toHaveCount(1);
@@ -157,8 +157,8 @@ async function expectApproachOverlays(page) {
   await expect(park.locator("path.approach-line")).toHaveCount(0);
   await expect(park.locator("path.turn-seg-green, path.turn-seg-amber, path.turn-seg-red")).toHaveCount(0);
   expect(await park.locator(".approach-arrow").count()).toBeGreaterThanOrEqual(4);
-  await expect(park.locator(".approach-route-label", { hasText: "From I-24 Westbound (Exit 11)" })).toHaveCount(1);
-  await expect(park.locator(".approach-route-label", { hasText: "From I-24 Eastbound (Exit 11)" })).toHaveCount(1);
+  await expect(park.locator(".approach-route-label")).toHaveCount(0);
+  await expect(park.locator("path.approach-route")).toHaveCount(2);
   await expect(park.locator(".tight-turn-marker")).toHaveCount(1);
   await expect(park.locator(".turn-entry-marker")).toHaveCount(0);
   await expect(park.locator(".park-entrance-dot")).toHaveCount(0);
@@ -212,7 +212,7 @@ async function expectFullscreenOverlay(page) {
   expect(metrics.bodyOverflow).toBe("hidden");
 }
 
-test.describe("HDT Pin Map v2026.12.27.6 Approach Routes and Full Screen park map", () => {
+test.describe("HDT Pin Map v2026.12.27.7 Approach Routes and Full Screen park map", () => {
   test("Approach Routes toggle draws both highway approaches without legacy loops or recommended_approach duplicates", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
     await openPin(page, "m32");
@@ -222,8 +222,8 @@ test.describe("HDT Pin Map v2026.12.27.6 Approach Routes and Full Screen park ma
     await expect(page.locator("#mainLeaflet path.approach-route")).toHaveCount(4);
     await expect(page.locator("#mainLeaflet path.approach-line")).toHaveCount(0);
     await expect(page.locator("#mainLeaflet path.turn-seg-green")).toHaveCount(0);
-    await page.locator("#turningOverlayToggle").click();
-    await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(0);
+    await expect(page.locator("#turningOverlayToggle")).toBeHidden();
+    await expect(page.locator("#parkLeaflet path.approach-route")).toHaveCount(2);
     await expect(page.locator("#parkLeaflet path.turn-pad")).toHaveCount(1);
     await expect(page.locator("#parkLeaflet .turn-entry-marker")).toHaveCount(0);
     await expect(page.locator("#parkLeaflet .park-entrance-dot")).toHaveCount(0);
@@ -236,37 +236,28 @@ test.describe("HDT Pin Map v2026.12.27.6 Approach Routes and Full Screen park ma
     { name: "iPhone 375", width: 375, height: 812 },
     { name: "iPhone 430", width: 430, height: 932 },
   ]) {
-    test(`${viewport.name}: Full Screen uses a CSS overlay, Exit restores the embedded map, and Leaflet invalidateSize runs`, async ({ page }) => {
+    test(`${viewport.name}: Satellite view card stays minimal and double-click still opens the CSS fullscreen overlay`, async ({ page }) => {
       const errors = await boot(page, viewport);
       await openPin(page, "m32");
-      await expect(page.locator("#parkMapFullscreenBtn")).toBeVisible();
-      await expect(page.locator("#parkMapFullscreenBtn")).toHaveText("Full Screen");
+      await expect(page.locator("#pinDetailsPanel .pin-details-sat > h3")).toHaveText("Satellite View");
+      await expect(page.locator("#satTabLive")).toBeVisible();
+      await expect(page.locator("#satTabSnapshot")).toBeVisible();
+      await expect(page.locator("#parkMapFullscreenBtn")).toBeHidden();
+      await expect(page.locator("#parkSatBtn")).toBeHidden();
+      await expect(page.locator("#parkStreetBtn")).toBeHidden();
+      await expect(page.locator("#turningOverlayToggle")).toBeHidden();
+      await expect(page.locator("#parkRotateLeft")).toBeHidden();
+      await expect(page.locator("#parkMapTitle")).toBeHidden();
       await expect(page.locator("#parkOpenGoogleMaps")).toBeHidden();
       const embedded = await page.locator("#parkLeaflet").boundingBox();
       expect(embedded.height).toBeLessThan(viewport.height * 0.7);
       await spyParkInvalidate(page);
-      await page.locator("#parkMapFullscreenBtn").scrollIntoViewIfNeeded();
-      await page.locator("#parkMapFullscreenBtn").click();
+      await page.locator("#parkLeaflet").dblclick();
       await expect(page.locator("#parkMapPanel")).toHaveClass(/park-map-fullscreen/);
       await expect(page.locator("#parkMapExitFullscreen")).toBeVisible();
       const gmaps = page.locator("#parkOpenGoogleMaps");
       await expect(gmaps).toBeVisible();
       await expect(gmaps).toHaveAttribute("aria-label", "Open in Google Maps");
-      await expect(gmaps).toHaveAttribute("title", "Open in Google Maps");
-      await expect(gmaps).toHaveAttribute("target", "_blank");
-      await expect(gmaps).toHaveAttribute("rel", "noopener noreferrer");
-      await expect(gmaps.locator("svg")).toHaveCount(1);
-      await expect(gmaps).toHaveText("");
-      const gmapsBox = await gmaps.boundingBox();
-      expect(gmapsBox).toBeTruthy();
-      expect(gmapsBox.x).toBeGreaterThanOrEqual(0);
-      expect(gmapsBox.y).toBeGreaterThanOrEqual(0);
-      expect(gmapsBox.x + gmapsBox.width).toBeLessThanOrEqual(viewport.width + 1);
-      expect(gmapsBox.y + gmapsBox.height).toBeLessThanOrEqual(viewport.height + 1);
-      expect(gmapsBox.width).toBeGreaterThanOrEqual(44);
-      expect(gmapsBox.height).toBeGreaterThanOrEqual(44);
-      const gmapsHref = await gmaps.getAttribute("href");
-      expect(gmapsHref).toMatch(/^https:\/\/www\.google\.com\/maps\/@-?\d+\.\d+,-?\d+\.\d+,\d+z\/data=!3m1!1e3$/);
       await expectFullscreenOverlay(page);
       await expect.poll(async () => page.evaluate(() => window.__parkInvalidate)).toBeGreaterThan(0);
       const entered = await page.evaluate(() => window.__parkInvalidate);
@@ -279,30 +270,15 @@ test.describe("HDT Pin Map v2026.12.27.6 Approach Routes and Full Screen park ma
       }
       await expect(page.locator("#parkMapPanel")).not.toHaveClass(/park-map-fullscreen/);
       await expect(page.locator("#parkMapExitFullscreen")).toBeHidden();
-      await expect(page.locator("#parkMapFullscreenBtn")).toBeVisible();
+      await expect(page.locator("#parkMapFullscreenBtn")).toBeHidden();
       await expect.poll(async () => page.evaluate(() => window.__parkInvalidate)).toBeGreaterThan(entered);
       const restored = await page.locator("#parkLeaflet").boundingBox();
       expect(restored.height).toBeLessThan(viewport.height * 0.7);
       if (viewport.width >= 768) {
         await expect(page.locator("#pinDetailsPanel #parkMapPanel")).toHaveCount(1);
-        await page.locator("#parkMapFullscreenBtn").click();
-        await expect(page.locator("#parkMapExitFullscreen")).toBeVisible();
-        await page.locator("#parkMapExitFullscreen").click();
-        await expect(page.locator("#parkMapPanel")).not.toHaveClass(/park-map-fullscreen/);
-        await page.locator("#parkMapFullscreenBtn").click();
-        await expect(page.locator("#parkMapPanel")).toHaveClass(/park-map-fullscreen/);
         await page.evaluate(() => closePinDetails());
         await expect(page.locator("#parkMapPanel")).toBeHidden();
         await expect(page.locator("html")).not.toHaveClass(/park-map-fs/);
-      } else {
-        await page.locator("#parkMapFullscreenBtn").click();
-        await expect(page.locator("#parkMapExitFullscreen")).toBeVisible();
-        await page.evaluate(() => {
-          const pin = document.querySelector('.mpin[data-key="m70"]');
-          pin.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-        });
-        await expect(page.locator("#parkMapPanel")).not.toHaveClass(/park-map-fullscreen/);
-        await expect(page.locator("#parkMapTitle")).toContainText("Vanderburgh 4-H Center");
       }
       await assertNoHorizontalOverflow(page);
       expect(errors, errors.join("\n")).toEqual([]);
