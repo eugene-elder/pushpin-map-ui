@@ -334,6 +334,11 @@
     b.className = "mark-visited-btn";
     b.setAttribute("aria-pressed", String(on));
     b.textContent = on ? "Visited ✓" : "Mark as Visited";
+    const tip = on
+      ? "Marked as visited — click to remove this park from your visited list."
+      : "Record that you've visited this park and add its state to your My Visited Map.";
+    b.title = tip;
+    b.setAttribute("aria-label", b.textContent + ". " + tip);
     b.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();

@@ -301,7 +301,7 @@ test.describe("Desktop dockable pin details", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("warning chips sit under the park name, start collapsed, expand inline, and support dismiss and undo", async ({ page }) => {
+  test("warning chips sit under the park name, start open when warnings exist, expand inline, and support dismiss and undo", async ({ page }) => {
     const errors = await boot(page, { gcw: 75000 });
     await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').click();
@@ -316,11 +316,9 @@ test.describe("Desktop dockable pin details", () => {
     const titleBox = await title.boundingBox();
     const chipBox = await chips.boundingBox();
     expect(chipBox.y).toBeGreaterThan(titleBox.y);
-    await expect(panel.locator(".pin-warn-expand")).toHaveCount(0);
-    await expect(chips.locator(".pin-warn-chip").first()).toHaveAttribute("aria-pressed", "false");
-
-    await panel.locator(".pin-warn-toggle").click();
+    await expect(panel.locator(".pin-warn-toggle")).toHaveAttribute("aria-expanded", "true");
     await expect(panel.locator(".pin-warn-expand").first()).toBeVisible();
+    await expect(chips.locator(".pin-warn-chip").first()).toHaveAttribute("aria-pressed", "true");
     await expect(panel.locator(".pin-warn-expands")).toContainText("OVER BRIDGE WEIGHT");
     await expect(panel.locator(".warn-ok").first()).toHaveText("Dismiss warning");
     await panel.locator(".warn-ok").first().click();
@@ -362,7 +360,7 @@ test.describe("Desktop dockable pin details", () => {
     await expect(panel.locator("a.coe-call")).toHaveAttribute("href", "tel:4356803101");
     await expect(panel.locator("a.dirlink").first()).toContainText("Directions");
     await expect(panel.locator(".edit-pin-btn")).toHaveCount(0);
-    await expect(page.locator("#satTabSnapshot")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#satTabLive")).toHaveAttribute("aria-selected", "true");
     await page.locator("#satTabLive").click();
     await expect(page.locator("#parkLeaflet")).toBeVisible();
 
@@ -387,6 +385,8 @@ test.describe("Desktop dockable pin details", () => {
     await expect(panel.locator("a.coe-call")).toHaveAttribute("href", "tel:9185550190");
     await expect(panel.locator(".move-pin-btn")).toBeVisible();
 
+    await page.locator("#pinDetailsClose").click();
+    await expect(panel).toBeHidden();
     await revealMapPin(page, "d0");
     await page.locator('.mpin[data-key="d0"]').click();
     await expect(panel).toContainText("Draft Dock Stop");
@@ -397,7 +397,10 @@ test.describe("Desktop dockable pin details", () => {
     await openPinsDrawer(page);
     await page.locator("#q").fill("Steep Dock Lot");
     await closePinsDrawer(page);
-    await page.locator(".mpin.mstay").click();
+    await page.locator("#pinDetailsClose").click();
+    await expect(panel).toBeHidden();
+    await revealMapPin(page, "s0");
+    await page.locator(".mpin.mstay").dispatchEvent("click");
     await expect(panel).toContainText("Steep Dock Lot");
     await expect(panel.locator(".pin-details-primary-actions a.coe-call")).toHaveAttribute("href", "tel:8065550142");
     await expect(panel.locator(".sa-banner a.coe-call, .sa-banner a.dirlink")).toHaveCount(0);
@@ -408,6 +411,9 @@ test.describe("Desktop dockable pin details", () => {
     await page.locator("#q").fill("");
     await closePinsDrawer(page);
 
+    await openPinsDrawer(page);
+    await page.locator("#pinDetailsClose").click();
+    await expect(panel).toBeHidden();
     await openPinsDrawer(page);
     await tapCoe(page);
     await closePinsDrawer(page);
