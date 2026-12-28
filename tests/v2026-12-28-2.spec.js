@@ -9,8 +9,8 @@ const {
 } = require("./helpers");
 
 const ARTIFACT_DIR = "/opt/cursor/artifacts";
-const STICKER_CODES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
-const SHOWCASE = ["TX", "CA", "SD", "ME", "AZ", "CO", "NY", "FL", "AK", "HI", "WA", "UT", "WY", "MT", "RI", "CT", "NJ", "DE", "MD", "MA"];
+const US_STICKER_CODES = ["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
+const SHOWCASE = ["AK", "NY", "TX", "MI", "WI", "MT", "NV", "UT", "FL", "LA", "VT", "SD", "GA", "AL", "MS", "IN", "CA", "AZ", "WA", "CO"];
 
 const DATA = {
   pins: {
@@ -47,25 +47,31 @@ async function bootVisited(page, visited) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, Object.assign({}, DATA, { user_preferences: { visited_states: visited || [] } }));
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.5");
   await openVisitedMap(page);
   return errors;
 }
 
-test("vintage state sticker assets exist and load", async ({ page }) => {
-  for (const code of STICKER_CODES) {
-    const file = path.join(__dirname, "..", "assets", "state-stickers", code + ".svg");
+test("V2 Bold RV sticker assets exist and load", async ({ page }) => {
+  for (const code of US_STICKER_CODES) {
+    const file = path.join(__dirname, "..", "assets", "state-stickers", code + ".webp");
     expect(fs.existsSync(file), file).toBeTruthy();
     expect(fs.statSync(file).size).toBeGreaterThan(400);
-    const res = await page.request.get("/assets/state-stickers/" + code + ".svg");
+    const res = await page.request.get("/assets/state-stickers/" + code + ".webp");
     expect(res.status(), code).toBe(200);
     const body = await res.body();
     expect(body.length, code).toBeGreaterThan(400);
-    expect(body.toString("utf8")).toContain("<svg");
+    expect(body.subarray(0, 4).toString("ascii"), code).toBe("RIFF");
+    expect(body.subarray(8, 12).toString("ascii"), code).toBe("WEBP");
   }
+  const dcFile = path.join(__dirname, "..", "assets", "state-stickers", "DC.svg");
+  expect(fs.existsSync(dcFile), dcFile).toBeTruthy();
+  const dcRes = await page.request.get("/assets/state-stickers/DC.svg");
+  expect(dcRes.status()).toBe(200);
+  expect((await dcRes.body()).toString("utf8")).toContain("<svg");
 });
 
-test("unvisited states stay muted and visited states get clipped vintage sticker fills", async ({ page }) => {
+test("unvisited states stay muted and visited states get clipped V2 sticker fills", async ({ page }) => {
   const errors = await bootVisited(page, ["TX"]);
   await expect(page.locator('#visitedMapSvg .vm-shape[data-code="CA"]')).toHaveClass(/unvisited/);
   await expect(page.locator('#visitedMapSvg .vm-shape[data-code="CA"]')).toHaveAttribute("fill", "#d5dbe3");
@@ -74,13 +80,17 @@ test("unvisited states stay muted and visited states get clipped vintage sticker
   await expect(page.locator('#visitedMapSvg .vm-shape[data-code="TX"]')).toHaveAttribute("fill", "url(#vm-sticker-TX)");
   await expect(page.locator("#vm-sticker-TX")).toHaveCount(1);
   await expect(page.locator("#vm-sticker-TX")).toHaveAttribute("patternUnits", "userSpaceOnUse");
+  await expect(page.locator("#vm-sticker-TX image")).toHaveAttribute("preserveAspectRatio", "xMidYMid slice");
+  await expect(page.locator("#vm-sticker-TX image")).toHaveAttribute("href", "assets/state-stickers/TX.webp");
   const art = await page.evaluate(() => window.getStateStickerArtwork("TX"));
-  expect(art).toBe("assets/state-stickers/TX.svg");
+  expect(art).toBe("assets/state-stickers/TX.webp");
+  const dc = await page.evaluate(() => window.getStateStickerArtwork("DC"));
+  expect(dc).toBe("assets/state-stickers/DC.svg");
   const custom = await page.evaluate(() => {
-    window.customStatePhotoMap.TX = "assets/state-stickers/CA.svg";
+    window.customStatePhotoMap.TX = "assets/state-stickers/CA.webp";
     return window.getStateStickerArtwork("TX");
   });
-  expect(custom).toBe("assets/state-stickers/CA.svg");
+  expect(custom).toBe("assets/state-stickers/CA.webp");
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -133,31 +143,28 @@ test("My Visited Map tap-to-toggle, zoom, pan, and reset still work with sticker
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
-test("showcase sticker map screenshots with western, coastal, and northeast states", async ({ page }) => {
+test("showcase sticker map screenshots with Great Lakes and requested visited states", async ({ page }) => {
   fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
   const errors = await bootVisited(page, SHOWCASE);
   await expect(page.locator("#visitedMapCounter")).toContainText(SHOWCASE.length + " of 50 States");
-  for (const code of ["TX", "CA", "SD", "ME", "AZ", "CO", "NY", "FL", "AK", "HI"]) {
+  for (const code of SHOWCASE) {
     await expect(page.locator('#visitedMapSvg .vm-shape[data-code="' + code + '"]')).toHaveAttribute("fill", "url(#vm-sticker-" + code + ")");
+    await expect(page.locator("#vm-sticker-" + code + " image")).toHaveAttribute("href", "assets/state-stickers/" + code + ".webp");
+    await expect(page.locator("#vm-sticker-" + code + " image")).toHaveAttribute("preserveAspectRatio", "xMidYMid slice");
   }
-  await page.waitForTimeout(400);
-  await page.locator("#visitedMapView").screenshot({ path: path.join(ARTIFACT_DIR, "visited_map_vintage_stickers_overview.png") });
+  const miRings = await page.locator('#visitedMapSvg .vm-shape[data-code="MI"]').getAttribute("d");
+  expect((miRings.match(/M/g) || []).length).toBeGreaterThanOrEqual(2);
+  await page.waitForTimeout(500);
+  await page.locator("#visitedMapView").screenshot({ path: path.join(ARTIFACT_DIR, "visited_map_v2_stickers_overview.png") });
 
   await page.evaluate(() => {
     const svg = document.getElementById("visitedMapSvg");
-    svg.setAttribute("viewBox", "560 340 230 210");
+    svg.setAttribute("viewBox", "470 345 230 175");
   });
-  await page.waitForTimeout(200);
-  await page.locator("#visitedMapView").screenshot({ path: path.join(ARTIFACT_DIR, "visited_map_vintage_stickers_northeast.png") });
-  for (const code of ["NY", "ME", "RI", "CT", "NJ", "DE", "MD", "MA"]) {
+  await page.waitForTimeout(250);
+  await page.locator("#visitedMapView").screenshot({ path: path.join(ARTIFACT_DIR, "visited_map_v2_stickers_great_lakes_northeast.png") });
+  for (const code of ["MI", "WI", "NY", "VT"]) {
     await expect(page.locator('#visitedMapSvg .vm-shape[data-code="' + code + '"]')).toHaveAttribute("fill", "url(#vm-sticker-" + code + ")");
   }
-
-  await page.locator("#visitedZoomReset").click();
-  await page.evaluate(() => {
-    const svg = document.getElementById("visitedMapSvg");
-    svg.setAttribute("viewBox", "230 390 280 230");
-  });
-  await page.locator("#visitedMapView").screenshot({ path: path.join(ARTIFACT_DIR, "visited_map_vintage_stickers_west.png") });
   expect(errors, errors.join("\n")).toEqual([]);
 });

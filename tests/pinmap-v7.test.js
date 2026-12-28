@@ -10,12 +10,12 @@ const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"
 const data = require(path.join(root, "assets", "visited-map-data.js"));
 const visitedJs = fs.readFileSync(path.join(root, "assets", "visited-map.js"), "utf8");
 
-test("app.html and index.html ship HDT Pin Map v2026.12.28.4 My Visited Map", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.28.5 My Visited Map", () => {
   assert.equal(html, indexHtml);
-  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.4"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.4<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.4/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.28\.4/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.5"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.5<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.5/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.28\.5/);
   assert.match(html, /id="visitedMapBtn"/);
   assert.match(html, /My Visited Map/);
   assert.match(html, /Private to your account/);
@@ -38,13 +38,22 @@ test("app.html and index.html ship HDT Pin Map v2026.12.28.4 My Visited Map", ()
   assert.match(visitedJs, /Mark as Visited/);
   assert.match(visitedJs, /function getStateStickerArtwork/);
   assert.match(visitedJs, /customStatePhotoMap/);
+  assert.match(visitedJs, /assets\/state-stickers\/" \+ code \+ "\.webp"/);
+  assert.match(visitedJs, /assets\/state-stickers\/DC\.svg/);
+  assert.match(visitedJs, /preserveAspectRatio: "xMidYMid slice"/);
   assert.match(visitedJs, /patternUnits: "userSpaceOnUse"/);
-  ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"].forEach((code) => {
-    const file = path.join(root, "assets", "state-stickers", code + ".svg");
+  ["AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"].forEach((code) => {
+    const file = path.join(root, "assets", "state-stickers", code + ".webp");
     assert.ok(fs.existsSync(file), file);
     assert.ok(fs.statSync(file).size > 400, code + " sticker too small");
   });
+  const dc = path.join(root, "assets", "state-stickers", "DC.svg");
+  assert.ok(fs.existsSync(dc), dc);
+  assert.ok(fs.statSync(dc).size > 400, "DC sticker too small");
   assert.match(data.source, /Natural Earth/);
+  assert.match(data.source, /land-only without large lakes/);
+  assert.ok(data.shapes.MI.d.split("M").length - 1 >= 2, "Michigan Upper and Lower Peninsulas should stay separate");
+  assert.ok(data.shapes.WI.d.split("M").length - 1 >= 1, "Wisconsin");
   assert.equal(data.usStates.length, 50);
   assert.equal(data.provinces.length, 13);
   ["AK", "HI", "TX", "CA", "ME"].forEach((code) => assert.ok(data.shapes[code] && data.shapes[code].d, code));

@@ -3,16 +3,18 @@
 
 /**
  * Build compact public-domain sticker-map shapes from Natural Earth 1:50m
- * admin-1 boundaries (naturalearthdata.com, public domain).
+ * admin-1 boundaries with large lakes punched out (naturalearthdata.com,
+ * public domain). The lakes-cut land polygons keep the Great Lakes as water
+ * and leave Michigan's Upper and Lower Peninsulas separated.
  *
  * Usage:
- *   node scripts/generate-visited-map-data.js /path/to/ne_50m_admin_1_states_provinces.geojson
+ *   node scripts/generate-visited-map-data.js /path/to/ne_50m_admin_1_states_provinces_lakes.geojson
  */
 
 const fs = require("fs");
 const path = require("path");
 
-const SRC = process.argv[2] || "/tmp/visited-map-src/ne_50m_admin1.geojson";
+const SRC = process.argv[2] || "/tmp/visited-map-src/ne_50m_admin1_lakes.geojson";
 const OUT = path.join(__dirname, "..", "assets", "visited-map-data.js");
 
 const US_STATES = [
@@ -310,7 +312,7 @@ function main() {
   addShape("HI", hiMainProj, 0.35, 0.4, "hi");
 
   const payload = {
-    source: "Natural Earth 1:50m Admin 1 – States, Provinces (public domain, naturalearthdata.com)",
+    source: "Natural Earth 1:50m Admin 1 – States, Provinces, land-only without large lakes (public domain, naturalearthdata.com)",
     viewBox: "0 0 " + VIEW.w + " " + VIEW.h,
     width: VIEW.w,
     height: VIEW.h,
@@ -325,7 +327,7 @@ function main() {
     geojson: geoOut,
   };
 
-  const js = "/* Generated from Natural Earth 1:50m Admin 1 (public domain). Do not edit by hand. */\n"
+  const js = "/* Generated from Natural Earth 1:50m Admin 1 land-only without large lakes (public domain). Do not edit by hand. */\n"
     + "(function (root) {\n"
     + "  var data = " + JSON.stringify(payload) + ";\n"
     + "  if (typeof module === 'object' && module.exports) module.exports = data;\n"
