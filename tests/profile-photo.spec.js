@@ -66,7 +66,7 @@ test.describe("User profile photo", () => {
     await goToWizardPhotoStep(page);
     await expect(page.locator("#rigWizardLead")).toContainText("Add a photo of you or your rig (optional)");
     await expect(page.locator(".wiz-photo-lead")).toContainText("Add a photo of you or your rig (optional)");
-    await expect(page.getByText("Saved locally on this device. Other drivers keep their own photo.")).toBeVisible();
+    await expect(page.getByText("Saved on this device. Your photo stays private to you and isn't shared with other drivers.")).toBeVisible();
     await expect(page.locator("#wizPhotoFile")).toHaveAttribute("accept", "image/*");
     await expect(page.locator("#wizPhotoPreview .profile-avatar-gear")).toBeVisible();
 

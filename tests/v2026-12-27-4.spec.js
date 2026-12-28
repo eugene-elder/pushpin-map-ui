@@ -120,10 +120,10 @@ async function saveShot(page, name) {
   return dest;
 }
 
-test.describe("HDT Pin Map v2026.12.28.2 top-header Move Pin pill and client error log", () => {
+test.describe("HDT Pin Map v2026.12.28.3 top-header Move Pin pill and client error log", () => {
   test("idle header shows only Edit Mode and hides Cancel/Save", async ({ page }) => {
     const errors = await boot(page, { width: 1280, height: 800 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.2");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.3");
     await expect(page.locator("#movePinBar")).toHaveCount(0);
     await expect(page.locator("#movePinCancel")).toBeHidden();
     await expect(page.locator("#movePinSave")).toBeHidden();
@@ -231,14 +231,14 @@ test.describe("HDT Pin Map v2026.12.28.2 top-header Move Pin pill and client err
     expect(writeReport.headers.authorization).toBe("Bearer test-token");
     expect(writeReport.body.method).toBe("POST");
     expect(writeReport.body.status).toBe(502);
-    expect(writeReport.body.app_version).toBe("v2026.12.28.2");
+    expect(writeReport.body.app_version).toBe("v2026.12.28.3");
     expect(writeReport.body).toEqual(expect.objectContaining({
       path: "/api/pins/recalc-moved",
       method: "POST",
       status: 502,
       code: "upstream",
       message: "recalc failed",
-      app_version: "v2026.12.28.2",
+      app_version: "v2026.12.28.3",
     }));
 
     await page.evaluate(() => {
@@ -272,7 +272,7 @@ test.describe("HDT Pin Map v2026.12.28.2 top-header Move Pin pill and client err
     const queued = await page.evaluate(() => JSON.parse(localStorage.getItem("pinmap_pending_errors") || "[]"));
     expect(queued.length).toBeGreaterThan(0);
     expect(queued.length).toBeLessThanOrEqual(20);
-    expect(queued[0].app_version).toBe("v2026.12.28.2");
+    expect(queued[0].app_version).toBe("v2026.12.28.3");
 
     failReports = false;
     await page.reload();

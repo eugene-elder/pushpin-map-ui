@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.28.2</title>
+<title>HDT Pin Map · v2026.12.28.3</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.2"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.3"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1464,7 +1464,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.28.2) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.28.3) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1964,7 +1964,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.28.2) ---------- */
+  /* ---------- My Visited Map (v2026.12.28.3) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2025,7 +2025,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.28.2 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.28.3 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2087,7 +2087,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.28.2 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.28.3 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2214,7 +2214,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.3</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2267,7 +2267,7 @@
           <button type="button" id="editModePill" class="edit-mode-pill hidden" aria-pressed="false" aria-label="Edit Mode is off. Tap to turn on.">Edit Mode OFF</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.28.2</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.28.3</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2527,7 +2527,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.2</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.3</span></div>
     </section>
   </div>
 
@@ -2587,7 +2587,7 @@
     <div class="set-group">
       <h3>Audio</h3>
       <div class="set-row"><label for="setTrainHornAlert">Play train-horn alert sound</label><input type="checkbox" id="setTrainHornAlert"/></div>
-      <p class="set-hint" id="setTrainHornHint">When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved to your private account so it follows you on phone, tablet, and desktop.</p>
+      <p class="set-hint" id="setTrainHornHint">When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Synced across your phone, tablet, and desktop under your account.</p>
       <button type="button" id="setTrainHornExplainerReset">Reset train-horn alerts</button>
       <p class="set-hint" id="setTrainHornExplainerHint">Clears the parks you already heard and brings back the first-time train-horn explanation.</p>
     </div>
@@ -2655,7 +2655,7 @@
     </div>
     <div class="set-group" id="setRigGroup">
       <h3>My Rig (HDT)</h3>
-      <p class="set-hint" id="setRigLocalNote">Saved to your private account so it follows you on phone, tablet, and desktop. Other drivers keep their own rig numbers.</p>
+      <p class="set-hint" id="setRigLocalNote">Synced across your phone, tablet, and desktop under your account. Your rig information stays private to you and isn't shared with other drivers.</p>
       <div class="set-field" id="setProfilePhoto">
         <div class="set-name" id="setProfilePhotoLabel">Profile Photo</div>
         <div class="profile-photo-box">
@@ -2669,7 +2669,7 @@
           </div>
         </div>
         <input type="file" id="setProfileFile" accept="image/*" class="hidden"/>
-        <p class="set-hint">Optional. Saved locally on this device and shown in the top-right Settings button. Other drivers keep their own photo.</p>
+        <p class="set-hint">Optional. Saved on this device and shown in the top-right Settings button. Your photo stays private to you and isn't shared with other drivers.</p>
         <p class="err hidden" id="setProfileError" role="alert"></p>
       </div>
       <button type="button" id="setRigWizard">Run Rig Setup Wizard</button>
@@ -2821,7 +2821,7 @@
   </div>
   <div class="rig-wizard-body">
     <p class="rig-wizard-step" id="rigWizardStep">Step 1 of 4</p>
-    <p class="rig-wizard-lead" id="rigWizardLead">Enter the tractor and trailer lengths HDT Pin Map uses for fit and turning checks. Saved to your private account.</p>
+    <p class="rig-wizard-lead" id="rigWizardLead">Enter the tractor and trailer lengths HDT Pin Map uses for fit and turning checks. Synced across your phone, tablet, and desktop under your account.</p>
     <p class="err hidden" id="wizError" role="alert"></p>
     <div class="wiz-step" data-step="1">
       <div class="wiz-field">
@@ -2879,7 +2879,7 @@
           </div>
         </div>
         <input type="file" id="wizPhotoFile" accept="image/*" class="hidden"/>
-        <p class="set-hint">Saved locally on this device. Other drivers keep their own photo.</p>
+        <p class="set-hint">Saved on this device. Your photo stays private to you and isn't shared with other drivers.</p>
         <p class="err hidden" id="wizPhotoError" role="alert"></p>
       </div>
     </div>
@@ -3026,14 +3026,14 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.2</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.3</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
         <div class="about-count"><b id="aboutRouteCount">–</b><span>Approach Routes</span></div>
       </div>
     </div>
-    <div class="about-pv about-pv-main"><div class="tags"><span class="about-tag p">YOUR ACCOUNT</span><span class="about-tag s">SHARED DATA</span></div><b>Device vs. Shared Data:</b> Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync to your private account. Sign-in and display choices stay on this device. Public parks and Corps campgrounds are shared.</div>
+    <div class="about-pv about-pv-main"><div class="tags"><span class="about-tag p">YOUR ACCOUNT</span><span class="about-tag s">SHARED DATA</span></div><b>Device vs. Shared Data:</b> Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync across your devices under your account. Sign-in and display choices stay on this device. Public parks and Corps campgrounds are shared.</div>
     <section class="about-main">
       <div class="about-mhead"><h2 id="aboutTitle">About HDT Pin Map</h2></div>
       <div class="about-tabs" role="tablist" aria-label="About sections">
@@ -3087,7 +3087,7 @@
         <p><b>Personal PIN Security:</b> Your PIN is one-way hashed on the server — neither the administrator nor the server can ever read or recover your PIN.</p>
         <p><b>Account Info:</b> Your first name, last name, and email are stored only for invite access and account management (no ads, no tracking, never shared or sold).</p>
         <p><b>Your Private Family &amp; Friends Pins:</b> Any personal, Family, or Friend pins you add belong strictly to your account (Personal — Only visible to you), sync automatically across your phone, tablet, and computer, and are never visible to other drivers. Family and Friend pins cannot be submitted to the shared community map. A Visited-only public stop can be sent for admin review, but your personal pin still stays private in your account.</p>
-        <p><b>Synced to your private account:</b> Your Personal, Family, and Friends pins, My Rig dimensions, watched-video checkmarks, disclaimer acceptance, and train-horn alert settings follow you across phone, tablet, and desktop, and they stay with your account even if you clear this browser’s saved files.</p>
+        <p><b>Synced across your phone, tablet, and desktop under your account:</b> Your Personal, Family, and Friends pins, My Rig information, watched-video checkmarks, disclaimer acceptance, and train-horn alert settings stay with your account even if you clear this browser’s saved files.</p>
         <p><b>Saved on this device only:</b> Your short-lived sign-in stays on this device and is cleared when you tap Lock. Display choices such as theme and map view also stay on this device.</p>
         <p><b>Shared community map:</b> Verified public HDT RV parks and Corps of Engineers campgrounds are shared with other drivers.</p>
       </section>
@@ -3362,7 +3362,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.28.2";
+const UI_VERSION = "v2026.12.28.3";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4417,12 +4417,12 @@ function syncGuestUi() {
   const accountCopy = !guest && !!(typeof canSyncAccountPreferences === "function" && canSyncAccountPreferences());
   if ($("setRigLocalNote")) {
     $("setRigLocalNote").textContent = accountCopy
-      ? "Saved to your private account so it follows you on phone, tablet, and desktop. Other drivers keep their own rig numbers."
-      : "Saved on this device. Other drivers keep their own rig numbers.";
+      ? "Synced across your phone, tablet, and desktop under your account. Your rig information stays private to you and isn't shared with other drivers."
+      : "Saved on this device. Your rig information stays private to you and isn't shared with other drivers.";
   }
   if ($("setTrainHornHint")) {
     $("setTrainHornHint").textContent = accountCopy
-      ? "When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved to your private account so it follows you on phone, tablet, and desktop."
+      ? "When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Synced across your phone, tablet, and desktop under your account."
       : "When a stop is flagged for train noise, opening it the first time plays a short train-horn clip. After that, the same stop stays quiet unless you re-arm it. Turn this off to mute the sound, and turn it back on here anytime. Saved on this device.";
   }
 }
@@ -10787,12 +10787,12 @@ const SETTING_INFO = [
   ['label[for="setRigKingpin"]', "Kingpin to Axle Center", "Measure from the kingpin to the midpoint between two axles, or to the center axle on a 3-axle rig. Default is 31 ft. Used for turning radius and off-tracking."],
   ['label[for="setRigGcw"]', "Gross Combined Weight", "Optional. Loaded tractor plus RV combined weight in pounds, for bridges with posted weight limits. Leave blank if you do not know it."],
   ['label[for="setRigAxle"]', "Heaviest Axle Weight", "Optional. Weight on the heaviest axle, in pounds, for bridges with posted axle limits. Leave blank if you do not know it."],
-  ["#setRigReset", "Reset rig defaults", "Puts only the My Rig dimensions back to tractor 31 ft, trailer 42 ft, combined 72 ft, 13 ft 3 in tall, kingpin 31 ft, and blank weights. Warning preferences stay as they are."],
+  ["#setRigReset", "Reset rig defaults", "Puts only the My Rig information back to tractor 31 ft, trailer 42 ft, combined 72 ft, 13 ft 3 in tall, kingpin 31 ft, and blank weights. Warning preferences stay as they are."],
   ["#setWarnCatsTitle", "Warning Categories", "Each warning category can Alert (full Red/Amber cab alerts), Caution (never louder than Amber), or Mute (no cab alert, still shown as a muted note on the pin)."],
   ['label[for="setWarnSensitivity"]', "Sensitivity", "Controls how strict your safety warnings are on this device. Standard is balanced for most drivers. Conservative warns earlier — good if you're new to big rigs. Relaxed alerts only on serious hazards — for experienced drivers who want fewer warnings. Warning colors appear on each park's safety badge, warning cards, and the slide-in alert banner."],
   ["#setWarnReset", "Reset Preferences", "Puts Warning Categories back to Alert and Sensitivity back to Standard. Rig dimensions and acknowledged warnings stay as they are."],
   ["#setAckClear", "Clear Acknowledged Warnings", "Clears every warning you dismissed on this device, so those Red and Amber cab alerts can show again. This is a personal local dismissal, not a public all-clear."],
-  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts (back on), list and startup choices, My Rig dimensions, warning preferences, and acknowledged warnings. Your pins, PIN and watched videos are not touched."],
+  ["#setReset", "Reset to Defaults", "Puts every setting on this page back to how it came: theme, text size, zooms, Nearby radius, Drafts (back on), list and startup choices, My Rig information, warning preferences, and acknowledged warnings. Your pins, PIN and watched videos are not touched."],
   ["#setScreenPreviewSwitch", "Screen Preview", "Admin only. Desktop shows the normal full window. Tablet frames the live app as a landscape in-truck tablet. Phone frames it as a portrait phone. The preview scales to fit this browser window, including portrait desktop monitors. Use Desktop, Exit Preview, or Escape to return to the full window."],
 ];
 let infoOpenBtn = null;
@@ -13855,7 +13855,7 @@ function showRigWizardStep(step) {
   document.querySelectorAll("#rigWizard .wiz-step").forEach((n) => n.classList.toggle("hidden", Number(n.dataset.step) !== rigWizardStep));
   $("rigWizardStep").textContent = "Step " + rigWizardStep + " of 4";
   const savedWhere = (typeof canSyncAccountPreferences === "function" && canSyncAccountPreferences())
-    ? "Saved to your private account."
+    ? "Synced across your phone, tablet, and desktop under your account."
     : "Saved on this device.";
   const leads = [
     "Enter the tractor and trailer lengths HDT Pin Map uses for fit and turning checks. " + savedWhere,
@@ -15613,7 +15613,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.28.2 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.28.3 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -17095,7 +17095,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.28.2 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.28.3 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for 72 ft HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],

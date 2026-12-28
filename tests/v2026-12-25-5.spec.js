@@ -329,10 +329,10 @@ test("Help / About Device vs Shared Data explains account sync and device-only i
   await page.locator("#menuHelpAbout").click();
   await expect(page.locator("#aboutModal")).toBeVisible();
   await expect(page.locator(".about-pv")).toContainText("Device vs. Shared Data");
-  await expect(page.locator(".about-pv")).toContainText("Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync to your private account");
+  await expect(page.locator(".about-pv")).toContainText("Personal pins, My Rig, watched videos, disclaimer acceptance, and train-horn alerts sync across your devices under your account");
   await expect(page.locator(".about-pv")).toContainText("Sign-in and display choices stay on this device");
-  await expect(page.locator("#aboutPrivacy")).toContainText("Synced to your private account");
-  await expect(page.locator("#aboutPrivacy")).toContainText("My Rig dimensions, watched-video checkmarks, disclaimer acceptance, and train-horn alert settings");
+  await expect(page.locator("#aboutPrivacy")).toContainText("Synced across your phone, tablet, and desktop under your account");
+  await expect(page.locator("#aboutPrivacy")).toContainText("My Rig information, watched-video checkmarks, disclaimer acceptance, and train-horn alert settings");
   await expect(page.locator("#aboutPrivacy")).toContainText("Saved on this device only");
   await expect(page.locator("#aboutPrivacy")).toContainText("cleared when you tap Lock");
   await expect(page.locator("#aboutPrivacy")).toContainText("theme and map view");
