@@ -194,7 +194,7 @@ test.describe("HDT Pin Map v2026.12.28.2 Pin Details Videos section", () => {
         weightTop: document.querySelector('#pinDetailsPanel .pin-sec[data-section="weight"]').getBoundingClientRect().top,
       };
     });
-    expect(order.secs).toEqual(["videos", "weight", "fit", "approach", "park"]);
+    expect(order.secs).toEqual(["videos", "weight", "fit", "approach", "park", "fees"]);
     expect(order.hooksBottom).toBeGreaterThan(0);
     expect(order.videosTop).toBeGreaterThan(order.hooksBottom - 1);
     expect(order.weightTop).toBeGreaterThan(order.videosTop);

@@ -1314,12 +1314,88 @@
       background: transparent; color: var(--ink);
     }
     .pin-sec-h .pin-sec-label { flex: 1 1 auto; }
+    .pin-sec-head { display: flex; align-items: center; gap: 0; width: 100%; }
+    .pin-sec-head .pin-sec-h { flex: 1 1 auto; width: auto; min-width: 0; }
+    .pin-sec-head .info-i { margin-right: 2px; }
     .pin-sec-chevron { flex: none; width: 1.1em; font-size: 1rem; line-height: 1; }
     .pin-sec-body { padding: 0 10px 10px; }
     .pin-sec.collapsed .pin-sec-body { display: none; }
     .pin-sec.collapsed .pin-sec-h { border-radius: 12px; }
+    .pin-sec.collapsed .pin-sec-head .pin-sec-h { border-radius: 12px 0 0 12px; }
     .pin-sec.danger { border-color: var(--stop); background: var(--stop-bg); }
     .pin-sec.danger .pin-sec-h { color: var(--stop); }
+    .pin-fees-list { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 8px; }
+    .pin-fee-item {
+      display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 10px;
+      border: 1.5px solid var(--line); border-radius: 10px; background: var(--card);
+    }
+    .pin-fee-check {
+      flex: none; display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; margin-top: 1px; border-radius: 50%;
+      background: var(--chip-on); color: var(--chip-on-ink);
+    }
+    .pin-fee-check svg { width: 14px; height: 14px; display: block; }
+    .pin-fee-main { flex: 1 1 auto; min-width: 0; }
+    .pin-fee-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+    .pin-fee-label { font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+    .pin-fee-badge {
+      flex: none; padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 800;
+      background: var(--chip); color: var(--ink); border: 1px solid var(--line);
+    }
+    .pin-fee-note { margin: 3px 0 0; color: var(--ink2); font-size: .82rem; line-height: 1.35; overflow-wrap: anywhere; }
+    .pin-fee-was { margin: 2px 0 0; color: var(--muted); font-size: .72rem; font-weight: 700; }
+    .pin-fee-kind, .pin-fee-time {
+      flex: none; padding: 1px 8px; border-radius: 999px; font-size: .72rem; font-weight: 800;
+      border: 1px solid var(--line); background: var(--card2); color: var(--ink);
+    }
+    .pin-fee-kind.mandatory { border-color: var(--chip-on); background: var(--chip-on); color: var(--chip-on-ink); }
+    .pin-fee-kind.conditional { border-color: #c47b00; background: var(--warn-bg); color: var(--warn); }
+    .pin-fee-time { font-weight: 700; color: var(--ink2); }
+    .pin-details-fees-empty { margin: 2px 0 0; }
+    .pin-fees-source {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+      margin: 10px 0 0; padding: 8px 10px; border-radius: 10px;
+      background: var(--card); border: 1.5px solid var(--line);
+      color: var(--ink2); font-size: .82rem; line-height: 1.4;
+    }
+    .pin-fees-source a {
+      font-weight: 800; color: var(--act); text-decoration: underline; text-underline-offset: 2px;
+    }
+    .pin-fees-refresh {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      margin: 8px 0 0;
+    }
+    .pin-fees-update {
+      min-height: 32px; padding: 4px 12px; border-radius: 999px;
+      border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+      font-weight: 800; cursor: pointer;
+    }
+    .pin-fees-update:disabled { opacity: .7; cursor: default; }
+    .pin-fees-refresh-status { color: var(--ink2); font-size: .78rem; font-weight: 700; }
+    .pin-fees-history {
+      position: relative; margin: 2px 0 10px; padding: 8px 10px 6px;
+      border: 1.5px solid var(--line); border-radius: 10px; background: var(--card);
+    }
+    .pin-fees-history-h { margin: 0 0 4px; font-size: .74rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .pin-fees-history-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 4px; }
+    .pin-fees-history-key { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 800; color: var(--ink2); }
+    .pin-fees-history-key::before { content: ""; width: 14px; height: 0; border-top: 2.5px solid currentColor; }
+    .pin-fees-history-key.nightly { color: var(--act); }
+    .pin-fees-history-key.resort { color: #c47b00; }
+    .pin-fees-history svg { display: block; width: 100%; height: 108px; }
+    .pin-fees-history-x { fill: currentColor; font-size: 9px; font-weight: 700; }
+    .pin-fees-history-seg.nightly, .pin-fees-history-dot.nightly { stroke: var(--act); fill: var(--act); }
+    .pin-fees-history-seg.resort, .pin-fees-history-dot.resort { stroke: #c47b00; fill: #c47b00; }
+    .pin-fees-history-tip {
+      position: absolute; z-index: 2; max-width: calc(100% - 16px); padding: 4px 8px; border-radius: 8px;
+      background: var(--ink); color: var(--card); font-size: .75rem; font-weight: 700;
+      pointer-events: none; white-space: normal; box-shadow: var(--shadow);
+    }
+    .pin-fees-history-tip.hidden { display: none; }
+    html[data-theme=night] .pin-fee-item, html[data-theme=night] .pin-fees-source, html[data-theme=night] .pin-fees-history { background: #1b2740; border-color: #4a5d82; }
+    @media (prefers-color-scheme: dark) {
+      html[data-theme=auto] .pin-fee-item, html[data-theme=auto] .pin-fees-source, html[data-theme=auto] .pin-fees-history { background: #1b2740; border-color: #4a5d82; }
+    }
     .pin-details-videos .vhead { margin: 4px 0 2px; }
     .pin-details-videos .vid:first-of-type { border-top: 0; }
     .pin-details-videos-empty { margin: 2px 0 0; }
@@ -6191,6 +6267,11 @@ function normCoePark(d, i) {
     warnings: Array.isArray(d.warnings) ? d.warnings.filter((w) => w && typeof w === "object") : [],
     videos: [].concat(Array.isArray(d.hdt_videos) ? d.hdt_videos : [], Array.isArray(d.videos) ? d.videos : []).filter((v) => v && typeof v === "object").map((v) => Object.assign({}, v, { id: v.id || v.video_id || "" })),
     hdt_videos: Array.isArray(d.hdt_videos) ? d.hdt_videos.filter((v) => v && typeof v === "object").map((v) => Object.assign({}, v, { id: v.id || v.video_id || "" })) : [],
+    fees: (d.fees && typeof d.fees === "object") ? d.fees : [],
+    fees_source_url: d.fees_source_url || "",
+    fees_updated_at: d.fees_updated_at || null,
+    fees_checked_at: d.fees_checked_at || null,
+    website: strField(d.website) || "",
     call_verification: {
       verified_at: cv.verified_at || null,
       gatehouse_clearance_in: cv.gatehouse_clearance_in == null ? null : cv.gatehouse_clearance_in,
@@ -12677,6 +12758,533 @@ function detailsApproachCol(p) {
   }
   return col;
 }
+const PIN_FEE_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FEES_INFO_TEXT = "Checklist of fees located from the park's website.";
+const FEE_HISTORY_GAP_DAYS = 120;
+const FEE_HISTORY_WINDOW_DAYS = 730;
+function pinFeeText(v) {
+  return v == null ? "" : String(v).trim();
+}
+function pinFeeParseDate(s) {
+  const raw = pinFeeText(s);
+  if (!raw) return null;
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const d = new Date(raw);
+  return isNaN(d) ? null : d;
+}
+function pinFeeDateLabel(s) {
+  const d = pinFeeParseDate(s);
+  if (!d) return "";
+  return d.toLocaleDateString(undefined, { dateStyle: "medium" });
+}
+function pinFeeMoney(v) {
+  if (typeof v === "number" && Number.isFinite(v)) {
+    const rounded = Math.round(v * 100) / 100;
+    return "$" + (Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2));
+  }
+  const text = pinFeeText(v);
+  if (!text) return "";
+  if (/^\$/.test(text)) return text;
+  const n = Number(text.replace(/[$,]/g, ""));
+  return Number.isFinite(n) ? pinFeeMoney(n) : text;
+}
+function pinFeeHistoryAmount(v) {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  const text = pinFeeText(v);
+  if (!text) return null;
+  const n = Number(text.replace(/[$,]/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+function pinFeesRecord(p) {
+  const empty = { items: [], history: [], source_label: "", source_url: "", site_effective_date: "", checked_at: "" };
+  if (!p) return empty;
+  const raw = p.fees;
+  if (Array.isArray(raw)) {
+    return Object.assign({}, empty, {
+      items: raw,
+      source_url: pinFeeText(p.fees_source_url),
+      checked_at: pinFeeText(p.fees_checked_at || p.fees_updated_at),
+    });
+  }
+  if (raw && typeof raw === "object") {
+    return {
+      items: Array.isArray(raw.items) ? raw.items : [],
+      history: Array.isArray(raw.history) ? raw.history : [],
+      source_label: pinFeeText(raw.source_label),
+      source_url: pinFeeText(raw.source_url || p.fees_source_url),
+      site_effective_date: pinFeeText(raw.site_effective_date),
+      checked_at: pinFeeText(raw.checked_at || p.fees_checked_at || p.fees_updated_at),
+    };
+  }
+  return empty;
+}
+function pinFeeApplicability(v) {
+  const s = pinFeeText(v).toLowerCase();
+  if (!s) return null;
+  if (s === "mandatory" || s === "required") return { key: "mandatory", label: "Mandatory" };
+  if (s === "conditional" || s === "optional") return { key: "conditional", label: "Conditional" };
+  return { key: "other", label: titleCase(s) };
+}
+function pinFees(p) {
+  const out = [];
+  pinFeesRecord(p).items.forEach((item) => {
+    if (typeof item === "string") {
+      const label = item.trim();
+      if (label) out.push({ label, amount: "", frequency: "", applicability: null, timeframe: "", description: "", url: "" });
+      return;
+    }
+    if (!item || typeof item !== "object") return;
+    const label = pinFeeText(item.name || item.label);
+    if (!label) return;
+    out.push({
+      label,
+      amount: pinFeeText(item.amount),
+      frequency: pinFeeText(item.frequency || item.period),
+      applicability: pinFeeApplicability(item.applicability),
+      timeframe: pinFeeText(item.timeframe),
+      description: pinFeeText(item.description || item.note),
+      url: pinFeeText(item.url),
+      previous_amount: item.previous_amount,
+      previous_date: pinFeeText(item.previous_date || item.previous_amount_date),
+    });
+  });
+  return out;
+}
+function pinFeeAmountPeriod(fee) {
+  const amount = pinFeeText(fee && fee.amount);
+  const frequency = pinFeeText(fee && (fee.frequency || fee.period));
+  if (amount && frequency) return amount + " · " + frequency;
+  return amount || frequency;
+}
+function pinWebsiteUrl(p) {
+  if (!p) return null;
+  return safeUrl(p.website) || safeUrl(p.park_website) || safeUrl(p.primary && p.primary.website) || null;
+}
+function pinFeesSource(p, fees) {
+  const rec = pinFeesRecord(p);
+  const page = safeUrl(rec.source_url);
+  const label = rec.source_label || "Park fees page";
+  if (page) return { url: page, label };
+  for (const fee of fees || []) {
+    const itemUrl = safeUrl(fee && fee.url);
+    if (itemUrl) return { url: itemUrl, label };
+  }
+  if ((fees || []).length) {
+    const site = pinWebsiteUrl(p);
+    if (site) return { url: site, label: rec.source_label || "View on park website" };
+  }
+  return null;
+}
+function pinFeesUpdatedLabel(p) {
+  const rec = pinFeesRecord(p);
+  return pinFeeDateLabel(rec.checked_at) || "";
+}
+function pinFeesEffectiveLabel(p) {
+  const rec = pinFeesRecord(p);
+  const effective = pinFeeDateLabel(rec.site_effective_date);
+  const checked = pinFeeDateLabel(rec.checked_at);
+  if (!effective || effective === checked) return "";
+  return effective;
+}
+function pinFeeIsoDate(d) {
+  if (!d) return "";
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function pinFeeHistoryNightly(row) {
+  const nightly = pinFeeHistoryAmount(row && row.nightly_rate);
+  if (nightly != null) return nightly;
+  return pinFeeHistoryAmount(row && row.amount);
+}
+function pinFeeHistoryRecords(p) {
+  const pts = [];
+  pinFeesRecord(p).history.forEach((row) => {
+    if (!row || typeof row !== "object") return;
+    const date = pinFeeParseDate(row.date);
+    if (!date) return;
+    const nightly = pinFeeHistoryNightly(row);
+    const resort = pinFeeHistoryAmount(row.resort_fee);
+    if (nightly == null && resort == null) return;
+    const combined = pinFeeHistoryAmount(row.combined_mandatory_total);
+    pts.push({
+      date,
+      nightly,
+      resort,
+      combined: combined != null ? combined : (nightly != null && resort != null ? nightly + resort : nightly),
+      amount: nightly != null ? nightly : resort,
+      label: pinFeeText(row.label),
+      season: pinFeeText(row.season || row.effective_range),
+      dateText: pinFeeDateLabel(row.date),
+      items: Array.isArray(row.items) ? row.items : [],
+    });
+  });
+  pts.sort((a, b) => a.date - b.date);
+  return pts;
+}
+function pinFeeHistoryPoints(p) {
+  const pts = pinFeeHistoryRecords(p);
+  if (!pts.length) return pts;
+  const cutoff = pts[pts.length - 1].date.getTime() - FEE_HISTORY_WINDOW_DAYS * 86400000;
+  return pts.filter((pt) => pt.date.getTime() >= cutoff);
+}
+function pinFeeIsSeasonalMandatory(fee) {
+  if (!fee) return false;
+  if (fee.applicability && fee.applicability.key === "conditional") return false;
+  const name = pinFeeText(fee.label).toLowerCase();
+  return /nightly rate|\bnightly\b|resort fee|full hookup|overnight/.test(name);
+}
+function pinFeeChecklistItems(p, graphShown) {
+  const fees = pinFees(p);
+  if (!graphShown) return fees;
+  return fees.filter((fee) => !pinFeeIsSeasonalMandatory(fee));
+}
+function pinFeeWasNote(p, fee) {
+  if (!fee || pinFeeIsSeasonalMandatory(fee)) return "";
+  const current = pinFeeHistoryAmount(fee.amount);
+  let prevAmount = pinFeeHistoryAmount(fee.previous_amount);
+  let prevDate = pinFeeText(fee.previous_date);
+  if (prevAmount == null) {
+    const rows = pinFeeHistoryRecords(p);
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const snap = (rows[i].items || []).find((item) => {
+        if (!item || typeof item !== "object") return false;
+        return pinFeeText(item.name || item.label).toLowerCase() === pinFeeText(fee.label).toLowerCase();
+      });
+      if (!snap) continue;
+      const amount = pinFeeHistoryAmount(snap.amount);
+      if (amount == null || (current != null && amount === current)) continue;
+      prevAmount = amount;
+      prevDate = pinFeeIsoDate(rows[i].date);
+      break;
+    }
+  }
+  if (prevAmount == null || (current != null && prevAmount === current)) return "";
+  const money = pinFeeMoney(prevAmount);
+  return prevDate ? "was " + money + " on " + prevDate : "was " + money;
+}
+const FEE_HISTORY_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function pinFeeHistoryAxisKind(minDate, maxDate) {
+  const spanDays = Math.max(0, (maxDate.getTime() - minDate.getTime()) / 86400000);
+  if (maxDate.getFullYear() - minDate.getFullYear() >= 2 || spanDays >= 730) return "year";
+  if (spanDays >= 60) return "month";
+  return "day";
+}
+function pinFeeHistoryAxisLabel(date, kind) {
+  if (!date) return "";
+  if (kind === "year") return String(date.getFullYear());
+  if (kind === "month") return FEE_HISTORY_MONTHS[date.getMonth()] + " '" + String(date.getFullYear()).slice(-2);
+  return FEE_HISTORY_MONTHS[date.getMonth()] + " " + date.getDate();
+}
+function pinFeeHistoryAxisTicks(minDate, maxDate) {
+  const minT = minDate.getTime();
+  const maxT = maxDate.getTime();
+  const span = Math.max(1, maxT - minT);
+  const kind = pinFeeHistoryAxisKind(minDate, maxDate);
+  const ticks = [
+    { date: minDate, edge: "start", label: pinFeeHistoryAxisLabel(minDate, kind) },
+    { date: maxDate, edge: "end", label: pinFeeHistoryAxisLabel(maxDate, kind) },
+  ];
+  const addMid = (date) => {
+    const t = date.getTime();
+    if (!(t > minT && t < maxT)) return;
+    const frac = (t - minT) / span;
+    if (frac < 0.14 || frac > 0.86) return;
+    ticks.push({ date, edge: "mid", label: pinFeeHistoryAxisLabel(date, kind) });
+  };
+  if (kind === "year") {
+    for (let y = minDate.getFullYear() + 1; y < maxDate.getFullYear(); y++) addMid(new Date(y, 0, 1));
+  } else if (kind === "month") {
+    addMid(new Date(minT + span / 2));
+  }
+  ticks.sort((a, b) => a.date - b.date);
+  return { kind, ticks };
+}
+function pinFeeHistoryTipText(pt) {
+  const parts = [pt.dateText];
+  if (pt.season) parts.push(pt.season);
+  if (pt.label) parts.push(pt.label);
+  if (pt.nightly != null) parts.push("Nightly " + pinFeeMoney(pt.nightly));
+  if (pt.resort != null) parts.push("Resort " + pinFeeMoney(pt.resort));
+  if (pt.combined != null && (pt.resort != null || pt.nightly != null)) parts.push("Combined " + pinFeeMoney(pt.combined));
+  return parts.join(" · ");
+}
+function detailsFeesHistoryChart(p) {
+  const records = pinFeeHistoryPoints(p);
+  const nightly = records.filter((pt) => pt.nightly != null);
+  const resort = records.filter((pt) => pt.resort != null);
+  if (nightly.length < 2) return null;
+  const wrap = el("div", { class: "pin-fees-history" });
+  wrap.append(el("div", { class: "pin-fees-history-h", text: "Price history" }));
+  const legend = el("div", { class: "pin-fees-history-legend" });
+  legend.append(el("span", { class: "pin-fees-history-key nightly", text: "Nightly Rate" }));
+  if (resort.length >= 2) legend.append(el("span", { class: "pin-fees-history-key resort", text: "Resort Fee" }));
+  wrap.append(legend);
+  const svgH = 108;
+  const svg = sv("svg", { viewBox: "0 0 280 " + svgH, role: "img", "aria-label": "Fee price history" });
+  const left = 38, right = 268, top = 12, bottom = 78;
+  const spanPoints = nightly.concat(resort.length >= 2 ? resort : []);
+  spanPoints.sort((a, b) => a.date - b.date);
+  const minDate = spanPoints[0].date;
+  const maxDate = spanPoints[spanPoints.length - 1].date;
+  const minT = minDate.getTime();
+  const maxT = maxDate.getTime();
+  svg.setAttribute("data-span-start", pinFeeIsoDate(minDate));
+  svg.setAttribute("data-span-end", pinFeeIsoDate(maxDate));
+  const amounts = nightly.map((pt) => pt.nightly).concat(resort.length >= 2 ? resort.map((pt) => pt.resort) : []);
+  let minA = Math.min.apply(null, amounts);
+  let maxA = Math.max.apply(null, amounts);
+  if (minA === maxA) { minA -= 1; maxA += 1; }
+  const xOf = (d) => left + ((d.getTime() - minT) / Math.max(1, maxT - minT)) * (right - left);
+  const yOf = (a) => bottom - ((a - minA) / (maxA - minA)) * (bottom - top);
+  svg.append(
+    sv("text", { x: "2", y: String(top + 4), class: "pin-fees-history-max", fill: "currentColor", "font-size": "10", "font-weight": "700" }),
+    sv("text", { x: "2", y: String(bottom + 2), class: "pin-fees-history-min", fill: "currentColor", "font-size": "10", "font-weight": "700" })
+  );
+  svg.querySelector(".pin-fees-history-max").textContent = pinFeeMoney(Math.max.apply(null, amounts));
+  svg.querySelector(".pin-fees-history-min").textContent = pinFeeMoney(Math.min.apply(null, amounts));
+  svg.append(sv("line", { x1: String(left), y1: String(top), x2: String(left), y2: String(bottom), stroke: "currentColor", "stroke-opacity": "0.25" }));
+  svg.append(sv("line", { x1: String(left), y1: String(bottom), x2: String(right), y2: String(bottom), stroke: "currentColor", "stroke-opacity": "0.25" }));
+  pinFeeHistoryAxisTicks(minDate, maxDate).ticks.forEach((tick) => {
+    const x = xOf(tick.date);
+    svg.append(sv("line", {
+      class: "pin-fees-history-tick",
+      x1: String(x), y1: String(bottom), x2: String(x), y2: String(bottom + 4),
+      stroke: "currentColor", "stroke-opacity": "0.45",
+    }));
+    const label = sv("text", {
+      class: tick.edge === "start" ? "pin-fees-history-x pin-fees-history-x-start" : tick.edge === "end" ? "pin-fees-history-x pin-fees-history-x-end" : "pin-fees-history-x pin-fees-history-x-mid",
+      x: String(x),
+      y: String(bottom + 16),
+      "text-anchor": tick.edge === "start" ? "start" : tick.edge === "end" ? "end" : "middle",
+    });
+    label.textContent = tick.label;
+    svg.append(label);
+  });
+  const tip = el("div", { class: "pin-fees-history-tip hidden" });
+  const drawSeries = (series, key) => {
+    for (let i = 1; i < series.length; i++) {
+      const a = series[i - 1], b = series[i];
+      const gapDays = (b.date.getTime() - a.date.getTime()) / 86400000;
+      const line = sv("line", {
+        class: "pin-fees-history-seg " + key + (gapDays > FEE_HISTORY_GAP_DAYS ? " gap" : ""),
+        x1: String(xOf(a.date)), y1: String(yOf(a[key])),
+        x2: String(xOf(b.date)), y2: String(yOf(b[key])),
+        "stroke-width": "2", "stroke-linecap": "round", fill: "none",
+      });
+      if (gapDays > FEE_HISTORY_GAP_DAYS) line.setAttribute("stroke-dasharray", "5 4");
+      svg.append(line);
+    }
+    series.forEach((pt) => {
+      const cx = xOf(pt.date), cy = yOf(pt[key]);
+      const dot = sv("circle", {
+        class: "pin-fees-history-dot " + key,
+        cx: String(cx), cy: String(cy), r: "4.5",
+      });
+      dot.setAttribute("tabindex", "0");
+      const show = () => {
+        tip.textContent = pinFeeHistoryTipText(pt);
+        tip.classList.remove("hidden");
+        const box = wrap.getBoundingClientRect();
+        const svgBox = svg.getBoundingClientRect();
+        const px = svgBox.left - box.left + (cx / 280) * svgBox.width;
+        const py = svgBox.top - box.top + (cy / svgH) * svgBox.height;
+        tip.style.left = Math.max(8, Math.min(box.width - 8, px)) + "px";
+        tip.style.top = Math.max(8, py - 28) + "px";
+      };
+      const hide = () => tip.classList.add("hidden");
+      dot.addEventListener("mouseenter", show);
+      dot.addEventListener("focus", show);
+      dot.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); show(); });
+      dot.addEventListener("mouseleave", hide);
+      dot.addEventListener("blur", hide);
+      svg.append(dot);
+    });
+  };
+  drawSeries(nightly, "nightly");
+  if (resort.length >= 2) drawSeries(resort, "resort");
+  wrap.append(svg, tip);
+  return wrap;
+}
+function canRefreshPinFees() {
+  const s = typeof getSession === "function" ? getSession() : null;
+  return !!(s && s.role !== "guest");
+}
+function pinFeesRefreshCollection(p) {
+  if (!p) return "pins";
+  if (typeof isCoePark === "function" && isCoePark(p)) return "coe";
+  if (p.layer === "btbt") return "btbt";
+  return "pins";
+}
+function pinFeesRefreshKey(p) {
+  return typeof pinKey === "function" ? pinKey(p) : pinSafetyKey(p);
+}
+function applyPinFeesRefresh(p, fees) {
+  if (!p || fees == null) return p;
+  p.fees = fees;
+  if (typeof isCoePark === "function" && isCoePark(p)) {
+    const park = (typeof coeParks === "function" ? coeParks() : []).find((q) => q && (q.key === p.key || q.id === p.id));
+    if (park) park.fees = fees;
+  } else if (p.layer === "btbt") {
+    const src = ((typeof DATA !== "undefined" && DATA && DATA.btbt_pins) || []).find((q) => Number(q.number) === Number(p.number));
+    if (src) src.fees = fees;
+  } else {
+    const src = ((typeof DATA !== "undefined" && DATA && DATA.pins) || []).find((q) => Number(q.number) === Number(p.number));
+    if (src) src.fees = fees;
+  }
+  if (typeof invalidatePinCaches === "function") invalidatePinCaches();
+  return p;
+}
+function pinFeesRefreshMessage(status, body) {
+  if (status === "cooldown") return "Already checked today.";
+  if (status === "unchanged") return "No change — fees are up to date.";
+  if (status === "updated") return "Fees updated from park website.";
+  if (status === "no_website") return "No park website on file to check.";
+  if (body && body.message) return String(body.message);
+  return "Couldn't check fees right now. Try again later.";
+}
+function pinFeesShouldApplyRefresh(p, payload) {
+  if (!payload || payload.fees == null) return false;
+  if (payload.status === "updated") return true;
+  if (payload.status !== "unchanged") return false;
+  const next = pinFeeText((payload.fees && payload.fees.checked_at) || payload.checked_at);
+  const prev = pinFeesRecord(p).checked_at;
+  return !!(next && next !== prev);
+}
+let pinFeesRefreshBusy = false;
+let pinFeesRefreshNote = { key: "", text: "" };
+function pinFeesRefreshRow(p) {
+  if (!canRefreshPinFees()) return null;
+  const key = pinFeesRefreshKey(p);
+  const row = el("div", { class: "pin-fees-refresh" });
+  const btn = el("button", {
+    type: "button",
+    class: "pin-fees-update",
+    text: pinFeesRefreshBusy && pinFeesRefreshNote.key === key ? "Checking..." : "Update",
+  });
+  btn.disabled = !!(pinFeesRefreshBusy && pinFeesRefreshNote.key === key);
+  const status = el("span", { class: "pin-fees-refresh-status" });
+  if (pinFeesRefreshNote.key === key && pinFeesRefreshNote.text && !pinFeesRefreshBusy) status.textContent = pinFeesRefreshNote.text;
+  btn.addEventListener("click", async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (pinFeesRefreshBusy) return;
+    pinFeesRefreshBusy = true;
+    pinFeesRefreshNote = { key, text: "" };
+    btn.disabled = true;
+    btn.textContent = "Checking...";
+    status.textContent = "";
+    try {
+      const payload = await api("/api/pins/refresh-fees", {
+        method: "POST",
+        body: { collection: pinFeesRefreshCollection(p), pin_key: key },
+      });
+      const message = pinFeesRefreshMessage(payload && payload.status, payload);
+      pinFeesRefreshNote = { key, text: message };
+      if (pinFeesShouldApplyRefresh(p, payload)) {
+        applyPinFeesRefresh(p, payload.fees);
+        pinFeesRefreshBusy = false;
+        if (typeof detailsSectionOpen === "object") detailsSectionOpen.fees = true;
+        const live = (typeof isCoePark === "function" && isCoePark(p))
+          ? ((typeof coeParks === "function" ? coeParks() : []).find((q) => q && q.key === p.key) || p)
+          : ((typeof allPins === "function" ? allPins() : []).find((q) => pinFeesRefreshKey(q) === key) || p);
+        if (typeof fillPinDetails === "function") {
+          fillPinDetails(live, {
+            keepScroll: true,
+            anchorHeader: () => {
+              const body = $("pinDetailsBody");
+              return body && body.querySelector('.pin-sec[data-section="fees"] .pin-sec-h');
+            },
+          });
+        }
+        return;
+      }
+    } catch (err) {
+      const body = err && err.body ? err.body : null;
+      pinFeesRefreshNote = {
+        key,
+        text: err && err.status === 429
+          ? pinFeesRefreshMessage("", body)
+          : "Couldn't check fees right now. Try again later.",
+      };
+    }
+    pinFeesRefreshBusy = false;
+    btn.disabled = false;
+    btn.textContent = "Update";
+    status.textContent = pinFeesRefreshNote.text;
+  });
+  row.append(btn, status);
+  return row;
+}
+function detailsFeesCol(p) {
+  const col = el("div", { class: "pin-details-col pin-details-fees" });
+  const fees = pinFees(p);
+  const chart = detailsFeesHistoryChart(p);
+  if (chart) col.append(chart);
+  const checklist = pinFeeChecklistItems(p, !!chart);
+  if (!fees.length) {
+    col.append(el("div", { class: "small pin-details-fees-empty", text: "No fees recorded from the park website yet." }));
+  } else if (checklist.length) {
+    const list = el("ul", { class: "pin-fees-list" });
+    checklist.forEach((fee) => {
+      const check = el("span", { class: "pin-fee-check" });
+      check.setAttribute("aria-hidden", "true");
+      check.innerHTML = PIN_FEE_CHECK;
+      const main = el("div", { class: "pin-fee-main" });
+      const top = el("div", { class: "pin-fee-top" }, el("span", { class: "pin-fee-label", text: fee.label }));
+      const badge = pinFeeAmountPeriod(fee);
+      if (badge) top.append(el("span", { class: "pin-fee-badge", text: badge }));
+      if (fee.applicability) top.append(el("span", { class: "pin-fee-kind " + fee.applicability.key, text: fee.applicability.label }));
+      if (fee.timeframe) top.append(el("span", { class: "pin-fee-time", text: fee.timeframe }));
+      main.append(top);
+      const was = pinFeeWasNote(p, fee);
+      if (was) main.append(el("div", { class: "pin-fee-was", text: was }));
+      if (fee.description) main.append(el("div", { class: "pin-fee-note", text: fee.description }));
+      list.append(el("li", { class: "pin-fee-item" }, check, main));
+    });
+    col.append(list);
+  }
+  const source = pinFeesSource(p, fees);
+  const updated = pinFeesUpdatedLabel(p);
+  const effective = pinFeesEffectiveLabel(p);
+  if (fees.length || source || updated || effective) {
+    const line = el("div", { class: "pin-fees-source" });
+    line.append(el("span", { class: "pin-fees-source-copy", text: "Located on the park's website." }));
+    if (updated) line.append(el("span", { class: "pin-fees-updated", text: "Last updated " + updated + "." }));
+    if (effective) line.append(el("span", { class: "pin-fees-effective", text: "Rates effective " + effective + "." }));
+    if (source) {
+      line.append(el("a", {
+        class: "pin-fees-source-link",
+        href: source.url,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        text: source.label,
+      }));
+    }
+    col.append(line);
+  }
+  const refresh = pinFeesRefreshRow(p);
+  if (refresh) col.append(refresh);
+  return col;
+}
+function pinSectionInfoButton(title, text) {
+  const btn = el("button", { type: "button", class: "info-i pin-sec-info" }, el("span", { text: "i" }));
+  btn.setAttribute("aria-label", "About " + title);
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", "filterInfoPop");
+  btn.title = text;
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof initFilterInfo === "function") initFilterInfo();
+    if (typeof openFilterInfo === "function" && $("filterInfoPop")) {
+      if (filterInfoOpenBtn === btn && filterInfoPinned) closeFilterInfo();
+      else openFilterInfo(btn, title, text, true);
+      return;
+    }
+    window.alert(text);
+  });
+  return btn;
+}
 let detailsSectionOpen = Object.create(null);
 function detailsSectionDanger(p, key) {
   if (!p) return false;
@@ -12703,7 +13311,7 @@ function detailsSectionIsOpen(key, danger) {
   if (key === "videos") return pinVideos(detailsPin).length > 0;
   return !!danger;
 }
-function wrapPinSection(key, title, contentNode, extraClass) {
+function wrapPinSection(key, title, contentNode, extraClass, info) {
   const danger = detailsSectionDanger(detailsPin, key);
   const open = detailsSectionIsOpen(key, danger);
   const wrap = el("div", { class: "pin-sec pin-details-col " + (extraClass || "") + (open ? " open" : " collapsed") + (danger ? " danger" : "") });
@@ -12733,7 +13341,11 @@ function wrapPinSection(key, title, contentNode, extraClass) {
       while (contentNode.firstChild) body.append(contentNode.firstChild);
     } else body.append(contentNode);
   }
-  wrap.append(btn, body);
+  if (info && info.text) {
+    const head = el("div", { class: "pin-sec-head" });
+    head.append(btn, pinSectionInfoButton(info.title || title, info.text));
+    wrap.append(head, body);
+  } else wrap.append(btn, body);
   return wrap;
 }
 function detailsWeightCol(p) {
@@ -12854,6 +13466,7 @@ function fillPinDetails(p, opts) {
   holdParkMap();
   releaseSatPreviewObservers(body);
   bindPinDetailsSectionScroll(body);
+  if (typeof closeFilterInfo === "function") closeFilterInfo();
   body.textContent = "";
   const detailsEditRow = pinEditActionRow(p); if (detailsEditRow) body.append(detailsEditRow);
   const titleRow = el("div", { class: "pin-details-title-row" });
@@ -12899,7 +13512,11 @@ function fillPinDetails(p, opts) {
     wrapPinSection("weight", "Weight Limit", detailsWeightCol(p), "pin-details-weight"),
     wrapPinSection("fit", "Access & Fit", detailsAccessCol(p), "pin-details-access"),
     wrapPinSection("approach", "Access & Approach", detailsApproachCol(p), "pin-details-approach"),
-    wrapPinSection("park", "Park Info", detailsParkInfo(p), "pin-details-park")
+    wrapPinSection("park", "Park Info", detailsParkInfo(p), "pin-details-park"),
+    wrapPinSection("fees", "Fees (" + pinFees(p).length + ")", detailsFeesCol(p), "pin-details-fees", {
+      title: "Fees",
+      text: FEES_INFO_TEXT,
+    })
   );
   if (!isDraft(p) && !isStayAwayPin(p) && !isCoePark(p)) {
     const nearby = el("div", { class: "pin-details-col pin-details-nearby pin-details-nearby-open" });
