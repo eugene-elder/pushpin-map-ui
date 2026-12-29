@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.29.1</title>
+<title>HDT Pin Map · v2026.12.29.2</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.29.1"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.29.2"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1545,7 +1545,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.29.1) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.29.2) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1671,11 +1671,15 @@
   html[data-theme=night] .pin-cluster { background: #3b82f6; border-color: #eef2f8; color: #06101f; }
   .pin-cluster-tip {
     position: fixed; z-index: 86; min-width: 188px; max-width: min(280px, calc(100vw - 16px));
-    padding: 8px 10px; border-radius: 10px; pointer-events: none;
+    padding: 8px 10px; border-radius: 10px; pointer-events: auto; max-height: calc(100dvh - 16px); overflow-y: auto;
     background: #0b1220; color: #f8fafc; border: 2px solid #f8fafc;
     box-shadow: 0 8px 22px rgba(0,0,0,.38); font-size: 12.5px; line-height: 1.35;
   }
   .pin-cluster-tip.hidden { display: none !important; }
+  .pin-cluster-tip-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+  .pin-cluster-tip .pin-cluster-tip-head b { margin: 0; }
+  #pinClusterTip .pin-cluster-tip-close { flex: none; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 8px; background: transparent; color: inherit; border: 1.5px solid currentColor; font-size: 26px; line-height: 1; }
+  #pinClusterTip .pin-cluster-tip-zoom { display: block; width: 100%; min-height: 44px; margin-top: 10px; padding: 8px 10px; background: #1a5fb4; color: #fff; border: 1px solid #fff; font-size: 14px; font-weight: 700; }
   .pin-cluster-tip b { display: block; font-size: 13.5px; margin: 0 0 4px; }
   .pin-cluster-tip .pin-cluster-tip-h { margin: 6px 0 2px; font-weight: 800; color: #93c5fd; }
   .pin-cluster-tip .pin-cluster-tip-row { display: flex; justify-content: space-between; gap: 12px; }
@@ -2067,7 +2071,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.29.1) ---------- */
+  /* ---------- My Visited Map (v2026.12.29.2) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2128,7 +2132,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.29.1 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.29.2 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2190,7 +2194,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.29.1 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.29.2 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2371,7 +2375,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.29.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.29.2</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2423,7 +2427,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.29.1</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.29.2</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2665,7 +2669,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.29.1</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.29.2</span></div>
     </section>
   </div>
 
@@ -3212,7 +3216,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.29.1</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.29.2</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3610,7 +3614,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.29.1";
+const UI_VERSION = "v2026.12.29.2";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4888,6 +4892,7 @@ function focusSignInField() {
   else if ($("signInPin")) $("signInPin").focus();
 }
 function showLock(msg, cls) {
+  if (typeof hidePinClusterTip === "function") hidePinClusterTip();
   if (typeof closeNewStopPlacement === "function") closeNewStopPlacement(false);
   clearTimeout(lockTimer);
   closeAbout();
@@ -10575,6 +10580,12 @@ function clusterScreenItems(items, radiusPx) {
 }
 let clusterTipHideTimer = 0;
 let clusterTipKey = "";
+let clusterTipState = null;
+let clusterTipPointerType = "";
+let clusterTipGestureCancelled = false;
+const clusterTipMaps = new WeakSet();
+const clusterTipBound = new WeakMap();
+let clusterTipGestureView = null;
 function clusterPinScreenPoint(p) {
   if (!p || !Number.isFinite(Number(p.lat)) || !Number.isFinite(Number(p.lon))) return null;
   if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && typeof mainLeaflet !== "undefined" && mainLeaflet) {
@@ -10653,25 +10664,85 @@ function clusterTipRows(breakdown) {
   });
   return rows;
 }
+function clusterTipView() {
+  if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && typeof mainLeaflet !== "undefined" && mainLeaflet) {
+    const c = mainLeaflet.getCenter();
+    return {
+      map: mainLeaflet, layer: typeof mainLayer !== "undefined" ? mainLayer : "",
+      lat: c.lat, lon: c.lng, zoom: mainLeaflet.getZoom(),
+      bearing: typeof mainLeaflet.getBearing === "function" ? mainLeaflet.getBearing() : 0
+    };
+  }
+  return { layer: "outline", x: mapView.x, y: mapView.y, w: mapView.w };
+}
 function hidePinClusterTip() {
+  if (clusterTipHideTimer) { clearTimeout(clusterTipHideTimer); clusterTipHideTimer = 0; }
   clusterTipKey = "";
+  clusterTipState = null;
   const tip = $("pinClusterTip");
   if (!tip) return;
   tip.classList.add("hidden");
   tip.hidden = true;
   tip.textContent = "";
 }
-function showPinClusterTip(anchor, members) {
+function clusterTipViewsDiffer(a, b) {
+  return a.map !== b.map || a.layer !== b.layer ||
+    a.lat !== b.lat || a.lon !== b.lon || a.zoom !== b.zoom || a.bearing !== b.bearing ||
+    a.x !== b.x || a.y !== b.y || a.w !== b.w;
+}
+function syncClusterTipWithView(force) {
+  if (clusterTipGestureView && clusterTipViewsDiffer(clusterTipGestureView, clusterTipView())) clusterTipGestureCancelled = true;
+  if (!clusterTipState) return;
+  const a = clusterTipState.view, b = clusterTipView();
+  const changed = force || a.map !== b.map || a.layer !== b.layer ||
+    a.lat !== b.lat || a.lon !== b.lon || a.zoom !== b.zoom || a.bearing !== b.bearing ||
+    a.x !== b.x || a.y !== b.y || a.w !== b.w;
+  if (changed) hidePinClusterTip();
+}
+function watchClusterTipMap(map) {
+  if (!map || clusterTipMaps.has(map)) return;
+  clusterTipMaps.add(map);
+  const doubleZoom = map.doubleClickZoom;
+  if (doubleZoom && typeof doubleZoom._onDoubleClick === "function") {
+    const original = doubleZoom._onDoubleClick;
+    // Remove the original listener before replacing it.
+    const enabled = doubleZoom.enabled();
+    if (enabled) doubleZoom.disable();
+    doubleZoom._onDoubleClick = function (e) {
+      const originalEvent = e && e.originalEvent;
+      const target = originalEvent && originalEvent.target;
+      if (clusterTipIsTouch() && clusterNodeFromEvent(target)) return;
+      return original.call(this, e);
+    };
+    if (enabled) doubleZoom.enable();
+  }
+  map.on("zoom zoomend move moveend rotate", () => syncClusterTipWithView(false));
+  map.on("zoomstart", () => {
+    if (clusterTipGestureView) clusterTipGestureCancelled = true;
+    if (clusterTipState) hidePinClusterTip();
+  });
+}
+function showPinClusterTip(anchor, members, touch) {
   if (!members || members.length < 2) { hidePinClusterTip(); return; }
   const tip = $("pinClusterTip");
-  if (!tip || !anchor) return;
+  if (!tip || !anchor || !anchor.isConnected) return;
   if (clusterTipHideTimer) { clearTimeout(clusterTipHideTimer); clusterTipHideTimer = 0; }
+  touch = !!touch;
   const breakdown = clusterBreakdown(members);
-  const key = members.map((p) => pinKey(p)).sort().join(",") + "|" + breakdown.total + "|" + breakdown.status.stay;
-  if (clusterTipKey !== key) {
+  const key = members.map((p) => pinKey(p)).sort().join(",") + "|" + breakdown.total + "|" + breakdown.status.stay + "|" + (touch ? "touch" : "hover");
+  if (clusterTipKey !== key || !clusterTipState || clusterTipState.anchor !== anchor) {
     clusterTipKey = key;
     tip.textContent = "";
-    tip.append(el("b", { text: breakdown.total + (breakdown.total === 1 ? " pin" : " pins") }));
+    const close = el("button", { type: "button", class: "pin-cluster-tip-close", text: "×" });
+    close.setAttribute("aria-label", "Close cluster breakdown");
+    close.title = "Close";
+    close.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePinClusterTip();
+    });
+    tip.append(el("div", { class: "pin-cluster-tip-head" },
+      el("b", { text: breakdown.total + (breakdown.total === 1 ? " pin" : " pins") }), close));
     const statusRows = clusterTipRows(breakdown).filter((r) => /Confirmed Fit|Unverified|Stay Away/.test(r.label));
     const catRows = clusterTipRows(breakdown).filter((r) => !/Confirmed Fit|Unverified|Stay Away/.test(r.label));
     if (statusRows.length) {
@@ -10690,7 +10761,22 @@ function showPinClusterTip(anchor, members) {
           el("span", { text: String(r.n) })));
       });
     }
+    if (touch) {
+      const zoom = el("button", { type: "button", class: "pin-cluster-tip-zoom", text: "Zoom in to these pins" });
+      zoom.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        hidePinClusterTip();
+        zoomIntoPinCluster(members);
+      });
+      tip.append(zoom);
+    }
   }
+  const view = clusterTipView();
+  clusterTipState = { anchor, members, touch, view };
+  watchClusterTipMap(view.map);
+  tip.setAttribute("role", touch ? "dialog" : "tooltip");
+  tip.setAttribute("aria-label", "Cluster breakdown");
   tip.classList.remove("hidden");
   tip.hidden = false;
   const box = anchor.getBoundingClientRect();
@@ -10699,23 +10785,151 @@ function showPinClusterTip(anchor, members) {
   let top = box.top - tipBox.height - 8;
   if (top < 8) top = box.bottom + 8;
   left = Math.max(8, Math.min(left, window.innerWidth - tipBox.width - 8));
+  top = Math.max(8, Math.min(top, window.innerHeight - tipBox.height - 8));
+  if (touch) {
+    const root = mainMapIsLeaflet() ? $("mainLeaflet") : $("usmap");
+    const markers = root ? Array.from(root.querySelectorAll(".pin-cluster, .pin-cluster-mark, .mpin")).filter(n => n.getClientRects().length) : [];
+    const mapBox = root ? root.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+    const w = tipBox.width, h = tipBox.height;
+    const centerX = box.left + box.width / 2 - w / 2;
+    const candidates = [
+      [left, top],
+      [centerX, box.top - h - 8],
+      [centerX, box.bottom + 8],
+      [mapBox.left + 8, mapBox.top + 8],
+      [mapBox.right - w - 8, mapBox.top + 8],
+      [mapBox.left + 8, mapBox.bottom - h - 8],
+      [mapBox.right - w - 8, mapBox.bottom - h - 8],
+      [centerX, mapBox.top + (mapBox.bottom - mapBox.top - h) / 2]
+    ];
+    let best = null;
+    candidates.forEach(([x, y], index) => {
+      x = Math.max(8, Math.min(x, window.innerWidth - w - 8));
+      y = Math.max(8, Math.min(y, window.innerHeight - h - 8));
+      let score = index * 0.1;
+      if (y < mapBox.top) score += 5;
+      if (y + h > mapBox.bottom) score += 5;
+      markers.forEach(n => {
+        const r = n.getBoundingClientRect();
+        if (x < r.right && x + w > r.left && y < r.bottom && y + h > r.top) score += n === anchor ? 20 : 10;
+      });
+      if (!best || score < best.score) best = { x, y, score };
+    });
+    left = best.x;
+    top = best.y;
+  }
   tip.style.left = Math.round(left) + "px";
   tip.style.top = Math.round(top) + "px";
 }
+function reconcileClusterTipAfterRender() {
+  if (!clusterTipState) return;
+  syncClusterTipWithView(false);
+  if (!clusterTipState || clusterTipState.anchor.isConnected) return;
+  const root = mainMapIsLeaflet() ? $("mainLeaflet") : $("usmap");
+  const wanted = clusterTipState.members.map((m) => pinKey(m)).sort().join(",");
+  const replacement = root && Array.from(root.querySelectorAll(".pin-cluster, .pin-cluster-mark")).find((n) => {
+    const members = clusterTipBound.get(n);
+    return members && members.map((m) => pinKey(m)).sort().join(",") === wanted;
+  });
+  if (!replacement) { hidePinClusterTip(); return; }
+  showPinClusterTip(replacement, clusterTipBound.get(replacement), clusterTipState.touch);
+}
 function scheduleHidePinClusterTip() {
+  if (clusterTipState && clusterTipState.touch) return;
   if (clusterTipHideTimer) clearTimeout(clusterTipHideTimer);
-  clusterTipHideTimer = setTimeout(() => { clusterTipHideTimer = 0; hidePinClusterTip(); }, 80);
+  clusterTipHideTimer = setTimeout(() => {
+    clusterTipHideTimer = 0;
+    if (clusterTipState && clusterTipState.touch) return;
+    hidePinClusterTip();
+  }, 80);
+}
+function clusterTipIsTouch() {
+  return clusterTipPointerType === "touch" || clusterTipPointerType === "pen";
+}
+function clusterNodeFromEvent(target) {
+  if (!target || !target.closest) return null;
+  const direct = target.closest(".pin-cluster, .pin-cluster-mark");
+  if (direct) return direct;
+  const wrapper = target.closest(".leaflet-cluster-icon");
+  return wrapper ? wrapper.querySelector(".pin-cluster") : null;
+}
+function activatePinCluster(node, members) {
+  if (clusterTipIsTouch()) {
+    if (clusterTipGestureCancelled) return;
+    showPinClusterTip(node, members, true);
+    return;
+  }
+  hidePinClusterTip();
+  zoomIntoPinCluster(members);
 }
 function bindPinClusterTip(node, members) {
-  if (!node || !members || members.length < 2) return;
-  const show = () => showPinClusterTip(node, members);
+  if (!node || !members || members.length < 2 || clusterTipBound.has(node)) return;
+  clusterTipBound.set(node, members);
+  const show = (e) => {
+    if (clusterTipIsTouch() || (e && (e.pointerType === "touch" || e.pointerType === "pen"))) return;
+    if (!node.isConnected) return;
+    showPinClusterTip(node, members, false);
+  };
   node.addEventListener("mouseenter", show);
   node.addEventListener("mouseleave", scheduleHidePinClusterTip);
   node.addEventListener("focus", show);
   node.addEventListener("blur", scheduleHidePinClusterTip);
-  node.addEventListener("pointerdown", (e) => {
-    if (e.pointerType === "touch" || e.pointerType === "pen") show();
-  });
+}
+function resetClusterTipGesture(e) {
+  const tip = $("pinClusterTip");
+  const target = e.target;
+  clusterTipGestureCancelled = false;
+  if (!tip || tip.hidden) return;
+  if (target && tip.contains(target)) return;
+  const cluster = clusterNodeFromEvent(target);
+  if (cluster && clusterTipState && cluster === clusterTipState.anchor && clusterTipIsTouch()) return;
+  // Only dismiss directly for map interactions; map controls are included because they can change the view.
+  hidePinClusterTip();
+}
+window.addEventListener("pointerdown", (e) => {
+  clusterTipPointerType = e.pointerType || "mouse";
+  resetClusterTipGesture(e);
+  clusterTipGestureView = null;
+  if (clusterTipIsTouch() && clusterNodeFromEvent(e.target)) {
+    clusterTipGestureView = clusterTipView();
+    watchClusterTipMap(clusterTipGestureView.map);
+  }
+}, true);
+window.addEventListener("click", (e) => {
+  const tip = $("pinClusterTip");
+  if (!tip || tip.hidden) return;
+  const target = e.target;
+  if (target && tip.contains(target)) return;
+  if (clusterNodeFromEvent(target)) return;
+  hidePinClusterTip();
+}, true);
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && clusterTipState) {
+    hidePinClusterTip();
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  if (e.key === "Tab" || e.key === "Enter" || e.key === " ") clusterTipPointerType = "keyboard";
+}, true);
+window.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || !clusterTipState || clusterTipState.touch) return;
+  const tip = $("pinClusterTip");
+  if (clusterTipState.anchor.contains(e.target) || (tip && tip.contains(e.target))) return;
+  if (!clusterTipHideTimer) scheduleHidePinClusterTip();
+}, true);
+window.addEventListener("resize", () => hidePinClusterTip());
+{
+  const tip = $("pinClusterTip");
+  if (tip) {
+    tip.addEventListener("mouseenter", () => {
+      if (clusterTipHideTimer) { clearTimeout(clusterTipHideTimer); clusterTipHideTimer = 0; }
+    });
+    tip.addEventListener("mouseleave", scheduleHidePinClusterTip);
+    ["click", "dblclick", "pointerdown", "mousedown", "touchstart"].forEach((type) => {
+      tip.addEventListener(type, (e) => e.stopPropagation());
+    });
+  }
 }
 function pinShouldStayUnclustered(p) {
   if (!p) return true;
@@ -10856,6 +11070,11 @@ function syncStayAwayZoom() {
 function setView(v) {
   const w = Math.min(PROJ.W, Math.max(PROJ.W / MAP_MAX_ZOOM, v.w)), h = w * PROJ.H / PROJ.W;
   const x = Math.min(PROJ.W - w, Math.max(0, v.x)), y = Math.min(PROJ.H - h, Math.max(0, v.y));
+  const clusterViewChanged = mapView.x !== x || mapView.y !== y || mapView.w !== w;
+  if (clusterViewChanged && typeof hidePinClusterTip === "function") {
+    if (clusterTipGestureView) clusterTipGestureCancelled = true;
+    hidePinClusterTip();
+  }
   mapView = { x, y, w, h };
   $("usmap").setAttribute("viewBox", x + " " + y + " " + w + " " + h);
   $("mapWrap").classList.toggle("zoomed", w < PROJ.W - 0.5);
@@ -11625,6 +11844,7 @@ function showStayAwayTip(t, p) {
   bindDetailActionBar(t);
 }
 function showTip(g, p) {
+  if (typeof hidePinClusterTip === "function" && clusterTipState) hidePinClusterTip();
   hideTip(); mapSel = g; if (g && g.classList) g.classList.add("sel"); tipPin = p;
   const t = $("mapTip");
   if (isCoePark(p)) {
@@ -11805,7 +12025,7 @@ function renderMap() {
     const tx = sv("text", { y: "0.5" }); tx.textContent = String(count);
     if (count > 99) tx.setAttribute("style", "font-size:14px");
     g.append(tx);
-    const open = (e) => { if (e) e.stopPropagation(); zoomIntoPinCluster(members); };
+    const open = (e) => { if (e) e.stopPropagation(); activatePinCluster(g, members); };
     g.addEventListener("click", open);
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
     bindPinClusterTip(g, members);
@@ -11830,6 +12050,7 @@ function renderMap() {
     outlinePins.forEach(drawOutlinePin);
   }
   syncPinZoomPresentation();
+  if (typeof reconcileClusterTipAfterRender === "function" && clusterTipState) reconcileClusterTipAfterRender();
   const guess = placed.filter((p) => p.map_placement === "best guess").length, missing = shown.length - placed.length;
   drawCoeLayer();
   drawBridgeHazards();
@@ -16742,6 +16963,7 @@ function fallbackToOutline(reason) {
   noteMainLayer(reason || "Tiles unavailable — showing Offline US Map");
 }
 function teardownMainLeaflet() {
+  if (typeof hidePinClusterTip === "function") hidePinClusterTip();
   clearTimeout(mainLeafletLayerRefreshTimer);
   mainLeafletLayerRefreshTimer = null;
   mainLeafletRenderedZoom = null;
@@ -16851,6 +17073,7 @@ function setMainLayer(kind, opts) {
     fallbackToOutline("Offline — showing Offline US Map");
     return;
   }
+  if (mainLayer !== next && typeof hidePinClusterTip === "function") hidePinClusterTip();
   mainLayer = next;
   if (!opts.fallback) {
     mainLayerPref = next;
@@ -17052,8 +17275,8 @@ function addLeafletClusterMarker(members) {
   const marker = L.marker([lat, lon], { icon, keyboard: true, pane: "mainPinPane", riseOnHover: true, title: count + " pins", zIndexOffset: 900 });
   marker.on("click", (e) => {
     if (e && e.originalEvent) e.originalEvent.stopPropagation();
-    hidePinClusterTip();
-    zoomIntoPinCluster(members);
+    const node = marker.getElement() && (marker.getElement().querySelector(".pin-cluster") || marker.getElement());
+    activatePinCluster(node, members);
   });
   marker.on("add", () => {
     const node = marker.getElement() && (marker.getElement().querySelector(".pin-cluster") || marker.getElement());
@@ -17447,6 +17670,7 @@ function renderMainLeaflet() {
   ensureMainLeaflet();
   if (!mainLeaflet) return;
   renderMainLeafletPins();
+  if (typeof reconcileClusterTipAfterRender === "function" && clusterTipState) reconcileClusterTipAfterRender();
   renderMainLeafletBridges();
   renderMainLeafletOverlays();
   renderMainLeafletCoe();
@@ -17942,7 +18166,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.29.1 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.29.2 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -19530,7 +19754,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.29.1 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.29.2 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
