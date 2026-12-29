@@ -63,7 +63,7 @@ async function boot(page, viewport) {
   await page.setViewportSize(viewport || { width: 1366, height: 1024 });
   await mockApi(page, DATA);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.8");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.9");
   return errors;
 }
 
@@ -118,7 +118,7 @@ async function expectYoutubePinsVisible(page, visible) {
   }
 }
 
-test.describe("HDT Pin Map v2026.12.28.8 YouTube channel All/None", () => {
+test.describe("HDT Pin Map v2026.12.28.9 YouTube channel All/None", () => {
   test("drawer All/None sit after the channel search and update pins, counts, and map", async ({ page }) => {
     const errors = await boot(page);
     await openSourceMenu(page);
@@ -358,11 +358,11 @@ async function bootSearch(page, viewport) {
   await page.setViewportSize(viewport || { width: 1366, height: 1024 });
   await mockApi(page, SEARCH_DATA);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.8");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.9");
   return errors;
 }
 
-test.describe("HDT Pin Map v2026.12.28.8 exact pin search and debounce", () => {
+test.describe("HDT Pin Map v2026.12.28.9 exact pin search and debounce", () => {
   test("#51 returns exactly one pin and opens that pin's detail card", async ({ page }) => {
     const errors = await bootSearch(page);
     await openPinsDrawer(page);
@@ -522,13 +522,13 @@ async function openFitCheck(page, key) {
   return panel;
 }
 
-test.describe("HDT Pin Map v2026.12.28.8 HDT check missing-data line", () => {
+test.describe("HDT Pin Map v2026.12.28.9 HDT check missing-data line", () => {
   test("bridge and swept_path data are not listed as missing weight limit or turning room", async ({ page }) => {
     const errors = attachConsoleGuard(page);
     await page.setViewportSize({ width: 1366, height: 1024 });
     await mockApi(page, HDT_MISS_DATA);
     await unlock(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.8");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.9");
 
     const swept = await openFitCheck(page, "m61");
     const sweptMiss = swept.locator(".hdtmiss");
@@ -606,19 +606,20 @@ async function openApproachSection(page) {
   return approach;
 }
 
-test.describe("HDT Pin Map v2026.12.28.8 Approach Routes rig wording", () => {
+test.describe("HDT Pin Map v2026.12.28.9 Approach Routes rig wording", () => {
   test("neutralizes pin 1075 turning text and shows the saved rig line", async ({ page }) => {
     const errors = attachConsoleGuard(page);
     await page.setViewportSize({ width: 1366, height: 1024 });
     await mockApi(page, TURN_PIN_DATA);
     await unlock(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.8");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.9");
 
     const generic = await openApproachSection(page);
     await expect(generic).toContainText("ample turning space for your rig");
-    await expect(generic).toContainText("wide enough for your rig");
+    await expect(generic).toContainText("No approach route listed yet.");
     await expect(generic).not.toContainText("70-ft HDT");
     await expect(generic).not.toContainText("70 ft rig");
+    await expect(generic).not.toContainText("Largest observed rig");
     await expect(generic.locator(".access-rig")).toHaveText("Turning checks assume a 72 ft truck and fifth wheel.");
 
     await page.evaluate(() => {
@@ -660,7 +661,7 @@ test.describe("HDT Pin Map v2026.12.28.8 Approach Routes rig wording", () => {
   });
 });
 
-test.describe("HDT Pin Map v2026.12.28.8 combined length source of truth", () => {
+test.describe("HDT Pin Map v2026.12.28.9 combined length source of truth", () => {
   test("wizard keeps the 72 ft default and does not auto-sum truck plus trailer", async ({ page }) => {
     const errors = attachConsoleGuard(page);
     await page.setViewportSize({ width: 1280, height: 800 });
