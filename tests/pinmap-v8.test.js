@@ -9,16 +9,16 @@ const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
 const version = JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8"));
 
-test("app.html and index.html ship HDT Pin Map v2026.12.28.7", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.28.8", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.28.7");
-  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.7"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.7<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.7/);
+  assert.equal(version.version, "v2026.12.28.8");
+  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.8"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.8<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.8/);
   assert.match(manifest, /"name": "HDT Pin Map"/);
   assert.match(manifest, /"short_name": "HDT Pin Map"/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.28\.7/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.28\.8/);
   assert.match(html, /class="brand-name">HDT Pin Map/);
   assert.match(html, /class="lock-title">HDT Pin Map/);
   assert.match(html, /id="inviteBox"[\s\S]*<h1>HDT Pin Map<\/h1>/);
@@ -33,8 +33,8 @@ test("app.html and index.html ship HDT Pin Map v2026.12.28.7", () => {
 test("v8 pin details, about layout, stay-away, nearby default, famcamp glyph, and admin delete", () => {
   assert.match(html, /nearbyMi: 25/);
   assert.match(html, /wrapPinSection\("weight", "Weight Limit"/);
-  assert.match(html, /wrapPinSection\("fit", "Access & Fit"/);
-  assert.match(html, /wrapPinSection\("approach", "Access & Approach"/);
+  assert.match(html, /wrapPinSection\("fit", "Rig Fit"/);
+  assert.match(html, /wrapPinSection\("approach", "Approach Routes"/);
   assert.match(html, /wrapPinSection\("park", "Park Info"/);
   assert.match(html, /Nearby Locations/);
   assert.match(html, /Satellite View/);

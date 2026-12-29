@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.28.7</title>
+<title>HDT Pin Map · v2026.12.28.8</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.7"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.8"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -380,7 +380,7 @@
   .hdtt .s { font-size: .82rem; color: var(--ink2); font-weight: 500; overflow-wrap: anywhere; }
   .hdtt.go .v { color: var(--go); } .hdtt.stop .v { color: var(--stop); } .hdtt.warn .v { color: var(--warn); }
   .hdtt.dryt { background: var(--dry-bg); }
-  .hdtmiss { padding: 8px 12px; font-size: .8rem; color: var(--muted); background: var(--card); border-top: 1px solid var(--line2); }
+  .hdtmiss { padding: 8px 12px; font-size: .8rem; color: var(--stop); background: var(--card); border-top: 1px solid var(--line2); }
   .tractor { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--card2); border: 1.5px dashed var(--line); font-size: .92rem; }
   .tractor b { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: block; }
   .dry { margin: 10px 0; padding: 12px 14px; border-left: 6px solid var(--dry-line); background: var(--dry-bg); border-radius: 12px; font-size: .92rem; }
@@ -803,6 +803,7 @@
     color: var(--ink); background: var(--card2); border: 1.5px solid var(--line); border-radius: var(--r-sm); font-variant-numeric: tabular-nums; }
   .wiz-height { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .wiz-tip { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--card2); color: var(--ink2); font-weight: 700; font-size: .9rem; }
+  .wiz-hint { margin: 0; color: var(--ink2); font-weight: 700; font-size: .88rem; line-height: 1.35; }
   .rig-wizard-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line2); background: var(--card); }
   .rig-wizard-foot .wiz-skip { grid-column: 1 / -1; min-height: 48px; font-weight: 800; }
   #wizBack, #wizNext, #wizSave { min-height: 52px; font-weight: 900; }
@@ -1039,6 +1040,8 @@
   .access-status.tight { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
   .access-status.needs_visual_review { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
   .access-meta { margin: 8px 0 0; font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; }
+  .access-rig { margin: 8px 0 0; font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; }
+  .access-turn-warn { margin: 8px 0 0; font-size: .88rem; font-weight: 800; color: var(--warn); overflow-wrap: anywhere; }
   .sat-snap { margin: 10px 0; }
   .sat-snap-btn { display: block; width: 100%; padding: 0; border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); min-height: 44px; text-align: left; }
   .sat-snap.hidden, .sat-snap[hidden] { display: none !important; }
@@ -1497,7 +1500,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.28.7) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.28.8) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2000,7 +2003,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.28.7) ---------- */
+  /* ---------- My Visited Map (v2026.12.28.8) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2061,7 +2064,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.28.7 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.28.8 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2123,7 +2126,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.28.7 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.28.8 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2252,7 +2255,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.7</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.8</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2304,7 +2307,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.28.7</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.28.8</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2362,6 +2365,10 @@
             <h3>Source / YouTube Channel</h3>
             <div class="src-channel-search">
               <input type="search" id="mapSrcChannelSearch" placeholder="Search channels…" aria-label="Search YouTube channels" autocomplete="off"/>
+            </div>
+            <div class="map-filter-actions">
+              <button type="button" id="mapSrcAll">All</button>
+              <button type="button" id="mapSrcClear">None</button>
             </div>
             <p class="src-channel-empty hidden" id="mapSrcChannelSearchEmpty" hidden>No matching channels</p>
             <div id="mapSourceFilters" role="group" aria-label="Source filters"></div>
@@ -2463,12 +2470,12 @@
             <span class="catdd-chevron" aria-hidden="true"></span>
           </button>
           <div class="catdd-menu hidden" id="srcMenu" role="listbox" aria-multiselectable="true" aria-labelledby="srcTitle">
+            <div class="src-channel-search">
+              <input type="search" id="srcChannelSearch" placeholder="Search channels…" aria-label="Search YouTube channels" autocomplete="off"/>
+            </div>
             <div class="catdd-actions">
               <button type="button" id="srcAll">All</button>
               <button type="button" id="srcClear">None</button>
-            </div>
-            <div class="src-channel-search">
-              <input type="search" id="srcChannelSearch" placeholder="Search channels…" aria-label="Search YouTube channels" autocomplete="off"/>
             </div>
             <p class="src-channel-empty hidden" id="srcChannelSearchEmpty" hidden>No matching channels</p>
             <div class="catdd-opts" id="srcOptions"></div>
@@ -2564,7 +2571,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.7</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.8</span></div>
     </section>
   </div>
 
@@ -2879,8 +2886,9 @@
     <div class="wiz-step hidden" data-step="2">
       <div class="wiz-field">
         <div class="wiz-label"><label for="wizCombined">Combined length (ft)</label>
-          <button type="button" class="info-i wiz-info" data-tip="Overall combined length of tractor + trailer, bumper to bumper, in feet. Suggested from tractor + trailer; you can edit it. Default 72 ft." aria-label="About combined length"><span>i</span></button></div>
+          <button type="button" class="info-i wiz-info" data-tip="Measure bumper to bumper; usually less than truck + trailer added together. Default 72 ft." aria-label="About combined length"><span>i</span></button></div>
         <input type="number" id="wizCombined" inputmode="numeric" min="1" max="200" step="1" value="72"/>
+        <p class="wiz-hint">Measure bumper to bumper; usually less than truck + trailer added together.</p>
         <p class="wiz-tip hidden" data-for="wizCombined"></p>
       </div>
       <div class="wiz-field">
@@ -3107,7 +3115,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.7</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.8</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3500,7 +3508,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.28.7";
+const UI_VERSION = "v2026.12.28.8";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4150,7 +4158,7 @@ function measureCategorizedWarning(w, rig) {
     }
   }
   if (maxLen != null) {
-    const need = Math.max(rig.rigLengthFt || 0, rig.trailerLengthFt || 0);
+    const need = Number(rig.rigLengthFt) || 0;
     if (maxLen < need) {
       sev = "danger";
       bits.push("TOO LONG: " + maxLen + " ft max — YOUR RIG IS " + need + " ft");
@@ -5373,6 +5381,22 @@ function normalizePinSearchQuery(q) {
   }
   return s;
 }
+function pinSearchExactIdToken(q) {
+  const raw = String(q || "").trim().toLowerCase();
+  if (!raw) return "";
+  if (raw.charAt(0) === "#") {
+    const rest = raw.replace(/^#+\s*/, "").trim();
+    return rest && !/\s/.test(rest) ? rest : "";
+  }
+  const pinPref = /^pin\s+#*\s*(.+)$/.exec(raw);
+  if (!pinPref) return "";
+  const rest = pinPref[1].replace(/^#+\s*/, "").trim();
+  if (rest && /\d/.test(rest) && !/\s/.test(rest)) return rest;
+  return "";
+}
+function pinSearchExactIdOnly(q) {
+  return !!pinSearchExactIdToken(q);
+}
 function pinSearchIdTokens(p) {
   if (!p) return [];
   const out = [];
@@ -5400,12 +5424,16 @@ function searchHayIncludes(hay, q) {
   return !!(n && n !== raw && h.includes(n));
 }
 function pinSearchHay(p) {
+  if (p && p._pinSearchHay && p._pinSearchHayData === DATA) return p._pinSearchHay;
   const vids = typeof pinVideos === "function" ? pinVideos(p) : [];
-  return [p.number, p.label, p.id, p.facility_id, p.place, p.name, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" "), typeof pinSiteTypes === "function" ? pinSiteTypes(p).map(siteTypeLabel).join(" ") : "", typeof pinPerson === "function" ? pinPerson(p) : "", typeof locationTypeLabel === "function" && typeof pinLocationType === "function" ? locationTypeLabel(pinLocationType(p)) : "", typeof pinSourceNames === "function" ? pinSourceNames(p).join(" ") : ""].join(" ");
+  const hay = [p.number, p.label, p.id, p.facility_id, p.place, p.name, p.meaning, p.color, p.primary && p.primary.name, p.region, p.nearest, (p.alternates || []).map((a) => a.name).join(" "), vids.map((v) => v.title + " " + v.channel).join(" "), typeof pinSiteTypes === "function" ? pinSiteTypes(p).map(siteTypeLabel).join(" ") : "", typeof pinPerson === "function" ? pinPerson(p) : "", typeof locationTypeLabel === "function" && typeof pinLocationType === "function" ? locationTypeLabel(pinLocationType(p)) : "", typeof pinSourceNames === "function" ? pinSourceNames(p).join(" ") : ""].join(" ");
+  if (p) { p._pinSearchHay = hay; p._pinSearchHayData = DATA; }
+  return hay;
 }
 function pinQueryMatches(p, q) {
   if (!q) return true;
   if (pinExactSearchMatch(p, q)) return true;
+  if (pinSearchExactIdOnly(q)) return false;
   return searchHayIncludes(pinSearchHay(p), q);
 }
 function pinSearchRank(p) {
@@ -5415,6 +5443,7 @@ function pinSearchRank(p) {
 function coeSearchMatch(p) {
   if (!filters.q) return true;
   if (pinExactSearchMatch(p, filters.q)) return true;
+  if (pinSearchExactIdOnly(filters.q)) return false;
   const vids = Array.isArray(p.videos) ? p.videos : [];
   const hay = [p.id, p.facility_id, p.name, p.state, p.location, p.nearest, vids.map((v) => (v && (v.title || v)) + " " + ((v && v.channel) || "")).join(" "), "coe park"].join(" ");
   return searchHayIncludes(hay, filters.q);
@@ -5426,6 +5455,7 @@ function draftMatches(p) {
   if (statusIsNone()) return false;
   if (filters.q) {
     if (pinExactSearchMatch(p, filters.q)) return true;
+    if (pinSearchExactIdOnly(filters.q)) return false;
     const hay = [p.draft_id, p.name, p.location, p.notes, pinPerson(p), "draft"].join(" ").toLowerCase();
     if (!searchHayIncludes(hay, filters.q)) return false;
   }
@@ -5533,6 +5563,7 @@ function stayAwayShownOnMap(p) {
 function stayAwaySearchMatch(p) {
   if (!filters.q) return false;
   if (pinExactSearchMatch(p, filters.q)) return true;
+  if (pinSearchExactIdOnly(filters.q)) return false;
   const hay = [p.id, p.name, p.location, p.warning_reason, p.caption_excerpt, p.notes, p.source_channel, p.clips.map((c) => c.title + " " + c.channel).join(" "), "stay away"].join(" ").toLowerCase();
   return searchHayIncludes(hay, filters.q);
 }
@@ -6261,6 +6292,7 @@ function pinMatches(p) {
     if (!locationTypeMatches(p)) return false;
     if (filters.q) {
       if (!pinExactSearchMatch(p, filters.q)) {
+        if (pinSearchExactIdOnly(filters.q)) return false;
         const hay = [p.id, p.place, p.name, p.person, p.region, p.notes, p.personal_label, "personal"].join(" ").toLowerCase();
         if (!searchHayIncludes(hay, filters.q)) return false;
       }
@@ -7052,7 +7084,8 @@ function setCategoryColors(next) {
   filters.colors = visibleCategoryKeys().filter((k) => want.has(k));
   restoreStatusesIfLocationTypeOn();
   syncCategoryUi();
-  render();
+  syncMapFilterChecks();
+  scheduleFilterCheckboxRender();
 }
 function toggleCategory(color, on) {
   const next = filters.colors.filter((c) => c !== color);
@@ -7242,6 +7275,8 @@ function buildSourceMenu() {
   srcDropMenu = bindDropMenu({ trigger: "srcTrigger", menu: "srcMenu", wrap: "srcDropdown" });
   $("srcAll").addEventListener("click", () => setSources(null));
   $("srcClear").addEventListener("click", () => setSources([]));
+  if ($("mapSrcAll")) $("mapSrcAll").addEventListener("click", (e) => { e.preventDefault(); setSources(null); });
+  if ($("mapSrcClear")) $("mapSrcClear").addEventListener("click", (e) => { e.preventDefault(); setSources([]); });
   bindSourceChannelSearch("srcChannelSearch");
   bindSourceChannelSearch("mapSrcChannelSearch");
   fillSourceOptions();
@@ -7329,7 +7364,8 @@ function setStatuses(next) {
   filters.statuses = STATUS_KEYS.filter((k) => want.has(k));
   filters.status = statusIsAll() ? "" : (filters.statuses.length === 1 ? filters.statuses[0] : "");
   syncStatusUi();
-  render();
+  syncMapFilterChecks();
+  scheduleFilterCheckboxRender();
 }
 function matchingPinsForStatus(value) {
   if (value === "stay_away") return stayAwayPins().filter((p) => stayAwayMatches(p) && hasLatLon(p));
@@ -7405,7 +7441,8 @@ function syncStatusUi() {
 function setSources(next) {
   filters.sources = next == null ? null : next.slice();
   syncSourceUi();
-  render();
+  syncMapFilterChecks();
+  scheduleFilterCheckboxRender();
 }
 function toggleSource(name, on) {
   const leaves = allSourceLeafKeys();
@@ -7438,6 +7475,33 @@ function syncSourceUi() {
   });
   applySourceChannelFilter();
 }
+function syncMapFilterChecks() {
+  if ($("mapLegend")) {
+    $("mapLegend").querySelectorAll(".map-filter-opt").forEach((row) => {
+      const key = row.dataset.legend;
+      const cb = row.querySelector("input");
+      if (!cb || !key) return;
+      if (key === "bestGuess") cb.checked = filters.bestGuess !== false;
+      else if (key === "draft") cb.checked = !!settings.showDrafts;
+      else cb.checked = legendCategoryOn(key);
+    });
+  }
+  if ($("mapStatusFilters")) {
+    $("mapStatusFilters").querySelectorAll("input[type=checkbox]").forEach((cb) => {
+      cb.checked = filters.statuses.includes(cb.value);
+    });
+  }
+  if ($("mapSourceFilters")) {
+    $("mapSourceFilters").querySelectorAll(".map-filter-opt").forEach((row) => {
+      const cb = row.querySelector("input");
+      if (!cb) return;
+      const name = cb.value || ((row.querySelector(".lg-label") && row.querySelector(".lg-label").textContent) || "");
+      const state = sourceParentState(name);
+      cb.checked = state === "checked";
+      cb.indeterminate = state === "mixed";
+    });
+  }
+}
 function hookBoxes(id) { return [...$(id).querySelectorAll("input[type=checkbox]")]; }
 function syncHookBox(boxId, allId, selected) {
   hookBoxes(boxId).forEach((cb) => { cb.checked = selected.includes(cb.value); });
@@ -7447,18 +7511,21 @@ function bindHookFilter(boxId, allId, key) {
   hookBoxes(boxId).forEach((cb) => cb.addEventListener("change", () => {
     filters[key] = hookBoxes(boxId).filter((x) => x.checked).map((x) => x.value);
     syncHookBox(boxId, allId, filters[key]);
-    render();
+    scheduleFilterCheckboxRender();
   }));
-  $(allId).addEventListener("click", () => { filters[key] = []; syncHookBox(boxId, allId, filters[key]); render(); });
+  $(allId).addEventListener("click", () => { filters[key] = []; syncHookBox(boxId, allId, filters[key]); scheduleFilterCheckboxRender(); });
 }
 function bindFilterControls() {
   $("btbtSort").addEventListener("change", (e) => { sortMode = e.target.value; render(); });
   siteTypeBoxes().forEach((cb) => cb.addEventListener("change", () => {
     filters.siteTypes = SITE_TYPE_KEYS.filter((k) => siteTypeBoxes().some((x) => x.value === k && x.checked));
-    syncSiteTypeBox(); render();
+    syncSiteTypeBox();
+    scheduleFilterCheckboxRender();
   }));
-  $("siteTypeAll").addEventListener("click", () => { filters.siteTypes = []; syncSiteTypeBox(); render(); });
-  $("q").addEventListener("input", (e) => { filters.q = e.target.value.trim().toLowerCase(); render(); });
+  $("siteTypeAll").addEventListener("click", () => { filters.siteTypes = []; syncSiteTypeBox(); scheduleFilterCheckboxRender(); });
+  $("q").addEventListener("input", () => { schedulePinSearchCommit(); });
+  $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); commitPinSearchNow(); } });
+  $("q").addEventListener("search", () => commitPinSearchNow());
   for (const [id, key] of [["onlyVideos", "videos"], ["onlyUnwatched", "unwatched"]]) {
     $(id).addEventListener("click", () => { filters[key] = !filters[key]; syncToggle(id, key); render(); });
   }
@@ -8165,6 +8232,67 @@ function hdtTile(label, value, sub, cls) {
   return el("div", { class: "hdtt" + (cls ? " " + cls : "") }, el("div", { class: "k", text: label }), el("div", { class: "v", text: value }), sub ? el("div", { class: "s", text: sub }) : null);
 }
 const TRUCK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M1.5 6h12v10h-12zM13.5 9.5h4l3 3.5V16h-7z"/><circle cx="5.5" cy="17.5" r="1.8" fill="currentColor"/><circle cx="17" cy="17.5" r="1.8" fill="currentColor"/></svg>';
+const HDT_WEIGHT_POSTED_RE = /weight-posted|load-restricted|low load rating|\(\s*\d+(?:\.\d+)?\s*t\s*op\s*\)/i;
+function hdtBridgeBag(p) {
+  const b = p && p.bridges;
+  return b && typeof b === "object" ? b : null;
+}
+function hdtBridgeItemList(p) {
+  const b = hdtBridgeBag(p);
+  if (!b) return [];
+  if (Array.isArray(b)) return b.filter((it) => it && typeof it === "object");
+  return Array.isArray(b.items) ? b.items.filter((it) => it && typeof it === "object") : [];
+}
+function hdtNotesSummaryText(p) {
+  const b = hdtBridgeBag(p);
+  return [p && p.notes_summary, b && !Array.isArray(b) ? b.notes_summary : ""]
+    .map((v) => (v == null ? "" : String(v).trim()))
+    .filter(Boolean)
+    .join(" ");
+}
+function hdtTextHasWeightPosted(text) {
+  return HDT_WEIGHT_POSTED_RE.test(String(text || ""));
+}
+function hdtHasWeightLimitData(p) {
+  const items = hdtBridgeItemList(p);
+  if (items.some((it) => bridgeItemWeightPosted(it) || hdtTextHasWeightPosted(it.reason) || hdtTextHasWeightPosted(it.summary) || hdtTextHasWeightPosted(it.notes_summary))) return true;
+  const b = hdtBridgeBag(p);
+  if (b && !Array.isArray(b)) {
+    const tons = finiteNum(b.min_operating_tons);
+    if (tons != null && tons > 0) return true;
+    if (items.length && (hdtTextHasWeightPosted(b.summary) || hdtTextHasWeightPosted(b.notes_summary))) return true;
+  }
+  return hdtTextHasWeightPosted(hdtNotesSummaryText(p));
+}
+function hdtClearanceNumber(obj) {
+  if (!obj || typeof obj !== "object") return null;
+  const keys = ["clearance_in", "min_clearance_in", "vertical_clearance_in", "vertical_clearance", "clearance", "clearance_ft", "min_clearance", "low_clearance", "vertical_clearance_ft"];
+  for (const key of keys) {
+    const n = finiteNum(obj[key]);
+    if (n != null && n > 0) return n;
+  }
+  return null;
+}
+function hdtHasClearanceData(p) {
+  const b = hdtBridgeBag(p);
+  if (hdtClearanceNumber(b) != null) return true;
+  return hdtBridgeItemList(p).some((it) => hdtClearanceNumber(it) != null || realBridgeClearanceIn(it) != null);
+}
+function hdtHasTurningRoomData(p) {
+  const access = pinAccess(p);
+  if (!access) return false;
+  if (access.swept_path != null && access.swept_path !== "") return true;
+  if (finiteNum(access.min_outer_turn_radius_ft) != null) return true;
+  const evals = (access.swept_path && access.swept_path.approach_evals) || access.approach_evals;
+  if (Array.isArray(evals)) return evals.length > 0;
+  return !!(evals && typeof evals === "object");
+}
+function hdtStructuredExtraPresent(p, label) {
+  if (label === "Weight limit") return hdtHasWeightLimitData(p);
+  if (label === "Turning room") return hdtHasTurningRoomData(p);
+  if (label === "Clearance") return hdtHasClearanceData(p);
+  return false;
+}
 function hdtBlock(p) {
   const pr = p.primary || {}, ua = unpoweredArea(p), f = hdtFit(p), cap = bigRigCapacity(ua);
   const head = el("div", { class: "hdtcheck-h" });
@@ -8177,7 +8305,8 @@ function hdtBlock(p) {
   const missing = [];
   for (const [label, keys] of HDT_EXTRA_FIELDS) {
     const v = hdtValue(p, keys);
-    if (v) grid.append(hdtTile(label, v)); else missing.push(/^HDT/.test(label) ? label : label.toLowerCase());
+    if (v) grid.append(hdtTile(label, v));
+    else if (!hdtStructuredExtraPresent(p, label)) missing.push(/^HDT/.test(label) ? label : label.toLowerCase());
   }
   return el("div", { class: "hdtcheck" }, head, grid,
     missing.length ? el("div", { class: "hdtmiss", text: "Not in the data yet: " + missing.join(", ") + ". Check before you roll." }) : null);
@@ -9528,7 +9657,7 @@ function render() {
   fillSiteTypeCounts();
   renderList();
   renderMap();
-  fillSettingsInfo();
+  if ($("settingsDrawer") && $("settingsDrawer").classList.contains("open")) fillSettingsInfo();
 }
 // Hovering or tapping a map pin replaces the list with that pin's own card, opened (same code path).
 function renderList() {
@@ -10257,6 +10386,103 @@ function selectPin(q) {
   const t = $("mapTip");
   if (t.contains(document.activeElement) || document.activeElement === document.body) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
 }
+const PIN_SEARCH_DEBOUNCE_MS = 500;
+const FILTER_CHECKBOX_DEBOUNCE_MS = 1000;
+let filterRenderTimer = null;
+let filterRenderDeadline = 0;
+let pendingSearchCommit = false;
+function exactIdSearchHits() {
+  if (!pinSearchExactIdOnly(filters.q)) return [];
+  const hits = [];
+  const add = (p) => {
+    if (!p) return;
+    const key = pinKey(p);
+    if (!hits.some((hit) => pinKey(hit) === key)) hits.push(p);
+  };
+  allPins().forEach((p) => { if (pinMatches(p)) add(p); });
+  stayAwayPins().forEach((p) => { if (stayAwayMatches(p)) add(p); });
+  draftPins().forEach((p) => { if (draftMatches(p)) add(p); });
+  if (coeOn) visibleCoeParks().forEach(add);
+  return hits;
+}
+function openExactSearchPin(p) {
+  if (!p) return;
+  const k = pinKey(p);
+  let g = document.querySelector('#mainLeaflet .mpin[data-key="' + k + '"]') || document.querySelector('#pinLayer .mpin[data-key="' + k + '"]');
+  if (!g) {
+    mapForce = k;
+    renderMap();
+    g = document.querySelector('#mainLeaflet .mpin[data-key="' + k + '"]') || document.querySelector('#pinLayer .mpin[data-key="' + k + '"]');
+  }
+  if (g) pinClick(g, p);
+  else if (isDesktopDetails()) openPinDetails(p);
+  if (hasLatLon(p)) {
+    if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && mainLeaflet) {
+      const zoom = Math.max(mainLeaflet.getZoom() || 0, 12);
+      mainLeaflet.setView([Number(p.lat), Number(p.lon)], zoom, { animate: false });
+    } else if (typeof project === "function" && typeof setView === "function") {
+      const [x, y] = project(p.lat, p.lon);
+      const w = (typeof mapView !== "undefined" && mapView && mapView.w) ? mapView.w : PROJ.W;
+      setView({ x: x - w / 2, y: y - (w * PROJ.H / PROJ.W) / 2, w });
+    }
+  }
+}
+function pinSearchInputValue() {
+  const q = $("q");
+  return q ? String(q.value || "") : "";
+}
+function applyPinSearchQuery(raw) {
+  filters.q = String(raw || "").trim().toLowerCase();
+}
+function commitExactPinSearch() {
+  if (!DATA || !pinSearchExactIdOnly(filters.q)) return;
+  const hits = exactIdSearchHits();
+  if (hits.length !== 1) return;
+  openExactSearchPin(hits[0]);
+}
+function armFilterRenderTimer() {
+  clearTimeout(filterRenderTimer);
+  const wait = Math.max(0, filterRenderDeadline - Date.now());
+  filterRenderTimer = setTimeout(flushFilterRender, wait);
+}
+function scheduleSharedFilterRender(delayMs) {
+  const deadline = Date.now() + delayMs;
+  if (deadline > filterRenderDeadline) filterRenderDeadline = deadline;
+  armFilterRenderTimer();
+}
+function flushFilterRender() {
+  clearTimeout(filterRenderTimer);
+  filterRenderTimer = null;
+  filterRenderDeadline = 0;
+  const searchCommitted = pendingSearchCommit;
+  pendingSearchCommit = false;
+  if (searchCommitted) applyPinSearchQuery(pinSearchInputValue());
+  render();
+  if (searchCommitted) commitExactPinSearch();
+}
+function scheduleFilterCheckboxRender() {
+  scheduleSharedFilterRender(FILTER_CHECKBOX_DEBOUNCE_MS);
+}
+function schedulePinSearchCommit() {
+  pendingSearchCommit = true;
+  const raw = pinSearchInputValue();
+  if (!String(raw).trim()) {
+    flushFilterRender();
+    return;
+  }
+  scheduleSharedFilterRender(PIN_SEARCH_DEBOUNCE_MS);
+}
+function commitPinSearchNow() {
+  pendingSearchCommit = true;
+  flushFilterRender();
+}
+function flushFilterRenderOnHide() {
+  if (filterRenderTimer || pendingSearchCommit) flushFilterRender();
+}
+window.addEventListener("pagehide", flushFilterRenderOnHide);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") flushFilterRenderOnHide();
+});
 function hideTip() { cancelPinHoverLeave(); const t = $("mapTip"); if (t) { releaseSatPreviewObservers(t); t.classList.add("hidden"); t.classList.remove("tip-draft", "tip-stayaway", "tip-coe", "actions-away"); t.textContent = ""; t.style.width = ""; t.style.height = ""; t.scrollTop = 0; } if (isDesktopDetails() && detailsOpen) { highlightDetailsPin(detailsPin); return; } if (mapSel) { mapSel.classList.remove("sel"); mapSel = null; } coeSel = null; drawCoeLayer(); }
 function resetDetailActionBar(scroller) {
   if (!scroller) return;
@@ -11330,7 +11556,7 @@ const SETTING_INFO = [
   ["#infoFiltered", "Filtered pins", "How many pins pass the filters set right now on the main screen, out of all the pins in the data."],
   ['label[for="setRigTractor"]', "Tractor Length", "Length of the tractor from bumper to the rear-mounted pin, in feet. Default is 31 ft."],
   ['label[for="setRigTrailer"]', "Trailer Length", "Trailer length from bumper to front cap, in feet. Default is 42 ft."],
-  ['label[for="setRigLength"]', "Combined Length", "Overall combined length of tractor + trailer, bumper to bumper, in feet. Default 72 ft. Clear this field to fall back to 70+ ft labels. Verified pins were checked to the 70+ ft HDT standard."],
+  ['label[for="setRigLength"]', "Combined Length", "Measure bumper to bumper; usually less than truck + trailer added together. Default 72 ft. Clear this field to fall back to 70+ ft labels. Verified pins were checked to the 70+ ft HDT standard."],
   ["#setRigHeightLabel", "Rig Height", "Enter your exact rig height. Red (Danger): bridge clearance is at or below your rig height. Yellow (Caution): clearance is exactly 1 inch higher. Green (OK / Clear): clearance is 2 or more inches higher. A 13 ft 3 in rig treats 13 ft 3 in or lower as red, 13 ft 4 in as yellow, and 13 ft 5 in or higher as green."],
   ['label[for="setRigKingpin"]', "Kingpin to Axle Center", "Measure from the kingpin to the midpoint between two axles, or to the center axle on a 3-axle rig. Default is 31 ft. Used for turning radius and off-tracking."],
   ['label[for="setRigGcw"]', "Gross Combined Weight", "Optional. Loaded tractor plus RV combined weight in pounds, for bridges with posted weight limits. Leave blank if you do not know it."],
@@ -11865,7 +12091,7 @@ function accessHasOverlayData(access) {
 }
 function accessHasSummary(access) {
   if (!access) return false;
-  return !!(access.status || access.notes || access.summary || access.turning_radius_note || finiteNum(access.max_rig_observed_ft) != null || finiteNum(access.largest_parked_rig_ft) != null || finiteNum(access.entrance_lat) != null);
+  return !!(access.status || access.notes || access.summary || access.geometry_note || access.turning_radius_note || finiteNum(access.max_rig_observed_ft) != null || finiteNum(access.largest_parked_rig_ft) != null || finiteNum(access.entrance_lat) != null);
 }
 function accessRouteSegments(access) {
   return accessApproachSegments(access);
@@ -12267,6 +12493,58 @@ function bindSatThumb(box, btn, img, status, p) {
   // Bind happens before the thumb is inserted into the card/details panel, so wait a frame.
   requestAnimationFrame(arm);
 }
+function neutralizeTurningRigPhrase(text) {
+  return String(text || "")
+    .replace(/\bfor\s+(?:a\s+)?\d+(?:\.\d+)?\s*-?\s*ft\s+HDT\s*\+\s*(?:5th|fifth)\s+wheel\b/gi, "for your rig")
+    .replace(/\bfor\s+a\s+\d+(?:\.\d+)?\s*-?\s*ft\s+rig\b/gi, "for your rig");
+}
+function formatRigFeet(n) {
+  const v = finiteNum(n);
+  if (v == null) return "";
+  return (Number.isInteger(v) ? String(v) : String(v)) + " ft";
+}
+function savedRigProfileValue(key) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"); } catch (_) {}
+  if (!saved || typeof saved !== "object" || saved[key] == null || saved[key] === "") return null;
+  return finiteNum(saved[key]);
+}
+function approachRigProfileLine() {
+  const combinedFt = savedRigProfileValue("rigLengthFt");
+  if (combinedFt == null) return "Turning checks assume a 72 ft truck and fifth wheel.";
+  const truck = formatRigFeet(savedRigProfileValue("tractorLengthFt"));
+  const trailer = formatRigFeet(savedRigProfileValue("trailerLengthFt"));
+  const kingpin = formatRigFeet(savedRigProfileValue("kingpinToAxleCenterFt") ?? settings.kingpinToAxleCenterFt);
+  let line = "Your rig: " + formatRigFeet(combinedFt) + " combined";
+  if (truck && trailer) line += " (" + truck + " truck + " + trailer + " fifth wheel)";
+  else if (truck) line += " (" + truck + " truck)";
+  else if (trailer) line += " (" + trailer + " fifth wheel)";
+  if (kingpin) line += ", kingpin to axle " + kingpin;
+  return line + ".";
+}
+function approachReferenceRig(access) {
+  const swept = access && access.swept_path && typeof access.swept_path === "object" ? access.swept_path : null;
+  const evals = swept && Array.isArray(swept.approach_evals) ? swept.approach_evals : [];
+  let length = null, kingpin = null;
+  evals.forEach((ev) => {
+    const rig = ev && ev.rig && typeof ev.rig === "object" ? ev.rig : null;
+    if (!rig) return;
+    const len = finiteNum(rig.rigLengthFt) ?? finiteNum(rig.length_ft) ?? finiteNum(rig.combined_length_ft) ?? finiteNum(rig.rig_length_ft) ?? finiteNum(rig.combined_ft);
+    const kp = finiteNum(rig.kingpinToAxleCenterFt) ?? finiteNum(rig.kingpin_to_axle_ft) ?? finiteNum(rig.kingpin_to_axle_center_ft) ?? finiteNum(rig.min_kingpin_radius_ft);
+    if (len != null && (length == null || len < length)) length = len;
+    if (kp != null && (kingpin == null || kp < kingpin)) kingpin = kp;
+  });
+  return { length, kingpin };
+}
+function approachTurnsCheckedForSmallerRig(access) {
+  const ref = approachReferenceRig(access);
+  if (ref.length == null && ref.kingpin == null) return false;
+  const userLen = savedRigProfileValue("rigLengthFt");
+  const userKp = finiteNum(settings.kingpinToAxleCenterFt);
+  if (ref.length != null && userLen != null && userLen > ref.length) return true;
+  if (ref.kingpin != null && userKp != null && userKp > ref.kingpin) return true;
+  return false;
+}
 function accessGeometryCard(p) {
   const access = pinAccess(p);
   const ref = pinSatelliteRef(p);
@@ -12294,10 +12572,18 @@ function accessGeometryCard(p) {
     const meta = [];
     const rig = finiteNum(access && access.max_rig_observed_ft) || finiteNum(access && access.largest_parked_rig_ft);
     if (rig != null) meta.push("Largest observed rig: " + rig + " ft");
-    if (access && access.turning_radius_note) meta.push(String(access.turning_radius_note));
-    else if (access && access.notes) meta.push(String(access.notes));
-    else if (access && access.summary) meta.push(String(access.summary));
+    if (access && access.turning_radius_note) meta.push(neutralizeTurningRigPhrase(access.turning_radius_note));
+    else if (access && access.notes) meta.push(neutralizeTurningRigPhrase(access.notes));
+    else if (access && access.summary) meta.push(neutralizeTurningRigPhrase(access.summary));
+    if (access && access.geometry_note) {
+      const note = neutralizeTurningRigPhrase(access.geometry_note);
+      if (note && !meta.includes(note)) meta.push(note);
+    }
     if (meta.length) card.append(el("div", { class: "access-meta", text: meta.join(" · ") }));
+    if (access) card.append(el("div", { class: "access-rig", text: approachRigProfileLine() }));
+    if (access && approachTurnsCheckedForSmallerRig(access)) {
+      card.append(el("div", { class: "access-turn-warn", text: "Turns were checked for a smaller rig than yours. Check before you roll." }));
+    }
     if (access && !accessRouteSegments(access).length && pinApproachFallbackCoords(p).length < 2) card.append(el("div", { class: "access-meta", text: "No approach route yet" }));
     wrap.append(card);
   }
@@ -14145,8 +14431,8 @@ function fillPinDetails(p, opts) {
     left.append(
       wrapPinSection("videos", "Videos (" + pinVideos(p).length + ")", detailsVideosCol(p), "pin-details-videos"),
       wrapPinSection("weight", "Weight Limit", detailsWeightCol(p), "pin-details-weight"),
-      wrapPinSection("fit", "Access & Fit", detailsAccessCol(p), "pin-details-access"),
-      wrapPinSection("approach", "Access & Approach", detailsApproachCol(p), "pin-details-approach"),
+      wrapPinSection("fit", "Rig Fit", detailsAccessCol(p), "pin-details-access"),
+      wrapPinSection("approach", "Approach Routes", detailsApproachCol(p), "pin-details-approach"),
       wrapPinSection("park", "Park Info", detailsParkInfo(p), "pin-details-park"),
       wrapPinSection("fees", "Fees (" + pinFees(p).length + ")", detailsFeesCol(p), "pin-details-fees", {
         title: "Fees",
@@ -14453,7 +14739,7 @@ function initPinDetails() {
 }
 
 /* ---------- First-run Rig Setup Wizard (saved on this device) ---------- */
-let rigWizardStep = 1, rigWizardCombinedTouched = false, rigWizardReopen = false;
+let rigWizardStep = 1, rigWizardReopen = false;
 function rigWizardOpen() { const m = $("rigWizard"); return !!(m && !m.classList.contains("hidden")); }
 function wizError(text) {
   const err = $("wizError");
@@ -14467,25 +14753,15 @@ function wizError(text) {
 function fillRigWizardForm() {
   $("wizTractor").value = String(settings.tractorLengthFt);
   $("wizTrailer").value = String(settings.trailerLengthFt);
-  $("wizCombined").value = String(savedRigLengthFt() == null ? suggestedCombinedLength() : settings.rigLengthFt);
+  $("wizCombined").value = String(savedRigLengthFt() == null ? DEFAULT_SETTINGS.rigLengthFt : settings.rigLengthFt);
   const h = splitRigHeight(settings.rigHeightInches);
   $("wizHeightFt").value = String(h.ft);
   $("wizHeightIn").value = String(h.inches);
   $("wizPinRear").value = settings.kingpinToAxleCenterFt == null ? String(DEFAULT_SETTINGS.kingpinToAxleCenterFt) : String(settings.kingpinToAxleCenterFt);
-  rigWizardCombinedTouched = false;
   document.querySelectorAll("#rigWizard .wiz-tip").forEach((n) => { n.classList.add("hidden"); n.textContent = ""; });
   wizError("");
   profilePhotoError("wizPhotoError", "");
   applyProfilePhotoUi();
-}
-function suggestedCombinedLength() {
-  const t = Math.round(Number($("wizTractor").value)), r = Math.round(Number($("wizTrailer").value));
-  if (!Number.isInteger(t) || !Number.isInteger(r) || t < 1 || r < 1) return savedRigLengthFt() || DEFAULT_SETTINGS.rigLengthFt;
-  return Math.min(200, Math.max(1, t + r));
-}
-function maybeSuggestCombined() {
-  if (rigWizardCombinedTouched) return;
-  $("wizCombined").value = String(suggestedCombinedLength());
 }
 function showRigWizardStep(step) {
   rigWizardStep = Math.min(4, Math.max(1, step));
@@ -14589,9 +14865,6 @@ function initRigWizard() {
     showRigWizardStep(rigWizardStep + 1);
   });
   $("wizSave").addEventListener("click", saveRigWizard);
-  $("wizTractor").addEventListener("input", maybeSuggestCombined);
-  $("wizTrailer").addEventListener("input", maybeSuggestCombined);
-  $("wizCombined").addEventListener("input", () => { rigWizardCombinedTouched = true; });
   $("wizHeightIn").addEventListener("change", () => {
     const c = clampRigInches($("wizHeightIn").value);
     if (c != null) $("wizHeightIn").value = String(c);
@@ -15390,7 +15663,7 @@ function mainLeafletPinsSignature() {
     clustering ? "c" + Number(zoom).toFixed(2) : "p",
     (filters.statuses || []).join(","),
     (filters.colors || []).join(","),
-    (filters.sources || []).join(","),
+    filters.sources == null ? "*" : (filters.sources.join(",") || "none"),
     filters.bestGuess === false ? "0" : "1",
     mapForce || "",
     stayAwayRevealKey || "",
@@ -15943,6 +16216,8 @@ function initMainMapUi() {
     q.value = mq.value;
     q.dispatchEvent(new Event("input", { bubbles: true }));
   });
+  if (mq) mq.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); commitPinSearchNow(); } });
+  if (mq) mq.addEventListener("search", () => commitPinSearchNow());
   window.addEventListener("offline", () => { if (mainMapIsLeaflet()) fallbackToOutline("Offline — showing Offline US Map"); });
   window.addEventListener("online", () => {
     if (!DATA) return;
@@ -16253,7 +16528,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.28.7 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.28.8 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -17743,9 +18018,9 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.28.7 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.28.8 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
-  ["too_tight", "Too tight / sharp turns for 72 ft HDT"],
+  ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
   ["steep_slope", "Steep slope / grade / bottoming out"],
   ["low_bridge", "Low bridge / overhead utility / gate clearance"],
@@ -17786,9 +18061,21 @@ const CALL_VERIFY_SCRIPT = [
   "Question 1 (gatekeeper): Do you allow overnight or short-term RV stays, or are you full-time residents only? If they are full-time only, thank them and end the call.",
   "Question 2: Do you have pull-through sites, and what are the exact lengths?",
   "Question 3: After unhooking, is there additional on-site parking for a 31-foot semi-tractor?",
-  "Question 4: Are there steep slopes or inclines a 72 ft HDT would have trouble with?",
+  "Question 4: Are there steep slopes or inclines a HDT would have trouble with?",
   "Question 5: Are there private creek bridges, culverts, or weight limits on the way in?",
-].join("\n\n");
+];
+function stayAwayRigLengthFt() {
+  return savedRigLengthFt() || 72;
+}
+function stayAwayReasonLabel(id, label) {
+  if (id === "too_tight") return "Too tight / sharp turns for " + stayAwayRigLengthFt() + " ft HDT";
+  return label;
+}
+function callVerifyScript() {
+  return CALL_VERIFY_SCRIPT.map((line, i) => i === 3
+    ? "Question 4: Are there steep slopes or inclines a " + stayAwayRigLengthFt() + " ft HDT would have trouble with?"
+    : line).join("\n\n");
+}
 let stayAwayDraft = null;
 let stayAwayMapPick = false;
 let postStayVisit = null;
@@ -17863,7 +18150,7 @@ function renderStayAwayReasons() {
     const box = el("input", { type: "checkbox", id: "stayAwayReason_" + id });
     box.dataset.reason = id;
     const body = el("div");
-    body.append(el("div", { text: label }));
+    body.append(el("div", { text: stayAwayReasonLabel(id, label) }));
     const note = el("textarea", { id: "stayAwayNote_" + id, rows: "2", maxlength: "240", placeholder: id === "other" ? "Required note" : "Optional note" });
     note.dataset.reasonNote = id;
     body.append(note);
@@ -18137,7 +18424,7 @@ function renderAdminReviewOverlay(report) {
   const reasons = Array.isArray(report.reasons) ? report.reasons.map((id) => {
     const hit = STAY_AWAY_REASONS.find((r) => r[0] === id);
     const note = report.notes && report.notes[id] ? " — " + report.notes[id] : "";
-    return (hit ? hit[1] : id) + note;
+    return (hit ? stayAwayReasonLabel(hit[0], hit[1]) : id) + note;
   }) : [];
   const rig = report.rig || {};
   box.textContent = "";
@@ -18246,7 +18533,7 @@ async function decideAdminReport(decision) {
   }
 }
 async function loadAdminCallQueue() {
-  if ($("adminCallScript")) $("adminCallScript").textContent = CALL_VERIFY_SCRIPT;
+  if ($("adminCallScript")) $("adminCallScript").textContent = callVerifyScript();
   const list = $("adminCallQueueList");
   if (!list) return;
   list.textContent = "Loading phone verification queue…";

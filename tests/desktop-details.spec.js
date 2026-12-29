@@ -203,7 +203,8 @@ test.describe("Desktop dockable pin details", () => {
 
     const cols = await panel.locator(".pin-details-cols").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
     expect(cols).toBeGreaterThanOrEqual(2);
-    await expect(panel.locator('.pin-details-access .pin-sec-h')).toContainText("Access & Fit");
+    await expect(panel.locator('.pin-details-access .pin-sec-h')).toContainText("Rig Fit");
+    await expect(panel.locator('.pin-details-approach .pin-sec-h')).toContainText("Approach Routes");
     await expect(panel.locator('.pin-details-park .pin-sec-h')).toContainText("Park Info");
     await expect(panel.locator(".pin-details-sat > h3")).toHaveText("Satellite View");
     await expect(panel.getByRole("tab", { name: "Approach" })).toBeVisible();

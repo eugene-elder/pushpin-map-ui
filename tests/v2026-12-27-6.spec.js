@@ -155,17 +155,17 @@ async function firstListPinText(page) {
   return (await card.innerText()).replace(/\s+/g, " ");
 }
 
-test.describe("HDT Pin Map v2026.12.28.7 search bar and pin-number search", () => {
-  test("version is v2026.12.28.7", async ({ page }) => {
+test.describe("HDT Pin Map v2026.12.28.8 search bar and pin-number search", () => {
+  test("version is v2026.12.28.8", async ({ page }) => {
     await boot(page, { width: 1280, height: 800 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.7");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.8");
     await expect(page.locator("#q")).toHaveAttribute("placeholder", "Search place, park, #pin, state, video");
   });
 
   for (const viewport of VIEWPORTS) {
     test(`Report Stay Away is off the main screen and search stays clear on ${viewport.name}`, async ({ page }) => {
       const errors = await boot(page, viewport);
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.7");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.8");
       await expect(page.locator("#mapReportStayAwayBtn")).toHaveCount(0);
       await expect(page.locator(".topbar button", { hasText: "Report Stay Away" })).toHaveCount(0);
       await expect(page.locator(".map-quick button", { hasText: "Report Stay Away" })).toHaveCount(0);
@@ -201,12 +201,19 @@ test.describe("HDT Pin Map v2026.12.28.7 search bar and pin-number search", () =
     const errors = await boot(page, { width: 1280, height: 800 });
     await openPinsDrawer(page);
 
-    for (const query of ["35", "#35", "pin 35"]) {
+    await page.locator("#q").fill("35");
+    await expect(page.locator("#list details.pin").first()).toContainText("Exact Pin Park");
+    const plainFirst = await firstListPinText(page);
+    expect(plainFirst, "35 should rank Pin 35 first").toMatch(/35\.\s*Exact Pin Park/);
+    await expect(page.locator("#list")).toContainText("Highway 35 Overflow Lot");
+
+    for (const query of ["#35", "pin 35"]) {
       await page.locator("#q").fill(query);
       await expect(page.locator("#list details.pin").first()).toContainText("Exact Pin Park");
       const first = await firstListPinText(page);
       expect(first, query + " should rank Pin 35 first").toMatch(/35\.\s*Exact Pin Park/);
-      await expect(page.locator("#list")).toContainText("Highway 35 Overflow Lot");
+      await expect(page.locator("#list details.pin")).toHaveCount(1);
+      await expect(page.locator("#list")).not.toContainText("Highway 35 Overflow Lot");
     }
 
     await page.locator("#q").fill("B64");

@@ -34,9 +34,9 @@ async function boot(page) {
 }
 
 test.describe("My Rig (HDT) settings", () => {
-  test("shows default rig values, blank optional fields, and version v2026.12.28.7", async ({ page }) => {
+  test("shows default rig values, blank optional fields, and version v2026.12.28.8", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.7");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.8");
     await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
     await expect(page.locator("#setRigReset")).toHaveCount(0);
     await expect(page.locator("#setReset")).toHaveText("Reset to Defaults");
@@ -56,7 +56,7 @@ test.describe("My Rig (HDT) settings", () => {
     await expect(page.locator("#setRigHeightRule")).toContainText("Green (OK / Clear)");
     await expect(page.locator("#setRigHeightRule")).toContainText("2 or more inches higher");
     await page.locator('button[aria-label="About Combined Length"]').click();
-    await expect(page.locator("#infoPop")).toContainText("Overall combined length of tractor + trailer, bumper to bumper, in feet. Default 72 ft.");
+    await expect(page.locator("#infoPop")).toContainText("Measure bumper to bumper; usually less than truck + trailer added together. Default 72 ft.");
     await page.locator('button[aria-label="About Rig Height"]').click();
     await expect(page.locator("#infoPop")).toContainText("Enter your exact rig height.");
     await expect(page.locator("#infoPop")).toContainText("Red (Danger)");
