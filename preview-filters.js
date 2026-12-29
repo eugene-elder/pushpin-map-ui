@@ -1,0 +1,588 @@
+/* Preview-only filter redesign. Loaded only by app-preview.html. */
+(function () {
+  window.__pinMapPreview = true;
+
+  const nativeFetch = window.fetch.bind(window);
+  const AUTH_WRITE = /\/(unlock|auth\/login|auth\/accept-invite|auth\/forgot-pin|auth\/reset-pin)(\?|$)/;
+  window.fetch = function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && String(url).includes("pinmap-service") && !AUTH_WRITE.test(url)) {
+      return Promise.resolve(new Response(JSON.stringify({ error: "preview_read_only", message: "This preview does not save changes." }), { status: 403, headers: { "Content-Type": "application/json" } }));
+    }
+    return nativeFetch(input, init);
+  };
+
+  function renameStatusText(s) {
+    return String(s || "")
+      .replaceAll("Verified by you or a driver", "Admin confirmed")
+      .replaceAll("Park listing", "Park specs");
+  }
+  function renameStatusLabels() {
+    const walk = (node) => {
+      if (!node) return;
+      if (node.nodeType === 3) {
+        const next = renameStatusText(node.nodeValue);
+        if (next !== node.nodeValue) node.nodeValue = next;
+        return;
+      }
+      if (node.nodeType !== 1) return;
+      if (node.matches && node.matches("script, style")) return;
+      node.childNodes.forEach(walk);
+    };
+    walk(document.body);
+    document.querySelectorAll("[title],[aria-label]").forEach((n) => {
+      ["title", "aria-label"].forEach((attr) => {
+        const cur = n.getAttribute(attr);
+        if (!cur) return;
+        const next = renameStatusText(cur);
+        if (next !== cur) n.setAttribute(attr, next);
+      });
+    });
+  }
+
+  const origStatusInfo = statusInfoText;
+  statusInfoText = function () { return renameStatusText(origStatusInfo()); };
+  statusFilterLabel = function (key) {
+    if (key === "new") return newStatusLabel();
+    if (key === "confirmed") return statusFitLabels().confirmed;
+    if (key === "no verified fit") return statusFitLabels().nofit;
+    if (key === "human") return "Admin confirmed";
+    if (key === "park_listing") return "Park specs";
+    if (key === "ai") return "AI checked";
+    const hit = STATUS_FILTERS.find(([v]) => v === key);
+    return hit ? (hit[1] || key) : key;
+  };
+  pinVerifiedByFilterLabel = function (kind) {
+    if (kind === "human") return "Admin confirmed";
+    if (kind === "ai") return "AI checked";
+    if (kind === "park_listing") return "Park specs";
+    return "Unverified";
+  };
+  const origPinVerifiedByLabel = pinVerifiedByLabel;
+  pinVerifiedByLabel = function (p) {
+    const kind = pinVerifiedBy(p);
+    if (kind === "human") return "Admin confirmed";
+    if (kind === "park_listing") return "Park specs";
+    return origPinVerifiedByLabel(p);
+  };
+
+  function coeHookups(p) {
+    const h = p && p.hookups;
+    if (h && typeof h === "object" && !Array.isArray(h)) return h;
+    const s = String(h || "");
+    const out = {};
+    const has50 = /50\s*-?\s*amp/i.test(s) || /30\/50/i.test(s);
+    const has30 = /30\s*-?\s*amp/i.test(s) || /30\/50/i.test(s);
+    if (has50) out.electric = "50A";
+    else if (has30) out.electric = "30A";
+    else if (/15|20\s*-?\s*amp/i.test(s)) out.electric = "15-20A";
+    else if (/no hookups listed/i.test(s)) out.electric = "none";
+    if (/\bwater\b/i.test(s)) out.water = true;
+    else if (/no hookups listed/i.test(s)) out.water = false;
+    if (/dump/i.test(s)) out.sewer = "dump_station";
+    else if (/sewer/i.test(s)) out.sewer = "at_site";
+    else if (/no hookups listed/i.test(s)) out.sewer = "none";
+    return out;
+  }
+  function hookObj(p) { return isCoePark(p) ? coeHookups(p) : hookupsOf(p); }
+  function locationOf(p) {
+    if (isCoePark(p)) return "public_campground";
+    return pinLocationType(p);
+  }
+  function locationOk(p) {
+    if (categoryIsNone()) return false;
+    if (categoryIsAll()) return true;
+    return filters.colors.includes(locationOf(p));
+  }
+  function siteTypesOf(p) {
+    if (isCoePark(p)) return ["rv_park"];
+    return pinSiteTypes(p);
+  }
+  function siteOk(p) {
+    if (!filters.siteTypes.length) return true;
+    return siteTypesOf(p).some((k) => filters.siteTypes.includes(k));
+  }
+  function statusOk(p) {
+    if (isStayAwayPin(p)) return statusIsOn("stay_away");
+    if (statusIsNone()) return false;
+    if (statusIsAll()) return true;
+    if (isCoePark(p)) {
+      return filters.statuses.some((st) => st === "unverified" || (st === "new" && pinHasNew(p)));
+    }
+    return filters.statuses.some((st) => st !== "stay_away" && statusMatches(p, st));
+  }
+  function sourceOk(p) {
+    if (sourceIsNone()) return true;
+    if (sourceIsAll()) return true;
+    return pinSourceLeafKeys(p).some((key) => filters.sources.includes(key));
+  }
+  function searchOk(p) {
+    if (!filters.q) return true;
+    if (isCoePark(p)) return coeSearchMatch(p);
+    if (isStayAwayPin(p)) return stayAwaySearchMatch(p);
+    if (typeof isPersonalPin === "function" && isPersonalPin(p)) {
+      if (pinExactSearchMatch(p, filters.q)) return true;
+      if (pinSearchExactIdOnly(filters.q)) return false;
+      const hay = [typeof pinRecordCode === "function" ? pinRecordCode(p) : "", p.code, p.id, p.place, p.name, p.person, p.region, p.notes, p.personal_label, "personal"].join(" ").toLowerCase();
+      return searchHayIncludes(hay, filters.q);
+    }
+    return pinQueryMatches(p, filters.q);
+  }
+
+  let skip = null;
+  function skipped(group) { return !!(skip && skip.has(group)); }
+
+  function matchesShared(p) {
+    if (!p) return false;
+    if (!skipped("location") && !locationOk(p)) return false;
+    if (!skipped("source") && !sourceOk(p)) return false;
+    const h = hookObj(p);
+    if (!skipped("electric") && filters.hookElectric.length) {
+      if (!filters.hookElectric.includes(hookElectricValue(h))) return false;
+    }
+    if (!skipped("water") && filters.hookWater.length) {
+      if (!filters.hookWater.includes(hookWaterValue(h))) return false;
+    }
+    if (!skipped("sewer") && filters.hookSewer.length) {
+      if (!filters.hookSewer.includes(hookSewerValue(h))) return false;
+    }
+    if (!skipped("bestGuess") && filters.bestGuess === false && p.map_placement === "best guess") return false;
+    if (!skipped("site") && !siteOk(p)) return false;
+    if (!skipped("status") && !statusOk(p)) return false;
+    const vids = pinVideos(p);
+    if (!skipped("videos") && filters.videos && !vids.length) return false;
+    if (!skipped("unwatched") && filters.unwatched && !vids.some((v) => !isWatched(v))) return false;
+    if (!searchOk(p)) return false;
+    return true;
+  }
+
+  pinMatches = function (p) {
+    if (!pinVisibleToViewer(p)) return false;
+    return matchesShared(p);
+  };
+
+  function coeExtra(p) {
+    if (coeFilters.openOnly && p.status !== "open") return false;
+    if (coeFilters.pullThrough && !(p.pull_through_count > 0)) return false;
+    if (coeFilters.padFt) {
+      const n = coePadCount(p, coeFilters.padFt);
+      if (!(n > 0) && !(p.max_site_length_ft != null && p.max_site_length_ft >= coeFilters.padFt)) return false;
+    }
+    return true;
+  }
+  coeMatches = function (p) {
+    if (!coeOn || !p || !hasLatLon(p)) return false;
+    if (!coeExtra(p)) return false;
+    return matchesShared(p);
+  };
+  stayAwayBaseMatches = function (p) { return !!p && matchesShared(p); };
+  stayAwayMatches = function (p) {
+    if (!stayAwayBaseMatches(p)) return false;
+    if (filters.q) return true;
+    return statusIsOn("stay_away");
+  };
+
+  function universe() {
+    const pins = allPins().slice();
+    if (coeOn && typeof coeParks === "function") coeParks().forEach((p) => pins.push(p));
+    stayAwayPins().forEach((p) => pins.push(p));
+    return pins;
+  }
+  function passesExcept(p, group) {
+    const prev = skip;
+    skip = new Set([group]);
+    try {
+      if (isCoePark(p)) return !!(coeOn && hasLatLon(p) && coeExtra(p) && matchesShared(p));
+      if (isStayAwayPin(p)) return matchesShared(p);
+      if (!pinVisibleToViewer(p)) return false;
+      return matchesShared(p);
+    } finally { skip = prev; }
+  }
+  function matchingShown() {
+    const pins = allPins().filter(pinMatches);
+    const coe = coeOn ? visibleCoeParks() : [];
+    const stays = stayAwayPins().filter((p) => stayAwayMatches(p) && stayAwayShownOnMap(p));
+    const drafts = draftPins().filter(draftMatches);
+    return { total: pins.length + coe.length + stays.length + drafts.length };
+  }
+
+  function locationSelected(key) { return !categoryIsAll() && filters.colors.includes(key); }
+  function statusSelected(key) { return !statusIsAll() && filters.statuses.includes(key); }
+
+  toggleCategory = function (color, on) {
+    if (categoryIsAll()) {
+      if (on) setCategoryColors([color]);
+      else syncCategoryUi();
+      return;
+    }
+    const next = filters.colors.filter((c) => c !== color);
+    if (on && !next.includes(color)) next.push(color);
+    const visible = next.filter((c) => visibleCategoryKeys().includes(c) || c === "military_famcamp");
+    setCategoryColors(visible.length ? next : visibleCategoryKeys());
+  };
+  toggleStatus = function (key, on) {
+    if (statusIsAll()) {
+      if (on) setStatuses([key]);
+      else syncStatusUi();
+      return;
+    }
+    const next = filters.statuses.filter((c) => c !== key);
+    if (on && !next.includes(key)) next.push(key);
+    setStatuses(next.length ? next : STATUS_KEYS);
+  };
+  toggleSource = function (name, on) {
+    const targets = String(name).includes("::") ? [name] : sourceChildren(name).map((child) => child.key);
+    if (sourceIsAll()) {
+      if (on && targets.length) setSources(targets);
+      else syncSourceUi();
+      return;
+    }
+    const current = (filters.sources || []).slice();
+    const drop = new Set(targets);
+    let next = current.filter((key) => !drop.has(key));
+    if (on) targets.forEach((key) => { if (!next.includes(key)) next.push(key); });
+    setSources(next.length ? next : null);
+  };
+
+  scheduleFilterCheckboxRender = function () { render(); };
+
+  function setCheckedVisual() {
+    document.querySelectorAll("#mapLegend .map-filter-opt").forEach((row) => {
+      const key = row.dataset.legend;
+      const cb = row.querySelector("input");
+      if (!cb || !key || key === "draft" || key === "bestGuess") return;
+      cb.value = key;
+      cb.checked = locationSelected(key);
+    });
+    document.querySelectorAll("#catOptions input[type=checkbox]").forEach((cb) => {
+      if (cb.value) cb.checked = locationSelected(cb.value);
+    });
+    document.querySelectorAll("#mapStatusFilters input[type=checkbox], #statusOptions input[type=checkbox]").forEach((cb) => {
+      cb.checked = statusSelected(cb.value);
+    });
+    document.querySelectorAll("#srcOptions .src-tree").forEach((tree) => {
+      const parent = tree.dataset.source;
+      const cb = tree.querySelector(".src-parent input[type=checkbox]");
+      const state = sourceIsAll() ? "unchecked" : sourceParentState(parent);
+      if (cb) {
+        cb.checked = state === "checked";
+        cb.indeterminate = state === "mixed";
+      }
+      tree.querySelectorAll(".src-child input[type=checkbox]").forEach((child) => {
+        child.checked = !sourceIsAll() && sourceLeafSelected(child.value);
+      });
+    });
+  }
+
+  function paintCounts() {
+    const loc = new Map(), site = new Map(), status = new Map(), source = new Map();
+    const elec = new Map(), water = new Map(), sewer = new Map();
+    const bump = (map, key) => { if (key == null || key === "") return; map.set(key, (map.get(key) || 0) + 1); };
+    universe().forEach((p) => {
+      if (passesExcept(p, "location")) bump(loc, locationOf(p));
+      if (passesExcept(p, "site")) siteTypesOf(p).forEach((k) => bump(site, k));
+      if (passesExcept(p, "status")) {
+        if (isStayAwayPin(p)) bump(status, "stay_away");
+        else STATUS_KEYS.forEach((st) => {
+          if (st === "stay_away") return;
+          if (isCoePark(p)) {
+            if (st === "unverified" || (st === "new" && pinHasNew(p))) bump(status, st);
+          } else if (st === "unverified" ? pinIsUnverified(p) : statusMatches(p, st)) bump(status, st);
+        });
+      }
+      if (passesExcept(p, "source")) {
+        pinSourceNames(p).forEach((name) => {
+          bump(source, name);
+          bump(source, sourceLeafKey(name, pinSourceSubtype(p, name)));
+        });
+      }
+      const h = hookObj(p);
+      if (passesExcept(p, "electric")) bump(elec, hookElectricValue(h));
+      if (passesExcept(p, "water")) bump(water, hookWaterValue(h));
+      if (passesExcept(p, "sewer")) bump(sewer, hookSewerValue(h));
+    });
+
+    document.querySelectorAll("#mapLegend .map-filter-opt").forEach((row) => {
+      const key = row.dataset.legend;
+      const c = row.querySelector(".lg-count");
+      if (c && key && key !== "draft") c.textContent = "(" + (loc.get(key) || 0) + ")";
+    });
+    document.querySelectorAll("#mapStatusFilters .map-filter-opt").forEach((row) => {
+      const cb = row.querySelector("input");
+      const c = row.querySelector(".lg-count, .catdd-count");
+      if (cb && c) c.textContent = "(" + (status.get(cb.value) || 0) + ")";
+    });
+    document.querySelectorAll("#srcOptions .src-tree").forEach((tree) => {
+      const parent = tree.dataset.source || "";
+      const pc = tree.querySelector(".src-parent .catdd-count");
+      if (pc) pc.textContent = "(" + (source.get(parent) || 0) + ")";
+      tree.querySelectorAll(".src-child").forEach((row) => {
+        const cb = row.querySelector("input");
+        const c = row.querySelector(".catdd-count");
+        if (cb && c) c.textContent = "(" + (source.get(cb.value) || 0) + ")";
+      });
+    });
+    if ($("siteTypeAll")) $("siteTypeAll").textContent = "All";
+    siteTypeBoxes().forEach((cb) => {
+      const label = cb.nextElementSibling;
+      if (label) label.textContent = siteTypeLabel(cb.value) + " (" + (site.get(cb.value) || 0) + ")";
+    });
+    const paintHook = (boxId, map) => {
+      hookBoxes(boxId).forEach((cb) => {
+        const label = cb.nextElementSibling;
+        if (!label) return;
+        const base = label.textContent.replace(/\s*\(\d+\)\s*$/, "");
+        label.textContent = base + " (" + (map.get(cb.value) || 0) + ")";
+      });
+    };
+    paintHook("hookElectricBox", elec);
+    paintHook("hookWaterBox", water);
+    paintHook("hookSewerBox", sewer);
+
+    const resultAfter = (patch) => {
+      const prev = { videos: filters.videos, unwatched: filters.unwatched, bestGuess: filters.bestGuess };
+      Object.assign(filters, patch);
+      const n = matchingShown().total;
+      Object.assign(filters, prev);
+      return n;
+    };
+    const videosBtn = $("onlyVideos");
+    const unwatchedBtn = $("onlyUnwatched");
+    if (videosBtn) {
+      let c = videosBtn.querySelector(".more-count");
+      if (!c) { c = el("span", { class: "more-count" }); videosBtn.append(c); }
+      c.textContent = "(" + resultAfter({ videos: !filters.videos }) + ")";
+    }
+    if (unwatchedBtn) {
+      let c = unwatchedBtn.querySelector(".more-count");
+      if (!c) { c = el("span", { class: "more-count" }); unwatchedBtn.append(c); }
+      c.textContent = "(" + resultAfter({ unwatched: !filters.unwatched }) + ")";
+    }
+    if ($("approxLocationsCount")) $("approxLocationsCount").textContent = "(" + resultAfter({ bestGuess: filters.bestGuess === false }) + ")";
+  }
+
+  function mark(btn, on) { if (btn) btn.setAttribute("aria-pressed", String(!!on)); }
+  function groupAllState() {
+    mark($("locAllBtn"), categoryIsAll());
+    mark($("statusAllBtn"), statusIsAll());
+    mark($("srcAll"), sourceIsAll());
+    mark($("siteTypeAll"), !filters.siteTypes.length || filters.siteTypes.length === SITE_TYPE_KEYS.length);
+    mark($("hookElectricAll"), !filters.hookElectric.length);
+    mark($("hookWaterAll"), !filters.hookWater.length);
+    mark($("hookSewerAll"), !filters.hookSewer.length);
+    mark($("moreAllBtn"), !filters.videos && !filters.unwatched && filters.bestGuess !== false);
+  }
+
+  function ensureUi() {
+    if (!$("filtersPanel") || $("filtersPanel").dataset.previewReady === "1") return;
+    $("filtersPanel").dataset.previewReady = "1";
+    document.body.append(el("div", { id: "previewBanner", text: "Preview — filter redesign. Not the live app." }));
+
+    const locTitle = $("catTitle");
+    if (locTitle && !$("locAllBtn")) {
+      const b = el("button", { type: "button", class: "group-all-btn", id: "locAllBtn", text: "All" });
+      b.addEventListener("click", (e) => { e.preventDefault(); setCategoryColors(visibleCategoryKeys()); render(); });
+      locTitle.after(b);
+    }
+    if (!$("statusAllBtn")) {
+      const b = el("button", { type: "button", class: "group-all-btn", id: "statusAllBtn", text: "All" });
+      b.addEventListener("click", (e) => { e.preventDefault(); setStatuses(STATUS_KEYS); render(); });
+      const body = document.querySelector('[data-filter-section="status"] .pin-sec-body');
+      if (body) body.prepend(b);
+    }
+    if ($("legendAllBtn")) $("legendAllBtn").hidden = true;
+    if ($("legendNoneBtn")) $("legendNoneBtn").hidden = true;
+    if ($("srcClear")) $("srcClear").hidden = true;
+
+    const more = el("div", { class: "pin-sec", id: "moreFiltersSection" });
+    more.dataset.filterSection = "more";
+    const head = el("button", { type: "button", class: "pin-sec-h", id: "moreFiltersTitle" });
+    head.setAttribute("aria-expanded", "true");
+    head.append(el("span", { class: "pin-sec-chevron", text: "▾" }), el("span", { class: "pin-sec-label", text: "More filters" }));
+    const body = el("div", { class: "pin-sec-body", id: "moreFiltersBody" });
+    const all = el("button", { type: "button", class: "group-all-btn", id: "moreAllBtn", text: "All" });
+    all.addEventListener("click", () => {
+      filters.videos = false;
+      filters.unwatched = false;
+      filters.bestGuess = true;
+      syncToggle("onlyVideos", "videos");
+      syncToggle("onlyUnwatched", "unwatched");
+      syncApproxToggle();
+      render();
+    });
+    body.append(all);
+    more.append(head, body);
+    const channels = document.querySelector('[data-filter-section="channels"]');
+    if (channels) channels.before(more);
+
+    const approx = document.querySelector('[data-filter-section="approx"]');
+    if (approx) {
+      const label = approx.querySelector(".pin-sec-label");
+      if (label) label.textContent = "Best-guess placements";
+      const sw = approx.querySelector(".approx-switch");
+      if (sw) sw.childNodes.forEach((n) => {
+        if (n.nodeType === 3 && /approximate/i.test(n.textContent)) n.textContent = " Best-guess placements ";
+      });
+      body.append(approx);
+    }
+    [["onlyVideos", "Has videos"], ["onlyUnwatched", "Unwatched only"]].forEach(([id, name]) => {
+      const b = $(id);
+      if (!b) return;
+      const row = el("div", { class: "more-switch-row" });
+      const state = el("span", { class: "more-switch-state" });
+      state.dataset.for = id;
+      row.append(el("span", { class: "more-switch-name", text: name }), b, state);
+      body.append(row);
+    });
+    head.addEventListener("click", () => {
+      const open = head.getAttribute("aria-expanded") === "true";
+      head.setAttribute("aria-expanded", String(!open));
+      more.classList.toggle("collapsed", open);
+    });
+
+    const chip = el("div", { id: "filterSummaryChip", hidden: true });
+    chip.setAttribute("role", "status");
+    chip.append(el("button", { type: "button", id: "filterSummaryText" }), el("button", { type: "button", id: "filterSummaryClear", text: "Clear" }));
+    document.body.append(chip);
+    $("filterSummaryText").addEventListener("click", () => {
+      setPinsDrawer(true);
+      $("filtersPanel").scrollIntoView({ block: "start" });
+    });
+    $("filterSummaryClear").addEventListener("click", (e) => { e.stopPropagation(); resetUnifiedFilters(); });
+  }
+
+  function syncSwitchStates() {
+    document.querySelectorAll(".more-switch-state").forEach((s) => {
+      const on = s.dataset.for === "onlyVideos" ? !!filters.videos : !!filters.unwatched;
+      s.textContent = on ? "On" : "Off";
+    });
+    const approx = $("approxLocationsToggle");
+    if (approx && approx.parentElement) {
+      let s = approx.parentElement.querySelector(".more-switch-state");
+      if (!s) { s = el("span", { class: "more-switch-state" }); approx.parentElement.append(s); }
+      s.textContent = filters.bestGuess === false ? "Off" : "On";
+    }
+  }
+
+  function startupStillApplied() {
+    const startStatus = settings.startStatus || "";
+    const wantStatuses = startStatus === "confirmed" ? ["human", "ai", "park_listing"] : (startStatus ? [startStatus] : STATUS_KEYS.slice());
+    const sameStatuses = wantStatuses.length === filters.statuses.length && wantStatuses.every((k) => filters.statuses.includes(k));
+    const wantSites = settings.startSiteTypes || [];
+    const sameSites = wantSites.length === filters.siteTypes.length && wantSites.every((k) => filters.siteTypes.includes(k));
+    const configured = !!(startStatus || wantSites.length || settings.startVideos || settings.startUnwatched);
+    return configured && sameStatuses && sameSites && !!filters.videos === !!settings.startVideos && !!filters.unwatched === !!settings.startUnwatched;
+  }
+
+  function activeParts() {
+    const parts = [];
+    if (!categoryIsAll()) filters.colors.filter((k) => visibleCategoryKeys().includes(k)).forEach((k) => parts.push(categoryLabel(k)));
+    if (filters.siteTypes.length && filters.siteTypes.length < SITE_TYPE_KEYS.length) filters.siteTypes.forEach((k) => parts.push(siteTypeLabel(k)));
+    if (filters.hookElectric.length) filters.hookElectric.forEach((k) => parts.push("Electric " + (k === "none" ? "None" : k)));
+    if (filters.hookWater.length) filters.hookWater.forEach((k) => parts.push(k === "yes" ? "Water" : "No water"));
+    if (filters.hookSewer.length) filters.hookSewer.forEach((k) => parts.push(k === "at_site" ? "Sewer at site" : k === "dump_station" ? "Dump station" : "No sewer"));
+    if (!statusIsAll()) filters.statuses.forEach((k) => parts.push(statusFilterLabel(k)));
+    if (!sourceIsAll() && Array.isArray(filters.sources) && filters.sources.length) {
+      const parents = [];
+      filters.sources.forEach((key) => {
+        const parent = parseSourceLeaf(key).parent;
+        if (parent && !parents.includes(parent)) parents.push(parent);
+      });
+      parents.forEach((parent) => {
+        if (sourceParentState(parent) === "checked") parts.push(parent);
+        else filters.sources.filter((key) => parseSourceLeaf(key).parent === parent).forEach((key) => parts.push(sourceLeafLabel(key)));
+      });
+    }
+    if (filters.videos) parts.push("Has videos");
+    if (filters.unwatched) parts.push("Unwatched only");
+    if (filters.bestGuess === false) parts.push("Best-guess placements off");
+    if (filters.q) parts.push("Search: " + filters.q);
+    return parts;
+  }
+
+  function placeChip() {
+    const chip = $("filterSummaryChip");
+    if (!chip || chip.hidden) return;
+    const header = document.querySelector(".topbar");
+    const note = $("mapLayerNote");
+    let top = 8;
+    if (header) top = Math.max(top, header.getBoundingClientRect().bottom + 8);
+    if (note && note.textContent && getComputedStyle(note).display !== "none") top = Math.max(top, note.getBoundingClientRect().bottom + 6);
+    const search = document.querySelector(".map-float-search");
+    if (search && search.getClientRects().length) {
+      const sr = search.getBoundingClientRect();
+      if (sr.bottom > top - 4 && sr.top < top + 48) top = Math.max(top, sr.bottom + 6);
+    }
+    chip.style.top = Math.round(top) + "px";
+    let left = 10, right = 10;
+    const map = $("mapWrap");
+    if (map) {
+      const mr = map.getBoundingClientRect();
+      left = Math.max(10, mr.left + 10);
+      right = Math.max(10, innerWidth - mr.right + 10);
+    }
+    const drawer = $("pinsDrawer");
+    if (drawer && drawer.dataset.open === "true" && innerWidth >= 768) {
+      const dr = drawer.getBoundingClientRect();
+      if (dr.width > 40 && dr.left < innerWidth / 2) left = Math.max(left, dr.right + 8);
+      else if (dr.width > 40) right = Math.max(right, innerWidth - dr.left + 8);
+    }
+    chip.style.left = Math.round(left) + "px";
+    chip.style.right = "auto";
+    chip.style.maxWidth = Math.max(160, innerWidth - left - right) + "px";
+  }
+
+  function updateChip() {
+    const chip = $("filterSummaryChip");
+    if (!chip || !DATA) return;
+    const parts = activeParts();
+    if (!parts.length) { chip.hidden = true; return; }
+    chip.hidden = false;
+    const total = matchingShown().total;
+    const shown = parts.slice(0, innerWidth < 768 ? 2 : 4);
+    const extra = parts.length - shown.length;
+    const prefix = startupStillApplied() ? "Startup filters: " : "";
+    $("filterSummaryText").textContent = prefix + shown.join(" · ") + (extra > 0 ? " · +" + extra + " more" : "") + " · " + total + (total === 1 ? " pin" : " pins");
+    placeChip();
+  }
+
+  visiblePinCount = function () {
+    if (!DATA) return 0;
+    return matchingShown().total;
+  };
+  const origRender = render;
+  render = function () {
+    origRender.apply(this, arguments);
+    if (!DATA) return;
+    ensureUi();
+    renameStatusLabels();
+    const refreshPreview = () => {
+      setCheckedVisual();
+      paintCounts();
+      groupAllState();
+      syncSwitchStates();
+      updateChip();
+    };
+    refreshPreview();
+    requestAnimationFrame(refreshPreview);
+    setTimeout(refreshPreview, 0);
+    const n = matchingShown().total;
+    if ($("pinsDrawerTitle")) $("pinsDrawerTitle").textContent = "Pins (" + n + ")";
+  };
+
+  const style = document.createElement("style");
+  style.textContent = "#previewBanner{position:fixed;z-index:70;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 4px);background:#7c2d12;color:#fff;font:700 12px/1.2 system-ui,sans-serif;padding:4px 10px;border-radius:999px;pointer-events:none}"
+    + "#filterSummaryChip{position:fixed;z-index:46;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:999px;background:var(--card,#fff);color:var(--ink,#10203a);border:1px solid var(--line,#c5d0de);box-shadow:0 2px 10px rgba(0,0,0,.18);font-weight:800}"
+    + "#filterSummaryChip[hidden]{display:none}"
+    + "#filterSummaryText{border:0;background:transparent;color:inherit;font:inherit;text-align:left;min-height:36px}"
+    + "#filterSummaryClear{border:0;border-radius:999px;background:var(--act,#0b3d91);color:var(--act-ink,#fff);font:inherit;min-height:36px;padding:0 12px}"
+    + ".group-all-btn{min-height:36px;margin:4px 0 6px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#c5d0de);background:var(--card2,#eef2f7);color:var(--ink,#10203a);font-weight:800}"
+    + ".group-all-btn[aria-pressed=true]{background:var(--act,#0b3d91);color:var(--act-ink,#fff)}"
+    + ".more-switch-row{display:flex;align-items:center;gap:8px;min-height:44px}"
+    + ".more-switch-name,.more-switch-state{font-weight:800}"
+    + "#moreFiltersBody .pin-sec{margin-top:6px}";
+  style.textContent += "#moreFiltersBody #onlyVideos span:not(.more-count),#moreFiltersBody #onlyUnwatched span:not(.more-count){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}";
+  document.head.append(style);
+  window.addEventListener("resize", placeChip);
+})();
