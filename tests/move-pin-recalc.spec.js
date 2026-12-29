@@ -148,7 +148,7 @@ async function boot(page, viewport, mockOpts) {
   await installSseMock(page, mockOpts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.9");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.10");
   return errors;
 }
 
@@ -196,9 +196,9 @@ test.describe("Live Move Pin Recalculation Checklist", () => {
     await expect(page.locator('#movePinRecalcList .move-recalc-row[data-step="satellite"]')).toHaveAttribute("data-status", /running|done/);
     await expect(page.locator('#movePinRecalcList .move-recalc-row[data-step="satellite"]')).toHaveAttribute("data-status", "done");
     await expect(page.locator('#movePinRecalcList .move-recalc-row[data-step="satellite"] .move-recalc-summary')).toContainText("Satellite thumbnail refreshed");
-    await expect(page.locator('#movePinRecalcList .move-recalc-row[data-step="bridges"]')).toHaveAttribute("data-status", "skipped");
-    await expect(page.locator('#movePinRecalcList .move-recalc-row[data-step="bridges"] .move-recalc-icon')).toHaveText("⚠");
-    await expect(page.locator('#movePinRecalcList .move-recalc-row[data-step="bridges"] .move-recalc-summary')).toContainText("No posted bridge limits");
+    await expect(page.locator('#movePinRecalcList .move-recalc-row[data-step="bridges"]')).toHaveAttribute("data-status", "done");
+    await expect(page.locator('#movePinRecalcList .move-recalc-row[data-step="bridges"] .move-recalc-icon')).toHaveText("✓");
+    await expect(page.locator('#movePinRecalcList .move-recalc-row[data-step="bridges"] .move-recalc-summary')).toContainText("Not needed for this pin");
     await expect(page.locator('#movePinRecalcList .move-recalc-row[data-step="nearby"]')).toHaveAttribute("data-status", "done");
     await expect(page.locator("#movePinRecalcCommit")).toHaveAttribute("data-status", "done");
     await expect(page.locator("#movePinRecalcNotice")).toContainText("Full AI & video review queued on the server");
@@ -219,7 +219,7 @@ test.describe("Live Move Pin Recalculation Checklist", () => {
     await expect.poll(async () => page.evaluate(() => window.__pinGeometryFresh.length)).toBeGreaterThan(0);
     await assertTouchTargets(page, ["#movePinRecalcOk"]);
     await assertNoHorizontalOverflow(page);
-    await page.screenshot({ path: "/opt/cursor/artifacts/move-pin-recalc-desktop-complete.png", fullPage: false });
+    await page.screenshot({ path: "/workspace/ssb210/artifacts/move-pin-recalc-desktop-complete.png", fullPage: false });
     await page.locator("#movePinRecalcOk").click();
     await expect(modal).toBeHidden();
     expect(errors.filter((e) => !/AbortError|status of 409/.test(e)), errors.join("\n")).toEqual([]);
@@ -230,7 +230,7 @@ test.describe("Live Move Pin Recalculation Checklist", () => {
     await startMovedSave(page);
     await expect(page.locator("#movePinRecalcModal")).toBeVisible();
     await expect(page.locator("#movePinRecalcOk")).toHaveText("OK — Continue in background");
-    await page.screenshot({ path: "/opt/cursor/artifacts/move-pin-recalc-desktop-progress.png", fullPage: false });
+    await page.screenshot({ path: "/workspace/ssb210/artifacts/move-pin-recalc-desktop-progress.png", fullPage: false });
     await page.locator("#movePinRecalcOk").click();
     await expect(page.locator("#movePinRecalcModal")).toBeHidden();
     await page.waitForTimeout(300);
@@ -269,11 +269,11 @@ test.describe("Live Move Pin Recalculation Checklist", () => {
     const box = await modal.boundingBox();
     expect(box.width).toBeGreaterThan(360);
     expect(box.y + box.height).toBeGreaterThan(800);
-    await page.screenshot({ path: "/opt/cursor/artifacts/move-pin-recalc-iphone-progress.png", fullPage: false });
+    await page.screenshot({ path: "/workspace/ssb210/artifacts/move-pin-recalc-iphone-progress.png", fullPage: false });
     await expect(page.locator("#movePinRecalcNotice")).toContainText("Full AI & video review queued on the server");
     await expect(page.locator("#movePinRecalcOk")).toHaveText("OK");
     await assertNoHorizontalOverflow(page);
-    await page.screenshot({ path: "/opt/cursor/artifacts/move-pin-recalc-iphone-complete.png", fullPage: false });
+    await page.screenshot({ path: "/workspace/ssb210/artifacts/move-pin-recalc-iphone-complete.png", fullPage: false });
     expect(errors, errors.join("\n")).toEqual([]);
   });
 });
