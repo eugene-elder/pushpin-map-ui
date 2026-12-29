@@ -5,6 +5,11 @@ from pathlib import Path
 
 ROOT = Path("/workspace/secondary-resweep")
 OUT = Path("/workspace/pinmap-cluster/pushpin-map-ui/held-review.json")
+REMOVED_BTBT_MARKERS = {
+    "1024", "1002", "1003", "1004", "1005", "1006", "1010", "1011", "1012",
+    "1013", "1014", "1015", "1016", "1020", "1021", "1022", "1025", "1028",
+    "1029", "1030", "1031", "1033", "1034", "1036", "1037",
+}
 
 repo = json.loads((ROOT / "repo/pins.json").read_text())
 coe = json.loads((ROOT / "repo/coe_parks.json").read_text())
@@ -111,7 +116,7 @@ for line in held:
     if section.startswith("## Section C") and line.startswith("- HOLD "):
         body = line[len("- HOLD "):]
         btbt = body.startswith("BTBT ")
-        m = re.match(r"(?:BTBT )?(\d+)\s+(.*?):\s+(.*)$", body)
+        m = re.match(r"(?:BTBT )?(\d+)\s+(.+?\)):\s+(.*)$", body) or re.match(r"(?:BTBT )?(\d+)\s+(.*?):\s+(.*)$", body)
         if not m:
             print("UNPARSED MISPLACED", line[:160])
             continue
@@ -157,6 +162,9 @@ for line in held:
             "lon": lon,
             "routes": routes,
             "pads": pads,
+            "collection": "pins",
+            "pin_key": str((pin or {}).get("number") or code),
+            "apply_payload": {"kind": "new_park", "collection": "pins", "pin": pin or {"place": name, "region": st, "lat": lat, "lon": lon, "status": "confirmed"}},
             "live": None,
             "proposed": {"label": "Proposed new park", "lat": lat, "lon": lon},
         })
@@ -196,6 +204,9 @@ for line in held:
             "type": "field edit",
             "reason": plain(reason),
             "field": field or "notes",
+            "collection": "pins" if num in pins_by_num else "btbt_pins",
+            "pin_key": str(num),
+            "apply_payload": {"kind": "field_edit", "collection": "pins" if num in pins_by_num else "btbt_pins", "pin_key": str(num), "field": field or "notes", "value": (proposed or {}).get("text")},
             "lat": (pin or {}).get("lat"),
             "lon": (pin or {}).get("lon"),
             "routes": routes,
@@ -224,6 +235,9 @@ for line in held:
             "lon": move.get("new_lon") or park.get("lon"),
             "routes": routes,
             "pads": pads,
+            "collection": "coe_parks",
+            "pin_key": str(park.get("id") or code),
+            "apply_payload": {"kind": "move_coe", "collection": "coe_parks", "park_id": str(park.get("id") or code), "code": code, "lat": move.get("new_lat"), "lon": move.get("new_lon")} if status == "staged" else None,
             "live": {"label": "Live now", "lat": move.get("old_lat"), "lon": move.get("old_lon")},
             "proposed": {"label": "Proposed move", "lat": move.get("new_lat"), "lon": move.get("new_lon")} if status == "staged" else None,
         })
@@ -236,6 +250,9 @@ routes, pads = routes_of(p414)
 add({
     "id": "route-414",
     "code": "414",
+    "collection": "pins",
+    "pin_key": "414",
+    "apply_payload": {"kind": "route", "collection": "pins", "pin_key": "414"},
     "name": "Starlite Camping Resort, Stevens, PA",
     "state": "PA",
     "type": "route",
@@ -326,6 +343,9 @@ for num in ["99", "114", "216", "220", "274", "278", "282"]:
 add({
     "id": "new-B86",
     "code": "BTBT B86",
+    "collection": "btbt_pins",
+    "pin_key": "B86",
+    "apply_payload": {"kind": "new_park", "collection": "btbt_pins", "pin": {"number": "B86", "place": "Universal Studios Florida", "region": "FL", "lat": 28.4743, "lon": -81.4678, "layer": "btbt"}},
     "name": "Universal Studios Florida",
     "state": "FL",
     "type": "new park",
@@ -344,6 +364,9 @@ for label, num, btbt in [("BTBT 1001", "1001", True), ("BTBT 1018", "1018", True
     add({
         "id": "label-" + ("btbt-" if btbt else "") + num,
         "code": label,
+        "collection": "btbt_pins" if btbt else "pins",
+        "pin_key": str(num),
+        "apply_payload": {"kind": "field_edit", "collection": "btbt_pins" if btbt else "pins", "pin_key": str(num), "field": "verification_label", "value": "Proposed verification label"},
         "name": (pin or {}).get("place") or label,
         "state": state_of((pin or {}).get("region"), (pin or {}).get("place") or ""),
         "type": "field edit",
@@ -374,14 +397,36 @@ for h in handoffs:
         "lon": h.get("lon") or park.get("lon"),
         "routes": routes,
         "pads": pads,
+        "collection": "coe_parks",
+        "pin_key": str(park.get("id") or h.get("pin_key") or code),
+        "apply_payload": {"kind": "move_coe", "collection": "coe_parks", "park_id": str(park.get("id") or h.get("pin_key") or code), "code": code, "lat": detail.get("proposed_entrance_lat"), "lon": detail.get("proposed_entrance_lon")} if detail.get("proposed_entrance_lat") is not None else None,
         "live": {"label": "Live now", "lat": h.get("lat"), "lon": h.get("lon")},
         "proposed": {"label": "Proposed entrance", "lat": detail.get("proposed_entrance_lat"), "lon": detail.get("proposed_entrance_lon")} if detail.get("proposed_entrance_lat") is not None else None,
     })
+
+def is_removed_btbt(it):
+    code = str(it.get("code") or "")
+    if code.startswith("BTBT "):
+        num = code.split(" ", 1)[1].strip()
+        return num in REMOVED_BTBT_MARKERS
+    return False
+
+def has_proposed_change(it):
+    prop = it.get("proposed")
+    if not prop:
+        return False
+    if isinstance(prop, dict):
+        return bool(prop.get("text") or (prop.get("lat") is not None and prop.get("lon") is not None))
+    return bool(str(prop).strip())
 
 seen = set()
 unique = []
 for it in items:
     if it["id"] in seen:
+        continue
+    if is_removed_btbt(it):
+        continue
+    if not has_proposed_change(it):
         continue
     seen.add(it["id"])
     unique.append(it)

@@ -65,7 +65,7 @@ async function boot(page) {
   await mockApi(page, DATA);
   await unlock(page);
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.4");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.5");
   return errors;
 }
 
@@ -82,7 +82,7 @@ function statusCount(page, value) {
   return page.locator(`#statusOptions input[type=checkbox][value="${value}"]`).locator("xpath=ancestor::label[1]").locator(".catdd-count");
 }
 
-test.describe("HDT Pin Map v2026.12.29.4 Status count map shortcuts", () => {
+test.describe("HDT Pin Map v2026.12.29.5 Status count map shortcuts", () => {
   test("clicking a Status (N) count filters exclusively and fits the main map", async ({ page }) => {
     const errors = await boot(page);
     await openStatusMenu(page);

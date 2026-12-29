@@ -1,33 +1,44 @@
-/* Admin Held for review. Decisions stay on this device and never publish. */
+/* Admin Held for review. Reads held items and saves decisions through the worker API. */
 (function () {
-  const STORE = "pinmapHeldReviewDecisions";
   const TYPES = ["new park", "misplaced pin", "field edit", "Corps move", "route", "video"];
   let heldData = null;
+  let heldLoading = null;
+  let heldLoadTried = false;
   let heldFilter = "";
   let heldIndex = 0;
   let heldLayer = null;
   let heldFix = null;
   let immediate = false;
+  let savingDecision = false;
 
   function admin() { return typeof isAdmin === "function" && isAdmin(); }
-  function decisions() {
-    try { return JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (_) { return {}; }
+  function hasProposal(item) {
+    if (!item || !item.proposed) return false;
+    if (typeof item.proposed === "string") return !!item.proposed.trim();
+    return !!(item.proposed.text || (item.proposed.lat != null && item.proposed.lon != null));
   }
-  function saveDecisions(map) { localStorage.setItem(STORE, JSON.stringify(map)); }
-  function who() {
-    const s = typeof getSession === "function" ? getSession() : null;
-    const user = s && s.user;
-    return String((user && (user.first_name || user.email)) || (s && s.email) || "Admin").trim() || "Admin";
+  function allItems() {
+    return ((heldData && heldData.items) || []).filter(hasProposal);
   }
-  function waitingItems() {
-    const done = decisions();
-    return ((heldData && heldData.items) || []).filter((item) => {
-      const d = done[item.id];
-      return !d || d.decision === "later";
-    });
+  function isUndecided(item) {
+    const d = item && item.decision_record;
+    return !d || d.decision === "later" || d.status === "pending";
+  }
+  function undecidedCount() {
+    if (heldData && Number.isFinite(Number(heldData.undecided_count))) return Number(heldData.undecided_count);
+    return allItems().filter(isUndecided).length;
   }
   function visibleItems() {
-    return waitingItems().filter((item) => !heldFilter || item.type === heldFilter);
+    return allItems().filter((item) => !heldFilter || item.type === heldFilter);
+  }
+
+  function statusLabel(dec) {
+    if (!dec) return "";
+    if (dec.status === "applied") return "Published";
+    if (dec.status === "queued_review") return "Queued for review";
+    if (dec.status === "failed") return "Failed";
+    if (dec.status === "pending") return "Held for later";
+    return dec.status || "";
   }
 
   function arrangeMenu() {
@@ -82,11 +93,16 @@
     if (preview && on && preview.parentElement && preview.parentElement.id === "menuAdminBlock") preview.classList.remove("hidden");
     const held = $("menuHeldReview");
     if (held) held.hidden = !on;
+    if (on && !heldData && !heldLoading && !heldLoadTried) {
+      heldLoadTried = true;
+      loadHeldData().then(updateHeldBadge).catch(() => {});
+    }
+    if (!on) { heldData = null; heldLoadTried = false; }
     updateHeldBadge();
   }
 
   function updateHeldBadge() {
-    const n = waitingItems().length;
+    const n = admin() ? undecidedCount() : 0;
     const badge = $("menuHeldReviewBadge");
     if (badge && typeof setMenuBadge === "function") setMenuBadge(badge, n);
     else if (badge) {
@@ -140,20 +156,34 @@
     $("movePinBarSave").addEventListener("click", saveHeldFix);
   }
 
-  async function loadHeldData() {
-    if (heldData) return heldData;
-    const res = await fetch("held-review.json", { cache: "no-store" });
-    heldData = await res.json();
-    return heldData;
+  async function loadHeldData(force) {
+    if (!admin()) return null;
+    if (heldData && !force) return heldData;
+    if (heldLoading && !force) return heldLoading;
+    heldLoading = (async () => {
+      const data = await api("/admin/held-review");
+      heldData = data && typeof data === "object" ? data : { items: [], total: 0, undecided_count: 0 };
+      return heldData;
+    })();
+    try {
+      return await heldLoading;
+    } finally {
+      heldLoading = null;
+    }
   }
 
   async function openHeldReviewList() {
     if (!admin()) return;
     ensureScreen();
-    await loadHeldData();
     $("heldReviewScreen").hidden = false;
-    renderHeldList();
-    updateHeldBadge();
+    $("heldReviewList").textContent = "Loading held items...";
+    try {
+      await loadHeldData(true);
+      renderHeldList();
+      updateHeldBadge();
+    } catch (err) {
+      $("heldReviewList").textContent = "Could not load held items right now.";
+    }
   }
   function closeHeldReviewList() {
     if ($("heldReviewScreen")) $("heldReviewScreen").hidden = true;
@@ -163,18 +193,25 @@
   function renderHeldList() {
     const list = $("heldReviewList");
     const items = visibleItems();
-    $("heldReviewCount").textContent = items.length + (items.length === 1 ? " item" : " items");
+    const waitN = items.filter(isUndecided).length;
+    $("heldReviewCount").textContent = items.length + (items.length === 1 ? " item" : " items")
+      + (waitN !== items.length ? " (" + waitN + " waiting)" : "");
     list.textContent = "";
     items.forEach((item) => {
       const row = document.createElement("button");
       row.type = "button";
       row.className = "held-row";
       row.dataset.id = item.id;
-      row.innerHTML = '<span class="held-code"></span><span class="held-name"></span><span class="held-state"></span><span class="held-type"></span><span class="held-reason"></span>';
+      row.innerHTML = '<span class="held-code"></span><span class="held-name"></span><span class="held-state"></span><span class="held-type"></span><span class="held-row-status"></span><span class="held-reason"></span>';
       row.querySelector(".held-code").textContent = item.code;
       row.querySelector(".held-name").textContent = item.name;
       row.querySelector(".held-state").textContent = item.state;
       row.querySelector(".held-type").textContent = item.type;
+      const st = row.querySelector(".held-row-status");
+      if (item.decision_record) {
+        st.textContent = statusLabel(item.decision_record);
+        st.className = "held-row-status held-status-pill held-status-" + item.decision_record.status;
+      }
       row.querySelector(".held-reason").textContent = item.reason;
       row.addEventListener("click", () => openHeldDetail(item.id));
       list.append(row);
@@ -217,6 +254,18 @@
     return "";
   }
 
+  function renderStatusBanner(banner, dec) {
+    banner.textContent = "";
+    if (!dec) {
+      banner.hidden = true;
+      return;
+    }
+    banner.hidden = false;
+    banner.className = "held-status-banner held-status-" + dec.status;
+    banner.append(el("span", { class: "held-status-pill held-status-" + dec.status, text: statusLabel(dec) }));
+    if (dec.result) banner.append(el("span", { class: "held-status-msg", text: dec.result }));
+  }
+
   function openHeldDetail(id) {
     if (!admin()) return;
     const items = visibleItems();
@@ -243,9 +292,13 @@
     closeBtn.addEventListener("click", () => { closeHeldDetail(); openHeldReviewList(); });
     head.append(closeBtn);
     box.append(head);
+
+    const banner = el("div", { id: "heldStatusBanner", class: "held-status-banner" });
+    renderStatusBanner(banner, item.decision_record);
+    box.append(banner);
+
     box.append(el("p", { class: "held-reason-line", text: item.reason }));
-    const meta = el("p", { class: "small", text: item.state + " · " + item.type });
-    box.append(meta);
+    box.append(el("p", { class: "small", text: item.state + " · " + item.type }));
     if (!(item.pads && item.pads.length)) box.append(el("p", { class: "small", text: "No site pads are saved for this park." }));
     if (!(item.routes && item.routes.length)) box.append(el("p", { class: "small", text: "No approach routes are saved for this park." }));
     if (item.live || item.proposed) {
@@ -262,6 +315,7 @@
     imm.append(toggle);
     box.append(imm);
     const notes = el("textarea", { id: "heldReviewNotes", placeholder: "Optional note" });
+    if (item.decision_record && item.decision_record.note) notes.value = item.decision_record.note;
     box.append(notes);
     const actions = el("div", { class: "held-actions" });
     [["keep", "Keep"], ["remove", "Remove"], ["fix", "Fix"], ["later", "Later"]].forEach(([id, label]) => {
@@ -273,8 +327,9 @@
     box.append(actions);
     const choices = el("div", { class: "held-remove-choices", id: "heldRemoveChoices" });
     choices.hidden = true;
-    [["remove_map", "Take off the map"], ["remove_stay_away", "Make it a Stay Away pin"]].forEach(([id, label]) => {
+    [["remove", "Take off the map"], ["remove_stay_away", "Make it a Stay Away pin"]].forEach(([id, label]) => {
       const btn = el("button", { type: "button", text: label });
+      btn.dataset.heldRemove = id;
       btn.addEventListener("click", () => recordHeldDecision(item, id));
       choices.append(btn);
     });
@@ -286,7 +341,13 @@
     next.addEventListener("click", () => stepHeld(1));
     nav.append(prev, next);
     box.append(nav);
-    box.append(el("p", { class: "small", id: "heldDecisionStatus", text: "Decisions are saved on this device for review. Nothing is published." }));
+    box.append(el("p", {
+      class: "small",
+      id: "heldDecisionStatus",
+      text: immediate
+        ? "Do it immediately is ON: decisions publish right away and rebuild routes on moves."
+        : "Do it immediately is OFF: decisions queue for review before going live.",
+    }));
     box.classList.remove("hidden");
     box.hidden = false;
   }
@@ -299,6 +360,7 @@
   }
 
   function onHeldAction(action, item) {
+    if (savingDecision) return;
     if (action === "remove") {
       const choices = $("heldRemoveChoices");
       if (choices) choices.hidden = !choices.hidden;
@@ -308,32 +370,51 @@
     recordHeldDecision(item, action);
   }
 
-  function recordHeldDecision(item, decision, extra) {
-    const map = decisions();
+  async function recordHeldDecision(item, decision, extra) {
+    if (savingDecision) return;
+    savingDecision = true;
+    const status = $("heldDecisionStatus");
+    const banner = $("heldStatusBanner");
+    if (status) status.textContent = "Saving decision...";
     const note = $("heldReviewNotes") ? $("heldReviewNotes").value.trim() : "";
-    map[item.id] = Object.assign({
+    const payload = {
       decision,
       note,
-      who: who(),
-      when: new Date().toISOString(),
       immediate: !!immediate,
-      manual: true,
-      published: false,
-      queue: immediate ? "immediate-held" : (decision === "fix" ? "satellite-review" : "normal-queue"),
-    }, extra || {});
-    saveDecisions(map);
-    const status = $("heldDecisionStatus");
-    if (status) {
-      status.textContent = immediate
-        ? "Saved as your manual decision. Immediate publishing is off in this review build, so nothing was published."
-        : "Saved as your manual decision and left in the review queue. Nothing was published.";
+    };
+    if (extra && extra.moved_lat != null && extra.moved_lon != null) {
+      payload.lat = Number(extra.moved_lat);
+      payload.lon = Number(extra.moved_lon);
     }
-    updateHeldBadge();
-    if (decision !== "later") {
-      const items = visibleItems();
-      if (!items.length) { closeHeldDetail(); openHeldReviewList(); return; }
-      heldIndex = Math.min(heldIndex, items.length - 1);
-      showHeldDetail(items[heldIndex]);
+    try {
+      const res = await api("/admin/held-review/" + encodeURIComponent(item.id) + "/decide", {
+        method: "POST",
+        body: payload,
+      });
+      if (res && res.decision) {
+        item.decision_record = res.decision;
+      }
+      if (res && Number.isFinite(Number(res.undecided_count)) && heldData) {
+        heldData.undecided_count = Number(res.undecided_count);
+      }
+      updateHeldBadge();
+      if (banner && item.decision_record) renderStatusBanner(banner, item.decision_record);
+      if (status && item.decision_record) {
+        status.textContent = statusLabel(item.decision_record) + (item.decision_record.result ? ": " + item.decision_record.result : "");
+      }
+      const choices = $("heldRemoveChoices");
+      if (choices) choices.hidden = true;
+      if (decision === "later") {
+        stepHeld(1);
+      }
+    } catch (err) {
+      const msg = (err && err.message) ? String(err.message) : "Could not save the decision right now.";
+      const failed = { status: "failed", decision, result: msg };
+      item.decision_record = failed;
+      if (banner) renderStatusBanner(banner, failed);
+      if (status) status.textContent = "Failed: " + msg;
+    } finally {
+      savingDecision = false;
     }
   }
 
@@ -376,7 +457,7 @@
     if (typeof cancelMovePin === "function") cancelMovePin();
     heldFix = null;
     if ($("movePinBar")) $("movePinBar").hidden = true;
-    recordHeldDecision(item, "fix", { moved_lat: lat, moved_lon: lon, routes_queued: true, bridge_check_queued: true });
+    recordHeldDecision(item, "fix", { moved_lat: lat, moved_lon: lon });
   }
 
   function closeHeldDetail() {
@@ -406,7 +487,6 @@
       save.addEventListener("click", guardMoveSave, true);
       save.addEventListener("pointerup", guardMoveSave, true);
     }
-    loadHeldData().then(updateHeldBadge).catch(() => {});
     document.addEventListener("click", () => setTimeout(syncAdminMenu, 0), true);
     setInterval(syncAdminMenu, 800);
     syncAdminMenu();

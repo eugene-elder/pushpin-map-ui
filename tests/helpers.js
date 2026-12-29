@@ -125,6 +125,9 @@ async function mockApi(page, data, coe, opts) {
         body: JSON.stringify({ users: [] }),
       });
     }
+    if (url.includes("/admin/held-review")) {
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, total: 0, undecided_count: 0, counts: {}, items: [] }) });
+    }
     if (url.includes("/admin/reports") || url.includes("/reports/stay-away") || url.includes("/reports/post-stay") || url.includes("/badges/me") || url.includes("/admin/call-queue")) {
       return route.fulfill({
         status: 200,

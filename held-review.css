@@ -52,3 +52,14 @@
 #menuAdminBlock .screen-preview-opt[aria-pressed="true"] { background: var(--act, #0b3d91); color: #fff; }
 #menuAdminBlock .set-group, #menuAdminBlock .set-row { color: #10203a; }
 #menuAdminBlock button, #menuAdminBlock label, #menuAdminBlock select { min-height: 48px; }
+.held-status-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 8px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); font-size: .9rem; }
+.held-status-banner[hidden] { display: none !important; }
+.held-status-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: .8rem; white-space: nowrap; }
+.held-status-applied.held-status-pill { background: #15803d; color: #fff; }
+.held-status-queued_review.held-status-pill { background: #b45309; color: #fff; }
+.held-status-failed.held-status-pill { background: #b91c1c; color: #fff; }
+.held-status-pending.held-status-pill { background: #475569; color: #fff; }
+.held-status-banner.held-status-applied { background: rgba(21, 128, 61, 0.12); border-color: #15803d; }
+.held-status-banner.held-status-queued_review { background: rgba(180, 83, 9, 0.12); border-color: #b45309; }
+.held-status-banner.held-status-failed { background: rgba(185, 28, 28, 0.12); border-color: #b91c1c; }
+.held-row .held-row-status:empty { display: none; }
