@@ -34,7 +34,7 @@ async function submitPin(page) {
   await page.locator("#signInSubmit").click();
 }
 
-test.describe("HDT Pin Map v2026.12.29.15 loading screen and rig wizard", () => {
+test.describe("HDT Pin Map v2026.12.29.16 loading screen and rig wizard", () => {
   test("loading overlay appears within 100 ms of PIN submit and leaves once the map is ready", async ({ page }) => {
     await mockApi(page, DATA);
     await page.goto("/app.html");
