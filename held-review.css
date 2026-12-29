@@ -1,0 +1,54 @@
+/* Held for review and admin menu rows */
+#menuAdminDivider { border: 0; border-top: 1.5px solid var(--line); margin: 6px 4px; }
+#menuAdminDivider[hidden] { display: none !important; }
+#appMenuPanel { max-height: min(92vh, 1100px); overflow: auto; width: min(360px, calc(100vw - 16px)); }
+#appMenuPanel .menu-admin-block { display: flex; flex-direction: column; }
+#appMenuPanel .menu-admin-block[hidden] { display: none !important; }
+#appMenuPanel .menu-toggle-row,
+#appMenuPanel .set-row { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 12px; }
+#appMenuPanel .set-group, #appMenuPanel .set-sub { margin: 4px 0; padding: 4px 0; border: 0; }
+#appMenuPanel .set-group > h3, #appMenuPanel .set-sub-title { margin: 4px 12px; font-size: .95rem; }
+#appMenuPanel .set-hint { margin: 2px 12px 6px; font-size: .78rem; }
+#appMenuPanel .screen-preview-switch { display: flex; gap: 6px; padding: 4px 8px 8px; }
+#appMenuPanel .screen-preview-opt { flex: 1; min-height: 48px; }
+#appMenuPanel input[type="checkbox"] { width: 28px; height: 28px; }
+#menuHeldReview .menu-count-badge { background: #b3261e; }
+
+#heldReviewScreen { position: fixed; inset: 0; z-index: 120; background: var(--bg, #0f172a); color: var(--ink, #f8fafc); display: flex; flex-direction: column; }
+#heldReviewScreen[hidden] { display: none !important; }
+#heldReviewScreen .held-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1.5px solid var(--line); }
+#heldReviewScreen h1 { margin: 0; font-size: 1.25rem; flex: 1; }
+#heldReviewScreen .held-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; }
+#heldReviewScreen select, #heldReviewScreen button, #heldReviewScreen textarea { min-height: 48px; font-size: 1rem; }
+#heldReviewScreen .held-count { font-weight: 800; }
+#heldReviewList { overflow: auto; padding: 0 12px 16px; }
+.held-row { width: 100%; min-height: 72px; display: grid; grid-template-columns: 110px 1fr 48px; gap: 4px 10px; text-align: left; margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; }
+.held-row .held-code { font-weight: 900; }
+.held-row .held-type { font-weight: 800; }
+.held-row .held-reason { grid-column: 1 / -1; font-weight: 500; }
+#heldReviewClose, #heldReviewBack { min-width: 48px; }
+
+#adminReviewOverlay.held-detail { z-index: 70; width: min(440px, calc(100% - 20px)); max-height: calc(100% - 150px); overflow: auto; }
+#adminReviewOverlay.held-detail .held-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+#adminReviewOverlay.held-detail .held-actions button, #adminReviewOverlay.held-detail .held-nav button { min-height: 52px; font-weight: 800; }
+#adminReviewOverlay.held-detail .held-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+#adminReviewOverlay.held-detail textarea { width: 100%; min-height: 64px; margin-top: 8px; }
+#adminReviewOverlay.held-detail .held-compare { display: grid; gap: 6px; margin-top: 8px; }
+#adminReviewOverlay.held-detail .held-immediate { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; margin-top: 8px; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 10px; }
+#adminReviewOverlay.held-detail .held-immediate input { width: 28px; height: 28px; }
+#adminReviewOverlay.held-detail .held-remove-choices { display: grid; gap: 8px; margin-top: 8px; }
+#adminReviewOverlay.held-detail .held-remove-choices[hidden] { display: none !important; }
+#movePinBar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 130; display: flex; gap: 8px; align-items: center; padding: 10px; border-radius: 14px; background: #0b1220; color: #fff; border: 2px solid #ffb000; }
+#movePinBar[hidden] { display: none !important; }
+#movePinBar p { margin: 0; flex: 1; font-weight: 700; }
+#movePinBar button { min-height: 48px; min-width: 96px; font-weight: 800; }
+@media (max-width: 700px) {
+  .held-row { grid-template-columns: 78px 1fr; }
+  #adminReviewOverlay.held-detail { left: 8px; right: 8px; width: auto; max-height: 52%; }
+}
+
+.held-row .held-type { white-space: nowrap; }
+#menuAdminBlock .screen-preview-opt { color: #10203a; background: #eef2f7; border: 1px solid #c5d0de; }
+#menuAdminBlock .screen-preview-opt[aria-pressed="true"] { background: var(--act, #0b3d91); color: #fff; }
+#menuAdminBlock .set-group, #menuAdminBlock .set-row { color: #10203a; }
+#menuAdminBlock button, #menuAdminBlock label, #menuAdminBlock select { min-height: 48px; }

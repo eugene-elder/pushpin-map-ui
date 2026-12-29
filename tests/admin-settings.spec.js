@@ -3,6 +3,7 @@ const {
   mockApi,
   unlock,
   openSettings,
+  openAdminMenuControls,
   attachConsoleGuard,
   clickLock,
 } = require("./helpers");
@@ -30,8 +31,8 @@ const DATA = {
 };
 
 async function expectAdminControlsVisible(page) {
-  await expect(page.locator("#setAdminGroup")).toBeVisible();
-  await expect(page.locator("#setAdminGroup > .set-sec-h h3, #setAdminGroup > h3")).toHaveText("Admin");
+  await expect(page.locator("#menuAdminBlock")).toBeVisible();
+  await expect(page.locator("#setAdminGroup")).toHaveCount(0);
   await expect(page.locator("#setEditModeGroup")).toBeVisible();
   await expect(page.locator("#setCabPreviewGroup")).toBeVisible();
   await expect(page.locator("#setShowDrafts")).toBeVisible();
@@ -65,13 +66,15 @@ test.describe("Unified Admin Settings section", () => {
     await mockApi(page, DATA, null, { role: "admin" });
     await unlock(page);
     await openSettings(page);
-    await expectAdminControlsVisible(page);
+    await expect(page.locator("#settingsDrawer")).not.toContainText("Edit Mode");
     await expect(page.locator("#setSatZoom")).toBeVisible();
     await expect(page.locator("#setDaysNew")).toBeVisible();
+    await openAdminMenuControls(page);
+    await expectAdminControlsVisible(page);
     await expect(page.locator("#editModePill")).toHaveCount(0);
     await expect(page.locator("#setEditMode")).not.toBeChecked();
     await page.locator("#setEditMode").check();
-    await page.locator("#setClose").click();
+    await page.locator("#appMenuBtn").click();
     await expect(page.locator("#editModePill")).toHaveCount(0);
     await expect(page.locator("#movePinCancel")).toBeHidden();
     await expect(page.locator("#movePinSave")).toBeHidden();
@@ -80,9 +83,9 @@ test.describe("Unified Admin Settings section", () => {
       openPinDetails(pin);
     });
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toBeVisible();
-    await openSettings(page);
+    await openAdminMenuControls(page);
     await page.locator("#setEditMode").uncheck();
-    await page.locator("#setClose").click();
+    await page.locator("#appMenuBtn").click();
     await expect(page.locator("#editModePill")).toHaveCount(0);
     await expect(page.locator("#pinDetailsPanel .edit-pin-btn")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);

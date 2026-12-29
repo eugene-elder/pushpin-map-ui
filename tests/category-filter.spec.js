@@ -3,6 +3,7 @@ const {
   mockApi,
   unlock,
   openSettings,
+  openAdminMenuControls,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   assertTouchTargets,
@@ -211,7 +212,8 @@ test.describe("Location Type multi-select dropdown", () => {
     await openSettings(page);
     await expect(page.locator("#setShowStayAway")).toHaveCount(0);
     await expect(page.locator('label[for="setShowStayAway"]')).toHaveCount(0);
-    await expect(page.locator("#setAdminGroup")).toBeVisible();
+    await openAdminMenuControls(page);
+    await expect(page.locator("#menuAdminBlock")).toBeVisible();
     await expect(page.locator("#setShowDrafts")).toHaveCount(1);
     await expect(page.locator("#setShowDrafts")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);

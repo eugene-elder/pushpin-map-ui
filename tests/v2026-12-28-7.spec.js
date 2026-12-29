@@ -90,7 +90,7 @@ async function boot(page, opts = {}) {
   await unlock(page, { keepDrawerClosed: true });
   await useOutlineMap(page);
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.4");
   return errors;
 }
 
@@ -177,7 +177,7 @@ async function assertInlineAsOf(card, pillSelector) {
   expect(Math.abs(metrics.stampMid - metrics.pillMid)).toBeLessThan(10);
 }
 
-test.describe("HDT Pin Map v2026.12.29.3 Rig Fit wrap and external as-of stamps", () => {
+test.describe("HDT Pin Map v2026.12.29.4 Rig Fit wrap and external as-of stamps", () => {
   test("long Rig Fit length pill wraps inside the Pin Details panel", async ({ page }) => {
     const errors = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m31");

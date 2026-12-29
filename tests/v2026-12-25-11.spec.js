@@ -65,7 +65,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, DATA, null, { role: opts.role || "viewer" });
   await unlock(page, { pin: opts.pin || "1234", keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.4");
   return errors;
 }
 
@@ -129,7 +129,7 @@ async function outlineState(page) {
   });
 }
 
-test.describe("HDT Pin Map v2026.12.29.3 pin scaling, clustering, and admin zoom readout", () => {
+test.describe("HDT Pin Map v2026.12.29.4 pin scaling, clustering, and admin zoom readout", () => {
   test("Leaflet pins scale continuously and hide glyphs until the Austin-to-Waco zoom", async ({ page }) => {
     const errors = await boot(page);
     await setLeafletZoom(page, 4);

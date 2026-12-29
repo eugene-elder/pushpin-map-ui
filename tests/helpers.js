@@ -549,7 +549,17 @@ async function assertTouchTargets(page, selectors) {
   }
 }
 
+
+async function openAdminMenuControls(page) {
+  if (await page.locator("#settingsDrawer.open").isVisible().catch(() => false)) {
+    await page.locator("#setClose").click();
+    await page.locator("#settingsDrawer.open").waitFor({ state: "hidden" }).catch(() => {});
+  }
+  await openAppMenu(page);
+}
+
 module.exports = {
+  openAdminMenuControls,
   mockApi,
   mockTiles,
   mockRecalcMoved,

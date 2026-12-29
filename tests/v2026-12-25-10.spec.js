@@ -4,6 +4,7 @@ const {
   unlock,
   clickLock,
   openSettings,
+  openAdminMenuControls,
   attachConsoleGuard,
   dismissLaunchSplash,
   dismissRigWizardIfOpen,
@@ -490,8 +491,8 @@ test("Screen Preview is hidden for guests and drivers, and visible for Admin", a
 
   await mockApi(page, DATA, null, { role: "admin" });
   await unlock(page);
-  await openSettings(page);
-  await expect(page.locator("#setAdminGroup")).toBeVisible();
+  await openAdminMenuControls(page);
+  await expect(page.locator("#menuAdminBlock")).toBeVisible();
   await expect(page.locator("#setCabPreviewGroup")).toBeVisible();
   await expect(page.locator("#setCabPreviewGroup h3")).toHaveText("Screen Preview");
   await page.locator('#setCabPreviewGroup .info-i').click();

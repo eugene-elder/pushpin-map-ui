@@ -3,6 +3,7 @@ const {
   mockApi,
   unlock,
   openSettings,
+  openAdminMenuControls,
   openPinsDrawer,
   attachConsoleGuard,
 } = require("./helpers");
@@ -155,14 +156,14 @@ test.describe("Guest PIN read-only UI", () => {
     const session = await page.evaluate(() => JSON.parse(sessionStorage.getItem("pinmapSession")));
     expect(session.role).toBe("admin");
 
-    await openSettings(page);
-    await expect(page.locator("#setAdminGroup")).toBeVisible();
+    await openAdminMenuControls(page);
+    await expect(page.locator("#menuAdminBlock")).toBeVisible();
     await expect(page.locator("#setEditModeGroup")).toBeVisible();
     await expect(page.locator("#setWarnGroup")).toBeVisible();
     await expect(page.locator("#setStartStatus")).toBeVisible();
     await page.locator("#setEditMode").check();
     await expect(page.locator("#editModePill")).toHaveCount(0);
-    await page.locator("#setClose").click();
+    await page.locator("#appMenuBtn").click();
 
     const card = await openGuestCard(page);
     await expect(card.locator(".edit-pin-btn")).toBeVisible();
@@ -183,7 +184,7 @@ test.describe("Guest PIN read-only UI", () => {
     const session = await page.evaluate(() => JSON.parse(sessionStorage.getItem("pinmapSession")));
     expect(session.role).toBe("admin");
     await expect(page.locator("#guestBadge")).toBeHidden();
-    await openSettings(page);
+    await openAdminMenuControls(page);
     await expect(page.locator("#setEditMode")).toBeVisible();
     expect(errors, errors.join("\n")).toEqual([]);
   });

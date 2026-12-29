@@ -5,6 +5,7 @@ const {
   enterPin,
   dismissRigWizardIfOpen,
   openSettings,
+  openAdminMenuControls,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   assertTouchTargets,
@@ -34,9 +35,9 @@ async function boot(page) {
 }
 
 test.describe("My Rig (HDT) settings", () => {
-  test("shows default rig values, blank optional fields, and version v2026.12.29.3", async ({ page }) => {
+  test("shows default rig values, blank optional fields, and version v2026.12.29.4", async ({ page }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.3");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.4");
     await expect(page.locator("#setRigGroup h3")).toHaveText("My Rig (HDT)");
     await expect(page.locator("#setRigReset")).toHaveCount(0);
     await expect(page.locator("#setReset")).toHaveText("Reset to Defaults");
@@ -94,7 +95,8 @@ test.describe("My Rig (HDT) settings", () => {
     await expect(page.getByText("Loaded tractor + RV combined (for bridge weight limits)")).toBeVisible();
     await expect(page.getByText("Optional — for bridges with posted axle limits")).toBeVisible();
     await expect(page.getByText("For turning radius & off-tracking: measure kingpin to midpoint between 2 axles (or center axle on 3-axle rigs). Default 31 ft.")).toBeVisible();
-    await expect(page.locator("#setAdminGroup")).toBeVisible();
+    await openAdminMenuControls(page);
+    await expect(page.locator("#menuAdminBlock")).toBeVisible();
     await expect(page.locator("#setWarnCatsTitle")).toHaveText("Warning Categories");
     await expect(page.locator("#setWarnSensitivity")).toHaveValue("standard");
     await expect(page.locator("#setWarnCat_low_clearance")).toHaveValue("alert");

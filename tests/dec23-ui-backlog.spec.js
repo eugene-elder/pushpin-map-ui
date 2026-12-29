@@ -3,6 +3,7 @@ const {
   mockApi,
   unlock,
   openSettings,
+  openAdminMenuControls,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   closePinsDrawer,
@@ -200,9 +201,9 @@ async function dragBy(page, locator, dx, dy) {
 }
 
 test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
-  test("version is v2026.12.29.3", async ({ page }) => {
+  test("version is v2026.12.29.4", async ({ page }) => {
     const errors = await boot(page, VIEWPORTS[0]);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.3");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.4");
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -267,12 +268,13 @@ test.describe("Dec 23 UI cleanup backlog SSB-110", () => {
     await expect(page.locator("#setStartStatus option[value='no verified fit']")).toHaveText("No Fit / Too Small");
     await expect(page.locator(".hdt-tag")).toHaveAttribute("title", /70\+ ft HDT standard/);
     await openSettings(page);
-    await expect(page.locator("#setAdminGroup")).toBeVisible();
-    await expect(page.locator("#setStartStatus")).toBeVisible();
-    await expect(page.locator("#setStartFit")).toHaveCount(0);
     await expect(page.locator("#setSatZoomHint")).toContainText("72+ ft HDT/big-rig turn-in");
     await page.locator("#setRigLength").fill("68");
     await page.locator("#setRigLength").blur();
+    await openAdminMenuControls(page);
+    await expect(page.locator("#menuAdminBlock")).toBeVisible();
+    await expect(page.locator("#setStartStatus")).toBeVisible();
+    await expect(page.locator("#setStartFit")).toHaveCount(0);
     await expect(page.locator("#setStartStatus option[value='confirmed']")).toHaveText("Confirmed Fit");
     await expect(page.locator("#infoRigCategory")).toHaveText("68+ ft HDT/big-rig");
     await expect(page.locator("#setSatZoomHint")).toContainText("68+ ft HDT/big-rig turn-in");
@@ -379,7 +381,7 @@ for (const viewport of VIEWPORTS) {
       const errors = await boot(page, viewport);
       await setTheme(page, theme.value);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
-      await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.3");
+      await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.4");
       await expect(page.locator(".hdt-tag")).toHaveText("72+ ft HDT/big-rig");
       await expect(page.locator("#fitSel")).toHaveCount(0);
       await expect(page.locator("#hdtFilterTitle")).toHaveCount(0);
