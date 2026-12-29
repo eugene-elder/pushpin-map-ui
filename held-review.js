@@ -80,10 +80,42 @@
     if (warn) block.append(warn);
     if (startup) block.append(startup);
     if (adminGroup) adminGroup.remove();
+
+    // Screen Preview's information explains the whole group, so place it after that heading.
+    const previewInfo = preview && preview.querySelector(".info-i");
+    const previewHead = preview && preview.querySelector(":scope > h3");
+    if (previewInfo && previewHead) {
+      const old = previewInfo.parentElement;
+      const head = document.createElement("div");
+      head.className = "set-name menu-info-heading";
+      previewHead.replaceWith(head);
+      head.append(previewHead, previewInfo);
+      if (old && !old.children.length) old.remove();
+    }
+
+    ["setEditMode", "setShowDrafts"].forEach(id => {
+      const input = $(id);
+      const label = document.querySelector('label[for="' + id + '"]');
+      if (!input || !label) return;
+      input.setAttribute("aria-label", label.textContent.trim() + " (on/off)");
+      const state = document.createElement("span");
+      state.className = "menu-toggle-state";
+      state.setAttribute("aria-hidden", "true");
+      state.dataset.toggleFor = id;
+      const controls = document.createElement("span");
+      controls.className = "menu-toggle-controls";
+      input.before(controls);
+      controls.append(state, input);
+      state.addEventListener("click", () => input.click());
+      input.addEventListener("change", syncToggleStates);
+    });
+
     syncAdminMenu();
   }
+  function syncToggleStates() { syncAdminMenuToggleStates(); }
 
   function syncAdminMenu() {
+    syncAdminMenuToggleStates();
     const on = admin();
     const block = $("menuAdminBlock");
     const divider = $("menuAdminDivider");
@@ -495,3 +527,10 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
+
+function syncAdminMenuToggleStates() {
+  document.querySelectorAll("#menuAdminBlock .menu-toggle-state").forEach(state => {
+    const input = document.getElementById(state.dataset.toggleFor);
+    if (input) state.textContent = input.checked ? "On" : "Off";
+  });
+}

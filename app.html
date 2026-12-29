@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.29.13</title>
+<title>HDT Pin Map · v2026.12.29.14</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.29.13"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.29.14"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1395,6 +1395,8 @@
     .pin-sec-h .pin-sec-label { flex: 1 1 auto; }
     .pin-sec-head { display: flex; align-items: center; gap: 0; width: 100%; }
     .pin-sec-head .pin-sec-h { flex: 1 1 auto; width: auto; min-width: 0; }
+    .pin-sec-head > .pin-sec-h { flex: 0 1 auto; width: auto; }
+    .pin-sec-head > .pin-sec-h .pin-sec-label { flex: 0 1 auto; }
     .pin-sec-head .info-i { margin-right: 2px; }
     .pin-sec-chevron { flex: none; width: 1.1em; font-size: 1rem; line-height: 1; }
     .pin-sec-body { padding: 0 10px 10px; }
@@ -1556,7 +1558,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.29.13) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.29.14) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2082,7 +2084,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.29.13) ---------- */
+  /* ---------- My Visited Map (v2026.12.29.14) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2157,7 +2159,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.29.13 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.29.14 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2219,7 +2221,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.29.13 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.29.14 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2516,7 +2518,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.29.13</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.29.14</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2568,7 +2570,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.29.13</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.29.14</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2810,7 +2812,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.29.13</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.29.14</span></div>
     </section>
   </div>
 
@@ -3359,7 +3361,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.29.13</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.29.14</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3758,7 +3760,7 @@
 <script src="held-review.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.29.13";
+const UI_VERSION = "v2026.12.29.14";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -12751,7 +12753,11 @@ function initFilterInfo() {
     b.setAttribute("aria-expanded", "false");
     b.setAttribute("aria-controls", "filterInfoPop");
     const accordion = target.closest("#filtersPanel .pin-sec");
-    if (accordion) {
+    if (accordion && !target.closest(".pin-sec-h")) {
+      const head = el("div", { class: "filter-head" });
+      target.replaceWith(head);
+      head.append(target, b);
+    } else if (accordion) {
       const headerBtn = accordion.querySelector(".pin-sec-h");
       if (headerBtn && headerBtn.parentElement && !headerBtn.parentElement.classList.contains("pin-sec-head")) {
         const wrap = el("div", { class: "pin-sec-head" });
@@ -12954,7 +12960,7 @@ function initSettingInfo() {
   pop.setAttribute("aria-live", "polite");
   drawer.append(pop);
   for (const [sel, title, text] of SETTING_INFO) {
-    let target = drawer.querySelector(sel);
+    let target = drawer.querySelector(sel) || document.querySelector(sel);
     if (!target) continue;
     if (target.tagName === "DD") target = target.previousElementSibling;
     const b = el("button", { type: "button", class: "info-i" }, el("span", { text: "i" }));
@@ -12984,6 +12990,8 @@ function initSettingInfo() {
     closeInfo(); b.focus({ preventScroll: true });
   }, true);
   drawer.querySelector(".drawer-body").addEventListener("scroll", () => { if (infoOpenBtn) placeInfo(infoOpenBtn); }, { passive: true });
+  const menu = $("appMenuPanel");
+  if (menu) menu.addEventListener("scroll", () => { if (infoOpenBtn && infoOpenBtn.closest("#appMenuPanel")) placeInfo(infoOpenBtn); }, { passive: true });
   initSettingsSections();
   window.addEventListener("resize", () => closeInfo());
 }
@@ -12991,6 +12999,11 @@ function initSettingInfo() {
 function openInfo(b, title, text) {
   closeInfo();
   const pop = $("infoPop");
+  const inMenu = !!b.closest("#appMenuPanel");
+  const host = inMenu ? document.body : $("settingsDrawer");
+  if (pop.parentElement !== host) host.append(pop);
+  pop.classList.toggle("info-pop-menu", inMenu);
+  pop.setAttribute("role", "dialog");
   pop.textContent = "";
   pop.append(el("strong", { text: title }), el("p", { text }));
   b.setAttribute("aria-expanded", "true");
@@ -12999,6 +13012,24 @@ function openInfo(b, title, text) {
 }
 // Keeps the popover next to its glyph while the drawer scrolls; closes it once the glyph scrolls out of view.
 function placeInfo(b) {
+  if (b.closest("#appMenuPanel")) {
+    const pop = $("infoPop"), r = b.getBoundingClientRect(), panel = $("appMenuPanel").getBoundingClientRect(), m = 12;
+    if ($("appMenuPanel").hidden || !b.isConnected || r.bottom < panel.top + 8 || r.top > panel.bottom - 8) { closeInfo(); return; }
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const w = Math.min(320, vw - 2 * m);
+    pop.style.width = w + "px";
+    pop.classList.remove("hidden", "above");
+    const h = pop.offsetHeight;
+    const cx = r.left + r.width / 2;
+    const left = Math.max(m, Math.min(vw - w - m, cx - w / 2));
+    let top = r.bottom + 8;
+    if (top + h > vh - m && r.top - h - 8 >= m) { top = r.top - h - 8; pop.classList.add("above"); }
+    top = Math.max(m, Math.min(top, vh - h - m));
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+    pop.style.setProperty("--ax", Math.max(16, Math.min(w - 16, cx - left)) + "px");
+    return;
+  }
   const pop = $("infoPop"), d = $("settingsDrawer").getBoundingClientRect(), body = b.closest(".drawer-body").getBoundingClientRect(), r = b.getBoundingClientRect(), m = 12;
   if (r.bottom < body.top + 8 || r.top > body.bottom - 8) { closeInfo(); return; }
   const w = Math.min(320, d.width - 2 * m);
@@ -13011,6 +13042,108 @@ function placeInfo(b) {
   pop.style.top = Math.max(m, top) + "px";
   pop.style.setProperty("--ax", Math.max(16, Math.min(w - 16, cx - left)) + "px");
 }
+// Keep each information button and its original explanation beside its own setting.
+// Never delete or hide explanation content: unmatched buttons are only reported.
+function infoButtonLabel(b) {
+  const p = b.parentElement;
+  if (!p) return null;
+  if (b.id === "catTitleInfo") return $("catTitle");
+  const entry = b.dataset.infoTitle && SETTING_INFO.find(row => row[1] === b.dataset.infoTitle);
+  if (entry) {
+    let target = document.querySelector(entry[0]);
+    if (entry[0] === "#setScreenPreviewSwitch" && b.closest("#appMenuPanel")) {
+      const preview = target && target.closest(".set-group");
+      target = preview && preview.querySelector(":scope > .menu-info-heading > h3");
+    }
+    return target && target.tagName === "DD" ? target.previousElementSibling : target;
+  }
+  if (p.matches(".wiz-label, .edit-label-row")) return p.querySelector(":scope > label, :scope > span");
+  if (p.matches("dt, .status-line")) return p;
+  if (p.matches(".pin-sec-head")) {
+    const prev = b.previousElementSibling;
+    return prev && prev.matches(".pin-sec-h") ? (prev.querySelector(".pin-sec-label") || prev) : prev;
+  }
+  let prev = b.previousElementSibling;
+  while (prev && prev.matches(".info-i, .veteran-info-btn")) prev = prev.previousElementSibling;
+  return prev;
+}
+function cleanupInfoButtons() {
+  const unmatched = [];
+  document.querySelectorAll(".info-i, .veteran-info-btn").forEach(b => {
+    const p = b.parentElement;
+    if (!p) return;
+    const label = infoButtonLabel(b);
+    const text = !label ? "" : (label === p ? [...p.childNodes].filter(n => n !== b).map(n => n.textContent).join(" ").trim() : label.textContent.trim());
+    const control = label && label.matches("label[for]") ? document.getElementById(label.htmlFor) : null;
+    if (!label || !text || (label.matches("label[for]") && !control)) {
+      unmatched.push(b.getAttribute("aria-label") || b.textContent.trim());
+      return;
+    }
+    const anchor = p.matches(".pin-sec-head") && label.parentElement && label.parentElement.matches(".pin-sec-h") ? label.parentElement : label;
+    if (label !== p && anchor.nextElementSibling !== b) anchor.after(b);
+  });
+  return unmatched;
+}
+
+function initInfoButtonTouchStyles() {
+  const selector = ".info-i, .veteran-info-btn";
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest && e.target.closest(selector);
+    document.querySelectorAll("[data-info-pointer]").forEach(x => { if (x !== b) x.removeAttribute("data-info-pointer"); });
+    if (b) b.setAttribute("data-info-pointer", "");
+  }, true);
+  document.addEventListener("keydown", e => {
+    if (["Tab", "Enter", " ", "Escape", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+      document.querySelectorAll("[data-info-pointer]").forEach(x => x.removeAttribute("data-info-pointer"));
+    }
+  }, true);
+
+  // Wrap long military-access labels together with their information button.
+  document.querySelectorAll(".veteran-check-row").forEach(row => {
+    const label = row.querySelector(":scope > .veteran-check-label");
+    const b = row.querySelector(":scope > .veteran-info-btn");
+    if (!label || !b) return;
+    const wrap = document.createElement("div");
+    wrap.className = "veteran-info-label";
+    label.replaceWith(wrap);
+    wrap.append(label, b);
+  });
+
+  // iOS does not always send a click when tapping plain text. Dismiss explanations
+  // on a completed outside tap, while leaving scrolling and inside taps alone.
+  let down = null;
+  const dismiss = e => {
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+    if (infoOpenBtn && !$("infoPop").contains(t) && !infoOpenBtn.contains(t)) closeInfo();
+    const filter = $("filterInfoPop");
+    if (filter && filterInfoOpenBtn && !filter.contains(t) && !filterInfoOpenBtn.contains(t)) closeFilterInfo();
+    document.querySelectorAll(".veteran-info-btn[aria-expanded=true], #editSiteTypeInfo[aria-expanded=true]").forEach(b => {
+      const pop = document.getElementById(b.getAttribute("aria-controls"));
+      if (b.contains(t) || (pop && pop.contains(t))) return;
+      if (pop) pop.classList.add("hidden");
+      b.setAttribute("aria-expanded", "false");
+    });
+    document.querySelectorAll("#rigWizard .wiz-info").forEach(b => {
+      const field = b.closest(".wiz-field"), tip = field && field.querySelector(".wiz-tip");
+      if (tip && !tip.classList.contains("hidden") && !b.contains(t) && !tip.contains(t)) {
+        tip.classList.add("hidden");
+        b.setAttribute("aria-expanded", "false");
+      }
+    });
+  };
+  document.addEventListener("pointerdown", e => {
+    down = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  }, true);
+  document.addEventListener("pointercancel", () => { down = null; }, true);
+  document.addEventListener("pointerup", e => {
+    const start = down;
+    down = null;
+    if (start && start.id === e.pointerId && Math.abs(e.clientX - start.x) < 10 && Math.abs(e.clientY - start.y) < 10) dismiss(e);
+  }, true);
+  document.addEventListener("click", dismiss, true);
+}
+
 function closeInfo() {
   if (!infoOpenBtn) return;
   infoOpenBtn.setAttribute("aria-expanded", "false");
@@ -13020,6 +13153,7 @@ function closeInfo() {
 function startSiteTypeBoxes() { return [...$("setStartSiteTypes").querySelectorAll("input[type=checkbox]")]; }
 function openSettings() {
   const d = $("settingsDrawer"), b = $("settingsBackdrop");
+  if (typeof cleanupInfoButtons === "function") setTimeout(cleanupInfoButtons, 0);
   syncSettingsForm();
   if (typeof syncAdminSettingsUi === "function") syncAdminSettingsUi();
   syncCabPreviewControls();
@@ -19673,12 +19807,16 @@ function appMenuOpen() {
   return !!(p && !p.hidden);
 }
 function closeAppMenu() {
+  if (typeof infoOpenBtn !== "undefined" && infoOpenBtn && infoOpenBtn.closest("#appMenuPanel")) closeInfo();
   const p = $("appMenuPanel"), b = $("appMenuBtn");
   if (p) p.hidden = true;
   if (b) b.setAttribute("aria-expanded", "false");
 }
 function openAppMenu() {
   const p = $("appMenuPanel"), b = $("appMenuBtn");
+  if (typeof syncAdminMenuToggleStates === "function") syncAdminMenuToggleStates();
+  if (typeof fillWarnCatControls === "function") { fillWarnCatControls(); syncAckClearUi(); }
+  if (typeof cleanupInfoButtons === "function") cleanupInfoButtons();
   if (p) p.hidden = false;
   if (b) b.setAttribute("aria-expanded", "true");
 }
@@ -19819,7 +19957,7 @@ function initAppChrome() {
   $("aboutTabHelp").addEventListener("click", () => setAboutTab("help"));
   document.addEventListener("click", (e) => {
     if (!appMenuOpen()) return;
-    if (e.target.closest && e.target.closest("#appMenu")) return;
+    if (e.target.closest && e.target.closest("#appMenu, #infoPop.info-pop-menu")) return;
     closeAppMenu();
   });
   document.addEventListener("keydown", (e) => {
@@ -19831,7 +19969,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.29.13 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.29.14 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -21419,7 +21557,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.29.13 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.29.14 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
@@ -22115,6 +22253,8 @@ initMainMapUi();
 initSettings();
 bindProfilePhotoControls();
 initSettingInfo();
+initInfoButtonTouchStyles();
+cleanupInfoButtons();
 initFilterInfo();
 initEditPin();
 initMovePin();
