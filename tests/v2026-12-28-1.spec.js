@@ -223,7 +223,7 @@ async function boot(page, opts = {}) {
   await mockApi(page, DATA, opts.coe ? COE : undefined, { role: "viewer" });
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.8");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.9");
   return { errors };
 }
 
@@ -254,7 +254,7 @@ async function openCoe(page) {
   return panel;
 }
 
-test.describe("HDT Pin Map v2026.12.29.8 Pin Details Fees section", () => {
+test.describe("HDT Pin Map v2026.12.29.9 Pin Details Fees section", () => {
   test("collapsed Fees header shows the accurate item count and stays collapsed by default", async ({ page }) => {
     const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m21");
@@ -300,10 +300,10 @@ test.describe("HDT Pin Map v2026.12.29.8 Pin Details Fees section", () => {
     const source = fees.locator(".pin-fees-source");
     await expect(source).toBeVisible();
     await expect(source).toContainText("Located on the park's website.");
-    await expect(source.locator(".pin-fees-updated")).toHaveCount(1);
-    await expect(source.locator(".pin-fees-updated")).toContainText("Last updated");
-    await expect(source.locator(".pin-fees-updated")).toContainText("2026");
-    await expect(source.locator(".pin-fees-updated")).toContainText(/Dec|December/);
+    await expect(fees.locator(".pin-fees-updated")).toHaveCount(1);
+    await expect(fees.locator(".pin-fees-updated")).toHaveText("Fees as of Dec 28, 2026");
+    await expect(fees.locator(".pin-fees-updated")).toContainText("2026");
+    await expect(fees.locator(".pin-fees-updated")).toContainText(/Dec|December/);
     await expect(source.locator(".pin-fees-effective")).toContainText("Rates effective");
     await expect(source.locator(".pin-fees-effective")).toContainText(/Jan|January/);
     const link = source.locator("a.pin-fees-source-link");
@@ -518,85 +518,39 @@ test.describe("HDT Pin Map v2026.12.29.8 Pin Details Fees section", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("signed-in users can refresh one park's fees and see cooldown, unchanged, updated, and rate-limit states", async ({ page }) => {
+  test("signed-in users get automatic fee updates without a manual Update button", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-29T18:00:00Z"));
     const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const posts = [];
-    let next = { status: 200, body: { status: "cooldown" } };
     await page.route("https://pinmap-service.eugene-elder.workers.dev/api/pins/refresh-fees", async (route) => {
       const req = route.request();
-      posts.push({
-        method: req.method(),
-        authorization: req.headers().authorization || "",
-        body: req.postDataJSON() || {},
-      });
+      posts.push({ method:req.method(), authorization:req.headers().authorization || "", body:req.postDataJSON() || {} });
       await route.fulfill({
-        status: next.status,
-        contentType: "application/json",
-        body: JSON.stringify(next.body),
+        status:200, contentType:"application/json",
+        body:JSON.stringify({
+          status:"updated",
+          fees:{
+            ...FEE_PIN.fees,
+            checked_at:"2026-12-29T12:00:00-06:00",
+            items:FEE_PIN.fees.items.concat([
+              { name:"Pet fee", amount:"$7", frequency:"per stay", applicability:"conditional", description:"Two pets maximum." },
+            ]),
+          },
+        }),
       });
     });
-
     const panel = await openPin(page, "m21");
     const fees = panel.locator('.pin-sec[data-section="fees"]');
+    await expect(fees.locator(".pin-sec-h")).toContainText("Fees (3)");
+    await expect(fees).toHaveClass(/collapsed/);
     await fees.locator(".pin-sec-h").click();
-    const update = fees.locator("button.pin-fees-update");
-    await expect(update).toBeVisible();
-    await expect(update).toHaveText("Update");
-
-    await update.click();
-    await expect(fees.locator(".pin-fees-refresh-status")).toHaveText("Already checked today.");
-    expect(posts[0]).toMatchObject({
-      method: "POST",
-      authorization: "Bearer test-token",
-      body: { collection: "pins", pin_key: "m21" },
-    });
-
-    next = {
-      status: 200,
-      body: {
-        status: "unchanged",
-        fees: Object.assign({}, FEE_PIN.fees, { checked_at: "2026-12-29" }),
-      },
-    };
-    await update.click();
-    await expect(fees.locator(".pin-fees-refresh-status")).toHaveText("No change — fees are up to date.");
-    await expect(fees.locator(".pin-fees-updated")).toContainText(/Dec|December/);
-    await expect(fees.locator(".pin-fees-updated")).toContainText("29");
-    await expect(fees.locator(".pin-sec-h")).toContainText("Fees (2)");
-
-    next = {
-      status: 200,
-      body: {
-        status: "updated",
-        fees: {
-          source_label: "Park rates page",
-          source_url: FEES_PAGE,
-          site_effective_date: "2026-01-01",
-          checked_at: "2026-12-30",
-          items: FEE_PIN.fees.items.concat([
-            { name: "Pet fee", amount: "$7", frequency: "per stay", applicability: "conditional", description: "Two pets maximum." },
-          ]),
-          history: FEE_PIN.fees.history.concat([
-            { date: "2026-12-30", nightly_rate: 68, resort_fee: 8, combined_mandatory_total: 76, season: "Peak", label: "Holiday rates posted" },
-          ]),
-        },
-      },
-    };
-    await fees.locator("button.pin-fees-update").click();
-    await expect(panel.locator('.pin-sec[data-section="fees"] .pin-sec-h')).toContainText("Fees (3)");
-    await expect(panel.locator('.pin-sec[data-section="fees"]')).toHaveClass(/open/);
-    await expect(panel.locator('.pin-sec[data-section="fees"] .pin-fee-item').filter({ hasText: "Pet fee" })).toBeVisible();
-    await expect(panel.locator('.pin-sec[data-section="fees"] .pin-fees-refresh-status')).toHaveText("Fees updated from park website.");
-    await expect(panel.locator('.pin-sec[data-section="fees"] .pin-fees-history svg')).toHaveAttribute("data-span-end", "2026-12-30");
-    await expect(panel.locator('.pin-sec[data-section="fees"] .pin-fees-history-dot.nightly')).toHaveCount(4);
-
-    next = {
-      status: 429,
-      body: { error: "rate_limited", message: "Refresh limit reached (5 per hour). Try again later." },
-    };
-    await panel.locator('.pin-sec[data-section="fees"] button.pin-fees-update').click();
-    await expect(panel.locator('.pin-sec[data-section="fees"] .pin-fees-refresh-status')).toHaveText("Refresh limit reached (5 per hour). Try again later.");
-    expect(posts).toHaveLength(4);
-    expect(errors.filter((msg) => !/429/.test(msg)), errors.join("\n")).toEqual([]);
+    await expect(fees.locator(".pin-fees-updated")).toHaveText("Fees as of Dec 29, 2026");
+    await expect(fees.locator(".pin-fee-item").filter({ hasText:"Pet fee" })).toBeVisible();
+    await expect(fees.locator(".pin-fees-update, .pin-fees-refresh-status")).toHaveCount(0);
+    expect(posts).toEqual([{
+      method:"POST", authorization:"Bearer test-token",
+      body:{ collection:"pins", pin_key:"m21", auto:true },
+    }]);
+    expect(errors, errors.join("\n")).toEqual([]);
   });
 });

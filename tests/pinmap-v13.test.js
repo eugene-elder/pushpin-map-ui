@@ -16,10 +16,10 @@ function sliceFn(source, name, nextName) {
   return source.slice(start, end);
 }
 
-test("app.html and index.html ship HDT Pin Map v2026.12.29.8 Pin Details Fees section", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.29.9 Pin Details Fees section", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.29.8");
+  assert.equal(version.version, "v2026.12.29.9");
   assert.match(html, /const UI_VERSION = "v2026\.12\.29\.2"/);
   assert.match(html, /<title>HDT Pin Map · v2026\.12\.29\.2<\/title>/);
   assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.29\.2/);
@@ -44,12 +44,6 @@ test("app.html and index.html ship HDT Pin Map v2026.12.29.8 Pin Details Fees se
   assert.match(html, /Nightly Rate/);
   assert.match(html, /Resort Fee/);
   assert.match(html, /\/api\/pins\/refresh-fees/);
-  assert.match(html, /Already checked today\./);
-  assert.match(html, /No change — fees are up to date\./);
-  assert.match(html, /Fees updated from park website\./);
-  assert.match(html, /No park website on file to check\./);
-  assert.match(html, /Couldn't check fees right now\. Try again later\./);
-  assert.match(html, /Checking\.\.\./);
   assert.match(html, /wrapPinSection\("fees", "Fees \(" \+ pinFees\(p\)\.length \+ "\)", detailsFeesCol\(p\), "pin-details-fees"/);
   const fill = sliceFn(html, "fillPinDetails", "highlightDetailsPin");
   const parkAt = fill.indexOf('wrapPinSection("park"');
@@ -61,9 +55,9 @@ test("app.html and index.html ship HDT Pin Map v2026.12.29.8 Pin Details Fees se
   assert.match(fees, /pin-fee-kind/);
   assert.match(fees, /pin-fee-was/);
   assert.match(fees, /pin-fees-source/);
-  assert.match(fees, /Last updated /);
+  assert.match(fees, /Fees as of /);
   assert.match(fees, /detailsFeesHistoryChart/);
-  assert.match(fees, /pinFeesRefreshRow/);
+  assert.doesNotMatch(html, /pin-fees-update/);
   assert.ok(fees.indexOf("detailsFeesHistoryChart") < fees.indexOf("pin-fees-list"));
   assert.doesNotMatch(fees, /content_hash/);
   const chart = sliceFn(html, "detailsFeesHistoryChart", "detailsFeesCol");
@@ -81,6 +75,7 @@ test("app.html and index.html ship HDT Pin Map v2026.12.29.8 Pin Details Fees se
   assert.match(refresh, /collection: pinFeesRefreshCollection\(p\)/);
   assert.match(refresh, /pin_key: key/);
   assert.match(refresh, /canRefreshPinFees/);
+  assert.match(refresh, /Checking fees\.\.\./);
   const wrap = sliceFn(html, "wrapPinSection", "detailsWeightCol");
   assert.match(wrap, /pin-sec-head/);
   assert.match(wrap, /pinSectionInfoButton/);

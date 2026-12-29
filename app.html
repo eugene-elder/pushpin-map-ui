@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.29.8</title>
+<title>HDT Pin Map · v2026.12.29.9</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.29.8"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.29.9"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1026,6 +1026,7 @@
   .park-turn-note { margin: 0 0 8px; font-weight: 800; color: var(--muted); }
   .park-turn-note.hidden { display: none !important; }
   #parkLeaflet { width: 100%; height: 340px; border-radius: 12px; overflow: hidden; background: #1b2336; border: 1.5px solid var(--line); }
+  #parkMapPanel:not(.park-map-fullscreen) #parkLeaflet :is(.leaflet-overlay-pane, .leaflet-overlay-pane *, .leaflet-marker-pane, .leaflet-marker-pane *) { pointer-events: none !important; }
   @media (max-width: 600px) { #parkLeaflet { height: 260px; } }
   html.park-map-fs, html.park-map-fs body { overflow: hidden !important; height: 100%; }
   #parkMapPanel.park-map-fullscreen,
@@ -1442,17 +1443,8 @@
     .pin-fees-source a {
       font-weight: 800; color: var(--act); text-decoration: underline; text-underline-offset: 2px;
     }
-    .pin-fees-refresh {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      margin: 8px 0 0;
-    }
-    .pin-fees-update {
-      min-height: 32px; padding: 4px 12px; border-radius: 999px;
-      border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
-      font-weight: 800; cursor: pointer;
-    }
-    .pin-fees-update:disabled { opacity: .7; cursor: default; }
-    .pin-fees-refresh-status { color: var(--ink2); font-size: .78rem; font-weight: 700; }
+    .pin-fees-refresh-status { margin-left: 8px; color: var(--ink2); font-size: .76rem; font-weight: 500; }
+    .pin-fees-updated { margin: 0 0 8px; color: var(--ink2); font-size: .82rem; }
     .pin-fees-history {
       position: relative; margin: 2px 0 10px; padding: 8px 10px 6px;
       border: 1.5px solid var(--line); border-radius: 10px; background: var(--card);
@@ -1545,7 +1537,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.29.8) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.29.9) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2071,7 +2063,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.29.8) ---------- */
+  /* ---------- My Visited Map (v2026.12.29.9) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2146,7 +2138,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.29.8 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.29.9 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2208,7 +2200,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.29.8 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.29.9 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2358,6 +2350,35 @@
     @media (prefers-color-scheme: dark) {
       html[data-theme=auto] #pinDetailsPanel .pin-sec-ok { color: #4ade80; }
     }
+
+  .pin-nav-controls { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin:0 0 10px; box-sizing:border-box; }
+  .pin-nav-back, #parkMapPanel.park-map-fullscreen #parkMapExitFullscreen {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-width:112px; min-height:48px; padding:8px 18px; box-sizing:border-box;
+    border:2px solid #fff; border-radius:12px; background:#0a0f1c; color:#fff;
+    box-shadow:0 0 0 2px #0a0f1c; font:inherit; font-size:1rem; font-weight:800; cursor:pointer;
+  }
+  .pin-nav-close, #parkMapPanel.park-map-fullscreen #parkMapFullscreenClose {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:48px; height:48px; min-width:48px; min-height:48px; padding:0; box-sizing:border-box;
+    border:2px solid #fff; border-radius:50%; background:#0a0f1c; color:#fff;
+    box-shadow:0 0 0 2px #0a0f1c; font-size:1.7rem; line-height:1; font-weight:800; cursor:pointer;
+  }
+  #parkMapFullscreenClose.hidden { display:none !important; }
+  #parkMapPanel.park-map-fullscreen .park-map-head { display:flex; align-items:center; gap:12px; padding:2px; }
+  #parkMapPanel.park-map-fullscreen #parkMapExitFullscreen { order:-2; margin:0; }
+  #parkMapPanel.park-map-fullscreen #parkMapFullscreenClose { order:2; margin-left:auto; }
+  .pin-route-detail-btn { align-self:flex-start; min-height:44px; padding:6px 12px; border-radius:10px; cursor:pointer; }
+  .pin-nav-lightbox-controls { flex:none; padding:2px; }
+  #satLightbox .pin-nav-lightbox-controls #satLightboxClose { align-self:center; }
+  .pin-nav-overlay { position:fixed; inset:0; z-index:2100; display:flex; align-items:center; justify-content:center;
+    padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); background:rgba(7,9,15,.78); box-sizing:border-box; }
+  .pin-nav-panel { width:min(680px,100%); max-height:100%; overflow:auto; box-sizing:border-box; padding:14px;
+    border-radius:14px; background:var(--card,#fff); color:var(--ink,#0a0f1c); }
+  .pin-nav-route > div { margin:10px 0; }
+  .pin-nav-media { display:block; width:100%; max-height:65vh; object-fit:contain; }
+  .pin-nav-external { display:inline-flex; align-items:center; min-height:48px; margin-top:12px; font-weight:800; }
+
 </style>
 <link rel="stylesheet" href="held-review.css"/>
 </head>
@@ -2442,7 +2463,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.29.8</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.29.9</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2494,7 +2515,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.29.8</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.29.9</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2594,7 +2615,7 @@
               <button type="button" id="parkResetNorth" aria-label="Reset north" title="Reset north"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><text x="12" y="6.4" text-anchor="middle" font-size="6.2" font-weight="900" fill="currentColor">N</text><path fill="currentColor" d="M12 7.2 15.6 18.4 12 16.1 8.4 18.4Z"/></svg></button>
             </div>
             <button type="button" id="fitHazardsBtn" class="hidden" aria-pressed="false">Fit Hazards</button>
-            <button type="button" id="parkMapExitFullscreen" class="hidden" hidden>Exit Full Screen</button>
+            <button type="button" id="parkMapExitFullscreen" class="hidden" hidden>← Back</button><button type="button" id="parkMapFullscreenClose" class="pin-nav-close hidden" hidden aria-label="Close full-screen map" title="Close">×</button>
           </div>
           <p id="parkTurnNote" class="park-turn-note hidden">No approach route yet</p>
           <div id="parkLeaflet" role="application" aria-label="Satellite and street park map with highway approach routes"></div>
@@ -2736,7 +2757,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.29.8</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.29.9</span></div>
     </section>
   </div>
 
@@ -3285,7 +3306,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.29.8</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.29.9</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3684,7 +3705,7 @@
 <script src="held-review.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.29.8";
+const UI_VERSION = "v2026.12.29.9";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4929,6 +4950,11 @@ async function api(path, opts) {
   const method = opts.method || "GET";
   try { r = await fetch(API + path, { method, headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", keepalive: !!opts.keepalive }); }
   catch (_) { reportFailedApiWrite(path, method, 0, { error: "network" }); throw new ApiError(0, { error: "network" }); }
+  try {
+    const serverTime = r.headers && (r.headers.get("X-Server-Time") || r.headers.get("Date"));
+    const serverMs = serverTime ? Date.parse(serverTime) : NaN;
+    if (Number.isFinite(serverMs)) window.__pinFeesServerOffset = serverMs - Date.now();
+  } catch (_) {}
   let j = null; try { j = await r.json(); } catch (_) {}
   if (!r.ok) { reportFailedApiWrite(path, method, r.status, j); throw new ApiError(r.status, j); }
   return j;
@@ -9456,6 +9482,12 @@ function pinDataStatusButton(p) {
     e.preventDefault();
     e.stopPropagation();
     const row = btn.parentNode;
+    if (row.closest("#pinDetailsPanel")) {
+      const box = el("div", { class: "pin-data-status" });
+      pinNavShowPanel("status", "Data status", box);
+      loadPinDataStatus(p, box);
+      return;
+    }
     let box = row.parentNode.querySelector(".pin-data-status");
     if (box) { box.remove(); return; }
     box = el("div", { class: "pin-data-status" });
@@ -13729,10 +13761,22 @@ function bindSatThumb(box, btn, img, status, p) {
     openSatLightbox(src, caption);
   };
   let ignoreClickUntil = 0;
+  let thumbPointerType = "";
+  btn.addEventListener("pointerdown", (e) => { thumbPointerType = e.pointerType || ""; });
   btn.addEventListener("click", (e) => {
     e.preventDefault(); e.stopPropagation();
     if (Date.now() < ignoreClickUntil) return;
     clearTimeout(clickTimer);
+    const touch = e.detail !== 0 && (e.pointerType === "touch" || e.pointerType === "pen" ||
+      thumbPointerType === "touch" || thumbPointerType === "pen");
+    thumbPointerType = "";
+    if (touch) {
+      if (parkMapShouldShow(p)) {
+        ignoreClickUntil = Date.now() + 400;
+        openApproachParkMapFullscreen(p);
+      } else open();
+      return;
+    }
     clickTimer = setTimeout(open, 240);
   });
   btn.addEventListener("dblclick", (e) => {
@@ -14132,8 +14176,17 @@ function openSatLightbox(src, caption, preview) {
     img.src = src;
   }
   cap.textContent = caption || snapshotCaption();
+  if (!$("satLightboxBack")) {
+    const back = el("button", { type:"button", id:"satLightboxBack", class:"pin-nav-back", text:"← Back" });
+    back.setAttribute("aria-label", "Back to pin details");
+    back.addEventListener("click", () => closeSatLightbox());
+    const bar = el("div", { class:"pin-nav-controls pin-nav-lightbox-controls" });
+    bar.append(back, $("satLightboxClose"));
+    box.prepend(bar);
+  }
   box.classList.remove("hidden");
-  $("satLightboxClose").focus({ preventScroll: true });
+  pinNavOpen("lightbox", () => closeSatLightbox());
+  $("satLightboxBack").focus({ preventScroll: true });
 }
 function closeSatLightbox() {
   const box = $("satLightbox");
@@ -14144,6 +14197,7 @@ function closeSatLightbox() {
   releaseSatPreviewObservers(box);
   const preview = box.querySelector(".sat-approach-preview");
   if (preview) preview.remove();
+  pinNavClosed("lightbox");
   return true;
 }
 function satLightboxOpen() {
@@ -14162,6 +14216,28 @@ function ensureParkLeaflet() {
   parkLeaflet.on("zoom zoomend", stampZoom);
   parkLeaflet.on("moveend zoomend", syncParkGoogleMapsLink);
   bindApproachTooltipDismiss(parkLeaflet);
+  parkLeaflet.on("popupopen", (e) => {
+    if (!parkMapFullscreen || !e.popup) return;
+    const popup = e.popup;
+    const node = popup.getElement();
+    const content = node && node.querySelector(".leaflet-popup-content");
+    if (!content) return;
+    if (pinNavStack.some((entry) => entry.kind === "route-popup")) pinNavClosed("route-popup", false);
+    const entry = pinNavOpen("route-popup", () => {
+      parkLeaflet.closePopup(popup);
+      pinNavClosed("route-popup");
+    });
+    const controls = pinNavControls("route-popup");
+    controls.querySelector(".pin-nav-back").setAttribute("aria-label", "Back to full-screen map");
+    content.prepend(controls);
+    L.DomEvent.disableClickPropagation(controls);
+    L.DomEvent.disableScrollPropagation(controls);
+    popup.update();
+    return entry;
+  });
+  parkLeaflet.on("popupclose", () => {
+    if (pinNavStack.some((entry) => entry.kind === "route-popup")) pinNavClosed("route-popup", false);
+  });
   stampZoom();
   setParkBasemap(parkBasemap);
   return parkLeaflet;
@@ -14211,7 +14287,7 @@ function drawApproachArrowsOnMap(map, group, coords, color, pane, title) {
   if (!map || !group || !coords || coords.length < 2) return;
   approachArrowPlacements(coords, map).forEach((arrow) => {
     const icon = L.divIcon({ className: "approach-arrow", html: '<span style="display:inline-block;transform:rotate(' + arrow.ang + 'deg);color:' + color + ';font-size:16px;font-weight:900;text-shadow:0 0 2px #0f172a">➤</span>', iconSize: [18, 18], iconAnchor: [9, 9] });
-    const opts = { icon, keyboard: false, interactive: false, title: title || "Approach direction" };
+    const opts = { icon, keyboard: false, interactive: false, title: parkOverlayIsMini(group) ? "" : (title || "Approach direction") };
     if (pane) opts.pane = pane;
     group.addLayer(L.marker(arrow.latlng, opts));
   });
@@ -14222,6 +14298,9 @@ function turnFinalVerdict(turn) {
   if (vr && vr.verdict) return String(vr.verdict);
   const sev = String((turn && turn.severity) || "");
   return sev === "clean" ? "not_tight" : sev;
+}
+function parkOverlayIsMini(group) {
+  return !!group && (group === parkOverlayGroup || group === parkBridgeGroup) && !parkMapFullscreen;
 }
 function drawTightTurnMarkers(group, access, pane) {
   tightTurnItems(access).forEach((turn) => {
@@ -14241,11 +14320,13 @@ function drawTightTurnMarkers(group, access, pane) {
       anchor = [east >= 0 ? -6 : 78, north >= 0 ? 26 : -6];
     }
     const icon = L.divIcon({ className: "tight-turn-marker", html: "Tight turn", iconSize: [72, 20], iconAnchor: anchor });
-    const opts = { icon, keyboard: false, title: "Tight turn" };
+    const mini = parkOverlayIsMini(group);
+    const opts = { icon, keyboard: false, title: mini ? "" : "Tight turn" };
+    if (mini) opts.interactive = false;
     if (pane) opts.pane = pane;
     const marker = L.marker([lat, lon], opts);
     const tip = [turn.approach_label, turn.card_text || turn.reason].filter(Boolean).join(" · ");
-    if (tip) marker.bindTooltip(tip, { sticky: true });
+    if (tip && !mini) marker.bindTooltip(tip, { sticky: true });
     group.addLayer(marker);
   });
 }
@@ -14277,7 +14358,7 @@ function bindApproachTooltipDismiss(map) {
   map.on("popupclose", () => closeApproachRouteTooltips(map));
 }
 function addApproachHitLine(group, coords, pane) {
-  const opts = { color: "#000000", weight: APPROACH_ROUTE_HIT_WEIGHT, opacity: 0, fill: false, className: "approach-route-hit", lineCap: "round", lineJoin: "round", interactive: true };
+  const opts = { color: "#000000", weight: APPROACH_ROUTE_HIT_WEIGHT, opacity: 0, fill: false, className: "approach-route-hit", lineCap: "round", lineJoin: "round", interactive: !parkOverlayIsMini(group) };
   if (pane) opts.pane = pane;
   const hit = L.polyline(coords, opts);
   group.addLayer(hit);
@@ -14285,6 +14366,7 @@ function addApproachHitLine(group, coords, pane) {
 }
 function bindApproachRouteLabelInteraction(map, line, hit, label, className) {
   if (!line || !label) return;
+  if (map === parkLeaflet && !parkMapFullscreen) return;
   const opts = approachRouteTooltipOptions(className);
   line.bindTooltip(label, opts);
   line._approachLabelPinned = false;
@@ -14334,13 +14416,17 @@ function drawApproachSegmentOnGroup(group, map, seg, index, pane) {
   if (style.dashArray) lineOpts.dashArray = style.dashArray;
   if (pane) lineOpts.pane = pane;
   const hit = addApproachHitLine(group, coords, pane);
+  const mini = parkOverlayIsMini(group);
+  if (mini) lineOpts.interactive = false;
   const line = L.polyline(coords, lineOpts);
   line._approachRouteIndex = index;
   hit._approachRouteIndex = index;
   line._approachBaseStyle = { weight: 7, opacity: 0.95 };
-  const tip = approachTooltipText(seg) || approachRouteLabelText(seg);
-  bindApproachRouteLabelInteraction(map, line, hit, tip, "approach-route-label dir-" + (style.dir === 0 ? "a" : "b"));
-  line.bindPopup(approachPopupNode(seg), { className: "approach-popup" });
+  if (!mini) {
+    const tip = approachTooltipText(seg) || approachRouteLabelText(seg);
+    bindApproachRouteLabelInteraction(map, line, hit, tip, "approach-route-label dir-" + (style.dir === 0 ? "a" : "b"));
+    line.bindPopup(approachPopupNode(seg), { className: "approach-popup" });
+  }
   group.addLayer(line);
   const showArrows = !pane || (map && map.getZoom && map.getZoom() >= LEAFLET_APPROACH_ARROW_MIN_ZOOM);
   if (showArrows) drawApproachArrowsOnMap(map, group, coords, style.color, pane, seg.label || "Approach direction");
@@ -14349,12 +14435,12 @@ function drawParkPads(access) {
   (Array.isArray(access.pads) ? access.pads : []).forEach((pad) => {
     const coords = cleanCoords(pad && pad.coords);
     if (coords.length < 3) return;
-    const poly = L.polygon(coords, { color: "#f8fafc", weight: 3, fillColor: "#38bdf8", fillOpacity: 0.28, className: "turn-pad" });
+    const poly = L.polygon(coords, { color: "#f8fafc", weight: 3, fillColor: "#38bdf8", fillOpacity: 0.28, className: "turn-pad", interactive: !!parkMapFullscreen });
     parkOverlayGroup.addLayer(poly);
     const center = poly.getBounds().getCenter();
     const label = padLabel(pad);
     const icon = L.divIcon({ className: "turn-pad-label", html: label, iconSize: [78, 22], iconAnchor: [39, 11] });
-    parkOverlayGroup.addLayer(L.marker(center, { icon, keyboard: false, interactive: false, title: label }));
+    parkOverlayGroup.addLayer(L.marker(center, { icon, keyboard: false, interactive: false, title: parkMapFullscreen ? label : "" }));
   });
 }
 function drawParkOverlays(p) {
@@ -14368,8 +14454,8 @@ function drawParkOverlays(p) {
   const entranceLat = finiteNum(access.entrance_lat), entranceLon = finiteNum(access.entrance_lon);
   if (shouldShowParkEntranceDot(p, entranceLat, entranceLon)) {
     const icon = L.divIcon({ className: "park-entrance-dot", html: "<i></i>", iconSize: [10, 10], iconAnchor: [5, 5] });
-    const marker = L.marker([entranceLat, entranceLon], { icon, keyboard: false, title: "Park Entrance" });
-    marker.bindTooltip("Park Entrance", { direction: "top", opacity: 0.92 });
+    const marker = L.marker([entranceLat, entranceLon], { icon, keyboard: false, interactive: !!parkMapFullscreen, title: parkMapFullscreen ? "Park Entrance" : "" });
+    if (parkMapFullscreen) marker.bindTooltip("Park Entrance", { direction: "top", opacity: 0.92 });
     parkOverlayGroup.addLayer(marker);
   }
   drawParkPads(access);
@@ -14379,7 +14465,7 @@ function drawParkOverlays(p) {
     segments.forEach((seg, index) => drawApproachSegmentOnGroup(parkOverlayGroup, parkLeaflet, seg, index));
   } else if (fallback.length >= 2) {
     const hit = addApproachHitLine(parkOverlayGroup, fallback, null);
-    const line = L.polyline(fallback, { color: "#f59e0b", weight: 6, opacity: 0.95, dashArray: "10 8", className: "approach-line", lineCap: "round", lineJoin: "round" });
+    const line = L.polyline(fallback, { color: "#f59e0b", weight: 6, opacity: 0.95, dashArray: "10 8", className: "approach-line", lineCap: "round", lineJoin: "round", interactive: !!parkMapFullscreen });
     bindApproachRouteLabelInteraction(parkLeaflet, line, hit, APPROACH_LABEL, "approach-label");
     parkOverlayGroup.addLayer(line);
     drawApproachArrowsOnMap(parkLeaflet, parkOverlayGroup, fallback, "#f59e0b", null, APPROACH_LABEL);
@@ -14452,7 +14538,12 @@ function initTurningGeometry() {
   });
   const fsBtn = $("parkMapFullscreenBtn"), fsExit = $("parkMapExitFullscreen");
   if (fsBtn) fsBtn.addEventListener("click", () => enterParkMapFullscreen());
-  if (fsExit) fsExit.addEventListener("click", () => exitParkMapFullscreen());
+  if (fsExit) {
+    fsExit.setAttribute("aria-label", "Back to pin details");
+    fsExit.addEventListener("click", () => exitParkMapFullscreen());
+  }
+  const fsClose = $("parkMapFullscreenClose");
+  if (fsClose) fsClose.addEventListener("click", () => exitParkMapFullscreen());
   const gmaps = $("parkOpenGoogleMaps");
   if (gmaps) {
     gmaps.addEventListener("pointerdown", syncParkGoogleMapsLink);
@@ -14828,6 +14919,8 @@ function syncParkMapFullscreenUi() {
   const exit = $("parkMapExitFullscreen");
   if (panel) panel.classList.toggle("park-map-fullscreen", parkMapFullscreen);
   document.documentElement.classList.toggle("park-map-fs", parkMapFullscreen);
+  const fsClose = $("parkMapFullscreenClose");
+  if (fsClose) { fsClose.hidden = !parkMapFullscreen; fsClose.classList.toggle("hidden", !parkMapFullscreen); }
   if (enter) {
     enter.setAttribute("aria-pressed", String(parkMapFullscreen));
     enter.classList.toggle("hidden", parkMapFullscreen);
@@ -14852,9 +14945,70 @@ function onParkDetailDblclick(e) {
   e.stopPropagation();
   enterParkMapFullscreen();
 }
+function bindParkMapSingleTapFullscreen() {
+  const map = $("parkLeaflet");
+  if (!map || map.dataset.singleTapFullscreen === "1") return;
+  map.dataset.singleTapFullscreen = "1";
+  const active = new Set();
+  let gesture = null;
+  const control = (target) => !!(target && target.closest && target.closest(
+    ".leaflet-control"
+  ));
+  map.addEventListener("pointerdown", (e) => {
+    if (e.isPrimary) active.clear();
+    active.add(e.pointerId);
+    if (!e.isPrimary || active.size > 1) {
+      if (gesture) gesture.cancelled = true;
+      return;
+    }
+    gesture = {
+      id:e.pointerId, x:e.clientX, y:e.clientY, at:Date.now(), ended:0,
+      touch:e.pointerType === "touch" || e.pointerType === "pen",
+      cancelled:parkMapFullscreen || !!movePinState || control(e.target),
+      released:false,
+    };
+  }, true);
+  const move = (e) => {
+    if (!gesture || e.pointerId !== gesture.id) return;
+    if (Math.hypot(e.clientX-gesture.x, e.clientY-gesture.y) > 10) gesture.cancelled=true;
+  };
+  const end = (e) => {
+    active.delete(e.pointerId);
+    if (!gesture) return;
+    if (e.type === "pointercancel") { gesture.cancelled=true; return; }
+    if (e.pointerId !== gesture.id) return;
+    move(e);
+    gesture.released=true;
+    gesture.ended=Date.now();
+    if (gesture.ended-gesture.at > 700) gesture.cancelled=true;
+  };
+  window.addEventListener("pointermove",move,true);
+  window.addEventListener("pointerup",end,true);
+  window.addEventListener("pointercancel",end,true);
+  map.addEventListener("click",(e)=>{
+    const g=gesture;
+    gesture=null;
+    if (!g || !g.touch || g.cancelled || !g.released || Date.now()-g.ended > 1000) return;
+    if (control(e.target) || movePinState || !parkMapCanOpenFromDetailDblclick()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeApproachRouteTooltips(parkLeaflet);
+    enterParkMapFullscreen();
+    map._singleTapOpenedAt=Date.now();
+  },true);
+  map.addEventListener("dblclick",(e)=>{
+    // The second half of a habitual double tap must not also zoom the newly opened map.
+    if (map._singleTapOpenedAt && Date.now()-map._singleTapOpenedAt < 700) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  },true);
+}
+
 function bindParkDetailDblclickFullscreen() {
   const details = $("pinDetailsPanel");
   const park = $("parkMapPanel");
+  bindParkMapSingleTapFullscreen();
   if (details && details.dataset.parkFsDblclick !== "1") {
     details.dataset.parkFsDblclick = "1";
     details.addEventListener("dblclick", onParkDetailDblclick);
@@ -14867,11 +15021,14 @@ function bindParkDetailDblclickFullscreen() {
 function enterParkMapFullscreen() {
   const panel = $("parkMapPanel");
   if (!panel || panel.classList.contains("hidden") || parkMapFullscreen) return;
+  pinNavOpen("map", () => exitParkMapFullscreen());
   if (parkMapPin) hydratePinGeometryForUi(parkMapPin);
   parkMapFsHome = { parent: panel.parentElement, next: panel.nextSibling };
   parkMapFsScrollY = window.scrollY || window.pageYOffset || 0;
   document.body.append(panel);
   parkMapFullscreen = true;
+  if (parkLeaflet) parkLeaflet.closePopup();
+  if (parkMapPin) drawParkOverlays(parkMapPin);
   syncParkMapFullscreenUi();
   syncParkGoogleMapsLink();
   document.body.style.overflow = "hidden";
@@ -14888,6 +15045,8 @@ function exitParkMapFullscreen() {
   const panel = $("parkMapPanel");
   if (!parkMapFullscreen) return;
   parkMapFullscreen = false;
+  if (parkLeaflet) { parkLeaflet.closePopup(); closeApproachRouteTooltips(parkLeaflet); }
+  if (parkMapPin) drawParkOverlays(parkMapPin);
   syncParkMapFullscreenUi();
   document.body.style.overflow = "";
   if (panel && parkMapFsHome && parkMapFsHome.parent) {
@@ -14900,6 +15059,8 @@ function exitParkMapFullscreen() {
   invalidateParkLeafletSize();
   if (parkMapPin) fitParkMapView(parkMapPin);
   keepParkLeafletGestures();
+  pinNavClosed("route-popup", false);
+  pinNavClosed("map");
 }
 function placeParkMapForViewport() {
   const park = $("parkMapPanel"), panel = $("pinDetailsPanel"), home = parkMapHome();
@@ -15024,9 +15185,49 @@ function pinDetailsTitleEl(p) {
 }
 function pinDetailsLocation(p) {
   if (!p) return "";
-  if (isCoePark(p)) return [p.lake_or_project, p.state].filter(Boolean).join(" · ");
-  if (isDraft(p) || isStayAwayPin(p)) return p.location || "";
-  return [p.place, p.region].filter(Boolean).join(" · ");
+  const header = String(pinDetailsTitle(p) || "");
+  const tokens = (text, sensitive) => {
+    const t = String(text || "");
+    return " " + (sensitive ? t : t.toLowerCase()).split(/[^A-Za-z0-9]+/).filter(Boolean).join(" ") + " ";
+  };
+  const contains = (text, value) => {
+    const sensitive = /^[A-Z]{2}$/.test(value);
+    return tokens(text, sensitive).includes(tokens(value, sensitive));
+  };
+  const included = (text, value) => {
+    const v = String(value || "").trim();
+    if (!v) return false;
+    if (contains(text, v)) return true;
+    const upper = v.toUpperCase();
+    if (/^[A-Z]{2}$/.test(upper) && REGION_STATE_NAMES[upper]) {
+      return contains(text, upper) || contains(text, REGION_STATE_NAMES[upper]);
+    }
+    const entry = Object.entries(REGION_STATE_NAMES).find(([, name]) => name.toLowerCase() === v.toLowerCase());
+    return !!entry && contains(text, entry[0]);
+  };
+  const out = [];
+  const add = (value) => {
+    const v = value == null ? "" : String(value).trim();
+    if (!v || included(header, v) || out.some((x) => included(x, v))) return;
+    out.push(v);
+  };
+  if (isCoePark(p)) {
+    // Keep the lake or project and state when the Corps header only names the park.
+    add(p.lake_or_project);
+    add(p.state);
+  } else if (isDraft(p) || isStayAwayPin(p)) {
+    const location = String(p.location || "").trim();
+    if (location && !included(header, location)) {
+      const title = header.trim();
+      if (title && location.toLowerCase().startsWith(title.toLowerCase())) {
+        add(location.slice(title.length).replace(/^[\s,·—–/-]+/, ""));
+      } else add(location);
+    }
+  } else {
+    // The header carries the park name and place; retain only a region that adds information.
+    String(p.region || "").split(/[,·|]/).forEach((part) => add(part));
+  }
+  return out.join(" · ");
 }
 function warningChipLabel(item) {
   if (!item) return "Warning";
@@ -15334,7 +15535,8 @@ function pinFeesSource(p, fees) {
 }
 function pinFeesUpdatedLabel(p) {
   const rec = pinFeesRecord(p);
-  return pinFeeDateLabel(rec.checked_at) || "";
+  const day = pinFeeChicagoDay(rec.checked_at);
+  return day ? pinAsOfDateLabel(day) : "";
 }
 function pinFeesEffectiveLabel(p) {
   const rec = pinFeesRecord(p);
@@ -15590,86 +15792,98 @@ function applyPinFeesRefresh(p, fees) {
   if (typeof invalidatePinCaches === "function") invalidatePinCaches();
   return p;
 }
-function pinFeesRefreshMessage(status, body) {
-  if (status === "cooldown") return "Already checked today.";
-  if (status === "unchanged") return "No change — fees are up to date.";
-  if (status === "updated") return "Fees updated from park website.";
-  if (status === "no_website") return "No park website on file to check.";
-  if (body && body.message) return String(body.message);
-  return "Couldn't check fees right now. Try again later.";
+function pinFeeChicagoDay(value) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const d = value instanceof Date ? value : new Date(typeof value === "string" ? Date.parse(value) : NaN);
+  if (isNaN(d.getTime())) return "";
+  const parts = {};
+  for (const x of new Intl.DateTimeFormat("en-US", { timeZone:"America/Chicago", year:"numeric", month:"2-digit", day:"2-digit" }).formatToParts(d)) parts[x.type] = x.value;
+  return parts.year + "-" + parts.month + "-" + parts.day;
 }
-function pinFeesShouldApplyRefresh(p, payload) {
-  if (!payload || payload.fees == null) return false;
-  if (payload.status === "updated") return true;
-  if (payload.status !== "unchanged") return false;
-  const next = pinFeeText((payload.fees && payload.fees.checked_at) || payload.checked_at);
-  const prev = pinFeesRecord(p).checked_at;
-  return !!(next && next !== prev);
+function pinFeesToday() {
+  return pinFeeChicagoDay(new Date(Date.now() + (window.__pinFeesServerOffset || 0)));
 }
-let pinFeesRefreshBusy = false;
-let pinFeesRefreshNote = { key: "", text: "" };
+function pinFeesAutoId(p) {
+  return p ? JSON.stringify([pinFeesRefreshCollection(p), String(pinFeesRefreshKey(p) == null ? "" : pinFeesRefreshKey(p))]) : "";
+}
+const pinFeesAutoAttempts = new Set();
+const pinFeesAutoPending = new Set();
+function pinFeesAutoSeen(attempt) {
+  if (pinFeesAutoAttempts.has(attempt)) return true;
+  try { return sessionStorage.getItem("hdt-auto-fees:" + attempt) === "1"; } catch (_) { return false; }
+}
 function pinFeesRefreshRow(p) {
-  if (!canRefreshPinFees()) return null;
-  const key = pinFeesRefreshKey(p);
-  const row = el("div", { class: "pin-fees-refresh" });
-  const btn = el("button", {
-    type: "button",
-    class: "pin-fees-update",
-    text: pinFeesRefreshBusy && pinFeesRefreshNote.key === key ? "Checking..." : "Update",
-  });
-  btn.disabled = !!(pinFeesRefreshBusy && pinFeesRefreshNote.key === key);
-  const status = el("span", { class: "pin-fees-refresh-status" });
-  if (pinFeesRefreshNote.key === key && pinFeesRefreshNote.text && !pinFeesRefreshBusy) status.textContent = pinFeesRefreshNote.text;
-  btn.addEventListener("click", async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (pinFeesRefreshBusy) return;
-    pinFeesRefreshBusy = true;
-    pinFeesRefreshNote = { key, text: "" };
-    btn.disabled = true;
-    btn.textContent = "Checking...";
-    status.textContent = "";
+  // Automatic checks show their status in the Fees header, which is visible even when collapsed.
+  return null;
+}
+function pinFeesCurrentDetails(id) {
+  if (!detailsOpen || !detailsPin) return null;
+  if (typeof isPersonalPin === "function" && isPersonalPin(detailsPin)) return null;
+  return pinFeesAutoId(detailsPin) === id ? detailsPin : null;
+}
+async function autoRefreshPinFees(p) {
+  try {
+    if (!p || !canRefreshPinFees()) return;
+    if ((typeof isPersonalPin === "function" && isPersonalPin(p)) || isDraft(p) || isStayAwayPin(p) ||
+        (typeof isFamilyFriendPin === "function" && isFamilyFriendPin(p))) return;
+    const today = pinFeesToday();
+    const checked = pinFeesRecord(p).checked_at;
+    if (pinFeeChicagoDay(checked) === today) return;
+    const key = pinFeesRefreshKey(p);
+    if (key == null || key === "") return;
+    const rec = pinFeesRecord(p);
+    if (!rec.source_url && !p.website) return;
+    const id = pinFeesAutoId(p);
+    const attempt = id + "|" + today;
+    if (pinFeesAutoPending.has(id) || pinFeesAutoSeen(attempt)) return;
+    pinFeesAutoAttempts.add(attempt);
+    pinFeesAutoPending.add(id);
+    try { sessionStorage.setItem("hdt-auto-fees:" + attempt, "1"); } catch (_) {}
+    detailsPin = p;
+    const sectionNow = () => document.querySelector('#pinDetailsPanel .pin-sec[data-section="fees"]');
+    const render = (pin) => {
+      const old = sectionNow();
+      if (!old) return;
+      old.replaceWith(wrapPinSection("fees", "Fees (" + pinFees(pin).length + ")", detailsFeesCol(pin), "pin-details-fees", {
+        title: "Fees", text: FEES_INFO_TEXT,
+      }));
+    };
+    // Start after the detail screen has finished opening.
+    await Promise.resolve();
+    const initial = pinFeesCurrentDetails(id);
+    if (initial) {
+      const head = sectionNow() && sectionNow().querySelector(".pin-sec-h");
+      if (head && !head.querySelector(".pin-fees-refresh-status")) {
+        const note = el("span", { class:"pin-fees-refresh-status", text:"Checking fees..." });
+        note.setAttribute("role", "status");
+        head.append(note);
+      }
+    }
     try {
       const payload = await api("/api/pins/refresh-fees", {
-        method: "POST",
-        body: { collection: pinFeesRefreshCollection(p), pin_key: key },
+        method:"POST",
+        body:{ collection:pinFeesRefreshCollection(p), pin_key:key, auto:true },
       });
-      const message = pinFeesRefreshMessage(payload && payload.status, payload);
-      pinFeesRefreshNote = { key, text: message };
-      if (pinFeesShouldApplyRefresh(p, payload)) {
+      pinFeesAutoPending.delete(id);
+      if (payload && payload.ok !== false && (payload.status === "updated" || payload.status === "unchanged") &&
+          payload.fees && typeof payload.fees === "object" && !Array.isArray(payload.fees) && payload.fees.checked_at) {
         applyPinFeesRefresh(p, payload.fees);
-        pinFeesRefreshBusy = false;
-        if (typeof detailsSectionOpen === "object") detailsSectionOpen.fees = true;
-        const live = (typeof isCoePark === "function" && isCoePark(p))
-          ? ((typeof coeParks === "function" ? coeParks() : []).find((q) => q && q.key === p.key) || p)
-          : ((typeof allPins === "function" ? allPins() : []).find((q) => pinFeesRefreshKey(q) === key) || p);
-        if (typeof fillPinDetails === "function") {
-          fillPinDetails(live, {
-            keepScroll: true,
-            anchorHeader: () => {
-              const body = $("pinDetailsBody");
-              return body && body.querySelector('.pin-sec[data-section="fees"] .pin-sec-h');
-            },
-          });
+        const current = pinFeesCurrentDetails(id);
+        if (current) {
+          current.fees = payload.fees;
+          render(current);
         }
-        return;
       }
-    } catch (err) {
-      const body = err && err.body ? err.body : null;
-      pinFeesRefreshNote = {
-        key,
-        text: err && err.status === 429
-          ? pinFeesRefreshMessage("", body)
-          : "Couldn't check fees right now. Try again later.",
-      };
+    } finally {
+      pinFeesAutoPending.delete(id);
+      if (pinFeesCurrentDetails(id)) {
+        const section = sectionNow();
+        if (section) section.querySelectorAll(".pin-fees-refresh-status").forEach((n) => n.remove());
+      }
     }
-    pinFeesRefreshBusy = false;
-    btn.disabled = false;
-    btn.textContent = "Update";
-    status.textContent = pinFeesRefreshNote.text;
-  });
-  row.append(btn, status);
-  return row;
+  } catch (_) {
+    // Keep the previously recorded fees and date; automatic checks fail silently.
+  }
 }
 function pinFeeIsBaseRate(fee) {
   const name = pinFeeText(fee && fee.label).toLowerCase();
@@ -15680,6 +15894,8 @@ function pinFeeIsBaseRate(fee) {
 }
 function detailsFeesCol(p) {
   const col = el("div", { class: "pin-details-col pin-details-fees" });
+  const feesAsOf = pinFeesUpdatedLabel(p);
+  if (feesAsOf) col.append(el("div", { class: "small pin-fees-updated", text: "Fees as of " + feesAsOf }));
   const fees = pinFees(p);
   const feeRec = p && p.fees && typeof p.fees === "object" && !Array.isArray(p.fees) ? p.fees : null;
   const dateBased = !!(feeRec && String(feeRec.pricing_mode || "") === "date_based") || !!(p && String(p.pricing_mode || "") === "date_based");
@@ -15724,7 +15940,6 @@ function detailsFeesCol(p) {
   if (fees.length || source || updated || effective) {
     const line = el("div", { class: "pin-fees-source" });
     line.append(el("span", { class: "pin-fees-source-copy", text: "Located on the park's website." }));
-    if (updated) line.append(el("span", { class: "pin-fees-updated", text: "Last updated " + updated + "." }));
     if (effective) line.append(el("span", { class: "pin-fees-effective", text: "Rates effective " + effective + "." }));
     if (source) {
       line.append(el("a", {
@@ -15737,8 +15952,6 @@ function detailsFeesCol(p) {
     }
     col.append(line);
   }
-  const refresh = pinFeesRefreshRow(p);
-  if (refresh) col.append(refresh);
   return col;
 }
 function pinSectionInfoButton(title, text) {
@@ -15985,6 +16198,11 @@ function wrapPinSection(key, title, contentNode, extraClass, info) {
     el("span", { class: "pin-sec-chevron", "aria-hidden": "true", text: open ? "▾" : "▸" }),
     sectionLabel
   );
+  if (key === "fees" && detailsPin && pinFeesAutoPending.has(pinFeesAutoId(detailsPin))) {
+    const note = el("span", { class: "pin-fees-refresh-status", text: "Checking fees..." });
+    note.setAttribute("role", "status");
+    btn.append(note);
+  }
   btn.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -16180,7 +16398,9 @@ function fillPinDetailsInner(p, opts) {
     const rec = pinDetailsRecordText(p);
     panelEl.setAttribute("aria-label", rec ? rec + " " + pinDetailsTitle(p) : pinDetailsTitle(p));
   }
-  holdParkMap();
+  const keepFullscreen = parkMapFullscreen && pinNavStack.some((entry) => entry.kind === "map" && (!entry.snapshot || pinNavSamePin(entry.snapshot.pin, p)));
+  if (keepFullscreen) parkMapFsHome = null;
+  else holdParkMap();
   releaseSatPreviewObservers(body);
   bindPinDetailsSectionScroll(body);
   if (typeof closeFilterInfo === "function") closeFilterInfo();
@@ -16267,6 +16487,16 @@ function fillPinDetailsInner(p, opts) {
   const stayAwayReportBtn = familyFriend ? null : (typeof reportStayAwayButton === "function" ? reportStayAwayButton(p) : null);
   if (stayAwayReportBtn) body.append(el("div", { class: "pin-details-report-footer" }, stayAwayReportBtn));
   if (!opts.keepScroll) body.scrollTop = 0;
+  body.querySelectorAll(".approach-route-row").forEach((row) => {
+    const detail = el("button", { type:"button", class:"pin-route-detail-btn", text:"View route details" });
+    detail.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const content = el("div", { class:"pin-nav-route" });
+      [...row.childNodes].forEach((node) => content.append(node.cloneNode(true)));
+      pinNavShowPanel("route", row.querySelector(".approach-route-title").textContent, content);
+    });
+    row.after(detail);
+  });
   bindDetailActionBar(body);
   placeParkMapForViewport();
   applyDetailsSatTab(detailsSatTab);
@@ -16351,8 +16581,231 @@ function syncDetailsListAfterSelectionChange() {
   if (isDesktopDetails() && $("list") && $("list").querySelector("details.pin")) syncDesktopDetailsListSelection();
   else renderList();
 }
+
+/* Pin detail navigation: map -> pin detail -> expanded views. */
+const pinNavSession = Date.now().toString(36) + Math.random().toString(36).slice(2);
+let pinNavStack = [];
+let pinNavSeq = 0;
+let pinNavTraversal = false;
+let pinNavSyncQueued = false;
+let pinNavClosingDetail = false;
+let pinNavRestoring = false;
+
+function pinNavHistoryIds() {
+  const s = history.state && history.state.hdtPinNav;
+  return s && s.session === pinNavSession && Array.isArray(s.ids) ? s.ids : [];
+}
+function pinNavSync() {
+  pinNavSyncQueued = false;
+  if (pinNavTraversal) return;
+  try {
+    const current = pinNavHistoryIds();
+    const wanted = pinNavStack.map((e) => e.id);
+    let common = 0;
+    while (common < current.length && common < wanted.length && current[common] === wanted[common]) common++;
+    if (common < current.length) {
+      pinNavTraversal = true;
+      history.go(common - current.length);
+      return;
+    }
+    for (let i = common; i < wanted.length; i++) {
+      const state = Object.assign({}, history.state || {}, {
+        hdtPinNav: { session:pinNavSession, ids:wanted.slice(0,i+1) }
+      });
+      history.pushState(state, "", location.href);
+    }
+  } catch (_) {
+    pinNavTraversal = false;
+  }
+}
+function pinNavQueueSync() {
+  if (pinNavSyncQueued) return;
+  pinNavSyncQueued = true;
+  queueMicrotask(pinNavSync);
+}
+function pinNavSamePin(a,b) {
+  return !!a && !!b && (a === b || pinKey(a) === pinKey(b));
+}
+function pinNavSnapshot() {
+  if (!detailsOpen || !detailsPin) return null;
+  const body=$("pinDetailsBody"), panel=$("pinDetailsPanel");
+  const nodes=[panel,body,...(body ? body.querySelectorAll(".pin-details-cols, .pin-details-left, .pin-details-sat, .pin-sec-body") : [])].filter(Boolean);
+  return {
+    pin:detailsPin,
+    x:window.scrollX, y:window.scrollY,
+    nodes:nodes.map((node,index)=>({node,index,top:node.scrollTop,left:node.scrollLeft})),
+    sections:Object.assign({},detailsSectionOpen),
+    satTab:detailsSatTab,
+  };
+}
+function pinNavRestore(snapshot) {
+  if (!snapshot || pinNavClosingDetail) return;
+  if (detailsOpen && detailsPin && !pinNavSamePin(detailsPin,snapshot.pin)) return;
+  if (!detailsOpen) {
+    pinNavRestoring=true;
+    try {
+      openPinDetails(snapshot.pin);
+      Object.assign(detailsSectionOpen,snapshot.sections);
+      fillPinDetails(snapshot.pin,{keepScroll:true});
+      applyDetailsSatTab(snapshot.satTab);
+    } finally { pinNavRestoring=false; }
+  }
+  const restore=()=>{
+    if (!detailsOpen || !pinNavSamePin(detailsPin,snapshot.pin) || parkMapFullscreen) return;
+    const body=$("pinDetailsBody"),panel=$("pinDetailsPanel");
+    const nodes=[panel,body,...(body ? body.querySelectorAll(".pin-details-cols, .pin-details-left, .pin-details-sat, .pin-sec-body") : [])].filter(Boolean);
+    snapshot.nodes.forEach((s)=>{
+      const node=s.node.isConnected ? s.node : nodes[s.index];
+      if(node){node.scrollTop=s.top;node.scrollLeft=s.left;}
+    });
+    if(window.scrollX!==snapshot.x || window.scrollY!==snapshot.y) window.scrollTo(snapshot.x,snapshot.y);
+  };
+  restore();
+  requestAnimationFrame(()=>{restore();requestAnimationFrame(restore);});
+}
+function pinNavDetailOpened(p) {
+  const detail=pinNavStack.find(e=>e.kind==="detail");
+  if(detail) {
+    if(!pinNavSamePin(detail.pin,p)) {
+      const expanded=pinNavStack.filter(e=>e.kind!=="detail").reverse();
+      pinNavStack=[detail];
+      const previous=pinNavClosingDetail;
+      pinNavClosingDetail=true;
+      try { expanded.forEach(e=>e.close()); } finally { pinNavClosingDetail=previous; }
+    }
+    detail.pin=p;
+  } else {
+    // Views opened from the list before entering details become children of this detail entry only if still open.
+    const existing=pinNavStack.slice();
+    pinNavStack=[{id:++pinNavSeq,kind:"detail",pin:p},...existing];
+  }
+  pinNavQueueSync();
+}
+function pinNavOpen(kind,close) {
+  const existing=pinNavStack.find(e=>e.kind===kind);
+  if(existing) return existing;
+  if(detailsOpen && detailsPin && !pinNavStack.some(e=>e.kind==="detail")) pinNavDetailOpened(detailsPin);
+  const entry={id:++pinNavSeq,kind,snapshot:pinNavSnapshot(),close};
+  pinNavStack.push(entry);
+  pinNavQueueSync();
+  return entry;
+}
+function pinNavClosed(kind,restore=true) {
+  const index=pinNavStack.findIndex(e=>e.kind===kind);
+  if(index<0)return;
+  const entry=pinNavStack[index];
+  const removed=pinNavStack.splice(index);
+  for(const child of removed.slice(1).reverse()) {
+    try { child.close(); } catch(_) {}
+  }
+  pinNavQueueSync();
+  if(restore) pinNavRestore(entry.snapshot);
+}
+function pinNavDismiss(kind) {
+  const entry=pinNavStack.find(e=>e.kind===kind);
+  if(entry) entry.close();
+}
+function pinNavDetailClosing() {
+  const expanded=pinNavStack.filter(e=>e.kind!=="detail").reverse();
+  pinNavStack=[];
+  pinNavClosingDetail=true;
+  try { expanded.forEach(e=>{try{e.close();}catch(_){}}); }
+  finally { pinNavClosingDetail=false; }
+  pinNavQueueSync();
+}
+function pinNavControls(kind,closeExisting) {
+  const bar=el("div",{class:"pin-nav-controls"});
+  const back=el("button",{type:"button",class:"pin-nav-back",text:"← Back"});
+  back.setAttribute("aria-label","Back to pin details");
+  const close=closeExisting || el("button",{type:"button",class:"pin-nav-close",text:"×"});
+  close.classList.add("pin-nav-close");
+  if(!closeExisting) close.setAttribute("aria-label","Close expanded view");
+  const act=(fn)=>(e)=>{e.preventDefault();e.stopPropagation();fn();};
+  back.addEventListener("click",act(()=>{
+    if(kind==="map") exitParkMapFullscreen();
+    else pinNavDismiss(kind);
+  }));
+  if(!closeExisting) close.addEventListener("click",act(()=>pinNavDismiss(kind)));
+  else close.removeAttribute("hidden");
+  bar.append(back,close);
+  return bar;
+}
+function pinNavShowPanel(kind,title,content) {
+  pinNavDismiss(kind);
+  const overlay=el("div",{class:"pin-nav-overlay"});
+  overlay.setAttribute("role","dialog");
+  overlay.setAttribute("aria-modal","true");
+  overlay.setAttribute("aria-label",title);
+  const close=()=>{
+    overlay.remove();
+    pinNavClosed(kind);
+  };
+  const box=el("div",{class:"pin-nav-panel"});
+  box.append(pinNavControls(kind),el("h3",{text:title}),content);
+  overlay.append(box);
+  overlay.addEventListener("click",e=>{e.stopPropagation();if(e.target===overlay)close();});
+  document.body.append(overlay);
+  pinNavOpen(kind,close);
+  box.querySelector(".pin-nav-back").focus({preventScroll:true});
+  return box;
+}
+window.addEventListener("popstate",()=>{
+  if(pinNavTraversal) {
+    pinNavTraversal=false;
+    pinNavSync();
+    return;
+  }
+  const target=pinNavHistoryIds();
+  let common=0;
+  while(common<target.length && common<pinNavStack.length && target[common]===pinNavStack[common].id) common++;
+  while(pinNavStack.length>common) {
+    const entry=pinNavStack[pinNavStack.length-1];
+    const before=pinNavStack.length;
+    if(entry.kind==="detail") closePinDetails();
+    else {
+      entry.close();
+      pinNavClosed(entry.kind);
+    }
+    if(pinNavStack.length===before) pinNavStack.pop();
+  }
+  // Forward entries for already closed views are not recreated.
+  pinNavQueueSync();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const top=pinNavStack[pinNavStack.length-1];
+  if(top && ["status","route","video","route-popup"].includes(top.kind)) {
+    e.preventDefault();e.stopImmediatePropagation();
+    top.close();
+  }
+},true);
+// External videos and photos should leave the originating pin and its position intact.
+let pinNavExternal=null;
+document.addEventListener("click",e=>{
+  const link=e.target && e.target.closest && e.target.closest("#pinDetailsPanel a[href]");
+  if(link && detailsOpen) pinNavExternal=pinNavSnapshot();
+},true);
+const pinNavReturnFromExternal=()=>{
+  if(!pinNavExternal || document.visibilityState==="hidden")return;
+  const s=pinNavExternal;pinNavExternal=null;
+  pinNavRestore(s);
+};
+window.addEventListener("pageshow",pinNavReturnFromExternal);
+window.addEventListener("focus",pinNavReturnFromExternal);
+document.addEventListener("visibilitychange",pinNavReturnFromExternal);
+
+try {
+  if(history.state && history.state.hdtPinNav) {
+    const state=Object.assign({},history.state);
+    delete state.hdtPinNav;
+    history.replaceState(Object.keys(state).length?state:null,"",location.href);
+  }
+} catch(_) {}
+
+
 function openPinDetails(p) {
   if (!isDesktopDetails() || !p) return;
+  if (!pinNavRestoring) pinNavDetailOpened(p);
   detailsPin = p;
   detailsOpen = true;
   tipPin = p;
@@ -16381,8 +16834,10 @@ function openPinDetails(p) {
   if (typeof syncMainPinMarkers === "function") syncMainPinMarkers();
   if (typeof renderMainLeafletOverlays === "function") renderMainLeafletOverlays();
   hydratePinGeometryForUi(p);
+  autoRefreshPinFees(p);
 }
 function closePinDetails() {
+  pinNavDetailClosing();
   if (typeof hidePinDetailsActionTip === "function") hidePinDetailsActionTip();
   detailsOpen = false;
   detailsPin = null;
@@ -17051,12 +17506,15 @@ function drawParkBridgeHazards(p) {
     const rec = { item, pin: p, severity: sev, nbi: String(item.nbi_structure_id || "") };
     const marker = L.marker([Number(item.lat), Number(item.lon)], {
       icon: bridgeHazardIcon(sev),
-      keyboard: true,
-      title: bridgeHazardLabel(rec),
-      riseOnHover: true,
+      interactive: !!parkMapFullscreen,
+      keyboard: !!parkMapFullscreen,
+      title: parkMapFullscreen ? bridgeHazardLabel(rec) : "",
+      riseOnHover: !!parkMapFullscreen,
     });
-    marker.bindPopup(bridgeHazardPopHtml(rec), { className: "bridge-hazard-leaflet", closeButton: true, maxWidth: 300 });
-    marker.on("click", (e) => { if (e && e.originalEvent) e.originalEvent.stopPropagation(); });
+    if (parkMapFullscreen) {
+      marker.bindPopup(bridgeHazardPopHtml(rec), { className: "bridge-hazard-leaflet", closeButton: true, maxWidth: 300 });
+      marker.on("click", (e) => { if (e && e.originalEvent) e.originalEvent.stopPropagation(); });
+    }
     parkBridgeGroup.addLayer(marker);
   });
   syncFitHazardsBtn(p);
@@ -18423,7 +18881,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.29.8 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.29.9 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -20011,7 +20469,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.29.8 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.29.9 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
