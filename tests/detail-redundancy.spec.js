@@ -50,6 +50,7 @@ test("pin detail redundancy cleanup", async ({ page }) => {
   expect(text).toContain("6 of 102 bridges within 5 miles");
   expect(text).toContain("2100 Safari Camp Rd, Lebanon, TN 37087");
   expect(text).toContain("Entrance on Safari Camp Road.");
+  expect(await body.locator(".approach-route-note").allInnerTexts()).toEqual(Array(2).fill("Take the Lebanon exit and follow the frontage road to Safari Camp Road, then south to the KOA entrance."));
   expect(text).not.toContain("Bridge check:");
   expect(text).not.toContain("1 park");
   expect(text).not.toContain("Site type:");
