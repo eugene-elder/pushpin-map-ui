@@ -90,7 +90,7 @@ async function boot(page, opts = {}) {
   await unlock(page, { keepDrawerClosed: true });
   await useOutlineMap(page);
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.8");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.9");
   return errors;
 }
 
@@ -177,7 +177,7 @@ async function assertInlineAsOf(card, pillSelector) {
   expect(Math.abs(metrics.stampMid - metrics.pillMid)).toBeLessThan(10);
 }
 
-test.describe("HDT Pin Map v2026.12.29.8 Rig Fit wrap and external as-of stamps", () => {
+test.describe("HDT Pin Map v2026.12.29.9 Rig Fit wrap and external as-of stamps", () => {
   test("long Rig Fit length pill wraps inside the Pin Details panel", async ({ page }) => {
     const errors = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m31");
@@ -267,9 +267,8 @@ test.describe("HDT Pin Map v2026.12.29.8 Rig Fit wrap and external as-of stamps"
     }
 
     const fees = await expandSection(panel, "fees");
-    await expect(fees.locator(".pin-fees-updated")).toContainText("Last updated");
+    await expect(fees.locator(".pin-fees-updated")).toContainText(/Fees as of [A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}/);
     await expect(fees.locator(".pin-asof")).toHaveCount(0);
-    await expect(fees).not.toContainText("as of ");
 
     await page.screenshot({ path: path.join(ARTIFACT_DIR, "pin-details-as-of-stamps.png"), fullPage: false });
     expect(errors, errors.join("\n")).toEqual([]);

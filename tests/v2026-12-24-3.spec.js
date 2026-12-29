@@ -121,7 +121,7 @@ async function boot(page, viewport) {
   await mockApi(page, DATA);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.8");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.9");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
@@ -205,14 +205,14 @@ async function expectFullscreenOverlay(page) {
   expect(metrics.widthRatio).toBeGreaterThanOrEqual(0.98);
   expect(metrics.heightRatio).toBeGreaterThanOrEqual(0.98);
   expect(metrics.mapHeight).toBeGreaterThan(180);
-  expect(metrics.exitText).toBe("Exit Full Screen");
+  expect(metrics.exitText).toBe("← Back");
   expect(metrics.exitVisible).toBe(true);
   expect(metrics.nativeFs).toBe(false);
   expect(metrics.htmlClass).toBe(true);
   expect(metrics.bodyOverflow).toBe("hidden");
 }
 
-test.describe("HDT Pin Map v2026.12.29.8 Approach Routes and Full Screen park map", () => {
+test.describe("HDT Pin Map v2026.12.29.9 Approach Routes and Full Screen park map", () => {
   test("Approach Routes toggle draws both highway approaches without legacy loops or recommended_approach duplicates", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
     await openPin(page, "m32");
