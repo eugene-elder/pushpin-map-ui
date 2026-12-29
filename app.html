@@ -2111,6 +2111,20 @@
   #visitedMapSvg .vm-shape.unvisited { fill: #d5dbe3; stroke: #6b7280; stroke-width: 0.8; }
   #visitedMapSvg .vm-shape.visited { stroke: #ffffff; stroke-width: 2.2; }
   #visitedMapSvg .vm-shape.visited.vm-art { stroke: #ffffff; stroke-width: 2.6; }
+  /* Thinner borders keep artwork visible inside Hawaii and the small Northeast states. */
+  #visitedMapSvg .vm-shape.visited.vm-art[data-code="HI"],
+  #visitedMapSvg .vm-shape.visited.vm-art[data-code="RI"],
+  #visitedMapSvg .vm-shape.visited.vm-art[data-code="DE"],
+  #visitedMapSvg .vm-shape.visited.vm-art[data-code="MD"],
+  #visitedMapSvg .vm-shape.visited.vm-art[data-code="MA"],
+  #visitedMapSvg .vm-shape.visited.vm-art[data-code="NH"],
+  #visitedMapSvg .vm-shape.visited.vm-art[data-code="DC"],
+  #visitedMapSvg .vm-shape.visited.vm-art[data-code="CT"],
+  #visitedMapSvg .vm-shape.visited.vm-art[data-code="NJ"],
+  #visitedMapSvg .vm-shape.visited.vm-art[data-code="VT"] { stroke-width: .45; }
+  /* The Hawaii inset already has a title; leave its main island artwork uncovered. */
+  #visitedMapSvg .vm-label[data-code="HI"],
+  #visitedMapSvg .vm-label-pill[data-code="HI"] { display: none; }
   #visitedMapSvg .vm-shape.vm-sticker-pop { transform-box: fill-box; transform-origin: center; animation: vm-sticker-pop 480ms ease-out; }
   @keyframes vm-sticker-pop {
     0% { transform: scale(0.82); opacity: 0.28; }
