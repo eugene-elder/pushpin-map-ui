@@ -132,10 +132,10 @@ async function dismissExplainer(page) {
   await expect(modal).toBeHidden();
 }
 
-test.describe("HDT Pin Map v2026.12.28.13", () => {
+test.describe("HDT Pin Map v2026.12.29.1", () => {
   test("train-horn.mp3 loads with the chosen SHA-256 and old WAV synth is gone", async ({ page, request }) => {
     const errors = await boot(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.13");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.1");
     const res = await request.get("/assets/train-horn.mp3");
     expect(res.status()).toBe(200);
     const body = await res.body();
@@ -229,7 +229,7 @@ test.describe("HDT Pin Map v2026.12.28.13", () => {
     await revealMapPin(page, "m32");
     await page.locator('#mainLeaflet .mpin[data-key="m32"]').dispatchEvent("click");
     await expect(page.locator("#trainHornExplainer")).toBeVisible();
-    // The backdrop lets clicks through to the map (v2026.12.28.13+); an outside click still closes the explainer.
+    // The backdrop lets clicks through to the map (v2026.12.29.1+); an outside click still closes the explainer.
     await page.mouse.click(8, 8);
     await expect(page.locator("#trainHornExplainer")).toBeHidden();
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();

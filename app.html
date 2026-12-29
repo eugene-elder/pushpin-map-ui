@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.28.13</title>
+<title>HDT Pin Map · v2026.12.29.1</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.13"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.29.1"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1545,7 +1545,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.28.13) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.29.1) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2067,7 +2067,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.28.13) ---------- */
+  /* ---------- My Visited Map (v2026.12.29.1) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2128,7 +2128,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.28.13 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.29.1 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2190,7 +2190,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.28.13 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.29.1 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2243,6 +2243,51 @@
     .stay-away-rig { grid-template-columns: 1fr; }
   }
 
+  /* ---------- New stop: satellite placement before the create form ---------- */
+  #newStopPlacement { position: fixed; inset: 0; z-index: 1800; display: flex; flex-direction: column; background: #fff; color: #142033; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow: hidden; }
+  #newStopPlacement .new-stop-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #d6dbe3; background: #fff; color: #142033; }
+  #newStopPlacement h2 { margin: 0; font-size: 1.2rem; line-height: 1.2; color: #142033; }
+  #newStopPlacement .new-stop-address { margin: 3px 0 0; font-size: .95rem; color: #354052; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #newStopPlacement .new-stop-head > div { min-width: 0; flex: 1; }
+  #newStopPlacement .new-stop-top { flex: none; padding: 10px 12px; background: #fff4bf; border-bottom: 3px solid #5c3b00; }
+  #newStopPlacement .new-stop-callout { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 3px solid #321b00; border-radius: 12px; background: #ffd43b; color: #1c1300; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+  #newStopPlacement .new-stop-callout svg { width: 42px; height: 42px; flex: none; }
+  #newStopPlacement .new-stop-callout p { margin: 0; font-size: 1.15rem; line-height: 1.35; font-weight: 600; color: #1c1300; overflow-wrap: anywhere; }
+  #newStopPlacement .new-stop-callout strong { font-size: 1.35em; font-weight: 900; }
+  #newStopPlacement .new-stop-mapwrap { position: relative; flex: 1 1 auto; min-height: 100px; isolation: isolate; }
+  #newStopPlacementMap { position: absolute; inset: 0; background: #dce1e5; font-family: inherit; }
+  #newStopPlacementMap .leaflet-right { right: 0; max-width: 100%; }
+  #newStopPlacementMap .leaflet-right.leaflet-bottom .leaflet-control-attribution { display: block; float: none; white-space: normal; max-width: 100%; }
+  #newStopPlacementMap .leaflet-control-zoom.leaflet-control { margin-right: 10px; }
+  #newStopPlacement .new-stop-marker { background: none; border: 0; cursor: grab; touch-action: none; }
+  #newStopPlacement .new-stop-marker svg { display: block; width: 48px; height: 56px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.65)); }
+  #newStopPlacement .new-stop-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #fff; color: #142033; border-top: 1px solid #d6dbe3; }
+  #newStopPlacement .new-stop-help { flex: 1; margin: 0; font-size: .95rem; color: #354052; }
+  #newStopPlacement .new-stop-actions { display: flex; gap: 10px; }
+  #newStopPlacement button { color: #142033; background: #fff; border: 1.5px solid #687386; }
+  #newStopPlacement #newStopContinue { color: #fff; background: #0b3d91; border-color: #0b3d91; font-weight: 800; }
+  @media (max-width: 600px) {
+    #newStopPlacement .new-stop-head { padding: 8px 12px; }
+    #newStopPlacement h2 { font-size: 1.05rem; }
+    #newStopPlacement .new-stop-top { padding: 8px; }
+    #newStopPlacement .new-stop-callout { gap: 10px; padding: 10px; align-items: flex-start; }
+    #newStopPlacement .new-stop-callout svg { width: 30px; height: 30px; margin-top: 2px; }
+    #newStopPlacement .new-stop-callout p { font-size: 1rem; }
+    #newStopPlacement .new-stop-foot { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 12px; }
+    #newStopPlacement .new-stop-help { font-size: .88rem; }
+    #newStopPlacement .new-stop-actions button { flex: auto; padding: 8px 8px; }
+    #newStopPlacement .new-stop-actions #newStopContinue { flex: 1; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    #newStopPlacement { display: grid; grid-template-columns: minmax(260px, 42%) 1fr; grid-template-rows: auto 1fr auto; }
+    #newStopPlacement .new-stop-head { grid-column: 1; grid-row: 1; padding: 6px 10px; }
+    #newStopPlacement .new-stop-top { grid-column: 1; grid-row: 2; padding: 8px; overflow: auto; }
+    #newStopPlacement .new-stop-mapwrap { grid-column: 2; grid-row: 1 / 4; }
+    #newStopPlacement .new-stop-foot { grid-column: 1; grid-row: 3; flex-direction: column; align-items: stretch; padding: 6px 10px; }
+    #newStopPlacement .new-stop-help { display: none; }
+    #newStopPlacement .new-stop-callout { padding: 8px 10px; gap: 8px; }
+    #newStopPlacement .new-stop-callout p { font-size: 1rem; }
+  }
 </style>
 </head>
 <body>
@@ -2326,7 +2371,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.13</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.29.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2378,7 +2423,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.28.13</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.29.1</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2620,7 +2665,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.13</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.29.1</span></div>
     </section>
   </div>
 
@@ -3167,7 +3212,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.13</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.29.1</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3565,7 +3610,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.28.13";
+const UI_VERSION = "v2026.12.29.1";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4843,6 +4888,7 @@ function focusSignInField() {
   else if ($("signInPin")) $("signInPin").focus();
 }
 function showLock(msg, cls) {
+  if (typeof closeNewStopPlacement === "function") closeNewStopPlacement(false);
   clearTimeout(lockTimer);
   closeAbout();
   closeAppMenu();
@@ -11122,6 +11168,133 @@ function placeRegionFromHit(hit) {
   }
   return state || String(addr.country_code || "").toUpperCase();
 }
+let newStopPlacementState = null;
+function newStopSearchHasNoMatch() {
+  const q = currentSearchRaw().toLowerCase();
+  if (!q || !DATA) return false;
+  const previous = filters.q;
+  try {
+    filters.q = q;
+    if (allPins().some((p) => pinMatches(p))) return false;
+    if (typeof coeOn !== "undefined" && coeOn && typeof coeParks === "function" && coeParks().some((p) => coeSearchMatch(p))) return false;
+    if (typeof draftPins === "function" && draftPins().some((p) => draftMatches(p))) return false;
+    return true;
+  } finally {
+    filters.q = previous;
+  }
+}
+function closeNewStopPlacement(restoreFocus) {
+  const state = newStopPlacementState;
+  if (!state) return;
+  newStopPlacementState = null;
+  if (state.observer) state.observer.disconnect();
+  else window.removeEventListener("resize", state.resize);
+  if (state.map) state.map.remove();
+  state.dialog.remove();
+  if (restoreFocus && state.previousFocus && document.contains(state.previousFocus)) state.previousFocus.focus();
+}
+function openNewStopPlacement(hit, lat, lon, continueToForm, trigger) {
+  closeNewStopPlacement(false);
+  const dialog = el("div", { id: "newStopPlacement", tabIndex: -1 });
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "newStopPlacementTitle");
+  dialog.setAttribute("aria-describedby", "newStopCalloutText");
+  const head = el("div", { class: "new-stop-head" },
+    el("div", null,
+      el("h2", { id: "newStopPlacementTitle", text: "Set your new stop's location" }),
+      el("p", { class: "new-stop-address", text: hit.display_name || currentSearchRaw() })));
+  const icon = sv("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" });
+  icon.append(
+    sv("path", { d: "M12 2 1 21h22L12 2Z", fill: "#1c1300", stroke: "#1c1300", "stroke-width": "1", "stroke-linejoin": "round" }),
+    sv("path", { d: "M12 8v6", stroke: "#ffd43b", "stroke-width": "2.4", "stroke-linecap": "round" }),
+    sv("circle", { cx: "12", cy: "17.5", r: "1.3", fill: "#ffd43b" }));
+  const callout = el("div", { class: "new-stop-callout", id: "newStopCallout" }, icon,
+    el("p", { id: "newStopCalloutText" }, el("strong", { text: "Important: check the pin!" }),
+      " Addresses often land on the house or office, not where your rig parks. Double-check the pin and drag it to the actual RV entrance or parking spot before you continue."));
+  callout.setAttribute("role", "alert");
+  const mapEl = el("div", { id: "newStopPlacementMap" });
+  mapEl.setAttribute("aria-label", "Satellite map for choosing the entrance or parking spot");
+  const cancel = el("button", { type: "button", id: "newStopCancel", text: "Back" });
+  const next = el("button", { type: "button", id: "newStopContinue", text: "Continue" });
+  const foot = el("div", { class: "new-stop-foot" },
+    el("p", { class: "new-stop-help", text: "Drag the pin or tap the map to move it. Zoom in to see the entrance more clearly." }),
+    el("div", { class: "new-stop-actions" }, cancel, next));
+  dialog.append(head, el("div", { class: "new-stop-top" }, callout), el("div", { class: "new-stop-mapwrap" }, mapEl), foot);
+  document.body.append(dialog);
+
+  const map = L.map(mapEl, { zoomControl: false, rotateControl: false, minZoom: 3, maxZoom: MAIN_MAX_ZOOM, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false });
+  L.control.zoom({ position: "bottomright" }).addTo(map);
+  L.tileLayer(MAIN_SAT_URL, { maxNativeZoom: MAIN_SAT_NATIVE_ZOOM, maxZoom: MAIN_MAX_ZOOM, attribution: MAIN_SAT_ATTR }).addTo(map);
+  L.tileLayer(MAIN_SAT_LABEL_URL, { maxNativeZoom: MAIN_SAT_NATIVE_ZOOM, maxZoom: MAIN_MAX_ZOOM, attribution: "Labels © Esri" }).addTo(map);
+  map.setView([lat, lon], 18, { animate: false });
+  const markerIcon = L.divIcon({
+    className: "new-stop-marker",
+    html: '<svg viewBox="0 0 48 56" aria-hidden="true" focusable="false"><path d="M24 54C21 49 4 32 4 20a20 20 0 1 1 40 0c0 12-17 29-20 34Z" fill="#d71920" stroke="#fff" stroke-width="4"/><circle cx="24" cy="20" r="7" fill="#fff"/></svg>',
+    iconSize: [48, 56], iconAnchor: [24, 54]
+  });
+  const marker = L.marker([lat, lon], { draggable: true, autoPan: true, icon: markerIcon, keyboard: true, title: "Drag to the RV entrance or parking spot", alt: "New stop location" }).addTo(map);
+  const markerEl = marker.getElement();
+  if (markerEl) {
+    markerEl.setAttribute("aria-label", "New stop location. Use arrow keys to move the pin.");
+    markerEl.addEventListener("keydown", (e) => {
+      const offsets = { ArrowUp: [0, -12], ArrowDown: [0, 12], ArrowLeft: [-12, 0], ArrowRight: [12, 0] };
+      const d = offsets[e.key];
+      if (!d) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const p = map.latLngToContainerPoint(marker.getLatLng());
+      marker.setLatLng(map.containerPointToLatLng([p.x + d[0], p.y + d[1]]));
+      map.panInside(marker.getLatLng(), { padding: [40, 60], animate: false });
+    });
+  }
+  map.on("click", (e) => marker.setLatLng(e.latlng));
+  const resize = () => { if (newStopPlacementState && newStopPlacementState.map === map) map.invalidateSize({ animate: false }); };
+  const state = { dialog, map, marker, previousFocus: trigger || document.activeElement, resize, observer: null };
+  newStopPlacementState = state;
+  if (typeof ResizeObserver !== "undefined") {
+    state.observer = new ResizeObserver(resize);
+    state.observer.observe(mapEl);
+  } else window.addEventListener("resize", resize);
+  cancel.addEventListener("click", () => closeNewStopPlacement(true));
+  next.addEventListener("click", () => {
+    const pos = marker.getLatLng().wrap();
+    closeNewStopPlacement(false);
+    continueToForm(Math.round(pos.lat * 1e6) / 1e6, Math.round(pos.lng * 1e6) / 1e6);
+  });
+  dialog.focus({ preventScroll: true });
+  map.invalidateSize({ animate: false });
+}
+window.addEventListener("keydown", (e) => {
+  const state = newStopPlacementState;
+  if (!state) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeNewStopPlacement(true);
+    return;
+  }
+  if (e.key === "Tab") {
+    const items = Array.from(state.dialog.querySelectorAll('button, a[href], [tabindex="0"]')).filter((n) => !n.disabled && n.getClientRects().length);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === state.dialog)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    e.stopPropagation();
+    return;
+  }
+  if (e.target && state.dialog.contains(e.target) && e.target.closest && e.target.closest(".new-stop-marker") && e.key.indexOf("Arrow") === 0) {
+    // Handle marker arrows before the app's other keyboard shortcuts.
+    const offsets = { ArrowUp: [0, -12], ArrowDown: [0, 12], ArrowLeft: [-12, 0], ArrowRight: [12, 0] };
+    const d = offsets[e.key];
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const p = state.map.latLngToContainerPoint(state.marker.getLatLng());
+    state.marker.setLatLng(state.map.containerPointToLatLng([p.x + d[0], p.y + d[1]]));
+    state.map.panInside(state.marker.getLatLng(), { padding: [40, 60], animate: false });
+  }
+}, true);
+
 function renderPlaceSearchResults(rows) {
   const hosts = [$("searchPlaces"), $("mapSearchPlaces")].filter(Boolean);
   hosts.forEach((host) => {
@@ -11146,16 +11319,24 @@ function renderPlaceSearchResults(rows) {
         if (typeof setPinsDrawer === "function") setPinsDrawer(false);
       });
       const add = el("button", { type: "button", class: "search-place-add", text: "Add a pin here" });
-      add.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof openPersonalPinModal !== "function") return;
+      const continueToForm = (chosenLat, chosenLon) => {
         openPersonalPinModal(null);
-        if (typeof setPersonalPinLocation === "function") setPersonalPinLocation(lat, lon, hit.display_name || "");
+        if (typeof setPersonalPinLocation === "function") setPersonalPinLocation(chosenLat, chosenLon, hit.display_name || "");
         const region = placeRegionFromHit(hit);
         if ($("personalPinRegion") && region) $("personalPinRegion").value = region;
         if (typeof fillPersonalStateFromName === "function") fillPersonalStateFromName(typeof nominatimState === "function" ? nominatimState(hit) : region);
         if ($("personalPinLabel") && !($("personalPinLabel").value || "").trim()) $("personalPinLabel").value = (hit.display_name || "").split(",")[0] || "";
+      };
+      add.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof openPersonalPinModal !== "function") return;
+        if (typeof canManagePersonalPins === "function" && canManagePersonalPins() && typeof L !== "undefined" &&
+            Number.isFinite(lat) && Number.isFinite(lon) && newStopSearchHasNoMatch()) {
+          openNewStopPlacement(hit, lat, lon, continueToForm, add);
+          return;
+        }
+        continueToForm(lat, lon);
       });
       row.append(go, add);
       host.append(row);
@@ -17761,7 +17942,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.28.13 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.29.1 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -19349,7 +19530,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.28.13 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.29.1 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],

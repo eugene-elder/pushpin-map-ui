@@ -104,10 +104,10 @@ async function dragBy(page, locator, dx, dy) {
   await page.mouse.up();
 }
 
-test.describe("HDT Pin Map v2026.12.28.13 pin detail polish", () => {
+test.describe("HDT Pin Map v2026.12.29.1 pin detail polish", () => {
   test("desktop left dock shows Google Maps pins, Satellite label, wrap, Videos count, and resize edge", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.13");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.1");
     const panel = await openPin(page, "m1");
     await panel.getByRole("button", { name: "Left", exact: true }).click();
     await expect(panel).toHaveAttribute("data-dock", "left");
