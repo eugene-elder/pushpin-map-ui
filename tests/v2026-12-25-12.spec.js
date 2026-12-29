@@ -134,7 +134,7 @@ async function boot(page, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.6");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.7");
   return { errors, writes };
 }
 
@@ -160,7 +160,7 @@ async function openCoe(page) {
   return panel;
 }
 
-test.describe("HDT Pin Map v2026.12.29.6 Pin Details Videos section", () => {
+test.describe("HDT Pin Map v2026.12.29.7 Pin Details Videos section", () => {
   test("Videos sits under hookup badges, opens by default, and lists every video with YouTube links", async ({ page }) => {
     const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m12");
@@ -265,18 +265,12 @@ test.describe("HDT Pin Map v2026.12.29.6 Pin Details Videos section", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("pins with no videos keep the Videos section collapsed and show No videos yet", async ({ page }) => {
+  test("pins with no videos hide the entire Videos section", async ({ page }) => {
     const { errors } = await boot(page);
     const panel = await openPin(page, "m13");
-    const videos = panel.locator('.pin-sec[data-section="videos"]');
-    await expect(videos.locator(".pin-sec-h")).toContainText("Videos (0)");
-    await expect(videos).toHaveClass(/collapsed/);
-    await expect(videos.locator(".pin-sec-h")).toHaveAttribute("aria-expanded", "false");
-    await expect(videos.locator(".pin-details-videos-empty")).toBeHidden();
-    await videos.locator(".pin-sec-h").click();
-    await expect(videos).toHaveClass(/open/);
-    await expect(videos.locator(".pin-details-videos-empty")).toHaveText("No videos yet");
-    await expect(videos.locator(".vid")).toHaveCount(0);
+    await expect(panel.locator('.pin-sec[data-section="videos"]')).toHaveCount(0);
+    await expect(panel.getByText("Videos (0)", { exact: true })).toHaveCount(0);
+    await expect(panel.locator(".pin-details-videos-empty")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
@@ -357,7 +351,7 @@ test.describe("HDT Pin Map v2026.12.29.6 Pin Details Videos section", () => {
     await unlock(page, { keepDrawerClosed: true });
     await useOutlineMap(page);
     await closePinsDrawer(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.6");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.7");
     const panel = await openPin(page, "m12");
     const leftDock = panel.locator('.pin-details-docks button[aria-label="Left"]');
     if (await leftDock.count()) await leftDock.click();

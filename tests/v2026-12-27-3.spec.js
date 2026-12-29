@@ -104,10 +104,10 @@ async function dragBy(page, locator, dx, dy) {
   await page.mouse.up();
 }
 
-test.describe("HDT Pin Map v2026.12.29.6 pin detail polish", () => {
+test.describe("HDT Pin Map v2026.12.29.7 pin detail polish", () => {
   test("desktop left dock shows Google Maps pins, Satellite label, wrap, Videos count, and resize edge", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.6");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.7");
     const panel = await openPin(page, "m1");
     await panel.getByRole("button", { name: "Left", exact: true }).click();
     await expect(panel).toHaveAttribute("data-dock", "left");
@@ -205,10 +205,10 @@ test.describe("HDT Pin Map v2026.12.29.6 pin detail polish", () => {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 
-  test("pins with no videos show Videos (0) in the collapsed header", async ({ page }) => {
+  test("pins with no videos hide the Videos section", async ({ page }) => {
     const errors = await boot(page, { width: 1366, height: 1024 });
     const panel = await openPin(page, "m2");
-    await expect(panel.locator('.pin-sec[data-section="videos"] .pin-sec-h')).toContainText("Videos (0)");
+    await expect(panel.locator('.pin-sec[data-section="videos"]')).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
 

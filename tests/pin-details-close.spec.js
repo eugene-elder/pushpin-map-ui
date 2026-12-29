@@ -71,3 +71,43 @@ test("pin detail close button and number are visible on phone and tablet", async
   await close.click();
   await expect(panel).toBeHidden();
 });
+
+test("Report Stay Away is a small secondary action at the bottom of pin details", async ({ page }) => {
+  await mockApi(page, null, null, { role: "admin" });
+  await unlock(page, { keepDrawerClosed: true });
+  for (const size of [{ width: 390, height: 844 }, { width: 1024, height: 768 }]) {
+    await page.setViewportSize(size);
+    for (const theme of ["light", "night"]) {
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme;
+        openPinDetails(DATA.pins[0]);
+      }, theme);
+      const btn = page.locator("#pinDetailsPanel .report-stay-away-btn");
+      await expect(btn).toHaveCount(1);
+      await expect(btn).toHaveText("Report Stay Away");
+      await btn.scrollIntoViewIfNeeded();
+      await expect(btn).toBeVisible();
+      const m = await btn.evaluate(b => {
+        const body = document.getElementById("pinDetailsBody");
+        const cs = getComputedStyle(b);
+        const r = b.getBoundingClientRect();
+        return {
+          last: body.lastElementChild?.classList.contains("pin-details-report-footer") && body.lastElementChild.contains(b),
+          bg: cs.backgroundColor, color: cs.color, muted: getComputedStyle(document.documentElement).getPropertyValue("--muted").trim(),
+          border: cs.borderTopWidth, width:r.width, height:r.height, font:parseFloat(cs.fontSize),
+        };
+      });
+      expect(m.last).toBe(true);
+      expect(m.bg).toBe("rgba(0, 0, 0, 0)");
+      expect(m.border).toBe("0px");
+      expect(m.color).toBe(theme === "light" ? "rgb(79, 90, 108)" : "rgb(154, 166, 186)");
+      expect(m.width).toBeGreaterThanOrEqual(44);
+      expect(m.height).toBeGreaterThanOrEqual(44);
+      expect(m.font).toBeLessThan(16);
+    }
+  }
+  await page.locator("#pinDetailsPanel .report-stay-away-btn").click();
+  await expect(page.locator("#stayAwayConfirmModal")).toBeVisible();
+  await page.locator("#stayAwayConfirmCancel").click();
+  await expect(page.locator("#stayAwayConfirmModal")).toBeHidden();
+});
