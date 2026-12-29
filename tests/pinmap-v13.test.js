@@ -16,10 +16,10 @@ function sliceFn(source, name, nextName) {
   return source.slice(start, end);
 }
 
-test("app.html and index.html ship HDT Pin Map v2026.12.29.2 Pin Details Fees section", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.29.3 Pin Details Fees section", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.29.2");
+  assert.equal(version.version, "v2026.12.29.3");
   assert.match(html, /const UI_VERSION = "v2026\.12\.29\.2"/);
   assert.match(html, /<title>HDT Pin Map · v2026\.12\.29\.2<\/title>/);
   assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.29\.2/);
