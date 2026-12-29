@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.28.11</title>
+<title>HDT Pin Map · v2026.12.28.12</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.11"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.28.12"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -404,17 +404,18 @@
   .dry dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; font-weight: 600; }
 
   /* ---------- video rows ---------- */
-  .vid { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line2); }
+  /* SSB-215: watched check + thumbnail on the first line, description below at the full row width. */
+  .vid { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line2); }
   .vid input[type=checkbox] { width: 30px; height: 30px; flex: none; margin: 0; accent-color: var(--go); cursor: pointer; }
   .vid label { flex: none; display: flex; align-items: center; gap: 4px; min-height: 56px; font-size: .68rem; font-weight: 800; color: var(--muted); flex-direction: column; justify-content: center; width: 60px; border-radius: 12px; background: var(--card2); cursor: pointer; text-transform: uppercase; letter-spacing: .03em; }
   .vid label span { font-size: .54rem; line-height: 1.15; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; text-align: center; }
   .vid.done label { background: var(--go-bg); color: var(--go); }
   .vid .vid-channel { font-weight: 700; }
-  .vid .t { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .vid .t { flex: 1 1 100%; width: 100%; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
   .vid .t a { display: inline-block; padding: 4px 0; font-weight: 700; text-decoration: none; }
   .vid.done .t a { color: var(--muted); font-weight: 600; }
   /* thumbnail: by default its height = the video row's height and width keeps 16:9 (sizeThumbs) */
-  .vid a.thumb { flex: none; display: block; position: relative; align-self: stretch; min-height: 44px; width: auto; border-radius: 10px; background: var(--card2); }
+  .vid a.thumb { flex: none; display: block; position: relative; align-self: flex-start; min-height: 44px; width: auto; border-radius: 10px; background: var(--card2); }
   .vid a.thumb img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; pointer-events: none; }
   .vid a.thumb.failed { display: none; }
   @media (hover: hover) {
@@ -1098,7 +1099,7 @@
   #satLightboxClose { align-self: flex-end; min-width: 56px; min-height: 56px; font-size: 1.8rem; line-height: 1; font-weight: 900; background: #fff; color: #0a0f1c; border-color: #fff; }
 
   /* ---------- Train-horn explainer: first-time factual popup ---------- */
-  #trainHornBackdrop { position: fixed; inset: 0; z-index: 76; background: rgba(5,10,20,.62); }
+  #trainHornBackdrop { position: fixed; inset: 0; z-index: 76; background: rgba(5,10,20,.62); pointer-events: none; }
   #trainHornExplainer { position: fixed; z-index: 77; top: 50%; left: 50%; transform: translate(-50%, -50%);
     width: min(520px, calc(100vw - 24px)); max-height: min(92vh, 92dvh); display: flex; flex-direction: column;
     background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lg); }
@@ -1544,7 +1545,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.28.11) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.28.12) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -1724,6 +1725,25 @@
   html.desktop-details.details-dock-bottom .listcol,
   html.desktop-details.details-dock-left .listcol,
   html.desktop-details.details-dock-right .listcol { max-height: none; }
+
+
+  /* ---------- SSB-215: post-PIN loading overlay (old-browser safe CSS) ---------- */
+  #mapLoadOverlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 9999;
+    background: #061a42; color: #ffffff; text-align: center; }
+  #mapLoadOverlay.hidden { display: none !important; }
+  #mapLoadOverlay .map-load-box { position: absolute; top: 50%; left: 50%; width: 90%; max-width: 560px;
+    -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); }
+  #mapLoadSpinner { width: 84px; height: 84px; margin: 0 auto 26px; border-radius: 50%;
+    border: 10px solid rgba(255,255,255,.28); border-top-color: #ffb000;
+    -webkit-animation: mapLoadSpin 0.9s linear infinite; animation: mapLoadSpin 0.9s linear infinite; }
+  #mapLoadSpinner:before { content: ""; display: block; }
+  @-webkit-keyframes mapLoadSpin { from { -webkit-transform: rotate(0deg); } to { -webkit-transform: rotate(360deg); } }
+  @keyframes mapLoadSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  #mapLoadText { font-size: 2rem; line-height: 1.25; font-weight: 900; color: #ffffff; margin: 0 0 22px; }
+  #mapLoadRetry { display: inline-block; min-width: 220px; min-height: 68px; font-size: 1.6rem; font-weight: 900;
+    color: #1b1200; background: #ffb000; border: 3px solid #ffd166; border-radius: 16px; cursor: pointer; }
+  #mapLoadRetry.hidden { display: none !important; }
+  @media (max-width: 480px) { #mapLoadText { font-size: 1.6rem; } }
 
   /* ---------- Launch splash + lock photo ---------- */
   #launchSplash { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-end; justify-content: center;
@@ -2047,7 +2067,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.28.11) ---------- */
+  /* ---------- My Visited Map (v2026.12.28.12) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2108,7 +2128,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.28.11 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.28.12 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2170,7 +2190,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.28.11 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.28.12 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2257,6 +2277,13 @@
     </div>
   </div>
 </div>
+<div id="mapLoadOverlay" class="hidden" role="status" aria-live="polite" aria-hidden="true">
+  <div class="map-load-box">
+    <div id="mapLoadSpinner" aria-hidden="true"></div>
+    <p id="mapLoadText">Loading HDT Pin Map…</p>
+    <button type="button" id="mapLoadRetry" class="hidden">Retry</button>
+  </div>
+</div>
 <div id="lockBox">
   <div class="lock-card">
     <div class="lock-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#ffb000" stroke="none"/></svg></div>
@@ -2299,7 +2326,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.11</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.28.12</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2351,7 +2378,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.28.11</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.28.12</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2593,7 +2620,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.11</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.28.12</span></div>
     </section>
   </div>
 
@@ -3140,7 +3167,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.11</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.28.12</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3538,7 +3565,7 @@
 <script src="assets/visited-map.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.28.11";
+const UI_VERSION = "v2026.12.28.12";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4870,6 +4897,7 @@ const RIG_PREF_ALIASES = {
 let userPrefPatchTimer = 0;
 let userPrefPatchPending = null;
 let userPrefSyncReady = false;
+let rigPrefsUnknown = false;
 let USER_PREFERENCES = {};
 function canSyncAccountPreferences() {
   const s = getSession();
@@ -4998,8 +5026,22 @@ async function hydrateUserPreferencesFromData(data) {
     userPrefSyncReady = true;
     return;
   }
-  const prefs = data && data.user_preferences && typeof data.user_preferences === "object" && !Array.isArray(data.user_preferences)
-    ? data.user_preferences : {};
+  let prefs = data && data.user_preferences && typeof data.user_preferences === "object" && !Array.isArray(data.user_preferences)
+    ? data.user_preferences : null;
+  rigPrefsUnknown = false;
+  if (!prefs) {
+    // SSB-215: the lite /data payload doesn't carry user_preferences, so read the account's synced
+    // preferences directly before deciding anything that depends on them (the rig wizard).
+    try {
+      const got = await api("/preferences");
+      if (got && got.preferences && typeof got.preferences === "object" && !Array.isArray(got.preferences)) prefs = got.preferences;
+      else if (got && typeof got === "object" && !Array.isArray(got) && ("rig" in got || "watched_videos" in got)) prefs = got;
+      else prefs = {};
+    } catch (_) {
+      prefs = {};
+      rigPrefsUnknown = true;
+    }
+  }
   USER_PREFERENCES = prefs;
   if (typeof applyVisitedStatesFromPrefs === "function") applyVisitedStatesFromPrefs(prefs);
   const localHeard = loadTrainHornHeardPins();
@@ -5277,6 +5319,8 @@ async function load() {
     if (typeof startHdtDriverFeatures === "function") startHdtDriverFeatures();
     if (firstLoad) maybeOpenRigWizard();
   } catch (e) {
+    if (mapLoadOverlayVisible() && !authFailed(e)) { mapLoadRetryFn = function () { return load(); }; showMapLoadError(); }
+    else if (mapLoadOverlayVisible()) restoreLockAfterLoadError();
     if (authFailed(e)) { lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again."); return; }
     if (e.status === 429) { startWait(e.body.retry_after || 900); return; }
     const t = e.status === 502 ? "The service could not read the data right now. Try Reload." : e.status === 0 ? "Can't reach the service." : "Could not load (" + (e.status || "error") + ").";
@@ -6686,6 +6730,13 @@ function initTrainHornExplainer() {
   if (!modal) return;
   $("trainHornExplainerOk").addEventListener("click", (e) => { e.stopPropagation(); closeTrainHornExplainer(); });
   if (back) back.addEventListener("click", (e) => { e.stopPropagation(); closeTrainHornExplainer(); });
+  // SSB-215: the backdrop no longer swallows clicks, so a click outside the explainer closes it
+  // while still reaching whatever was clicked (for example another pin).
+  document.addEventListener("click", (e) => {
+    if (!trainHornExplainerOpen) return;
+    if (e.target && e.target.closest && e.target.closest("#trainHornExplainer")) return;
+    closeTrainHornExplainer();
+  });
   modal.addEventListener("click", (e) => e.stopPropagation());
   modal.addEventListener("pointerdown", (e) => e.stopPropagation());
   $("trainHornPlayAlert").addEventListener("change", () => {
@@ -8254,19 +8305,25 @@ function hydrateVideoThumbs(root) {
 // If the width would leave less than ~120 px for the title (phones), it shrinks to fit beside the title.
 function sizeThumbs(rows) {
   const f = THUMB_SCALE[settings.thumbSize] || 1;
-  const list = [...rows].map((row) => ({ row, a: row.querySelector("a.thumb") })).filter((x) => x.a && x.row.getBoundingClientRect().height > 0);
+  // SSB-215: skip video rows inside closed list cards; measuring them forces layout for nothing.
+  const list = [...rows].filter((row) => {
+    const card = row.closest && row.closest("#list details.pin");
+    return !(card && !card.open);
+  }).map((row) => ({ row, a: row.querySelector("a.thumb") })).filter((x) => x.a && x.row.getBoundingClientRect().height > 0);
   list.forEach((x) => { x.a.style.width = ""; x.a.style.height = ""; x.a.style.alignSelf = ""; });
   const contentH = (row) => { const cs = getComputedStyle(row); return row.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
   const titleH = (row) => Math.max(44, (row.querySelector(".t") || row).offsetHeight);
   // a wider thumbnail can narrow the title and make the row taller, so repeat until the row heights settle
   for (let pass = 0; pass < 6; pass++) {
     let changed = false;
-    list.forEach((x) => { x.h = f === 1 ? contentH(x.row) : titleH(x.row); x.avail = x.row.clientWidth; });
+    // SSB-215: the description now sits below the thumbnail, so size the thumbnail from the watched
+    // check's height instead of the whole row (otherwise the thumbnail grows with the description).
+    list.forEach((x) => { x.h = f === 1 ? Math.max(44, (x.row.querySelector("label") || x.row).offsetHeight) : titleH(x.row); x.avail = x.row.clientWidth; });
     list.forEach((x) => {
       if (!(x.h > 0)) return;
       let w = x.h * 16 / 9 * f, hpx = "", self = "";
       if (f !== 1) { hpx = Math.round(w * 9 / 16 * 100) / 100 + "px"; self = "flex-start"; }
-      const maxW = x.avail - 52 - 20 - 120;
+      const maxW = x.avail - 52 - 20;
       if (w > maxW) { w = Math.max(96 * f, Math.min(maxW, 128 * f)); hpx = Math.round(w * 9 / 16 * 100) / 100 + "px"; self = "flex-start"; }
       const px = Math.round(w * 100) / 100 + "px";
       if (x.a.style.width !== px) { x.a.style.width = px; changed = true; }
@@ -8800,12 +8857,14 @@ function notesBlock(text) {
 function pinCard(p, hoverView) {
   const card = el("details", { class: "pin" + ((typeof isPersonalPin === "function" && isPersonalPin(p)) ? " personal" : ""), style: "--pc:" + pinDotColor(p) });
   card.dataset.pin = String(typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number);
+  card._pinRecord = p;
   const body = el("div", { class: "pinbody" });
   card.append(pinHead(p), body);
   const openKey = typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number;
   card.open = hoverView || OPEN.has(openKey);
   card.addEventListener("toggle", () => {
     if (card.open) hydrateVideoThumbs(card);
+    if (detailsListSelectionToggles.has(card)) { detailsListSelectionToggles.delete(card); return; }
     if (hoverView) return;  // hover view never changes which cards are remembered as open
     if (card.open) OPEN.add(openKey); else OPEN.delete(openKey);
     saveOpen();
@@ -8833,6 +8892,7 @@ function pinCard(p, hoverView) {
   }
   if (p.notes) body.append(el("details", null, el("summary", { text: "Notes" }), notesBlock(p.notes)));
   const hideListVideos = typeof isDesktopDetails === "function" && isDesktopDetails() && detailsOpen && detailsPin && pinKey(detailsPin) === pinKey(p);
+  if (hideListVideos) detailsListSelectedCard = card;
   const nvid = hideListVideos ? 0 : videosBlock(p, body);
   return { card, nvid };
 }
@@ -10143,6 +10203,15 @@ function render() {
 // Hovering or tapping a map pin replaces the list with that pin's own card, opened (same code path).
 function renderList() {
   if (!DATA) return;
+  detailsListSelectedCard = null;
+  // SSB-215: the closed pins drawer is off-screen but still laid out, so rebuilding ~1,550 cards and
+  // sizing their thumbnails there costs seconds nobody sees. Mark it dirty and rebuild when it opens.
+  if (typeof pinsDrawerIsOpen === "function" && $("pinsDrawer") && !pinsDrawerIsOpen()) {
+    pinListDirty = true;
+    if (typeof syncPinsDrawerUi === "function") syncPinsDrawerUi();
+    return;
+  }
+  pinListDirty = false;
   const list = $("list");
   releaseListMedia(list);
   list.textContent = "";
@@ -11172,7 +11241,9 @@ function schedulePinSearchCommit() {
   pendingSearchCommit = true;
   const raw = pinSearchInputValue();
   if (!String(raw).trim()) {
-    flushFilterRender();
+    // SSB-215: clearing the box used to redraw the full list immediately (~7 s). Debounce it so typing
+    // the next code right after clearing cancels that redraw.
+    scheduleSharedFilterRender(PIN_SEARCH_DEBOUNCE_MS);
     return;
   }
   scheduleSharedFilterRender(PIN_SEARCH_DEBOUNCE_MS);
@@ -15416,6 +15487,21 @@ function bindPinDetailsSectionScroll(body) {
   }, true);
 }
 function fillPinDetails(p, opts) {
+  try {
+    fillPinDetailsInner(p, opts);
+  } catch (err) {
+    // SSB-215: never leave the details panel stuck on the previous pin because one record failed to render.
+    try {
+      const body = $("pinDetailsBody");
+      if (body) body.append(el("p", { class: "pin-details-render-error muted", text: "Some details for this pin couldn't be shown." }));
+    } catch (_) {}
+    try {
+      if (typeof reportClientError === "function") reportClientError({ source: "client", path: "fillPinDetails", message: String((err && err.message) || err), detail: String((err && err.stack) || "").slice(0, 1500) });
+    } catch (_) {}
+    try { console.error("fillPinDetails failed", err); } catch (_) {}
+  }
+}
+function fillPinDetailsInner(p, opts) {
   opts = opts || {};
   const body = $("pinDetailsBody");
   if (!body || !p) return;
@@ -15530,10 +15616,71 @@ function highlightDetailsPin(p) {
   mapSel = null;
   coeSel = isCoePark(p) ? p : null;
   if (!p) { drawCoeLayer(); if (typeof renderMainLeaflet === "function") renderMainLeaflet(); return; }
-  if (isCoePark(p)) { drawCoeLayer(); if (typeof renderMainLeaflet === "function") renderMainLeaflet(); return; }
+  // SSB-215: on the Leaflet map the Corps selection only changes the route overlays, so update those
+  // instead of rebuilding every pin, bridge and Corps marker (this ran 4-5 times per Corps switch).
+  if (isCoePark(p)) { drawCoeLayer(); if (typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet() && typeof renderMainLeafletOverlays === "function") renderMainLeafletOverlays(); else if (typeof renderMainLeaflet === "function") renderMainLeaflet(); return; }
   const g = document.querySelector('#mainLeaflet .mpin[data-key="' + pinKey(p) + '"]') || document.querySelector('#pinLayer .mpin[data-key="' + pinKey(p) + '"]');
   if (g) { g.classList.add("sel"); mapSel = g; }
   if (typeof panMainPinIfOffscreen === "function") panMainPinIfOffscreen(p);
+}
+let detailsListSelectedCard = null;
+let pinListDirty = false;
+const detailsListSelectionToggles = new WeakSet();
+function setListCardOpenForSelection(card, open) {
+  if (!card || card.open === open) return;
+  detailsListSelectionToggles.add(card);
+  card.open = open;
+  if (open && typeof hydrateVideoThumbs === "function") hydrateVideoThumbs(card);
+}
+// SSB-215: rebuild just one list card, so the selected card hides its videos (they show in the
+// details panel) exactly as a full renderList() used to do.
+function rebuildDetailsListCard(card, selected) {
+  if (!card || !card.isConnected || !card._pinRecord) return card;
+  const live = card._pinRecord;
+  if (typeof releaseSatPreviewObservers === "function") releaseSatPreviewObservers(card);
+  if (typeof thumbSizer !== "undefined" && thumbSizer) {
+    card.querySelectorAll(".vid").forEach((row) => { try { thumbSizer.unobserve(row); } catch (_) {} });
+  }
+  const wasOpen = card.open;
+  const built = pinCard(live, selected);
+  built.card.open = !!(wasOpen || selected);
+  card.replaceWith(built.card);
+  if (built.card.open && typeof hydrateVideoThumbs === "function") hydrateVideoThumbs(built.card);
+  return built.card;
+}
+// SSB-215: opening a pin on desktop used to rebuild the whole pins list (~1,550 cards). Update only
+// the previously selected card and the newly selected one.
+function syncDesktopDetailsListSelection() {
+  const list = $("list");
+  if (!list) return;
+  if (!list.querySelector("details.pin")) { pinListDirty = true; return; }
+  let prev = detailsListSelectedCard;
+  detailsListSelectedCard = null;
+  const want = detailsOpen && detailsPin ? pinKey(detailsPin) : null;
+  if (prev && prev.isConnected && prev._pinRecord && want !== null && pinKey(prev._pinRecord) === want) {
+    detailsListSelectedCard = prev;
+    return;
+  }
+  if (prev && prev.isConnected) {
+    prev = rebuildDetailsListCard(prev, false);
+    const prevKey = String(prev.dataset.pin || "");
+    if (prev.open && !OPEN.has(prevKey)) setListCardOpenForSelection(prev, false);
+  }
+  if (want === null) return;
+  const cards = list.querySelectorAll("details.pin");
+  for (let i = 0; i < cards.length; i++) {
+    const card = cards[i];
+    if (!card._pinRecord || pinKey(card._pinRecord) !== want) continue;
+    const fresh = rebuildDetailsListCard(card, true);
+    if (!fresh.open) setListCardOpenForSelection(fresh, true);
+    detailsListSelectedCard = fresh;
+    break;
+  }
+}
+function syncDetailsListAfterSelectionChange() {
+  if (typeof pinsDrawerIsOpen === "function" && $("pinsDrawer") && !pinsDrawerIsOpen()) { pinListDirty = true; return; }
+  if (isDesktopDetails() && $("list") && $("list").querySelector("details.pin")) syncDesktopDetailsListSelection();
+  else renderList();
 }
 function openPinDetails(p) {
   if (!isDesktopDetails() || !p) return;
@@ -15555,7 +15702,7 @@ function openPinDetails(p) {
   panel.setAttribute("aria-hidden", "false");
   highlightDetailsPin(p);
   hydrateVideoThumbs(panel);
-  renderList();
+  syncDetailsListAfterSelectionChange();
   closeRigAlert();
   if (parkMapShouldShow(p)) openLockedParkMap(p);
   else hideParkMap();
@@ -15884,6 +16031,16 @@ function closeRigWizard(markSkip) {
 }
 function skipRigWizard() { closeRigWizard(true); }
 function maybeOpenRigWizard() {
+  // SSB-215: never auto-open before the account preferences have loaded.
+  if (!userPrefSyncReady) return;
+  if (canSyncAccountPreferences()) {
+    // If the account's preferences couldn't be read, don't guess; the Settings button still reopens it.
+    if (rigPrefsUnknown) return;
+    if (serverRigHasValues(USER_PREFERENCES && USER_PREFERENCES.rig)) {
+      markRigWizard("done");
+      return;
+    }
+  }
   if (shouldAutoOpenRigWizard()) openRigWizard({ reopen: false });
 }
 async function saveRigWizard() {
@@ -16358,6 +16515,7 @@ function setPinsDrawer(open) {
     else backdrop.setAttribute("hidden", "");
   }
   bindPinsDrawerMediaHydrate();
+  if (pinsDrawerOpen && pinListDirty && DATA && typeof renderList === "function") renderList();
   if (pinsDrawerOpen) {
     queuePinsDrawerMediaHydrate();
     // The drawer slides in over 220ms; hydrate again after layout so open cards
@@ -17593,7 +17751,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.28.11 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.28.12 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -17822,7 +17980,9 @@ async function submitUserLogin(email, pinVal, remembered) {
     clearSignInPin();
     pinMsg("");
     await load();
+    finishMapLoadOverlayWhenReady();
   } catch (e) {
+    restoreLockAfterLoadError();
     const b = e.body || {};
     if (e.status === 429) startWait(b.retry_after || 900);
     else if (e.status === 401) pinMsg((remembered ? "Wrong PIN." : "Wrong email or PIN.") + (typeof b.remaining === "number" ? " " + b.remaining + (b.remaining === 1 ? " try" : " tries") + " left before a wait." : ""), "err");
@@ -17841,7 +18001,9 @@ async function submitUnlockPin(pinVal, opts) {
     clearSignInPin();
     pinMsg("");
     await load();
+    finishMapLoadOverlayWhenReady();
   } catch (e) {
+    restoreLockAfterLoadError();
     const b = e.body || {};
     if (e.status === 429) startWait(b.retry_after || 900);
     else if (e.status === 0) pinMsg("Can't reach the service. Check your connection.", "err");
@@ -17851,20 +18013,111 @@ async function submitUnlockPin(pinVal, opts) {
     else pinMsg("Something went wrong (" + (e.status || "error") + ").", "err");
   } finally { busy = false; }
 }
+
+/* ---------- SSB-215: loading overlay from PIN submit until the map is interactive ---------- */
+var mapLoadTimer = null, mapLoadSeq = 0, mapLoadRetryFn = null;
+function showMapLoadOverlay() {
+  var ov = $("mapLoadOverlay");
+  if (!ov) return;
+  mapLoadSeq++;
+  var lock = $("lockBox");
+  if (lock) lock.classList.add("hidden");
+  var spin = $("mapLoadSpinner"), txt = $("mapLoadText"), retry = $("mapLoadRetry");
+  if (spin) spin.classList.remove("hidden");
+  if (txt) txt.textContent = "Loading HDT Pin Map…";
+  if (retry) retry.classList.add("hidden");
+  ov.classList.remove("hidden");
+  ov.setAttribute("aria-hidden", "false");
+  clearTimeout(mapLoadTimer);
+  var seq = mapLoadSeq;
+  mapLoadTimer = setTimeout(function () { if (seq === mapLoadSeq) showMapLoadError(); }, 45000);
+}
+function hideMapLoadOverlay() {
+  var ov = $("mapLoadOverlay");
+  clearTimeout(mapLoadTimer);
+  mapLoadSeq++;
+  if (!ov) return;
+  ov.classList.add("hidden");
+  ov.setAttribute("aria-hidden", "true");
+}
+function mapLoadOverlayVisible() {
+  var ov = $("mapLoadOverlay");
+  return !!(ov && !ov.classList.contains("hidden"));
+}
+function showMapLoadError() {
+  var ov = $("mapLoadOverlay");
+  if (!ov || ov.classList.contains("hidden")) return;
+  clearTimeout(mapLoadTimer);
+  var spin = $("mapLoadSpinner"), txt = $("mapLoadText"), retry = $("mapLoadRetry");
+  if (spin) spin.classList.add("hidden");
+  if (txt) txt.textContent = "Couldn\u2019t load the map";
+  if (retry) retry.classList.remove("hidden");
+}
+function restoreLockAfterLoadError() {
+  hideMapLoadOverlay();
+  var lock = $("lockBox");
+  if (lock && (!$("app") || $("app").classList.contains("hidden"))) lock.classList.remove("hidden");
+}
+function yieldForPaint() {
+  return new Promise(function (resolve) {
+    var done = false;
+    function finish() { if (!done) { done = true; resolve(); } }
+    if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(function () { setTimeout(finish, 0); });
+    setTimeout(finish, 60);
+  });
+}
+function mapLooksInteractive() {
+  var app = $("app");
+  if (!app || app.classList.contains("hidden")) return false;
+  return document.querySelectorAll("#mainLeaflet .leaflet-marker-icon, #mainLeaflet .mpin, #pinLayer .mpin, #usmap .mpin").length > 0;
+}
+function finishMapLoadOverlayWhenReady() {
+  if (!mapLoadOverlayVisible()) return;
+  var seq = mapLoadSeq;
+  var started = Date.now();
+  (function check() {
+    if (seq !== mapLoadSeq) return;
+    if (mapLooksInteractive() || Date.now() - started > 15000) {
+      var raf = typeof window.requestAnimationFrame === "function" ? window.requestAnimationFrame : function (f) { setTimeout(f, 16); };
+      raf(function () { setTimeout(function () { if (seq === mapLoadSeq) hideMapLoadOverlay(); }, 0); });
+      return;
+    }
+    setTimeout(check, 100);
+  })();
+}
+function initMapLoadOverlay() {
+  var retry = $("mapLoadRetry");
+  if (!retry) return;
+  retry.addEventListener("click", function () {
+    var fn = mapLoadRetryFn;
+    showMapLoadOverlay();
+    if (typeof fn === "function") Promise.resolve().then(fn).then(function () { finishMapLoadOverlayWhenReady(); }).catch(function () { showMapLoadError(); });
+    else load().then(function () { finishMapLoadOverlayWhenReady(); }).catch(function () { showMapLoadError(); });
+  });
+}
+
 async function submitSignIn(ev) {
   if (ev) ev.preventDefault();
   if (busy || waitUntil > Date.now()) return;
+  // SSB-215: paint the loading overlay before any network or data work starts.
+  var pinForOverlay = (($("signInPin") && $("signInPin").value) || "").trim();
+  var willTryLogin = !!pinForOverlay;
+  if (willTryLogin) {
+    mapLoadRetryFn = function () { return submitSignIn(null); };
+    showMapLoadOverlay();
+    await yieldForPaint();
+  }
   const remembered = getRememberedUser();
   const pinVal = (($("signInPin") && $("signInPin").value) || "").trim();
   if (remembered) {
-    if (!USER_PIN_RE.test(pinVal)) { pinMsg("Use a PIN with 4 to 12 digits.", "err"); return; }
+    if (!USER_PIN_RE.test(pinVal)) { restoreLockAfterLoadError(); pinMsg("Use a PIN with 4 to 12 digits.", "err"); return; }
     if (remembered.mode === "admin") { await submitUnlockPin(pinVal, { remembered: true }); return; }
     await submitUserLogin(remembered.email, pinVal, remembered);
     return;
   }
   const email = (($("signInEmail") && $("signInEmail").value) || "").trim();
   if (email) {
-    if (!USER_PIN_RE.test(pinVal)) { pinMsg("Use a PIN with 4 to 12 digits.", "err"); return; }
+    if (!USER_PIN_RE.test(pinVal)) { restoreLockAfterLoadError(); pinMsg("Use a PIN with 4 to 12 digits.", "err"); return; }
     await submitUserLogin(email, pinVal);
     return;
   }
@@ -19026,6 +19279,7 @@ function syncAccessUi() {
 }
 function initAccessUi() {
   if ($("signInForm")) $("signInForm").addEventListener("submit", submitSignIn);
+  initMapLoadOverlay();
   if ($("switchAccount")) $("switchAccount").addEventListener("click", switchAccount);
   if ($("forgotPinLink")) $("forgotPinLink").addEventListener("click", () => showForgotPinView());
   if ($("forgotPinForm")) $("forgotPinForm").addEventListener("submit", submitForgotPin);
@@ -19085,7 +19339,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.28.11 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.28.12 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],

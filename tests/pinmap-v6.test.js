@@ -8,12 +8,12 @@ const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
 
-test("app.html and index.html ship HDT Pin Map v2026.12.28.11 veteran FamCamp gate and glyph set", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.28.12 veteran FamCamp gate and glyph set", () => {
   assert.equal(html, indexHtml);
-  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.11"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.11<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.11/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.28\.11/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.12"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.12<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.12/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.28\.12/);
   assert.match(html, /id="inviteVeteranCheck"/);
   assert.match(html, /I am a veteran, active duty, or have authorized military base access \(DoD\/MWR\)/);
   assert.match(html, /Why we ask: Turning on this checkbox unlocks military location data for Military Family Camps and MWR parks on your map\. Eligible users \(veterans, active duty, retirees, and authorized DoD cardholders\) would want to turn this on\. We will never ask for military ID or paperwork, and this setting or information is never shared publicly with anybody\./);

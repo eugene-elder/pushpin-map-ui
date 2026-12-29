@@ -63,7 +63,7 @@ async function boot(page, viewport) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, DATA, null, { role: "admin" });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.11");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.12");
   return errors;
 }
 
@@ -77,7 +77,7 @@ async function openVisited(page, width) {
   await expect(page.locator("#visitedMapView")).toBeVisible();
 }
 
-test.describe("HDT Pin Map v2026.12.28.11 three-layout UI", () => {
+test.describe("HDT Pin Map v2026.12.28.12 three-layout UI", () => {
   for (const viewport of VIEWPORTS) {
     test(`${viewport.name} keeps a clean toolbar, checkbox Filters/Layers, and no right-edge overflow`, async ({ page }) => {
       const errors = await boot(page, viewport);
