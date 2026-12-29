@@ -263,12 +263,12 @@ async function boot(page, data, fetches) {
   await mockLiteApi(page, data, fetches);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.11");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.12");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }
 
-test.describe("HDT Pin Map v2026.12.29.11 lite startup, zoom stability, and unnumbered pins", () => {
+test.describe("HDT Pin Map v2026.12.29.12 lite startup, zoom stability, and unnumbered pins", () => {
   test("startup fetches /data?lite=1 and Pin Details hydrates /pin-geometry once", async ({ page }) => {
     const fetches = emptyFetches();
     const errors = await boot(page, LITE_DATA, fetches);
