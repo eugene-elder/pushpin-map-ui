@@ -3,6 +3,7 @@ const {
   mockApi,
   unlock,
   openSettings,
+  openAdminMenuControls,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
 } = require("./helpers");
@@ -11,7 +12,7 @@ async function enterPreview(page, mode) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockApi(page);
   await unlock(page);
-  await openSettings(page);
+  await openAdminMenuControls(page);
   await expect(page.locator("#setCabPreviewGroup")).toBeVisible();
   await expect(page.locator("#setPreviewTablet")).toBeEnabled();
   await expect(page.locator("#setCabPreviewHint")).toBeVisible();
@@ -124,7 +125,7 @@ for (const viewport of [
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await mockApi(page);
     await unlock(page);
-    await openSettings(page);
+    await openAdminMenuControls(page);
     await expect(page.locator("#setCabPreviewGroup")).toBeVisible();
     await expect(page.locator("#setPreviewDesktop")).toBeEnabled();
     await expect(page.locator("#setPreviewTablet")).toBeEnabled();

@@ -3,6 +3,7 @@ const {
   mockApi,
   unlock,
   openSettings,
+  openAdminMenuControls,
   attachConsoleGuard,
   assertNoHorizontalOverflow,
   expandFirstWarning,
@@ -141,6 +142,7 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await page.locator("#setRigHeightIn").blur();
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await closeSettings(page);
+    if (await page.locator("#appMenuPanel").isVisible()) await page.locator("#appMenuBtn").click();
     await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
     await expect(page.locator('#list details.pin[data-pin="1"] .warn-item.sev-clear')).toContainText("clearance is OK");
     expect(errors, errors.join("\n")).toEqual([]);
@@ -152,6 +154,7 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await page.locator("#setRigGcw").fill("75000");
     await page.locator("#setRigGcw").blur();
     await closeSettings(page);
+    if (await page.locator("#appMenuPanel").isVisible()) await page.locator("#appMenuBtn").click();
 
     await tapPin(page, 2);
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
@@ -166,6 +169,7 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await page.locator("#setRigGcw").blur();
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await closeSettings(page);
+    if (await page.locator("#appMenuPanel").isVisible()) await page.locator("#appMenuBtn").click();
     await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -177,19 +181,21 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await expandFirstWarning(page);
     await expect(page.locator("#pinDetailsPanel")).toContainText("DO NOT FOLLOW GPS DIRECTIONS TO THIS PARK");
 
-    await openSettings(page);
+    await openAdminMenuControls(page);
     await page.locator("#setWarnCat_approach_road").selectOption("caution");
     await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
     await expect(page.locator("#pinDetailsPanel")).toBeVisible();
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await expandFirstWarning(page);
     await closeSettings(page);
+    if (await page.locator("#appMenuPanel").isVisible()) await page.locator("#appMenuBtn").click();
     await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
 
-    await openSettings(page);
+    await openAdminMenuControls(page);
     await page.locator("#setWarnCat_approach_road").selectOption("mute");
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await closeSettings(page);
+    if (await page.locator("#appMenuPanel").isVisible()) await page.locator("#appMenuBtn").click();
     await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
     await expandFirstWarning(page);
     await expect(page.locator("#pinDetailsPanel .warn-item.sev-muted")).toContainText("Muted");
@@ -211,9 +217,10 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
 
-    await openSettings(page);
+    await openAdminMenuControls(page);
     await page.locator("#setWarnSensitivity").selectOption("conservative");
     await closeSettings(page);
+    if (await page.locator("#appMenuPanel").isVisible()) await page.locator("#appMenuBtn").click();
     await tapPin(page, 6);
     await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Caution");
     await tapPin(page, 4);
@@ -221,9 +228,10 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await tapPin(page, 5);
     await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
 
-    await openSettings(page);
+    await openAdminMenuControls(page);
     await page.locator("#setWarnSensitivity").selectOption("relaxed");
     await closeSettings(page);
+    if (await page.locator("#appMenuPanel").isVisible()) await page.locator("#appMenuBtn").click();
     await tapPin(page, 4);
     await expect(page.locator("#rigAlert.open")).toHaveCount(0);
     await tapPin(page, 6);
@@ -272,6 +280,7 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await page.locator("#setAckClear").click();
     await expect(page.locator("#setAckClear")).toHaveText("Clear Acknowledged Warnings");
     await closeSettings(page);
+    if (await page.locator("#appMenuPanel").isVisible()) await page.locator("#appMenuBtn").click();
     await tapPin(page, 3);
     await expect(page.locator("#pinDetailsPanel .rig-badge").first()).toHaveText("Rig Hazard");
     expect(errors, errors.join("\n")).toEqual([]);
@@ -282,6 +291,7 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
     await openSettings(page);
     await page.locator("#setRigHeightFt").fill("12");
     await page.locator("#setRigHeightIn").fill("6");
+    await openAdminMenuControls(page);
     await page.locator("#setWarnCat_low_clearance").selectOption("mute");
     await page.locator("#setWarnSensitivity").selectOption("relaxed");
     await page.locator("#setWarnReset").click();
@@ -297,8 +307,8 @@ test.describe("Per-user warning tracking and My Rig alert preferences", () => {
 
     await mockApi(page, PINS, null, { role: "admin" });
     await unlock(page);
-    await openSettings(page);
-    await expect(page.locator("#setAdminGroup")).toBeVisible();
+    await openAdminMenuControls(page);
+    await expect(page.locator("#menuAdminBlock")).toBeVisible();
     await expect(page.locator("#setWarnGroup")).toBeVisible();
     await expect(page.locator("#setWarnCatsTitle")).toHaveText("Warning Categories");
     await expect(page.locator("#setWarnSensitivity")).toBeVisible();
@@ -336,9 +346,9 @@ for (const viewport of [
   ]) {
     test(`${viewport.name} ${theme.name}: warning prefs, cab alerts, and ack controls stay readable with no overflow`, async ({ page }) => {
       const errors = await boot(page, { viewport, theme: theme.value });
-      await openSettings(page);
-      await page.locator("#setAdminGroup").scrollIntoViewIfNeeded();
-      await expect(page.locator("#setAdminGroup")).toBeVisible();
+      await openAdminMenuControls(page);
+      await page.locator("#menuAdminBlock").scrollIntoViewIfNeeded();
+      await expect(page.locator("#menuAdminBlock")).toBeVisible();
       await expect(page.locator("#setWarnCatsTitle")).toBeVisible();
       await expect(page.locator("#setWarnCat_low_clearance")).toBeVisible();
       await expect(page.locator("#setWarnSensitivity")).toBeVisible();
