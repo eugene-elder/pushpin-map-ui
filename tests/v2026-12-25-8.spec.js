@@ -237,7 +237,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   const state = await mockV8(page, opts);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.11");
   return { errors, state };
 }
 
@@ -259,7 +259,7 @@ test("HDT Pin Map branding appears on lock, topbar, Help / About, disclaimer, vi
   const errors = attachConsoleGuard(page);
   await mockV8(page);
   await page.goto("/app.html");
-  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.28.10");
+  await expect(page).toHaveTitle("HDT Pin Map · v2026.12.28.11");
   await dismissLaunchSplash(page);
   await expect(page.locator(".lock-title")).toHaveText("HDT Pin Map");
   await page.screenshot({ path: "/opt/cursor/artifacts/hdt-lock-branding.png", fullPage: false });
@@ -332,7 +332,7 @@ test("Pin Detail left sections start collapsed, auto-expand red hazards, and kee
   await revealMapPin(page, "s0");
   await page.locator('#mainLeaflet .mpin[data-key="s0"]').click();
   await expect(panel.locator('.pin-sec[data-section="park"]')).toHaveClass(/open/);
-  await expect(panel.locator(".sa-banner")).toContainText("STAY AWAY — Do not bring a 70+ ft rig");
+  await expect(panel.locator(".sa-banner")).toContainText("STAY AWAY — Do not bring a 72 ft rig");
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
@@ -343,7 +343,7 @@ test("Help / About is full width with stats, Device vs Shared Data, and one Map 
   await expect(page.locator("#aboutModal")).toBeVisible();
   await expect(page.locator(".about-rail")).toHaveCount(0);
   await expect(page.locator("#aboutStatsBar")).toBeVisible();
-  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.28.10");
+  await expect(page.locator("#aboutVersion")).toHaveText("v2026.12.28.11");
   await expect(page.locator("#aboutPinCount")).toBeVisible();
   await expect(page.locator("#aboutBridgeCount")).toBeVisible();
   await expect(page.locator("#aboutRouteCount")).toBeVisible();
@@ -544,15 +544,15 @@ test("Stay-Away pins stay on the map with a red warning and no legend or filter 
   await closePinsDrawer(page);
   await zoomCluster(page);
   await expect(page.locator('#mainLeaflet .mpin[data-key="s0"]')).toBeVisible();
-  await expect(page.locator('#mainLeaflet .leaflet-marker-icon', { has: page.locator('.mpin[data-key="s0"]') })).toHaveAttribute("title", "STAY AWAY — Do not bring a 70+ ft rig");
+  await expect(page.locator('#mainLeaflet .leaflet-marker-icon', { has: page.locator('.mpin[data-key="s0"]') })).toHaveAttribute("title", "STAY AWAY — Do not bring a 72 ft rig");
   await revealMapPin(page, "s0");
   const stayBox = await page.locator('#mainLeaflet .mpin[data-key="s0"]').boundingBox();
   await page.mouse.move(stayBox.x + stayBox.width / 2, stayBox.y + stayBox.height / 2);
-  await expect(page.locator("#mainLeaflet .leaflet-tooltip")).toContainText("STAY AWAY — Do not bring a 70+ ft rig");
+  await expect(page.locator("#mainLeaflet .leaflet-tooltip")).toContainText("STAY AWAY — Do not bring a 72 ft rig");
   await revealMapPin(page, "s0");
   await page.locator('#mainLeaflet .mpin[data-key="s0"]').click();
   const stayPanel = page.locator("#pinDetailsPanel");
-  await expect(stayPanel.locator(".sa-banner")).toContainText("STAY AWAY — Do not bring a 70+ ft rig");
+  await expect(stayPanel.locator(".sa-banner")).toContainText("STAY AWAY — Do not bring a 72 ft rig");
   await expect(stayPanel.locator(".sa-banner")).toContainText("Steep drop at the pad.");
   await expect(stayPanel.locator(".sa-banner a.dirlink, .sa-banner a.coe-call, .sa-banner a.satlink")).toHaveCount(0);
   await expect(stayPanel.locator(".pin-details-primary-actions a.dirlink").first()).toContainText("Directions");

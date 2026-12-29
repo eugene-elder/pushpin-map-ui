@@ -442,10 +442,7 @@ async function unclusterMapPins(page) {
 
 async function showAllStatuses(page) {
   await openPinsDrawer(page);
-  if ((await page.locator("#statusTrigger").getAttribute("aria-expanded")) !== "true") {
-    await page.locator("#statusTrigger").click();
-  }
-  await page.locator("#statusAll").click();
+  await page.locator("#filterResetBtn").click();
 }
 
 async function dismissMapTip(page) {
@@ -472,10 +469,7 @@ async function dismissMapTip(page) {
 
 async function showStayAwayStatus(page) {
   await openPinsDrawer(page);
-  if ((await page.locator("#statusTrigger").getAttribute("aria-expanded")) !== "true") {
-    await page.locator("#statusTrigger").click();
-  }
-  const box = page.locator('#statusOptions input[type=checkbox][value="stay_away"]');
+  const box = page.locator('#mapStatusFilters input[type=checkbox][value="stay_away"]');
   if (!(await box.isChecked())) await box.check();
 }
 
@@ -528,18 +522,11 @@ async function expandFirstWarning(page) {
 }
 
 async function openMapFilters(page) {
-  const width = (page.viewportSize() && page.viewportSize().width) || 1366;
-  const btn = width <= 767 ? page.locator("#filtersLayersBtn") : page.locator("#mapFiltersBtn");
-  if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
-  await page.locator("#mapFiltersPanel").waitFor({ state: "visible" });
+  await openPinsDrawer(page);
+  await page.locator("#filtersPanel").waitFor({ state: "visible" });
 }
 
 async function openMapLayers(page) {
-  const width = (page.viewportSize() && page.viewportSize().width) || 1366;
-  if (width <= 767) {
-    await openMapFilters(page);
-    return;
-  }
   const btn = page.locator("#mapLayersBtn");
   if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
   await page.locator("#mapLayersPanel").waitFor({ state: "visible" });

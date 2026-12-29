@@ -178,7 +178,7 @@ async function boot(page, opts) {
   const captured = await mockEditApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.11");
   return { errors, captured };
 }
 
@@ -335,7 +335,7 @@ test.describe("Edit Mode", () => {
 
     await revealMapPin(page, "m1");
     await page.locator('.mpin[data-key="m1"]').dispatchEvent("click");
-    await expect(page.locator("#pinDetailsPanel .tt")).toHaveText("1. Updated Family Stop");
+    await expect(page.locator("#pinDetailsPanel .tt")).toHaveText("Updated Family Stop");
     await expect(page.locator("#count")).toContainText("3 of 3 pins");
     expect(errors, errors.join("\n")).toEqual([]);
   });
