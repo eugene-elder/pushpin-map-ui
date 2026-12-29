@@ -2233,7 +2233,17 @@
   #adminReviewOverlay #adminReviewCancel { grid-column: 1 / -1; }
   .badge-group { margin: 0 0 14px; }
   .badge-group h3 { margin: 0 0 8px; font-size: 1rem; }
-  .badge-card { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; margin: 0 0 8px; background: var(--card2); }
+  .badge-card { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 8px; background: var(--card2); }
+  .driver-badge-art { flex: 0 0 68px; width: 68px; height: 68px; }
+  .driver-badge-art svg { display: block; width: 100%; height: 100%; }
+  .driver-badge-fallback { border: 2px solid var(--line); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--ink); }
+  .driver-badge-content { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+  .driver-badge-content .admin-user-name { margin-bottom: 4px; }
+  .driver-badge-content p { margin: 4px 0 0; white-space: pre-line; }
+  @media (max-width: 480px) {
+    .badge-card { gap: 10px; padding: 10px; }
+    .driver-badge-art { flex-basis: 56px; width: 56px; height: 56px; }
+  }
   .badge-card .badge-tier { display: inline-flex; min-height: 28px; align-items: center; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: .78rem; }
   .badge-card .badge-tier.bronze { background: #f3e0c8; color: #7a4b12; }
   .badge-card .badge-tier.silver { background: #e5e7eb; color: #374151; }
@@ -20092,6 +20102,81 @@ async function submitPostStayReport() {
 function localBadgeFallback() {
   return { badges: HDT_BADGE_CATALOG.map((b) => Object.assign({}, b, { tier: "locked", progress: 0, goal: 1, earned: false })) };
 }
+const HDT_BADGE_ICONS = {
+  stay_away_scout: "<path d=\"M8 3h8l5 5v8l-5 5H8l-5-5V8zM8 12h8\"/>",
+  bridge_canopy_spotter: "<path d=\"M2 15h20M4 20V8h16v12M4 15l4-7 4 7 4-7 4 7M2 20h20\"/>",
+  clearance_guardian: "<path d=\"M12 2l8 3v6c0 5-3.4 8.8-8 11-4.6-2.2-8-6-8-11V5zM12 6v12m-3-9 3-3 3 3m-6 6 3 3 3-3\"/>",
+  trailblazer: "<path d=\"M6 22V3m0 1h12l-3 4 3 4H6M11 21c5-1 2-5 8-6\"/>",
+  pin_polisher: "<path d=\"M12 22S5 14.5 5 9a7 7 0 0 1 14 0c0 5.5-7 13-7 13z\"/><path d=\"M8.5 9l2.4 2.4 4.6-4.6\"/>",
+  boondock_pioneer: "<path d=\"M2 20 12 4l10 16zM8 20l4-7 4 7M10 3l4 3M12 4l2-2\"/>",
+  shop_finder: "<path d=\"M14.5 5.5a5 5 0 0 0-6.7 6.1L3 16.4a2.3 2.3 0 0 0 3.3 3.3l4.8-4.8a5 5 0 0 0 6.1-6.7l-3.2 3.2-2.7-.4-.4-2.7z\"/>",
+  heavy_hauler: "<path d=\"M2 5h12v12H2zM14 9h4l4 4v4h-8zM7 19a2 2 0 1 0 0 .1M17 19a2 2 0 1 0 0 .1\"/>",
+  state_collector: "<path d=\"M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15\"/>",
+  coast_to_coast: "<path d=\"M7 12a5 5 0 0 1 10 0M12 3v1M4 6l1 1m15-1-1 1M2 16c3-3 5 3 10 0s7 3 10 0M2 20c3-3 5 3 10 0s7 3 10 0M3 12h18\"/>",
+  alaska_alcan_hauler: "<path d=\"M2 19l7-15 5 9 3-5 5 11zM6 11l3 2 3-2M15 7V3m0 1h4l-2 2h-2\"/>",
+  rally_regular: "<path d=\"M12 22c-5 0-8-3-8-7 0-5 5-7 7-13 2 4 4 5 5 8l2-3c2 3 2 5 2 8 0 4-3 7-8 7zM12 22c-2 0-3.5-1.5-3.5-3.5S12 13 12 13s3.5 3.5 3.5 5.5S14 22 12 22z\"/>",
+  good_neighbor: "<path d=\"M3 11l9-8 9 8M5 10v11h14V10M12 18s-4-2.4-4-4.8c0-2.2 2.8-2.8 4-.8 1.2-2 4-1.4 4 .8C16 15.6 12 18 12 18z\"/>",
+  video_scout: "<path d=\"M3 6h12v12H3zM15 10l6-3v10l-6-3zM7 10l4 2-4 2z\"/>",
+  founding_driver: "<path d=\"M12 2l3 6.3 6.9.9-5 4.9 1.3 6.9-6.2-3.4L5.8 21l1.3-6.9-5-4.9 6.9-.9z\"/>",
+  trusted_contributor: "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M7.5 12l3 3 6-6.5\"/>",
+  road_captain: "<path d=\"M3 7l5 4 4-7 4 7 5-4-2 12H5zM5 22h14\"/>"
+};
+const HDT_BADGE_COLORS = {
+  bronze: { metal: "#cd8b52", edge: "#855126", light: "#f6dfc5", ribbon: "#8a5a35" },
+  silver: { metal: "#c5ced8", edge: "#6b7785", light: "#f1f4f7", ribbon: "#64748b" },
+  gold: { metal: "#f2c744", edge: "#a87508", light: "#fff3bd", ribbon: "#a87508" },
+  locked: { metal: "#d1d5db", edge: "#8b929c", light: "#eceef0", ribbon: "#9ca3af" }
+};
+function hdtBadgeTier(b) {
+  const t = String((b && b.tier) || (b && b.earned ? "bronze" : "locked")).toLowerCase();
+  return t === "none" ? "locked" : t;
+}
+function hdtBadgeArt(base, tier) {
+  const artTier = ["bronze", "silver", "gold"].includes(tier) ? tier : "locked";
+  const box = el("div", { class: "driver-badge-art" });
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", base.name + ", " + (artTier === "locked" ? "locked" : artTier));
+  box.setAttribute("data-art-tier", artTier);
+  try {
+    if (!Object.prototype.hasOwnProperty.call(HDT_BADGE_ICONS, base.id)) throw new Error("No badge art");
+    const c = HDT_BADGE_COLORS[artTier];
+    const marks = { bronze: 1, silver: 2, gold: 3, locked: 0 }[artTier];
+    let pips = "";
+    for (let i = 0; i < marks; i++) pips += '<circle cx="' + (40 + (i - (marks - 1) / 2) * 6) + '" cy="61" r="1.6" fill="' + c.edge + '"/>';
+    const lock = artTier === "locked"
+      ? '<circle cx="62" cy="57" r="10" fill="#f8fafc" stroke="#737b86" stroke-width="1.5"/><path d="M59 56v-2a3 3 0 0 1 6 0v2" fill="none" stroke="#59616c" stroke-width="1.6"/><rect x="57.5" y="56" width="9" height="7" rx="1.5" fill="#59616c"/>'
+      : "";
+    const markup = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 0 72 72" width="72" height="72" focusable="false" aria-hidden="true">'
+      + '<path d="M23 3h15l12 25H35zM57 3H42L30 28h15z" fill="' + c.ribbon + '"/>'
+      + '<circle cx="40" cy="42" r="28" fill="' + c.metal + '" stroke="' + c.edge + '" stroke-width="2.5"/>'
+      + '<circle cx="40" cy="42" r="23" fill="' + c.light + '" stroke="' + c.edge + '" stroke-width="1"/>'
+      + '<g transform="translate(23.2 23.5) scale(1.4)" fill="none" stroke="' + (artTier === "locked" ? "#737b86" : "#263445") + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + HDT_BADGE_ICONS[base.id] + '</g>'
+      + pips + lock + '</svg>';
+    const parsed = new DOMParser().parseFromString(markup, "image/svg+xml");
+    const svg = parsed.documentElement;
+    if (!svg || svg.localName !== "svg" || parsed.getElementsByTagName("parsererror").length) throw new Error("Badge art unavailable");
+    box.append(document.importNode(svg, true));
+  } catch (_) {
+    const initials = String(base.name || "Badge").split(/[^A-Za-z0-9]+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+    box.textContent = initials || "HDT";
+    box.classList.add("driver-badge-fallback");
+  }
+  return box;
+}
+function hdtBadgeTierText(b, base) {
+  if (typeof b.tiers === "string" && b.tiers.trim()) return b.tiers;
+  if (b.tiers && typeof b.tiers === "object") {
+    const t = b.tiers;
+    const valid = ["bronze", "silver", "gold"].filter(k => t[k] != null && Number.isFinite(Number(t[k])));
+    if (valid.length) {
+      const desc = base.tiers;
+      const thresholds = valid.map(k => k.charAt(0).toUpperCase() + k.slice(1) + " " + Number(t[k])).join(" · ");
+      return (desc ? desc + "\n" : "") + thresholds;
+    }
+  }
+  return base.tiers;
+}
+
 function renderBadges(payload) {
   const root = $("badgesList");
   if (!root) return;
@@ -20107,17 +20192,21 @@ function renderBadges(payload) {
       const b = Object.assign({}, base, byId[base.id] || {});
       const card = el("article", { class: "badge-card" });
       card.setAttribute("data-badge", base.id);
-      const tier = String(b.tier || (b.earned ? "bronze" : "locked")).toLowerCase();
-      card.append(el("div", { class: "admin-user-name", text: b.name || base.name }));
-      card.append(el("span", { class: "badge-tier " + tier, text: tier === "locked" ? "Not earned yet" : tier.charAt(0).toUpperCase() + tier.slice(1) }));
-      card.append(el("p", { class: "small", text: b.tiers || base.tiers }));
+      const tier = hdtBadgeTier(b);
+      const content = el("div", { class: "driver-badge-content" });
+      content.append(el("div", { class: "admin-user-name", text: typeof b.name === "string" && b.name ? b.name : base.name }));
+      content.append(el("span", { class: "badge-tier " + tier, text: tier === "locked" ? "Not earned yet" : tier.charAt(0).toUpperCase() + tier.slice(1) }));
+      content.append(el("p", { class: "small", text: hdtBadgeTierText(b, base) }));
       const progress = Number(b.progress);
-      const goal = Number(b.goal);
-      if (Number.isFinite(progress) && Number.isFinite(goal) && goal > 0) {
-        card.append(el("p", { class: "small", text: "Progress: " + progress + " of " + goal }));
-      } else if (b.progress_label) {
-        card.append(el("p", { class: "small", text: String(b.progress_label) }));
+      let goal = Number(b.goal);
+      if (!(goal > 0) && b.next_target != null) goal = Number(b.next_target);
+      if (!(goal > 0) && tier === "gold" && b.tiers && typeof b.tiers === "object") goal = Number(b.tiers.gold);
+      if (b.progress != null && Number.isFinite(progress) && Number.isFinite(goal) && goal > 0) {
+        content.append(el("p", { class: "small", text: "Progress: " + progress + " of " + goal }));
+      } else if (typeof b.progress_label === "string" && b.progress_label) {
+        content.append(el("p", { class: "small", text: b.progress_label }));
       }
+      card.append(hdtBadgeArt(base, tier), content);
       wrap.append(card);
     });
     root.append(wrap);
