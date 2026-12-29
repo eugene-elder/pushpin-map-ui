@@ -192,10 +192,10 @@ async function openStayAwayChecklist(page) {
   await expect(page.locator("#stayAwayFormModal")).toBeVisible();
 }
 
-test.describe("HDT Pin Map v2026.12.28.7 driver reports, badges, and admin review", () => {
+test.describe("HDT Pin Map v2026.12.28.8 driver reports, badges, and admin review", () => {
   test("Report Stay Away asks for confirmation, shows the 11-item checklist, and requires an Other note", async ({ page }) => {
     const { errors, captured } = await boot(page, { width: 1280, height: 800 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.7");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.8");
     await openStayAwayChecklist(page);
     await expect(page.locator("#stayAwayReasonList .stay-away-reason")).toHaveCount(11);
     await expect(page.locator("#stayAwayReasonList")).toContainText("Too tight / sharp turns for 72 ft HDT");
@@ -375,7 +375,7 @@ test.describe("HDT Pin Map v2026.12.28.7 driver reports, badges, and admin revie
     await expect(page.locator("#adminCallScript")).toContainText("full-time residents only");
     await expect(page.locator("#adminCallScript")).toContainText("pull-through sites");
     await expect(page.locator("#adminCallScript")).toContainText("31-foot semi-tractor");
-    await expect(page.locator("#adminCallScript")).toContainText("steep slopes or inclines");
+    await expect(page.locator("#adminCallScript")).toContainText("steep slopes or inclines a 72 ft HDT would have trouble with");
     await expect(page.locator("#adminCallScript")).toContainText("private creek bridges, culverts, or weight limits");
     await expect(page.locator("#adminCallQueueList")).toContainText("Unverified Canyon Park");
     await page.locator("#callQueuePinId").fill("2");

@@ -90,11 +90,11 @@ async function boot(page) {
   await mockApi(page, DATA);
   await unlock(page);
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.7");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.8");
   return errors;
 }
 
-test.describe("HDT Pin Map v2026.12.28.7 Source / YouTube Channel search", () => {
+test.describe("HDT Pin Map v2026.12.28.8 Source / YouTube Channel search", () => {
   test("typing in the channel search narrows the list and clearing restores it", async ({ page }) => {
     const errors = await boot(page);
     await page.locator("#pinsDrawerToggle").click();

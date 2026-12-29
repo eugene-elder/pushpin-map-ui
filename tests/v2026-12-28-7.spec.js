@@ -90,7 +90,7 @@ async function boot(page, opts = {}) {
   await unlock(page, { keepDrawerClosed: true });
   await useOutlineMap(page);
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.7");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.8");
   return errors;
 }
 
@@ -177,8 +177,8 @@ async function assertInlineAsOf(card, pillSelector) {
   expect(Math.abs(metrics.stampMid - metrics.pillMid)).toBeLessThan(10);
 }
 
-test.describe("HDT Pin Map v2026.12.28.7 Access & Fit wrap and external as-of stamps", () => {
-  test("long Access & Fit length pill wraps inside the Pin Details panel", async ({ page }) => {
+test.describe("HDT Pin Map v2026.12.28.8 Rig Fit wrap and external as-of stamps", () => {
+  test("long Rig Fit length pill wraps inside the Pin Details panel", async ({ page }) => {
     const errors = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m31");
     await dockLeft(panel);
@@ -219,8 +219,8 @@ test.describe("HDT Pin Map v2026.12.28.7 Access & Fit wrap and external as-of st
       expect(metrics.overflowWrap, size + " overflow-wrap").toBe("break-word");
       expect(metrics.lines, size + " wrapped lines").toBeGreaterThanOrEqual(2);
       expect(metrics.pillRight, size + " pill stays in panel").toBeLessThanOrEqual(metrics.panelRight + 0.5);
-      expect(metrics.rowRight, size + " Access & Fit row stays in panel").toBeLessThanOrEqual(metrics.panelRight + 0.5);
-      expect(metrics.rowScroll, size + " Access & Fit row overflow").toBeLessThanOrEqual(1);
+      expect(metrics.rowRight, size + " Rig Fit row stays in panel").toBeLessThanOrEqual(metrics.panelRight + 0.5);
+      expect(metrics.rowScroll, size + " Rig Fit row overflow").toBeLessThanOrEqual(1);
       expect(metrics.pillScroll, size + " length pill overflow").toBeLessThanOrEqual(1);
     }
 
