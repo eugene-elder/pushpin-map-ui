@@ -194,7 +194,7 @@ async function boot(page, viewport, opts) {
   const captured = await mockPinApi(page, opts);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.14");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.15");
   return { errors, captured };
 }
 
@@ -233,7 +233,7 @@ async function ffLayout(page) {
   });
 }
 
-test.describe("HDT Pin Map v2026.12.29.14 Family & Friends view", () => {
+test.describe("HDT Pin Map v2026.12.29.15 Family & Friends view", () => {
   test("ships three scoped Family & Friends stylesheets", () => {
     const html = fs.readFileSync(path.join(ROOT, "app.html"), "utf8");
     const indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
