@@ -192,10 +192,10 @@ async function openStayAwayChecklist(page) {
   await expect(page.locator("#stayAwayFormModal")).toBeVisible();
 }
 
-test.describe("HDT Pin Map v2026.12.29.9 driver reports, badges, and admin review", () => {
+test.describe("HDT Pin Map v2026.12.29.10 driver reports, badges, and admin review", () => {
   test("Report Stay Away asks for confirmation, shows the 11-item checklist, and requires an Other note", async ({ page }) => {
     const { errors, captured } = await boot(page, { width: 1280, height: 800 });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.9");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.10");
     await openStayAwayChecklist(page);
     await expect(page.locator("#stayAwayReasonList .stay-away-reason")).toHaveCount(11);
     await expect(page.locator("#stayAwayReasonList")).toContainText("Too tight / sharp turns for 72 ft HDT");
