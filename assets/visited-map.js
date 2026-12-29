@@ -339,9 +339,19 @@
       : "Record that you've visited this park and add its state to your My Visited Map.";
     b.title = tip;
     b.setAttribute("aria-label", b.textContent + ". " + tip);
+    let touchToggled = false;
+    b.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+      touchToggled = true;
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof hidePinDetailsActionTip === "function") hidePinDetailsActionTip();
+      toggleSharedParkVisited(p);
+    });
     b.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
+      if (touchToggled) { touchToggled = false; return; }
       toggleSharedParkVisited(p);
     });
     return b;
