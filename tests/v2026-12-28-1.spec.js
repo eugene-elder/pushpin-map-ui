@@ -223,7 +223,7 @@ async function boot(page, opts = {}) {
   await mockApi(page, DATA, opts.coe ? COE : undefined, { role: "viewer" });
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.7");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.8");
   return { errors };
 }
 
@@ -254,7 +254,7 @@ async function openCoe(page) {
   return panel;
 }
 
-test.describe("HDT Pin Map v2026.12.29.7 Pin Details Fees section", () => {
+test.describe("HDT Pin Map v2026.12.29.8 Pin Details Fees section", () => {
   test("collapsed Fees header shows the accurate item count and stays collapsed by default", async ({ page }) => {
     const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m21");
@@ -503,7 +503,7 @@ test.describe("HDT Pin Map v2026.12.29.7 Pin Details Fees section", () => {
     await btbtFees.locator(".pin-sec-h").click();
     await expect(btbtFees).toContainText("Big-rig site fee");
     await expect(btbtFees.locator(".pin-fee-badge")).toHaveText("$12 · per night");
-    await expect(btbtFees.locator(".pin-fee-kind")).toHaveText("Mandatory");
+    await expect(btbtFees.locator(".pin-fee-kind")).toHaveCount(0);
     await expect(btbtFees.locator("a.pin-fees-source-link")).toHaveText("BTBT rates");
 
     await page.locator("#pinDetailsClose").click();
