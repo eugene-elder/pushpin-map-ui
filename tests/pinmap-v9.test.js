@@ -16,14 +16,14 @@ function lockBoxMarkup(source) {
   return source.slice(start, end);
 }
 
-test("app.html and index.html ship HDT Pin Map v2026.12.28.8 unified sign-in", () => {
+test("app.html and index.html ship HDT Pin Map v2026.12.28.9 unified sign-in", () => {
   assert.equal(html, indexHtml);
   assert.equal(version.name, "HDT Pin Map");
-  assert.equal(version.version, "v2026.12.28.8");
-  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.8"/);
-  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.8<\/title>/);
-  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.8/);
-  assert.match(manifest, /app\.html\?v=2026\.12\.28\.8/);
+  assert.equal(version.version, "v2026.12.28.9");
+  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.9"/);
+  assert.match(html, /<title>HDT Pin Map · v2026\.12\.28\.9<\/title>/);
+  assert.match(html, /manifest\.webmanifest\?v=v2026\.12\.28\.9/);
+  assert.match(manifest, /app\.html\?v=2026\.12\.28\.9/);
   const lock = lockBoxMarkup(html);
   assert.match(lock, /class="lock-title">HDT Pin Map/);
   assert.match(lock, /id="signInEmail"/);

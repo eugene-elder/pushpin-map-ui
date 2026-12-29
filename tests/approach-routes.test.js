@@ -7,9 +7,9 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-test("app.html and index.html ship Approach Routes UI at v2026.12.28.8", () => {
+test("app.html and index.html ship Approach Routes UI at v2026.12.28.9", () => {
   assert.equal(html, indexHtml);
-  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.8"/);
+  assert.match(html, /const UI_VERSION = "v2026\.12\.28\.9"/);
   assert.match(html, /const DISCLAIMER_VERSION = "2026-12-25\.2"/);
   assert.match(html, /id="turningOverlayToggle"[^>]*>Approach</);
   assert.match(html, /id="mainTurningToggle"[^>]*>Approach Routes</);
@@ -86,4 +86,25 @@ test("Satellite Fit View shows zoomed-out approach routes and splits single-clic
   assert.match(html, /enterParkMapFullscreen\(\);/);
   assert.match(html, /function pinHasStaticSatPreview\(p\) \{ return pinHasApproachRoutes\(p\) \|\| !!pinSatelliteRef\(p\); \}/);
   assert.doesNotMatch(html, /Satellite Fit View — Tap to expand/);
+});
+
+test("Approach Routes details list each approach with recommendation, Combined Length, and Rig Fit observed size", () => {
+  assert.match(html, /function approachRouteRow\(p, seg, index, recommended\)/);
+  assert.match(html, /function recommendedApproachIndex\(p\)/);
+  assert.match(html, /function approachTurnsLine\(access, seg, index\)/);
+  assert.match(html, /function bridgesOnApproachRoute\(p, seg\)/);
+  assert.match(html, /No posted bridges on this route\./);
+  assert.match(html, /No approach route listed yet\./);
+  assert.match(html, /function combinedRigLengthFt\(\)/);
+  assert.match(html, /savedRigLengthFt\(\) \|\| 72/);
+  assert.match(html, /Largest observed rig: /);
+  assert.match(html, /class: "largest-observed-rig"/);
+  const card = html.slice(html.indexOf("function accessGeometryCard(p)"), html.indexOf("function openSatLightbox"));
+  assert.match(card, /approachRigProfileLine\(\)/);
+  assert.match(card, /approachSummaryLine\(access\)/);
+  assert.match(card, /approachRouteRow/);
+  assert.doesNotMatch(card, /Largest observed rig/);
+  const fit = html.slice(html.indexOf("function hdtBlock(p)"), html.indexOf("function pinHasStoredLocationType"));
+  assert.match(fit, /largestObservedRigFt\(p\)/);
+  assert.match(html, /function setApproachRouteHighlight\(index\)/);
 });

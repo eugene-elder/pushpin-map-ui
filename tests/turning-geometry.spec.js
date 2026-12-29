@@ -246,9 +246,9 @@ test.describe("RV Park Highway Approach Routes Visualization", () => {
     const card = page.locator('#list details.pin[data-pin="3"] .access-card');
     await expect(card).toBeVisible();
     await expect(card.locator(".access-status")).toHaveText("Pass");
-    await expect(card).toContainText("Largest observed rig: 70 ft");
+    await expect(card).not.toContainText("Largest observed rig: 70 ft");
     await expect(card).toContainText("Open apron, no pinch points observed.");
-    await expect(card).toContainText("No approach route yet");
+    await expect(card).toContainText("No approach route listed yet.");
     await expect(card.locator(".access-preview-btn")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /preview sample/i })).toHaveCount(0);
     await expect(page.locator("#parkMapPanel")).toBeVisible();
