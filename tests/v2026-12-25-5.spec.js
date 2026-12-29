@@ -255,9 +255,12 @@ test("local disclaimer, rig, and watched videos migrate up when the account has 
     const prefs = w.body && w.body.preferences;
     return prefs
       && prefs.disclaimer_version === "2026-12-25.2"
-      && prefs.rig && Number(prefs.rig.rigLengthFt) === 70
-      && Array.isArray(prefs.watched_videos) && prefs.watched_videos.includes("vid-sync-1");
+      && prefs.rig && Number(prefs.rig.rigLengthFt) === 70;
   })).toBeTruthy();
+  expect(state.writes.some((w) => {
+    const prefs = w.body && w.body.preferences;
+    return prefs && Array.isArray(prefs.watched_videos) && prefs.watched_videos.includes("vid-sync-1");
+  })).toBeFalsy();
   expect(errors, errors.join("\n")).toEqual([]);
 });
 

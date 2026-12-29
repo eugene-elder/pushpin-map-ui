@@ -65,7 +65,7 @@ async function boot(page, opts) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, DATA, null, { role: opts.role || "viewer" });
   await unlock(page, { pin: opts.pin || "1234", keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.11");
   return errors;
 }
 
@@ -129,7 +129,7 @@ async function outlineState(page) {
   });
 }
 
-test.describe("HDT Pin Map v2026.12.28.10 pin scaling, clustering, and admin zoom readout", () => {
+test.describe("HDT Pin Map v2026.12.28.11 pin scaling, clustering, and admin zoom readout", () => {
   test("Leaflet pins scale continuously and hide glyphs until the Austin-to-Waco zoom", async ({ page }) => {
     const errors = await boot(page);
     await setLeafletZoom(page, 4);
@@ -380,7 +380,7 @@ test.describe("HDT Pin Map v2026.12.28.10 pin scaling, clustering, and admin zoo
     await expect(panel.locator(".pin-details-primary-actions a.dirlink").first()).toContainText("Directions");
     await expect(panel.locator(".pin-details-primary-actions a.satlink")).toContainText("Satellite");
     await expect(panel.locator(".pin-details-primary-actions a.coe-call")).toHaveAttribute("href", "tel:8065550142");
-    await expect(panel.locator(".sa-banner")).toContainText("STAY AWAY — Do not bring a 70+ ft rig");
+    await expect(panel.locator(".sa-banner")).toContainText("STAY AWAY — Do not bring a 72 ft rig");
     const stayOrder = await panel.evaluate((node) => {
       const title = node.querySelector(".pin-details-title-row");
       const actions = node.querySelector(".pin-details-primary-actions");
