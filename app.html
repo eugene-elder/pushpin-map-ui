@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.29.12</title>
+<title>HDT Pin Map · v2026.12.29.13</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.29.12"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.29.13"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1556,7 +1556,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.29.12) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.29.13) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2082,7 +2082,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.29.12) ---------- */
+  /* ---------- My Visited Map (v2026.12.29.13) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2157,7 +2157,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.29.12 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.29.13 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2219,7 +2219,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.29.12 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.29.13 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2381,6 +2381,27 @@
       html[data-theme=auto] #pinDetailsPanel .pin-sec-ok { color: #4ade80; }
     }
 
+  #pinDetailsPanel .pin-sec-check-reason {
+    margin: 0 0 10px; padding: 8px 10px; border-radius: 6px;
+    font-size: .92rem; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere;
+  }
+  #pinDetailsPanel .pin-sec-check-reason-yellow {
+    color: #533d00; background: #fff3b0; border-left: 4px solid #b88c00;
+  }
+  #pinDetailsPanel .pin-sec-check-reason-gray {
+    color: #4b5563; background: transparent; padding-left: 0; padding-right: 0; font-weight: 400;
+  }
+  html[data-theme=night] #pinDetailsPanel .pin-sec-check-reason-yellow {
+    color: #ffe66d; background: #3b3000; border-left-color: #e6c84a;
+  }
+  html[data-theme=night] #pinDetailsPanel .pin-sec-check-reason-gray { color: #c4c9d1; }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme=auto] #pinDetailsPanel .pin-sec-check-reason-yellow {
+      color: #ffe66d; background: #3b3000; border-left-color: #e6c84a;
+    }
+    html[data-theme=auto] #pinDetailsPanel .pin-sec-check-reason-gray { color: #c4c9d1; }
+  }
+
   .pin-nav-controls { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin:0 0 10px; box-sizing:border-box; }
   .pin-nav-back, #parkMapPanel.park-map-fullscreen #parkMapExitFullscreen {
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
@@ -2495,7 +2516,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.29.12</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.29.13</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2547,7 +2568,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.29.12</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.29.13</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2789,7 +2810,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.29.12</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.29.13</span></div>
     </section>
   </div>
 
@@ -3338,7 +3359,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.29.12</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.29.13</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3737,7 +3758,7 @@
 <script src="held-review.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.29.12";
+const UI_VERSION = "v2026.12.29.13";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -16054,14 +16075,20 @@ function pinDetailsAnchorEl(key) {
   if (!body || !key) return null;
   return body.querySelector('.pin-sec-anchor[data-section-anchor="' + key + '"]');
 }
-function detailsSectionNoIssues(p, key) {
-  if (!p || !["weight", "fit", "approach"].includes(key)) return false;
-  if (isDraft(p) || isStayAwayPin(p)) return false;
+function detailsSectionNoIssues(p, key, withReason = false) {
+  let blocked = null;
+  const withhold = (code, item) => {
+    if (withReason && !blocked) blocked = { code, item: item == null ? null : item };
+    return false;
+  };
+  const check = () => {
+  if (!p || !["weight", "fit", "approach"].includes(key)) return withhold("none");
+  if (isDraft(p) || isStayAwayPin(p)) return withhold("type");
   try {
     const arr = v => Array.isArray(v) ? v : [];
     const lower = v => String(v == null ? "" : v).trim().toLowerCase();
     const stale = arr(p.previous_location_data);
-    if (p.needs_reverification === true) return false;
+    if (p.needs_reverification === true) return withhold("stale");
     const access = pinAccess(p);
     const routes = accessApproachSegments(access);
     const warnings = detailsWarningItems(p).filter(w => w && !["clear"].includes(lower(w.severity)));
@@ -16084,25 +16111,25 @@ function detailsSectionNoIssues(p, key) {
 
     const bridgeClear = weightOnly => {
       const b = p.bridges;
-      if (!b || typeof b !== "object" || Array.isArray(b) || b.error || stale.includes("bridges") || stale.includes("routes")) return false;
-      if (!routes.length || !Array.isArray(b.routes) || b.routes.length < routes.length) return false;
+      if (!b || typeof b !== "object" || Array.isArray(b) || b.error || stale.includes("bridges") || stale.includes("routes")) return withhold("bridge_missing");
+      if (!routes.length || !Array.isArray(b.routes) || b.routes.length < routes.length) return withhold("bridge_missing");
       const checked = finiteNum(b.checked_count);
-      if (checked == null || checked < 0) return false;
-      if (b.scope === "unknown" || ["none", "unknown"].includes(lower(b.check_scope))) return false;
+      if (checked == null || checked < 0) return withhold("bridge_missing");
+      if (b.scope === "unknown" || ["none", "unknown"].includes(lower(b.check_scope))) return withhold("bridge_missing");
 
       const weight = finiteNum(settings && settings.grossCombinedWeightLbs);
       const height = finiteNum(settings && settings.rigHeightInches) || 159;
       const itemIssues = [];
       const items = arr(b.items);
       for (const it of items) {
-        if (!it || typeof it !== "object") return false;
-        if (it.closed === true || /closed|closure/.test(lower(it.status)) || /\b(closed|closure)\b/.test(lower(it.reason))) return false;
+        if (!it || typeof it !== "object") return withhold("bridge_missing");
+        if (it.closed === true || /closed|closure/.test(lower(it.status)) || /\b(closed|closure)\b/.test(lower(it.reason))) return withhold("bridge_closed",it);
         const tons = finiteNum(it.weight_tons) ?? finiteNum(it.operating_tons);
         const posted = bridgeItemWeightPosted(it) || (finiteNum(it.weight_tons) != null && finiteNum(it.weight_tons) > 0);
         const clear = finiteNum(it.clearance_in) ?? finiteNum(it.vertical_clearance_in);
-        if (posted && (weight == null || tons == null || weight > tons * 2000)) return false;
+        if (posted && (weight == null || tons == null || weight > tons * 2000)) return withhold("bridge_weight",it);
         const low = clear != null && ["danger", "warning"].includes(bridgeHeightTier(clear, height));
-        if (low && !weightOnly) return false;
+        if (low && !weightOnly) return withhold("bridge_low",it);
         const sev = lower(it.severity);
         if (["danger", "warning", "caution", "red", "amber", "unknown"].includes(sev)) {
           // Only a specifically measured restriction that doesn't affect this section can be ignored.
@@ -16110,51 +16137,51 @@ function detailsSectionNoIssues(p, key) {
           const knownClearanceOnly = low && !posted;
           if (knownWeightOnly) continue;
           if (knownClearanceOnly && weightOnly) continue;
-          return false;
+          return withhold("bridge_item",it);
         }
         if (low) itemIssues.push(it);
       }
-      if (!weightOnly && (finiteNum(b.hazard_count) > 0 || arr(b.flagged_directions).length)) return false;
+      if (!weightOnly && (finiteNum(b.hazard_count) > 0 || arr(b.flagged_directions).length)) return withhold("bridge_hazards");
       if (lower(b.status) !== "clear") {
         // A posted bridge flag can be limited to a different measurement, but only with explicit item evidence.
-        if (!(weightOnly && lower(b.status) === "flagged" && items.length)) return false;
+        if (!(weightOnly && lower(b.status) === "flagged" && items.length)) return withhold("bridge_status");
       }
       if (b.routes.some(r => !r || (lower(r.status) !== "clear" &&
-          !(weightOnly && lower(b.status) === "flagged" && lower(r.status) === "flagged" && items.length)))) return false;
+          !(weightOnly && lower(b.status) === "flagged" && lower(r.status) === "flagged" && items.length)))) return withhold("bridge_route");
 
       const minTons = finiteNum(b.min_operating_tons);
       if (!items.length && minTons != null && minTons > 0) {
         const summary = String(b.summary || "");
         if (!/none weight-posted|no (posted )?weight|no weight-posted/i.test(summary) || hdtTextHasWeightPosted(summary.replace(/none weight-posted/ig, ""))) {
-          if (weight == null || weight > minTons * 2000) return false;
+          if (weight == null || weight > minTons * 2000) return withhold("bridge_minimum");
         }
       }
       const minClear = finiteNum(b.min_clearance_in);
-      if (!weightOnly && minClear != null && ["danger", "warning"].includes(bridgeHeightTier(minClear, height))) return false;
-      if (!weightOnly && itemIssues.length) return false;
+      if (!weightOnly && minClear != null && ["danger", "warning"].includes(bridgeHeightTier(minClear, height))) return withhold("bridge_low");
+      if (!weightOnly && itemIssues.length) return withhold("bridge_low");
 
       const relevant = warnings.filter(isBridgeWarning).filter(w => {
         if (!weightOnly) return true;
         const k = lower(w.categoryKey) + " " + lower(w.kind);
         return !(/low_clearance|height|overpass|overhead/.test(k) && !/weight/.test(k));
       });
-      return relevant.length === 0;
+      return relevant.length === 0 || withhold("bridge_warning", relevant[0]);
     };
 
     if (key === "weight") {
       // The Weight Limit card displays every listed warning. Keep a warning and a check from appearing together.
-      if (warnings.some(w => !isAccessWarning(w))) return false;
+      if (warnings.some(w => !isAccessWarning(w))) return withhold("weight_warning",warnings.find(w => !isAccessWarning(w)));
       return bridgeClear(true);
     }
 
     if (key === "fit") {
       const verified = ["human", "ai", "park_listing"].includes(lower(p.verified_by)) ||
         (p.verified_by == null || p.verified_by === "" ? p.fit_verified === true : false);
-      if (!verified || p.fit_verified === false || pinIsNoFit(p)) return false;
-      if (warnings.some(isFitWarning)) return false;
-      if (access && ["tight", "blocked", "fail", "failed", "closed", "no", "danger"].includes(lower(access.status))) return false;
+      if (!verified || p.fit_verified === false || pinIsNoFit(p)) return withhold("fit_unknown");
+      if (warnings.some(isFitWarning)) return withhold("fit_warning",warnings.find(isFitWarning));
+      if (access && ["tight", "blocked", "fail", "failed", "closed", "no", "danger"].includes(lower(access.status))) return withhold("fit_access");
       const pr = p.primary && typeof p.primary === "object" ? p.primary : {};
-      if (String(pr.fit_label) === "0") return false;
+      if (String(pr.fit_label) === "0") return withhold("fit_label");
 
       const lengths = value => {
         if (typeof value === "number") return Number.isFinite(value) && value > 0 ? [value] : [];
@@ -16171,56 +16198,460 @@ function detailsSectionNoIssues(p, key) {
         finiteNum(p.max_rig_length_ft), finiteNum(p.max_length_ft), finiteNum(pr.max_length_ft),
         finiteNum(p.max_ft)
       ].filter(n => n != null && n > 0);
-      if (explicit.some(n => n < combined)) return false;
+      if (explicit.some(n => n < combined)) return withhold("fit_length");
       if (explicit.length) return true;
       const listed = lengths(pr.max_ft != null ? pr.max_ft : p.max_ft);
       if (listed.length) {
         const fitType = lengths(pr.fit_type);
-        return Math.max(...listed, ...fitType) >= combined;
+        return Math.max(...listed, ...fitType) >= combined || withhold("fit_length");
       }
       const verifiedLength = finiteNum(p.verified_length_ft) ?? finiteNum(p.verified_rig_length_ft);
-      if (verifiedLength != null && verifiedLength > 0) return verifiedLength >= combined;
+      if (verifiedLength != null && verifiedLength > 0) return verifiedLength >= combined || withhold("fit_length");
       // Existing verification is against the standard 72 ft HDT rig.
-      return combined <= 72;
+      return combined <= 72 || withhold("fit_rig");
     }
 
     if (key === "approach") {
-      if (!access || routes.length < 2 || stale.includes("routes") || stale.includes("visual_turn_check")) return false;
-      if (["tight", "needs_visual_review", "unknown", "pending", "failed", "fail", "blocked", "closed", "danger", "avoid"].includes(lower(access.status))) return false;
-      if (detailsSectionDanger(p, "approach") || !bridgeClear(false)) return false;
-      if (warnings.some(w => isAccessWarning(w) || isBridgeWarning(w))) return false;
-      if (approachTurnsCheckedForSmallerRig(access)) return false;
+      if (!access || routes.length < 2 || stale.includes("routes") || stale.includes("visual_turn_check")) return withhold("routes_missing");
+      if (["tight", "needs_visual_review", "unknown", "pending", "failed", "fail", "blocked", "closed", "danger", "avoid"].includes(lower(access.status))) return withhold("access_status");
+      if (detailsSectionDanger(p, "approach")) return withhold("approach_danger");
+      if (!bridgeClear(false)) return withhold("bridge_check");
+      if (warnings.some(w => isAccessWarning(w) || isBridgeWarning(w))) return withhold("approach_warning",warnings.find(w => isAccessWarning(w) || isBridgeWarning(w)));
+      if (approachTurnsCheckedForSmallerRig(access)) return withhold("smaller_rig");
       if (combined > 72) {
         const ref = approachReferenceRig(access);
-        if (ref.length == null || ref.length < combined) return false;
+        if (ref.length == null || ref.length < combined) return withhold("rig_unconfirmed");
       }
       const swept = access.swept_path;
-      if (!swept || typeof swept !== "object" || Number(swept.visual_review_pending) > 0) return false;
+      if (!swept || typeof swept !== "object" || Number(swept.visual_review_pending) > 0) return withhold("turns_missing");
       const good = v => ["clean", "clear", "not_tight", "pass", "green", "ok", "none"].includes(lower(v));
       const turnGood = t => t && typeof t === "object" && good(t.visual_review && t.visual_review.verdict ? t.visual_review.verdict : turnFinalVerdict(t));
-      if (!arr(swept.tight_turns).every(turnGood)) return false;
+      if (!arr(swept.tight_turns).every(turnGood)) return withhold("turns",null);
       if (!good(swept.status)) {
         const all = arr(swept.approaches).flatMap(a => arr(a && a.scored_turns));
-        if (!(all.length && all.every(turnGood) && !["unknown", "pending", "failed", ""].includes(lower(swept.status)))) return false;
+        if (!(all.length && all.every(turnGood) && !["unknown", "pending", "failed", ""].includes(lower(swept.status)))) return withhold("swept_status");
       }
       return routes.every((seg, i) => {
         const match = sweptApproachMatch(access, seg, i);
-        if (!match || !Array.isArray(match.scored_turns) && finiteNum(match.turns_detected) == null) return false;
-        if (!arr(match.scored_turns).every(turnGood)) return false;
-        if (!arr(seg.tight_turn_details).every(t => t && typeof t === "object" && turnGood(t))) return false;
+        if (!match || !Array.isArray(match.scored_turns) && finiteNum(match.turns_detected) == null) return withhold("route_missing");
+        if (!arr(match.scored_turns).every(turnGood)) return withhold("turns",seg);
+        if (!arr(seg.tight_turn_details).every(t => t && typeof t === "object" && turnGood(t))) return withhold("turns",seg);
         if (!good(match.status)) {
-          if (!(arr(match.scored_turns).length && arr(match.scored_turns).every(turnGood) && !["unknown", "pending", "failed", ""].includes(lower(match.status)))) return false;
+          if (!(arr(match.scored_turns).length && arr(match.scored_turns).every(turnGood) && !["unknown", "pending", "failed", ""].includes(lower(match.status)))) return withhold("route_status",match);
         }
         if (seg.severity != null && seg.severity !== "" && !good(seg.severity)) {
-          if (["unknown", "pending", "gray", "grey"].includes(lower(seg.severity))) return false;
-          if (!(arr(match.scored_turns).length && arr(match.scored_turns).every(turnGood))) return false;
+          if (["unknown", "pending", "gray", "grey"].includes(lower(seg.severity))) return withhold("route_unknown",seg);
+          if (!(arr(match.scored_turns).length && arr(match.scored_turns).every(turnGood))) return withhold("route_severity",seg);
         }
-        if (arr(seg.bridge_flags).length || arr(seg.clearance_flags).length || seg.blocked === true) return false;
+        if (arr(seg.bridge_flags).length || arr(seg.clearance_flags).length || seg.blocked === true) return withhold("route_flags",seg);
         return true;
       });
     }
-  } catch (_) { return false; }
-  return false;
+  } catch (_) { return withhold("unknown"); }
+  return withhold("unknown");
+  };
+  const ok = check();
+  if (!withReason) return ok;
+  return { ok, reason: ok ? null : detailsNoCheckReason(p, key, blocked) };
+}
+
+function detailsNoCheckReason(p, key, blocked) {
+  const arr = v => Array.isArray(v) ? v : [];
+  const lower = v => String(v == null ? "" : v).trim().toLowerCase();
+  const yellow = text => ({ tone: "yellow", text });
+  const gray = text => ({ tone: "gray", text: text || "Not checked yet" });
+  const code = blocked ? blocked.code : "";
+  const context = blocked ? blocked.item : null;
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const join = parts => parts.length < 2 ? (parts[0] || "") : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
+
+  const clean = value => {
+    let s = String(value == null ? "" : value).replace(/\s+/g, " ").trim();
+    if (/-?\d{1,3}\.\d{2,}\s*[,/ ]\s*-?\d{1,3}\.\d{2,}/.test(s)) return "";
+    if (/https?:|www\./i.test(s)) return "";
+    if (/[a-z0-9]+_[a-z0-9]+/i.test(s)) return "";
+    if (/\b(?:pin|pinch)?\s*#\s*\d+/i.test(s) || /\bpin(?:\s+(?:number|no\.?))?\s*\d+\b/i.test(s) || /\b(?:COE|SSB)-\d+\b/i.test(s) || /\bP\d+\b/.test(s)) return "";
+    if (/\b\d+(?:\.\d+)?\s*(?:\+|plus)?\s*[- ]?\s*(?:ft|feet|foot)\b/i.test(s)) return "";
+    return s;
+  };
+
+  try {
+    if (!p) return gray();
+    if (isDraft(p)) return gray("Not checked yet: this place is still a draft.");
+    if (isStayAwayPin(p)) return yellow("This place is marked Stay Away for your rig.");
+
+    const access = pinAccess(p);
+    const routes = accessApproachSegments(access);
+    const stale = arr(p.previous_location_data);
+    const weight = finiteNum(settings && settings.grossCombinedWeightLbs);
+    const height = finiteNum(settings && settings.rigHeightInches) || 159;
+    const combined = settings && settings.rigLengthFt != null && settings.rigLengthFt !== "" && Number(settings.rigLengthFt) > 0
+      ? Number(settings.rigLengthFt) : 72;
+    const warnings = detailsWarningItems(p).filter(w => w && lower(w.severity) !== "clear");
+
+    const routeName = (r, fallback) => {
+      const seg = r && typeof r === "object" ? r : null;
+      let label = clean(seg ? seg.label || seg.approach_label : r) || clean(fallback);
+      label = label.replace(/\b(north|south|east|west|northeast|northwest|southeast|southwest)-bound\b/ig, "$1bound");
+      if (!label) return "this approach route";
+      const dirWords = "(?:north|south|east|west|northeast|northwest|southeast|southwest)bound";
+      let dir = lower(seg && seg.direction);
+      const dm = label.match(new RegExp("\\b" + dirWords + "\\b", "i"));
+      if (!new RegExp("^" + dirWords + "$", "i").test(dir)) dir = dm ? lower(dm[0]) : "";
+      const exit = label.match(/\bExit\s+(\d+[A-Z]?)\b/i);
+      if (exit) return "the " + (dir ? dir + " " : "") + "route from Exit " + exit[1];
+      const compass = label.match(/^From the (north|south|east|west|northeast|northwest|southeast|southwest):\s*(.*)$/i);
+      if (compass) {
+        const hw = clean(seg && seg.highway) || compass[2].replace(new RegExp("\\s*" + dirWords + "\\b.*$", "i"), "").trim();
+        if (dir && hw) return "the " + dir + " route on " + hw + " from the " + lower(compass[1]);
+      }
+      const from = label.match(/^From\s+(.+)$/i);
+      if (from) {
+        let start = from[1];
+        const hw = clean(seg && seg.highway);
+        if (dir) {
+          const otherDir = start.match(new RegExp("\\b" + dirWords + "\\b", "i"));
+          if (hw && otherDir && lower(otherDir[0]) !== dir) {
+            const sides = start.match(/\((north|south|east|west|northeast|northwest|southeast|southwest)(?:ern)? side\)/i);
+            return "the " + dir + " route on " + hw + (sides ? " from the " + lower(sides[1]) : "");
+          }
+          start = start.replace(new RegExp("\\s*\\b" + dir + "\\b\\s*", "i"), " ").trim();
+        }
+        let depth = 0;
+        for (let j = 0; j < start.length; j++) {
+          if (start[j] === "(") depth++;
+          else if (start[j] === ")") depth = Math.max(0, depth - 1);
+          if (depth === 0 && j > 0 && /^\s+via\s+/i.test(start.slice(j))) {
+            start = start.slice(0, j).trim();
+            break;
+          }
+        }
+        if (start) return "the " + (dir ? dir + " " : "") + "route from " + start;
+      }
+      return "the " + (dir && !lower(label).includes(dir) ? dir + " " : "") + "route (" + label + ")";
+    };
+    const names = routes.map((r, i) => {
+      const n = routeName(r);
+      return n === "this approach route" ? "approach route " + (i + 1) : n;
+    });
+    // Distinguish routes whose shortened names happen to match.
+    routes.forEach((r, i) => {
+      if (names.filter(n => n === names[i]).length > 1) {
+        const label = clean(r.label);
+        if (label) names[i] = "the route " + label.replace(/^From\b/i, "from");
+        if (routes.some((q, j) => j !== i && clean(q.label) === label)) names[i] += " (" + (i + 1) + ")";
+      }
+    });
+    const nameAt = i => i >= 0 && i < routes.length ? names[i] : "this approach route";
+    const labelIndex = label => {
+      const l = lower(label);
+      if (!l) return -1;
+      return routes.findIndex(r => lower(r.label) === l);
+    };
+    const warnText = w => lower([w.categoryKey, w.kind, w.category, w.headline].join(" "));
+
+    const bridgeRoute = it => {
+      if (!it || typeof it !== "object") return "";
+      const labels = [...arr(it.route_labels), it.route_label, it.approach_label].filter(Boolean);
+      const found = labels.map(l => {
+        const i = labelIndex(l);
+        return i >= 0 ? names[i] : routeName(l);
+      });
+      if (found.length) return join([...new Set(found)]);
+      if (it.route_index != null && routes[Number(it.route_index)]) return nameAt(Number(it.route_index));
+      const id = it.nbi_structure_id ?? it.id;
+      const b = p.bridges;
+      if (id != null && b && Array.isArray(b.routes)) {
+        const matches = b.routes.map((r, j) => ({ r, j })).filter(({ r }) => r && arr(r.flagged_bridge_ids).some(x => String(x) === String(id)));
+        if (matches.length) return join(matches.map(({ r, j }) => {
+          const ix = r.index != null && routes[Number(r.index)] ? Number(r.index) : labelIndex(r.label);
+          return ix >= 0 ? nameAt(ix) : routeName(r);
+        }));
+      }
+      const road = clean(it.road_name);
+      if (road) return "the approach along " + road;
+      return "";
+    };
+
+    const bridgeIssue = weightOnly => {
+      const b = p.bridges && typeof p.bridges === "object" && !Array.isArray(p.bridges) ? p.bridges : null;
+      if (!b) return null;
+      for (const it of arr(b.items)) {
+        if (!it || typeof it !== "object") continue;
+        const rt = bridgeRoute(it);
+        const where = rt ? " on " + rt : " on an approach route";
+        if (it.closed === true || /closed|closure/.test(lower(it.status)) || /\b(closed|closure)\b/.test(lower(it.reason))) {
+          return yellow("A bridge" + where + " is closed.");
+        }
+        const tons = finiteNum(it.weight_tons) ?? finiteNum(it.operating_tons);
+        const posted = bridgeItemWeightPosted(it) || (finiteNum(it.weight_tons) != null && finiteNum(it.weight_tons) > 0);
+        if (posted && (weight == null || tons == null || weight > tons * 2000)) {
+          const limit = tons != null ? " rated for " + Math.round(tons * 10) / 10 + " tons" : "";
+          const lead = "A weight-posted bridge" + limit + where;
+          if (weight == null) return yellow(lead + " needs to be checked against your rig's weight.");
+          if (tons == null) return yellow(lead + " needs to be checked before taking your rig across.");
+          return yellow(lead + " is below your rig's weight.");
+        }
+        const clear = finiteNum(it.clearance_in) ?? finiteNum(it.vertical_clearance_in);
+        const low = clear != null && ["danger", "warning"].includes(bridgeHeightTier(clear, height));
+        if (!weightOnly && low) {
+          const inches = Math.round(clear);
+          return yellow("A low bridge" + where + " (" + Math.floor(inches / 12) + " ft " + (inches % 12) + " in clearance) needs attention for your rig.");
+        }
+        const sev = lower(it.severity);
+        if (["danger", "warning", "caution", "red", "amber"].includes(sev)) {
+          const knownWeightOnly = posted && clear == null && !/clearance|under|low overpass|overhead/.test(lower(it.reason));
+          const knownClearanceOnly = low && !posted;
+          if (knownWeightOnly || (knownClearanceOnly && weightOnly)) continue;
+          return yellow("A bridge" + where + " is flagged and should be checked before taking your rig through.");
+        }
+      }
+      return null;
+    };
+
+    const good = v => ["clean", "clear", "not_tight", "pass", "green", "ok", "none"].includes(lower(v));
+    const verdict = t => t && typeof t === "object" ? lower(t.visual_review && t.visual_review.verdict ? t.visual_review.verdict : turnFinalVerdict(t)) : "";
+    const turnBad = t => t && typeof t === "object" && !good(verdict(t));
+
+    const turnIssue = () => {
+      const swept = access && access.swept_path && typeof access.swept_path === "object" ? access.swept_path : {};
+      const groups = new Map();
+      const add = (i, turns, fallback) => {
+        const list = arr(turns).filter(t => turnBad(t) && (!verdict(t) || /tight|blocked|border|danger|fail|warn|amber|red|caution|unknown|pending/.test(verdict(t))));
+        const selected = list.filter(t => /tight|blocked|border|danger|fail|warn|amber|red|caution/.test(verdict(t)));
+        if (!selected.length) return;
+        const k = i >= 0 ? String(i) : "other:" + (fallback || "");
+        if (!groups.has(k)) groups.set(k, { i, name: i >= 0 ? nameAt(i) : (fallback ? routeName(fallback) : ""), turns: [] });
+        const g = groups.get(k);
+        for (const t of selected) {
+          const dup = g.turns.some(q => q === t || (q.lat != null && q.lon != null && q.lat === t.lat && q.lon === t.lon));
+          if (!dup) g.turns.push(t);
+        }
+      };
+      for (const t of arr(swept.tight_turns)) {
+        if (!t || typeof t !== "object") continue;
+        let i = labelIndex(t.approach_label);
+        if (i < 0 && t.approach_index != null && routes[Number(t.approach_index)]) i = Number(t.approach_index);
+        add(i, [t], t.approach_label);
+      }
+      routes.forEach((seg, i) => {
+        const match = sweptApproachMatch(access, seg, i);
+        if (match) add(i, match.scored_turns);
+        add(i, seg.tight_turn_details);
+      });
+      if (!groups.size) {
+        const legacy = arr(swept.approach_evals);
+        legacy.forEach((ev, j) => {
+          if (!ev) return;
+          let i = labelIndex(ev.label);
+          if (i < 0 && legacy.length === routes.length) i = j;
+          add(i, ev.tight_turns, ev.label);
+        });
+      }
+      const list = [...groups.values()];
+      if (!list.length) return null;
+      const all = list.flatMap(g => g.turns);
+      const blockedTurns = all.filter(t => /blocked|danger|fail/.test(verdict(t)));
+      const count = blockedTurns.length || all.length;
+      // Prioritize blocked turns, but retain counts for every flagged route.
+      const radii = all.map(t => finiteNum(t.radius_ft)).filter(n => n != null && n > 0);
+      let radius = "";
+      if (radii.length) {
+        const lo = Math.round(Math.min(...radii)), hi = Math.round(Math.max(...radii));
+        radius = lo === hi ? " (about " + lo + " ft radius)" : " (about " + lo + "–" + hi + " ft radius)";
+      }
+      const unchecked = all.filter(t => {
+        const vr = t.visual_review;
+        return !(vr && typeof vr === "object" && vr.verdict && !["unknown", "pending"].includes(lower(vr.verdict)));
+      }).length;
+      let ending = "";
+      if (unchecked === all.length) ending = all.length === 1 ? " and hasn't been checked by satellite or a driver yet." : " and haven't been checked by satellite or a driver yet.";
+      else if (unchecked > 0) ending = "; " + unchecked + (unchecked === 1 ? " hasn't" : " haven't") + " been checked by satellite or a driver yet.";
+      else ending = ".";
+      const kind = blockedTurns.length === all.length ? "blocked" : all.every(t => verdict(t) === "tight") ? "tight" : "caution";
+      const flag = kind === "caution" ? (all.length === 1 ? " is flagged for caution" : " are flagged for caution") : (all.length === 1 ? " is flagged as " : " are flagged as ") + kind;
+      if (list.length === 1) {
+        const n = all[0] && list[0].name;
+        if (blockedTurns.length && blockedTurns.length < all.length) {
+          return yellow(all.length + " turns" + (n ? " on " + n : "") + " need attention" + radius + ", including " + blockedTurns.length + " flagged as blocked" + (unchecked ? "; check before driving through." : "."));
+        }
+        return yellow(all.length + (all.length === 1 ? " turn" : " turns") + (n ? " on " + n : "") + flag + radius + ending);
+      }
+      const parts = list.map(g => g.turns.length + (g.name ? " on " + g.name : ""));
+      const multiEnding = unchecked === all.length ? "None has been checked by satellite or a driver yet."
+        : unchecked > 0 ? unchecked + (unchecked === 1 ? " hasn't" : " haven't") + " been checked by satellite or a driver yet." : "";
+      const intro = blockedTurns.length && blockedTurns.length < all.length
+        ? all.length + " turns need attention (" + blockedTurns.length + " flagged as blocked)"
+        : all.length + " turns" + flag + radius;
+      return yellow(intro + ": " + join(parts) + "." + (multiEnding ? " " + multiEnding : ""));
+    };
+
+    const lengthIssue = () => {
+      const pr = p.primary && typeof p.primary === "object" ? p.primary : {};
+      const nums = [finiteNum(p.max_rig_length_ft), finiteNum(p.max_length_ft), finiteNum(pr.max_length_ft)].filter(n => n != null && n > 0);
+      if (typeof p.max_ft === "number" && p.max_ft > 0) nums.push(p.max_ft);
+      if (nums.some(n => n < combined)) return yellow("The listed max length is shorter than your rig.");
+      const raw = pr.max_ft != null ? pr.max_ft : p.max_ft;
+      if (typeof raw === "string" || typeof raw === "number") {
+        const parse = value => {
+          if (typeof value === "number") return value > 0 ? [value] : [];
+          const s = String(value || "").trim();
+          if (/^\d+(\.\d+)?$/.test(s)) return Number(s) > 0 ? [Number(s)] : [];
+          return [...s.matchAll(/(\d+(?:\.\d+)?)\s*(?:\+|[-–]\s*\d+(?:\.\d+)?)?\s*[- ]?\s*(?:ft\b|feet\b|foot\b|')/ig)].map(m => {
+            const range = m[0].match(/[-–]\s*(\d+(?:\.\d+)?)/);
+            return Number(range ? range[1] : m[1]);
+          }).filter(n => n > 0);
+        };
+        const listed = parse(raw);
+        if (!nums.length && listed.length && Math.max(...listed, ...parse(pr.fit_type)) < combined) return yellow("The listed max length is shorter than your rig.");
+      }
+      return null;
+    };
+
+    const warningIssue = w => {
+      if (!w) return null;
+      const k = warnText(w);
+      if (/tight|turn/.test(k)) {
+        const t = turnIssue();
+        if (t) return t;
+        const rt = routes.findIndex(r => ["amber", "red", "tight", "danger", "warning"].includes(lower(r.severity)));
+        if (access && lower(access.status) === "needs_visual_review") return gray("Turns still need a satellite or driver check.");
+        if (p.status && isCoePark(p)) return yellow("A tight turn is reported on the way into this park.");
+        return yellow(rt >= 0 ? cap(nameAt(rt)) + " has a tight-turn warning for your rig." : "The entrance or access is flagged as tight for your rig.");
+      }
+      if (/closed|closure|flood/.test(k)) {
+        const detail = lower(w.detail);
+        if (isCoePark(p)) {
+          if (/seasonal/.test(detail)) return yellow("This park is listed as seasonally closed.");
+          return yellow("A closure is reported at this park; check before you go.");
+        }
+        return yellow(/bridge/.test(k + " " + detail) ? "A bridge is reported closed on an approach route." : "A road closure is reported for this place.");
+      }
+      if (/weight/.test(k)) return yellow("A bridge weight limit on an approach route needs to be checked for your rig.");
+      if (/clearance|height|overpass|overhead/.test(k)) return yellow("An overhead clearance needs to be checked for your rig.");
+      if (/gatehouse/.test(k)) return yellow("The gate or entrance station needs attention before taking your rig in.");
+      if (/fit|length|site/.test(k) || w.maxLengthFt != null) return lengthIssue() || yellow("A fit warning is listed for this place; check the space for your rig.");
+      if (/steep/.test(k)) return yellow("A steep grade is reported on the way into this place.");
+      if (/gravel/.test(k)) return yellow("A gravel road warning is listed for the way into this place.");
+      if (/road|access|route|approach/.test(k)) return yellow("A road warning is listed for the way into this place.");
+      if (lower(w.severity) === "unknown") return gray();
+      return yellow("A warning is listed for this place; review the details before you go.");
+    };
+
+    const routeBridgeIssue = () => {
+      for (let i = 0; i < routes.length; i++) {
+        const r = routes[i];
+        if (r.blocked === true) return yellow(cap(nameAt(i)) + " is flagged as blocked.");
+        if (arr(r.bridge_flags).length) return yellow("A bridge on " + nameAt(i) + " is flagged; check before taking your rig through.");
+        if (arr(r.clearance_flags).length) return yellow("A low clearance on " + nameAt(i) + " needs to be checked for your rig.");
+      }
+      return null;
+    };
+
+    const rebuilding = routes.findIndex(r => ["rebuilding", "recalculating"].includes(lower(r.status)) || r.rebuilding === true);
+    const accessStatus = lower(access && access.status);
+    const isRebuilding = rebuilding >= 0 || ["rebuilding", "recalculating"].includes(accessStatus) || (access && access.rebuilding === true);
+
+    if (key === "fit") {
+      const len = lengthIssue();
+      if (len) return len;
+      if (code === "stale") return gray("This place moved and hasn't been checked again yet.");
+      if (code === "fit_unknown" && !["tight", "blocked", "fail", "failed", "closed", "no", "danger"].includes(accessStatus)) return gray("Not checked yet");
+      if (String(p.primary && p.primary.fit_label) === "0") return yellow("This place is listed as not fitting your rig.");
+      if (["blocked", "fail", "failed", "closed", "no", "danger"].includes(accessStatus)) return yellow("Access to this place is flagged as blocked or unsuitable for your rig.");
+      if (code === "fit_length") return yellow("The space checked here is shorter than your rig.");
+      if (code === "fit_rig") return yellow("This place hasn't been checked for a rig as long as yours.");
+      if (accessStatus === "tight") {
+        const t = turnIssue();
+        if (t) return t;
+        return yellow("The entrance or parking area is flagged as tight for your rig.");
+      }
+      if (code === "fit_warning") return warningIssue(context) || gray();
+      return gray();
+    }
+
+    if (key === "weight") {
+      if (code === "stale" || stale.includes("bridges") || stale.includes("routes")) {
+        const old = bridgeIssue(true);
+        if (old && !isRebuilding) return old;
+        return gray("This place moved and its bridges haven't been checked again yet.");
+      }
+      const b = bridgeIssue(true);
+      if (b) return b;
+      if (code === "weight_warning" || code === "bridge_warning") {
+        const bw = bridgeIssue(false);
+        if (bw) return bw;
+        return warningIssue(context) || gray();
+      }
+      const bridges = p.bridges;
+      if (code === "bridge_minimum") {
+        const tons = finiteNum(bridges && bridges.min_operating_tons);
+        return yellow("The approach has a bridge rated for " + (tons == null ? "limited weight" : Math.round(tons * 10) / 10 + " tons") + "; check it against your rig's weight.");
+      }
+      if (code === "bridge_status" || code === "bridge_route") {
+        if (bridges && (lower(bridges.status) === "flagged" || arr(bridges.routes).some(r => r && ["flagged", "danger", "warning"].includes(lower(r.status))))) {
+          const r = arr(bridges.routes).find(r => r && lower(r.status) !== "clear");
+          const i = r ? labelIndex(r.label) : -1;
+          return yellow("A bridge " + (i >= 0 ? "on " + names[i] : "on an approach route") + " is flagged; check before taking your rig through.");
+        }
+      }
+      return gray();
+    }
+
+    // Approach Routes
+    if (isRebuilding) return yellow((rebuilding >= 0 ? cap(nameAt(rebuilding)) : "The approach routes") + (rebuilding >= 0 ? " is" : " are") + " still being rebuilt.");
+    const routeIssue = routeBridgeIssue();
+    if (routeIssue) return routeIssue;
+    if (["closed", "blocked", "fail", "failed", "danger", "avoid"].includes(accessStatus)) {
+      return turnIssue() || bridgeIssue(false) || yellow("Access to this place is flagged as blocked or unsuitable for your rig.");
+    }
+    const turns = turnIssue();
+    if (turns) return turns;
+    const bridge = bridgeIssue(false);
+    if (bridge) return bridge;
+    if (code === "stale" || stale.includes("routes") || stale.includes("visual_turn_check")) return gray("This place moved and its routes haven't been checked again yet.");
+
+    if (accessStatus === "tight") {
+      const flagged = routes.map((r, i) => ["amber", "red", "tight", "danger", "warning"].includes(lower(r.severity)) ? names[i] : "").filter(Boolean);
+      return yellow(flagged.length ? cap(join(flagged)) + (flagged.length === 1 ? " is" : " are") + " flagged as tight for your rig." : "The entrance is flagged as tight for your rig.");
+    }
+    if (code === "smaller_rig" || code === "rig_unconfirmed") return yellow("These turns haven't been checked for a rig as long as yours.");
+    if (code === "approach_warning" || code === "bridge_warning") return warningIssue(context) || gray();
+
+    const b = p.bridges;
+    if (code === "bridge_hazards" || code === "bridge_status" || code === "bridge_route") {
+      if (b && (finiteNum(b.hazard_count) > 0 || arr(b.flagged_directions).length || lower(b.status) === "flagged")) {
+        const r = arr(b.routes).find(r => r && ["flagged", "danger", "warning"].includes(lower(r.status)));
+        let i = r ? labelIndex(r.label) : -1;
+        if (r && i < 0 && r.index != null && routes[Number(r.index)]) i = Number(r.index);
+        return yellow("A bridge " + (i >= 0 ? "on " + names[i] : "on an approach route") + " is flagged; check before taking your rig through.");
+      }
+      const warned = warnings.find(w => /bridge|weight|clearance|closed|closure/.test(warnText(w)));
+      if (warned) return warningIssue(warned);
+    }
+    if (code === "bridge_minimum") {
+      const tons = finiteNum(b && b.min_operating_tons);
+      return yellow("The approach has a bridge rated for " + (tons == null ? "limited weight" : Math.round(tons * 10) / 10 + " tons") + "; check it against your rig's weight.");
+    }
+    if (code === "bridge_low") return yellow("An approach route has a low bridge; check its clearance for your rig.");
+
+    if (code === "route_severity" && context && routes.includes(context)) return yellow(cap(nameAt(routes.indexOf(context))) + " needs extra care with your rig.");
+    if (code === "swept_status" || code === "route_status") {
+      const status = lower(code === "route_status" && context ? context.status : access && access.swept_path && access.swept_path.status);
+      if (status && !["unknown", "pending", "failed", "gray", "grey"].includes(status)) {
+        let i = -1;
+        if (code === "route_status" && context) {
+          i = routes.findIndex((seg, j) => sweptApproachMatch(access, seg, j) === context);
+        }
+        if (i < 0) i = routes.findIndex(r => ["amber", "red", "tight", "danger", "warning"].includes(lower(r.severity)));
+        return yellow((i >= 0 ? cap(names[i]) : "The approach") + " needs extra care with your rig.");
+      }
+    }
+    if (code === "approach_danger") return yellow("Access to this place is flagged as unsuitable for your rig.");
+    return gray();
+  } catch (_) {
+    return gray();
+  }
 }
 function wrapPinSection(key, title, contentNode, extraClass, info) {
   const danger = detailsSectionDanger(detailsPin, key);
@@ -16231,7 +16662,8 @@ function wrapPinSection(key, title, contentNode, extraClass, info) {
   btn.setAttribute("aria-expanded", String(open));
   btn.setAttribute("aria-label", title);
   const sectionLabel = el("span", { class: "pin-sec-label", text: title });
-  if (detailsSectionNoIssues(detailsPin, key)) {
+  const sectionCheck = ["weight", "fit", "approach"].includes(key) ? detailsSectionNoIssues(detailsPin, key, true) : null;
+  if (sectionCheck && sectionCheck.ok) {
     const check = el("span", { class: "pin-sec-ok", text: "✓" });
     check.setAttribute("role", "img");
     check.setAttribute("aria-label", "No issues");
@@ -16266,6 +16698,11 @@ function wrapPinSection(key, title, contentNode, extraClass, info) {
     if (contentNode.classList && contentNode.classList.contains("pin-details-col")) {
       while (contentNode.firstChild) body.append(contentNode.firstChild);
     } else body.append(contentNode);
+  }
+  if (sectionCheck && !sectionCheck.ok && sectionCheck.reason) {
+    const reason = sectionCheck.reason;
+    const line = el("div", { class: "pin-sec-check-reason pin-sec-check-reason-" + reason.tone, text: reason.text });
+    body.prepend(line);
   }
   const anchor = el("div", { class: "pin-sec-anchor" });
   anchor.dataset.sectionAnchor = key;
@@ -19394,7 +19831,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.29.12 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.29.13 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -20982,7 +21419,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.29.12 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.29.13 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],

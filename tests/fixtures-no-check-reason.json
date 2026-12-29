@@ -1,0 +1,483 @@
+{
+  "flagged": {
+    "number": 1066,
+    "label": "B66",
+    "layer": "btbt",
+    "color": "Purple",
+    "meaning": "Big Truck Big Travels",
+    "place": "Sidewinder Road BLM Dispersed Camping, CA",
+    "region": "CA",
+    "lat": 32.807972,
+    "lon": -114.781528,
+    "status": "manual",
+    "origin": "manual",
+    "confidence": "high",
+    "date_added": "2026-12-23",
+    "primary": {
+      "name": "Sidewinder Road BLM Dispersed Camping, CA",
+      "type": "overnight stay",
+      "source_url": "https://www.google.com/maps/search/?api=1&query=32.807972%2C-114.781528",
+      "date_added": "2026-12-23"
+    },
+    "notes": "Address: Sidewinder Rd off I-8, Winterhaven, CA 92283.",
+    "is_rv_park": false,
+    "is_boondock": true,
+    "is_other": false,
+    "is_unknown": false,
+    "source_name": "",
+    "fit_verified": true,
+    "last_verified_at": "2026-12-25T15:29:34Z",
+    "verification_rules_version": "2.2",
+    "geometry_note": "Open BLM desert boondock off Sidewinder Rd; BTBT stayed 4+ weeks with HDT and fifth wheel. Two verified highway approach routes from I-8 Exit 166; unpaved desert tracks inside.",
+    "bridges": {
+      "status": "clear",
+      "summary": "Approach routes: 6 bridges checked, none weight-posted or under 13 ft 4 in. Verify with truck GPS.",
+      "min_clearance_in": 200,
+      "min_operating_tons": 59,
+      "min_clearance_threshold_in": 160,
+      "checked_count": 6,
+      "items": [],
+      "total_bridges_in_radius": 15,
+      "hazard_count": 0,
+      "hazard_counts": {
+        "warning": 0,
+        "caution": 0
+      },
+      "clear_directions": [
+        "North",
+        "Northeast",
+        "East",
+        "Southeast",
+        "South",
+        "Southwest",
+        "West",
+        "Northwest"
+      ],
+      "flagged_directions": [],
+      "notes_summary": "Approach routes: 6 bridges checked, none weight-posted or under 13 ft 4 in. Verify with truck GPS.",
+      "check_scope": "route_corridor",
+      "corridor_ft": 100,
+      "routes": [
+        {
+          "index": 0,
+          "label": "From I-8 Eastbound (Exit 166)",
+          "checked_count": 6,
+          "hazard_count": 0,
+          "status": "clear",
+          "flagged_bridge_ids": []
+        },
+        {
+          "index": 1,
+          "label": "From I-8 Westbound (Exit 166)",
+          "checked_count": 0,
+          "hazard_count": 0,
+          "status": "clear",
+          "flagged_bridge_ids": []
+        }
+      ],
+      "area": {
+        "scope": "radius_5mi",
+        "informational": true,
+        "marker": "calm",
+        "affects_fit": false,
+        "status": "clear",
+        "checked_count": 15,
+        "hazard_count": 0,
+        "items": [],
+        "summary": "Within 5 miles, all directions: 15 bridges checked, none with a posted limit, closure or low clearance. Informational only, for drivers arriving from another direction; not part of the approach route check."
+      }
+    },
+    "access_geometry": {
+      "status": "pass",
+      "summary": "Open BLM desert boondock off Sidewinder Rd; BTBT stayed 4+ weeks with HDT and fifth wheel. Two verified highway approach routes from I-8 Exit 166; unpaved desert tracks inside.",
+      "largest_parked_rig_ft": 80,
+      "min_outer_turn_radius_ft": 48,
+      "swept_width_90deg_ft": 24,
+      "satellite_image": "satellite/btbt-1066.webp",
+      "entrance_lat": 32.807958,
+      "entrance_lon": -114.781543,
+      "route_segments": [
+        {
+          "kind": "approach",
+          "label": "From I-8 Eastbound (Exit 166)",
+          "direction": "eastbound",
+          "highway": "I-8",
+          "distance_mi": 8.08,
+          "severity": "green",
+          "coords": [
+            [
+              32.755774,
+              -114.80912
+            ],
+            [
+              32.754869,
+              -114.803632
+            ]
+          ],
+          "note": "Exit I-8 at Exit 166 (Sidewinder Rd) and head north to the BLM dispersed camping area."
+        },
+        {
+          "kind": "approach",
+          "label": "From I-8 Westbound (Exit 166)",
+          "direction": "westbound",
+          "highway": "I-8",
+          "distance_mi": 5.36,
+          "severity": "green",
+          "coords": [
+            [
+              32.750256,
+              -114.765047
+            ],
+            [
+              32.749953,
+              -114.765047
+            ]
+          ],
+          "note": "Exit I-8 at Exit 166 (Sidewinder Rd) from Yuma and head north to the BLM dispersed camping area."
+        }
+      ],
+      "swept_path": {
+        "model_version": "1.0",
+        "rig": {
+          "tractor_length_ft": 31,
+          "trailer_length_ft": 42,
+          "kingpin_to_trailer_axle_ft": 30,
+          "width_ft": 8.5
+        },
+        "path_length_ft": 70886.4,
+        "min_turn_radius_ft": 47.8,
+        "max_offtrack_ft": 23.71,
+        "max_swept_width_ft": 35.5,
+        "turns_detected": 7,
+        "tight_turns": [
+          {
+            "lat": 32.748765,
+            "lon": -114.764678,
+            "turn_angle_deg": 86.2,
+            "radius_ft": 47.8,
+            "swept_width_ft": 35.5,
+            "offtrack_ft": 23.7,
+            "severity": "tight",
+            "reason": "path radius ~48 ft < 1.5 x rig minimum kingpin radius 32 ft",
+            "kind": "approach",
+            "approach_index": 1,
+            "approach_label": "From I-8 Westbound (Exit 166)",
+            "direction": "westbound"
+          },
+          {
+            "lat": 32.74884,
+            "lon": -114.754636,
+            "turn_angle_deg": 86.9,
+            "radius_ft": 47.8,
+            "swept_width_ft": 35.3,
+            "offtrack_ft": 20.9,
+            "severity": "tight",
+            "reason": "path radius ~48 ft < 1.5 x rig minimum kingpin radius 32 ft",
+            "kind": "approach",
+            "approach_index": 1,
+            "approach_label": "From I-8 Westbound (Exit 166)",
+            "direction": "westbound"
+          }
+        ],
+        "status": "tight",
+        "note": "Reference swept path for a full-size HDT and fifth wheel. Drivers with different rig dimensions can re-check turns against their own My Rig settings.",
+        "approaches": [
+          {
+            "label": "From I-8 Eastbound (Exit 166)",
+            "direction": "eastbound",
+            "highway": "I-8",
+            "distance_mi": 8.08,
+            "path_length_ft": 42618.1,
+            "min_turn_radius_ft": 52.8,
+            "max_offtrack_ft": 20.33,
+            "max_swept_width_ft": 33.95,
+            "turns_detected": 2,
+            "status": "clean"
+          },
+          {
+            "label": "From I-8 Westbound (Exit 166)",
+            "direction": "westbound",
+            "highway": "I-8",
+            "distance_mi": 5.36,
+            "path_length_ft": 28268.3,
+            "min_turn_radius_ft": 47.8,
+            "max_offtrack_ft": 23.71,
+            "max_swept_width_ft": 35.5,
+            "turns_detected": 5,
+            "status": "tight"
+          }
+        ]
+      }
+    },
+    "phone": "(760) 337-4400",
+    "phone_source": "BLM El Centro Field Office (blm.gov)",
+    "location_type": "dispersed_public_land",
+    "visibility": "public",
+    "hookups": {
+      "electric": "none",
+      "water": false,
+      "sewer": "none"
+    },
+    "gatehouse": {
+      "present": null,
+      "width_ft": null,
+      "overhead_height_ft": null,
+      "bypass_lane": null,
+      "notes": null
+    },
+    "train_noise": false,
+    "train_noise_note": null,
+    "nearby_discovery_radius_mi": 25,
+    "needs_reverification": false
+  },
+  "clean": {
+    "number": 8,
+    "color": "Pink",
+    "meaning": "National Parks",
+    "place": "Mesa Verde NP / Cortez\u2013Mancos, CO",
+    "region": "Colorado",
+    "nearest": "Far southwest Colorado at or just north of the Colorado\u2013New Mexico border, east of the Arizona line (Four Corners area)",
+    "status": "confirmed",
+    "fit_verified": true,
+    "primary": {
+      "name": "Mesa Verde RV Resort (Mancos, across from the park entrance)",
+      "type": "private",
+      "distance": "~1 to the park entrance",
+      "max_ft": "Six premium pull-throughs 105 ft long (official); standard full-hookup pull-throughs to 65 ft (search summary)",
+      "fit_label": "2",
+      "fit_type": "80+ ft pull-through",
+      "tractor_note": "105 ft pull-through holds the whole HDT and fifth wheel in-line with room to spare. Only six of these sites; reserve one specifically.",
+      "source_url": "https://mesaverdervresort.com/room/premium-pull-through/",
+      "date_added": "2026-12-03"
+    },
+    "alternates": [
+      {
+        "name": "Morefield Campground (inside Mesa Verde NP)",
+        "max_ft": "Max RV length 46 ft",
+        "fit_label": "unknown",
+        "source_url": "https://www.visitmesaverde.com/stay/morefield-campground",
+        "tractor_note": "46 ft too short in-line; tractor parking not stated.",
+        "notes": "Concessioner-run; probably not a fit. HDT YouTube (area / other): Switch It Up",
+        "type": "federal",
+        "distance": "~4 inside the park",
+        "date_added": "2026-12-03"
+      }
+    ],
+    "notes": "Dump and propane: not verified this pass. Hazards: none stated by sources checked; the park road up to Chapin Mesa is a winding mountain road; take the Smart car. Primary notes: Full hookups, $75/night listed. Open year-round (limited winter). Best verified fit for pin 8. Coordinates updated Dec 18, 2026 to Mesa Verde RV Resort (Mancos, CO) entrance (37.336671, -108.397; source: OSM entrance node/2043051388 (way/324559375)). RV resort entrance directly off US-160 across from Mesa Verde NP entrance road (Mancos, CO) for full-size HDT/big-rig turn-in. fit_verified unchanged. Approach bridges (FHWA NBI, 5 mi): East (COUNTY ROAD H, 3.8 mi: weight-posted (14t op)); Southeast (COUNTY ROAD 39, 3.5 mi: low load rating (34t op)); North/South/West clear. Verify with truck GPS.",
+    "other_videos": [],
+    "hdt_search_note": "none found",
+    "date_added": "2026-12-03",
+    "lat": 37.336671,
+    "lon": -108.397,
+    "map_placement": "verified",
+    "is_rv_park": true,
+    "is_boondock": false,
+    "is_other": false,
+    "is_unknown": false,
+    "satellite_url": "https://www.google.com/maps/@?api=1&map_action=map&center=37.336671,-108.397&zoom=19&basemap=satellite",
+    "last_verified_at": "2026-12-24T18:44:32Z",
+    "verification_rules_version": "2.2",
+    "bridges": {
+      "status": "clear",
+      "summary": "Approach routes: 1 bridge checked, none weight-posted or under 13 ft 4 in. Verify with truck GPS.",
+      "min_clearance_in": 184,
+      "min_operating_tons": null,
+      "min_clearance_threshold_in": 160,
+      "checked_count": 1,
+      "items": [],
+      "total_bridges_in_radius": 4,
+      "hazard_count": 0,
+      "hazard_counts": {
+        "warning": 0,
+        "caution": 0
+      },
+      "clear_directions": [
+        "North",
+        "Northeast",
+        "East",
+        "Southeast",
+        "South",
+        "Southwest",
+        "West",
+        "Northwest"
+      ],
+      "flagged_directions": [],
+      "notes_summary": "Approach routes: 1 bridge checked, none weight-posted or under 13 ft 4 in. Verify with truck GPS.",
+      "check_scope": "route_corridor",
+      "corridor_ft": 100,
+      "routes": [
+        {
+          "index": 0,
+          "label": "From US-160 Southeastbound",
+          "checked_count": 1,
+          "hazard_count": 0,
+          "status": "clear",
+          "flagged_bridge_ids": []
+        },
+        {
+          "index": 1,
+          "label": "From US-160 Northwestbound",
+          "checked_count": 0,
+          "hazard_count": 0,
+          "status": "clear",
+          "flagged_bridge_ids": []
+        }
+      ],
+      "area": {
+        "scope": "radius_5mi",
+        "informational": true,
+        "marker": "calm",
+        "affects_fit": false,
+        "status": "flagged",
+        "checked_count": 4,
+        "hazard_count": 2,
+        "items": [
+          {
+            "lat": 37.326903,
+            "lon": -108.329781,
+            "severity": "caution",
+            "direction": "East",
+            "distance_mi": 3.75,
+            "road_name": "COUNTY ROAD H",
+            "reason": "weight-posted (14t operating)",
+            "clearance_in": null,
+            "operating_tons": 14.9,
+            "nbi_structure_id": "CO:083000H01.00004"
+          },
+          {
+            "lat": 37.315422,
+            "lon": -108.339033,
+            "severity": "caution",
+            "direction": "Southeast",
+            "distance_mi": 3.51,
+            "road_name": "COUNTY ROAD 39",
+            "reason": "low load rating (34t operating)",
+            "clearance_in": null,
+            "operating_tons": 34.7,
+            "nbi_structure_id": "CO:083003901.9005A"
+          }
+        ],
+        "summary": "Within 5 miles, all directions: 4 bridges checked, 2 with a posted limit, closure or low clearance. Informational only, for drivers arriving from another direction; not part of the approach route check."
+      }
+    },
+    "access_geometry": {
+      "status": "pass",
+      "summary": "Mesa Verde RV Resort (Mancos, CO), z19 satellite at the US-160 entrance across from the Mesa Verde NP entrance road: wide driveway off US-160 into open gravel circulation with rows of pull-through sites. Several parked RVs, largest roughly 40-45 ft; the pull-through pads holding them extend well past the rigs, consistent with the official six premium 105 ft pull-throughs. Entrance, interior lanes and exit look workable for an HDT and fifth wheel. Swept path: min outer turn radius ~42.2 ft, 90-deg swept width ~38.5 ft.",
+      "largest_parked_rig_ft": 45,
+      "min_outer_turn_radius_ft": 42.2,
+      "swept_width_90deg_ft": 38.5,
+      "satellite_image": "satellite/pin-8.webp",
+      "entrance_lat": 37.336671,
+      "entrance_lon": -108.397,
+      "route_segments": [
+        {
+          "kind": "approach",
+          "label": "From the northwest: US-160 southeastbound",
+          "severity": "green",
+          "coords": [
+            [
+              37.352342,
+              -108.424562
+            ],
+            [
+              37.352148,
+              -108.424149
+            ]
+          ],
+          "distance_mi": 1.94,
+          "note": "Approach via US-160 (southeastbound), approx. 1.94 mi along public roads to the park entrance.",
+          "direction": "southeastbound",
+          "highway": "US-160",
+          "tight_turn_details": [],
+          "lane_offset_ft": 6.0
+        },
+        {
+          "kind": "approach",
+          "label": "From the southeast: US-160 northwestbound",
+          "severity": "green",
+          "coords": [
+            [
+              37.323248,
+              -108.365372
+            ],
+            [
+              37.323385,
+              -108.365695
+            ]
+          ],
+          "distance_mi": 1.98,
+          "note": "Approach via US-160 (northwestbound), approx. 1.98 mi along public roads to the park entrance.",
+          "direction": "northwestbound",
+          "highway": "US-160",
+          "tight_turn_details": [],
+          "lane_offset_ft": 6.0
+        }
+      ],
+      "swept_path": {
+        "model_version": "1.0",
+        "rig": {
+          "tractor_length_ft": 31,
+          "trailer_length_ft": 42,
+          "kingpin_to_trailer_axle_ft": 30,
+          "width_ft": 8.5
+        },
+        "path_length_ft": 20694.1,
+        "min_turn_radius_ft": null,
+        "max_offtrack_ft": 2.29,
+        "max_swept_width_ft": 15.55,
+        "turns_detected": 0,
+        "tight_turns": [],
+        "status": "clean",
+        "note": "Reference swept path for a full-size HDT and fifth wheel. Drivers with different rig dimensions can re-check turns against their own My Rig settings.",
+        "approaches": [
+          {
+            "label": "From the northwest: US-160 southeastbound",
+            "direction": "southeastbound",
+            "highway": "US-160",
+            "distance_mi": 1.94,
+            "status": "clean",
+            "scored_turns": [],
+            "turns_detected": 0,
+            "min_turn_radius_ft": null
+          },
+          {
+            "label": "From the southeast: US-160 northwestbound",
+            "direction": "northwestbound",
+            "highway": "US-160",
+            "distance_mi": 1.98,
+            "status": "clean",
+            "scored_turns": [],
+            "turns_detected": 0,
+            "min_turn_radius_ft": null
+          }
+        ],
+        "visual_review_pending": 0,
+        "visual_turn_checked_at": "2026-12-29T08:42:48.045093Z"
+      }
+    },
+    "phone": "(970) 533-7421",
+    "phone_source": "https://mesaverdervresort.com/contact-us/",
+    "location_type": "commercial_rv_park",
+    "visibility": "public",
+    "hookups": {
+      "electric": "50A",
+      "water": true,
+      "sewer": "at_site"
+    },
+    "gatehouse": {
+      "present": null,
+      "width_ft": null,
+      "overhead_height_ft": null,
+      "bypass_lane": null,
+      "notes": null
+    },
+    "train_noise": false,
+    "train_noise_note": null,
+    "needs_reverification": false,
+    "nearby_discovery_radius_mi": 25,
+    "website": "https://mesaverdervresort.com/contact-us/",
+    "verified_reason": "The park's own published information lists sites or lengths that fit big rigs.",
+    "verified_by": "park_listing",
+    "verified_at": "2026-12-24T18:44:32Z"
+  }
+}
