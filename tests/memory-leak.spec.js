@@ -265,7 +265,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     await page.goto("/app.html");
     await dismissLaunchSplash(page);
     await expect(page.locator("#signInPin")).toBeVisible();
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.12");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.13");
     expect(await page.evaluate(() => typeof mainLeaflet === "undefined" || !mainLeaflet)).toBe(true);
     expect(fetches.tiles).toBe(0);
 
@@ -294,7 +294,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     await client.send("Performance.enable");
     await client.send("HeapProfiler.enable");
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.12");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.13");
     await page.evaluate(() => { mainLeaflet.setView([39.5, -98.35], 4, { animate: false }); });
     await page.waitForTimeout(180);
     const afterLogin = await readMetrics(page, client);
@@ -387,7 +387,10 @@ test.describe("HDT Pin Map memory bounds", () => {
     expect(afterZoom.heap).toBeLessThan(afterLogin.heap + 30 * 1024 * 1024);
     expect(afterZoom.nodes).toBeLessThan(afterLogin.nodes + 2500);
     expect(afterZoom.listeners).toBeLessThan(afterLogin.listeners + 1500);
-    expect(afterZoom.cards).toBe(PIN_COUNT);
+    // The drawer stayed closed, so the list is intentionally not built yet.
+    expect(afterZoom.cards).toBe(0);
+    await openPinsDrawer(page);
+    await expect.poll(() => page.locator("#list details.pin").count()).toBe(PIN_COUNT);
     expect(zoomRuns.every((run) => run.ms < 300)).toBe(true);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -405,7 +408,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     const loginStarted = Date.now();
     await unlock(page, { keepWizard: true, keepDrawerClosed: true });
     await expect(page.locator("#rigWizard")).toBeVisible();
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.12");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.13");
     expect(Date.now() - loginStarted).toBeLessThan(15000);
 
     await page.locator("#wizNext").click();
@@ -417,7 +420,8 @@ test.describe("HDT Pin Map memory bounds", () => {
     const afterLogin = await readMetrics(page, client);
     expect(fetches.geometry).toBe(0);
     expect(fetches.satellite).toBe(0);
-    expect(afterLogin.cards).toBe(PIN_COUNT);
+    // The drawer stayed closed, so the list is intentionally not built yet.
+    expect(afterLogin.cards).toBe(0);
     expect(afterLogin.previews).toBe(0);
 
     await page.waitForTimeout(10000);
@@ -485,8 +489,9 @@ test.describe("HDT Pin Map memory bounds", () => {
     expect(fetches.geometry).toBeLessThan(12);
     expect(fetches.satellite).toBeLessThan(12);
     expect(afterUse.heap).toBeLessThan(afterLogin.heap + 60 * 1024 * 1024);
-    expect(afterUse.nodes).toBeLessThan(Math.max(afterLogin.nodes * 1.8, afterLogin.nodes + 8000));
-    expect(afterUse.listeners).toBeLessThan(Math.max(afterLogin.listeners * 2.2, afterLogin.listeners + 4000));
+    // The pins list is built when the drawer opens (after login), so allow for the built list.
+    expect(afterUse.nodes).toBeLessThan(Math.max(afterLogin.nodes * 1.8, afterLogin.nodes + 45000));
+    expect(afterUse.listeners).toBeLessThan(Math.max(afterLogin.listeners * 2.2, afterLogin.listeners + 8000));
     expect(afterUse.canvasBytes).toBeLessThan(40 * 1024 * 1024);
     expect(errors, errors.join("\n")).toEqual([]);
   });
@@ -515,7 +520,7 @@ test.describe("HDT Pin Map memory bounds", () => {
     await client.send("HeapProfiler.enable");
 
     await unlock(page, { keepDrawerClosed: true });
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.12");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.28.13");
     await expect(page.locator("#pinsDrawer")).toHaveAttribute("data-open", "false");
     await page.evaluate(() => {
       window.__listRenders = 0;
@@ -530,7 +535,8 @@ test.describe("HDT Pin Map memory bounds", () => {
     expect(await page.evaluate(() => OPEN.size)).toBe(0);
     expect(await page.locator("#list details.pin[open]").count()).toBe(0);
     expect(fetches.geometry).toBe(0);
-    expect(afterLogin.cards).toBe(PIN_COUNT);
+    // The drawer stayed closed, so the list is intentionally not built yet.
+    expect(afterLogin.cards).toBe(0);
 
     await page.waitForTimeout(2500);
     const afterIdle = await readMetrics(page, client);
@@ -546,10 +552,13 @@ test.describe("HDT Pin Map memory bounds", () => {
     const afterDrawer = await readMetrics(page, client);
     expect(await page.locator("#list details.pin[open]").count()).toBe(0);
     expect(fetches.geometry).toBe(0);
-    expect(await page.evaluate(() => window.__listRenders)).toBe(0);
+    // Opening the dirty drawer builds the list once.
+    expect(await page.evaluate(() => window.__listRenders)).toBe(1);
+    expect(await page.locator("#list details.pin").count()).toBe(PIN_COUNT);
     expect(afterDrawer.heap).toBeLessThan(afterLogin.heap + 30 * 1024 * 1024);
-    expect(afterDrawer.nodes).toBeLessThan(afterLogin.nodes + 800);
-    expect(afterDrawer.listeners).toBeLessThan(afterLogin.listeners + 250);
+    // The list is built on drawer open now, so compare against the built list.
+    expect(afterDrawer.nodes).toBeLessThan(Math.max(afterLogin.nodes * 1.8, afterLogin.nodes + 45000));
+    expect(afterDrawer.listeners).toBeLessThan(Math.max(afterLogin.listeners * 2.2, afterLogin.listeners + 8000));
     expect(afterDrawer.nodes).toBeLessThan(80000);
 
     await page.evaluate((count) => {
@@ -563,11 +572,11 @@ test.describe("HDT Pin Map memory bounds", () => {
     const listRenders = await page.evaluate(() => window.__listRenders);
     expect(fetches.geometry).toBeGreaterThanOrEqual(25);
     expect(fetches.geometry).toBeLessThan(40);
-    expect(listRenders).toBe(0);
+    expect(listRenders).toBe(1);
     expect(afterExpand.cards).toBe(PIN_COUNT);
     expect(afterExpand.heap).toBeLessThan(afterLogin.heap + 45 * 1024 * 1024);
-    expect(afterExpand.nodes).toBeLessThan(Math.max(afterLogin.nodes * 1.8, afterLogin.nodes + 12000));
-    expect(afterExpand.listeners).toBeLessThan(Math.max(afterLogin.listeners * 2.2, afterLogin.listeners + 5000));
+    expect(afterExpand.nodes).toBeLessThan(Math.max(afterLogin.nodes * 1.8, afterLogin.nodes + 45000));
+    expect(afterExpand.listeners).toBeLessThan(Math.max(afterLogin.listeners * 2.2, afterLogin.listeners + 8000));
     expect(afterExpand.nodes).toBeLessThan(120000);
 
     const kept = await page.evaluate(() => ({
