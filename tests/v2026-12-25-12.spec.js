@@ -134,7 +134,7 @@ async function boot(page, opts = {}) {
     await page.locator("#setClose").click();
     await page.locator("#settingsDrawer").waitFor({ state: "hidden" });
   }
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.17");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.18");
   return { errors, writes };
 }
 
@@ -160,7 +160,7 @@ async function openCoe(page) {
   return panel;
 }
 
-test.describe("HDT Pin Map v2026.12.29.17 Pin Details Videos section", () => {
+test.describe("HDT Pin Map v2026.12.29.18 Pin Details Videos section", () => {
   test("Videos sits under hookup badges, opens by default, and lists every video with YouTube links", async ({ page }) => {
     const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m12");
@@ -351,7 +351,7 @@ test.describe("HDT Pin Map v2026.12.29.17 Pin Details Videos section", () => {
     await unlock(page, { keepDrawerClosed: true });
     await useOutlineMap(page);
     await closePinsDrawer(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.17");
+    await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.18");
     const panel = await openPin(page, "m12");
     const leftDock = panel.locator('.pin-details-docks button[aria-label="Left"]');
     if (await leftDock.count()) await leftDock.click();
