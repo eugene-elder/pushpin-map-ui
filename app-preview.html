@@ -3442,7 +3442,7 @@
           <p><b>After you leave a park:</b> If location is allowed, HDT Pin Map can quietly note that you were near an unverified park. It never asks on arrival, and never asks just because you opened a pin or tapped Directions. On a later visit, after at least 12 hours and after you have left the park, it may ask if you want to share a quick fit report.</p>
           <p><b>My Badges:</b> Open My Badges from the menu to see the 17 HDT Driver Badges, Bronze/Silver/Gold tiers, and your progress.</p>
           <p><b>Admin review:</b> Admins can open Pending Driver Reports, jump to Satellite view, and mark Confirmed Fit, No Confirmed Fit, Stay Away, or Keep Unverified. Phone Verification Queue holds parks for a call and shows the 5-part check script. It does not place calls.</p>
-          <p><b>Map clusters:</b> Numbered cluster bubbles include Corps of Engineers parks by default. Hover or focus a numbered cluster to see the live status and type breakdown. Lone pushpins do not show that breakdown. Uncheck COE Parks to leave Corps parks out of the count.</p>
+          <p><b>Map clusters:</b> Numbered cluster bubbles include Corps of Engineers parks by default. Hover or focus a numbered cluster to see the live status and type breakdown. Lone pushpins do not show that breakdown. Corps of Engineers parks follow the filters, including the Corps of Engineers park entry under Location Type.</p>
         </div>
       </div>
       <section class="about-famcamp" id="aboutFamcamp" aria-labelledby="aboutFamcampTitle">
@@ -12761,7 +12761,7 @@ function closeSetResetConfirm() {
 
 /* ---------- Filters drawer info glyphs ---------- */
 const FILTER_INFO = [
-  ["#catTitle", "Location Type", "Type of property: commercial RV park, public campground, overnight lot/casino, Member Stay, or your personal pins. Friends / Personal pins are strictly private to your own account and never shown to anyone else."],
+  ["#catTitle", "Location Type", "Type of property: commercial RV park, public campground, overnight lot/casino, Member Stay, or your personal pins. Friends / Personal pins are strictly private to your own account and never shown to anyone else. Corps of Engineers park: shows USACE / COE campgrounds, marked with teal castle pins. These parks follow the same filters as every other pin."],
   ["#statusTitle", "Status", ""],
   ["#mapStatusTitle", "Status", ""],
   ["#statusDefsTitle", "Status", ""],
@@ -22468,6 +22468,6 @@ renderSignInState();
 if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
 else if (!inviteQueryToken() && !resetQueryToken() && getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
 </script>
-<script src="preview-filters.js"></script>
+<script src="preview-filters.js?v=20261229-corps"></script>
 </body>
 </html>
