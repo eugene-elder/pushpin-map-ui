@@ -86,8 +86,120 @@
     return out;
   }
   function hookObj(p) { return isCoePark(p) ? coeHookups(p) : hookupsOf(p); }
+  const CORPS_KEY = "corps_of_engineers";
+  const CORPS_LABEL = "Corps of Engineers park";
+  const corpsWasAll = categoryIsAll();
+  const origVisibleLocationTypes = visibleLocationTypes;
+  visibleLocationTypes = function () {
+    const list = origVisibleLocationTypes().slice();
+    const after = list.findIndex(([key]) => key === "public_campground");
+    list.splice(after < 0 ? list.length : after + 1, 0, [CORPS_KEY, CORPS_LABEL]);
+    return list;
+  };
+  if (corpsWasAll || !DATA) {
+    if (!filters.colors.includes(CORPS_KEY)) filters.colors.push(CORPS_KEY);
+  }
+  CATEGORY_FILTERS.push({ color: CORPS_KEY, label: CORPS_LABEL });
+
+  const origSyncFamCamp = syncFamCampFilterAccess;
+  syncFamCampFilterAccess = function () {
+    const wasAll = categoryIsAll();
+    const result = origSyncFamCamp.apply(this, arguments);
+    if (wasAll) {
+      filters.colors = visibleCategoryKeys().slice();
+      syncCategoryUi();
+    }
+    return result;
+  };
+
+  let previewCorpsLoading = null;
+  function ensurePreviewCorps() {
+    if (COE) {
+      if (!coeOn) { coeOn = true; syncCoeUi(); }
+      return Promise.resolve(COE);
+    }
+    if (previewCorpsLoading) return previewCorpsLoading;
+    previewCorpsLoading = (async () => {
+      try {
+        await loadCoeParks();
+        coeOn = true;
+        syncCoeUi();
+        if (DATA) render();
+      } catch (e) {
+        if (authFailed(e)) {
+          lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again.");
+        } else {
+          setMsg(e.status === 0 ? "Can't reach the service." : "Could not load COE parks (" + (e.status || "error") + ").", "err");
+        }
+      } finally {
+        previewCorpsLoading = null;
+      }
+      return COE;
+    })();
+    return previewCorpsLoading;
+  }
+  // The separate layer toggle is removed in preview; Corps parks now follow Location Type.
+  toggleCoeLayer = function () { return ensurePreviewCorps(); };
+
+  function removeSeparateCorpsToggles() {
+    document.querySelectorAll('#mapLayersList [data-legend="coe"], #mapLayersListPhone [data-legend="coe"]').forEach((row) => row.remove());
+    const old = $("showCoe");
+    if (old) {
+      old.hidden = true;
+      old.classList.add("hidden");
+      old.disabled = true;
+      old.setAttribute("aria-hidden", "true");
+    }
+  }
+  const origFillMapLayersList = fillMapLayersList;
+  fillMapLayersList = function () {
+    const result = origFillMapLayersList.apply(this, arguments);
+    removeSeparateCorpsToggles();
+    return result;
+  };
+
+  function ensureCorpsLegendRow() {
+    const ml = $("mapLegend");
+    if (!ml) return;
+    let row = ml.querySelector('[data-legend="' + CORPS_KEY + '"]');
+    if (!row) {
+      row = mapFilterCheckRow({
+        key: CORPS_KEY,
+        value: CORPS_KEY,
+        label: CORPS_LABEL,
+        count: coeOn ? coeParks().length : 0,
+        on: locationSelected(CORPS_KEY),
+        icon: legendGlyphIcon("coe", "#0f766e"),
+        onChange: (on) => {
+          toggleCategory(CORPS_KEY, on);
+          if (on && (!COE || !coeOn)) ensurePreviewCorps();
+        }
+      });
+      const publicRow = ml.querySelector('[data-legend="public_campground"]');
+      const commercial = ml.querySelector('[data-legend="commercial_rv_park"]');
+      if (publicRow) publicRow.after(row);
+      else if (commercial) commercial.after(row);
+      else ml.prepend(row);
+    }
+    const oldIcon = row.querySelector(".lg-glyph-wrap");
+    if (!oldIcon || !oldIcon.querySelector('[data-glyph="coe"]')) {
+      const icon = legendGlyphIcon("coe", "#0f766e");
+      if (oldIcon) oldIcon.replaceWith(icon);
+      else row.querySelector(".lg-label").before(icon);
+    }
+    row.title = "USACE / COE campgrounds, marked with teal castle pins. These parks follow the same filters as every other pin.";
+  }
+
+  const origFillLegend = fillLegend;
+  fillLegend = function () {
+    const result = origFillLegend.apply(this, arguments);
+    ensureCorpsLegendRow();
+    removeSeparateCorpsToggles();
+    return result;
+  };
+
   function locationOf(p) {
-    if (isCoePark(p)) return "public_campground";
+    if (isCoePark(p)) return CORPS_KEY;
     return pinLocationType(p);
   }
   function locationOk(p) {
@@ -308,11 +420,24 @@
       const c = row.querySelector(".lg-count");
       if (c && key && key !== "draft") c.textContent = "(" + (loc.get(key) || 0) + ")";
     });
-    document.querySelectorAll("#mapStatusFilters .map-filter-opt").forEach((row) => {
+    document.querySelectorAll("#mapStatusFilters .map-filter-opt, #statusOptions .catdd-opt").forEach((row) => {
       const cb = row.querySelector("input");
       const c = row.querySelector(".lg-count, .catdd-count");
-      if (cb && c) c.textContent = "(" + (status.get(cb.value) || 0) + ")";
+      if (cb && c) {
+        const n = status.get(cb.value) || 0;
+        c.textContent = "(" + n + ")";
+        row.hidden = n === 0;
+      }
     });
+    const statusBox = $("mapStatusFilters");
+    if (statusBox) {
+      let empty = $("previewStatusEmpty");
+      if (!empty) {
+        empty = el("p", { id: "previewStatusEmpty", class: "small muted", text: "No statuses match the current filters." });
+        statusBox.after(empty);
+      }
+      empty.hidden = [...statusBox.querySelectorAll(".map-filter-opt")].some((row) => !row.hidden);
+    }
     document.querySelectorAll("#srcOptions .src-tree").forEach((tree) => {
       const parent = tree.dataset.source || "";
       const pc = tree.querySelector(".src-parent .catdd-count");
@@ -394,6 +519,12 @@
     if ($("legendAllBtn")) $("legendAllBtn").hidden = true;
     if ($("legendNoneBtn")) $("legendNoneBtn").hidden = true;
     if ($("srcClear")) $("srcClear").hidden = true;
+    const corpsFilters = $("coeFilters");
+    if (corpsFilters && $("mapLegend")) {
+      const group = el("div", { id: "previewCorpsFilters" });
+      group.append(el("div", { class: "preview-corps-filter-title", text: "Corps of Engineers park options" }), corpsFilters);
+      $("mapLegend").after(group);
+    }
 
     const more = el("div", { class: "pin-sec", id: "moreFiltersSection" });
     more.dataset.filterSection = "more";
@@ -558,6 +689,10 @@
     ensureUi();
     renameStatusLabels();
     const refreshPreview = () => {
+      removeSeparateCorpsToggles();
+      ensureCorpsLegendRow();
+      const corpsGroup = $("previewCorpsFilters");
+      if (corpsGroup) corpsGroup.hidden = !(locationSelected(CORPS_KEY) || coeFilters.openOnly || coeFilters.pullThrough || coeFilters.padFt);
       setCheckedVisual();
       paintCounts();
       groupAllState();
@@ -571,6 +706,23 @@
     if ($("pinsDrawerTitle")) $("pinsDrawerTitle").textContent = "Pins (" + n + ")";
   };
 
+  if ($("coeFilters")) {
+    $("coeFilters").addEventListener("click", (e) => {
+      if (e.target.closest("button") && DATA) setTimeout(() => render(), 0);
+    });
+  }
+  const origResetPreviewFilters = resetUnifiedFilters;
+  resetUnifiedFilters = function () {
+    coeFilters.openOnly = false;
+    coeFilters.pullThrough = false;
+    coeFilters.padFt = 0;
+    syncCoeUi();
+    const result = origResetPreviewFilters.apply(this, arguments);
+    if (DATA && (!COE || !coeOn) && !coeLoading) ensurePreviewCorps();
+    return result;
+  };
+  removeSeparateCorpsToggles();
+
   const style = document.createElement("style");
   style.textContent = "#previewBanner{position:fixed;z-index:70;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 4px);background:#7c2d12;color:#fff;font:700 12px/1.2 system-ui,sans-serif;padding:4px 10px;border-radius:999px;pointer-events:none}"
     + "#filterSummaryChip{position:fixed;z-index:46;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:999px;background:var(--card,#fff);color:var(--ink,#10203a);border:1px solid var(--line,#c5d0de);box-shadow:0 2px 10px rgba(0,0,0,.18);font-weight:800}"
@@ -582,6 +734,9 @@
     + ".more-switch-row{display:flex;align-items:center;gap:8px;min-height:44px}"
     + ".more-switch-name,.more-switch-state{font-weight:800}"
     + "#moreFiltersBody .pin-sec{margin-top:6px}";
+  style.textContent += "#showCoe,#mapLayersList [data-legend='coe'],#mapLayersListPhone [data-legend='coe'],#mapStatusFilters [hidden],#statusOptions [hidden],#previewCorpsFilters[hidden],#previewStatusEmpty[hidden]{display:none!important}"
+    + "#previewCorpsFilters{margin:8px 0 12px}#previewCorpsFilters .preview-corps-filter-title{font-weight:800;font-size:.9rem;color:var(--ink)}"
+    + "#previewCorpsFilters #coeFilters{margin-top:4px}#previewStatusEmpty{margin:6px 0}";
   style.textContent += "#moreFiltersBody #onlyVideos span:not(.more-count),#moreFiltersBody #onlyUnwatched span:not(.more-count){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}";
   document.head.append(style);
   window.addEventListener("resize", placeChip);
