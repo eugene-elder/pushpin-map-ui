@@ -1222,6 +1222,9 @@
     #pinDetailsPanel::after {
       content: ""; display: block; flex: none; height: 10px; background: #0b3d91;
     }
+    #pinDetailsPanel[data-dock="float"]::after { content: none; display: none; }
+    #pinDetailsPanel[data-dock="float"] #pinDetailsBody { padding-bottom: 0; border-radius: 0 0 13px 13px; }
+    #pinDetailsPanel[data-dock="float"] #pinDetailsBody::after { content: ""; display: block; flex: none; height: 65vh; }
     #pinDetailsPanel.hidden { display: none !important; }
     #pinDetailsPanel[data-dock="bottom"] {
       left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; height: min(42vh, 420px);
