@@ -47,7 +47,7 @@ async function bootVisited(page, visited) {
   const errors = attachConsoleGuard(page);
   await mockApi(page, Object.assign({}, DATA, { user_preferences: { visited_states: visited || [] } }));
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.18");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.19");
   await openVisitedMap(page);
   return errors;
 }
