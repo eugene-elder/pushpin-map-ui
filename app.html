@@ -4800,6 +4800,15 @@ function sessionStore() {
   }
   return sessionStorage;
 }
+function isLegacyAdminSession(s) {
+  if (!s || s.role === "guest" || s.role === "viewer") return false;
+  const u = s.user && typeof s.user === "object" ? s.user : {};
+  const email = String(u.email || "").trim();
+  const tier = s.account_role || u.account_role || null;
+  if (u.id === "admin") return true;
+  if (tier && tier !== "super_admin" && tier !== "site_admin") return true;
+  return !email;
+}
 function sessionRole(s) {
   if (s && s.role === "guest") return "guest";
   if (s && s.role === "viewer") return "viewer";
@@ -4853,13 +4862,24 @@ function getSession() {
   try {
     const store = sessionStore();
     const s = JSON.parse(store.getItem(SESSION_KEY) || "null");
-    if (s && s.token && s.expires_at > Date.now()) return normalizeSession(s);
+    if (s) migrateRememberedAdmin();
+    if (s && s.token && s.expires_at > Date.now() && !isLegacyAdminSession(s)) return normalizeSession(s);
     store.removeItem(SESSION_KEY);
   } catch (_) {}
   return null;
 }
 function setSession(s) { try { sessionStore().setItem(SESSION_KEY, JSON.stringify(normalizeSession(s))); } catch (_) {} }
-function clearSession() { try { sessionStore().removeItem(SESSION_KEY); } catch (_) {} }
+function migrateRememberedAdmin() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("pinmap_remembered_user_v1") || "null");
+    if (!raw || raw.mode !== "admin") return;
+    const s = JSON.parse(sessionStore().getItem(SESSION_KEY) || "null");
+    if (!s || !s.user || !s.user.email || s.role === "guest" || isLegacyAdminSession(s)) return;
+    const next = { mode: "user", email: String(s.user.email).trim(), first_name: String(s.user.first_name || raw.first_name || "").trim() };
+    if (next.email) localStorage.setItem("pinmap_remembered_user_v1", JSON.stringify(next));
+  } catch (_) {}
+}
+function clearSession() { try { migrateRememberedAdmin(); sessionStore().removeItem(SESSION_KEY); } catch (_) {} }
 function isGuest() { const s = getSession(); return !!(s && s.role === "guest"); }
 function isViewerSession() { const s = getSession(); return !!(s && s.role === "viewer"); }
 function loadGuestWatched() {
@@ -20196,7 +20216,7 @@ let personalPinEditing = null;
 let adminUsersCache = [];
 
 function isViewer() { const s = getSession(); return !!(s && s.role === "viewer"); }
-function isAdmin() { const s = getSession(); return !!(s && s.role === "admin"); }
+function isAdmin() { const s = getSession(); return !!(s && s.role === "admin" && !isLegacyAdminSession(s)); }
 function isReadOnlyShared() { return isGuest() || isViewer(); }
 function usesLocalWatched() { return isGuest(); }
 function canManagePersonalPins() { return isAdmin() || isViewer(); }
@@ -20259,22 +20279,27 @@ function getRememberedUser() {
   try {
     const raw = JSON.parse(localStorage.getItem(REMEMBERED_USER_KEY) || "null");
     if (!raw || typeof raw !== "object") return null;
-    if (raw.mode !== "user" && raw.mode !== "admin") return null;
+    // Older versions remembered admins without an email. Reuse the email from a current email-based session if there is one.
+    if (raw.mode === "admin") {
+      const current = typeof getSession === "function" ? getSession() : null;
+      const email = String((current && current.user && current.user.email) || raw.email || "").trim();
+      if (!email) return null;
+      const first = String((current && current.user && current.user.first_name) || raw.first_name || "").trim();
+      saveRememberedUser({ mode: "user", email, first_name: first });
+      return { mode: "user", email, first_name: first };
+    }
+    if (raw.mode !== "user") return null;
     const email = String(raw.email || "").trim();
-    if (raw.mode === "user" && !email) return null;
-    return { mode: raw.mode, email, first_name: String(raw.first_name || "").trim() };
+    if (!email) return null;
+    return { mode: "user", email, first_name: String(raw.first_name || "").trim() };
   } catch (_) { return null; }
 }
 function saveRememberedUser(info) {
-  if (!info || (info.mode !== "user" && info.mode !== "admin")) return;
-  const payload = { mode: info.mode };
-  if (info.mode === "user") {
-    payload.email = String(info.email || "").trim();
-    if (!payload.email) return;
-    if (info.first_name) payload.first_name = String(info.first_name).trim();
-  } else {
-    payload.first_name = String(info.first_name || "Admin").trim() || "Admin";
-  }
+  if (!info || info.mode !== "user") return;
+  const payload = { mode: "user" };
+  payload.email = String(info.email || "").trim();
+  if (!payload.email) return;
+  if (info.first_name) payload.first_name = String(info.first_name).trim();
   try { localStorage.setItem(REMEMBERED_USER_KEY, JSON.stringify(payload)); } catch (_) {}
 }
 function clearRememberedUser() {
@@ -20286,11 +20311,6 @@ function rememberFromSession(session, extras) {
   if (!s) return;
   const role = sessionRole(s);
   if (role === "guest") return;
-  if (role === "admin") {
-    const name = String((s.user && s.user.first_name) || extras.first_name || "Admin").trim() || "Admin";
-    saveRememberedUser({ mode: "admin", first_name: name });
-    return;
-  }
   saveRememberedUser({
     mode: "user",
     email: (s.user && s.user.email) || extras.email || "",
@@ -20424,25 +20444,19 @@ async function submitUserLogin(email, pinVal, remembered) {
     else pinMsg("Something went wrong (" + (e.status || "error") + ").", "err");
   } finally { busy = false; }
 }
-async function submitUnlockPin(pinVal, opts) {
-  opts = opts || {};
+async function submitGuestPin(pinVal) {
   busy = true; pinMsg("Checking…");
   try {
-    const s = await api("/unlock", { method: "POST", body: { pin: pinVal }, noAuth: true });
+    const s = await api("/unlock", { method: "POST", body: { pin: "0000" }, noAuth: true });
     setSession(s);
-    rememberFromSession(s, { first_name: "Admin" });
     clearSignInPin();
     pinMsg("");
     await load();
     finishMapLoadOverlayWhenReady();
   } catch (e) {
     restoreLockAfterLoadError();
-    const b = e.body || {};
-    if (e.status === 429) startWait(b.retry_after || 900);
+    if (e.status === 429) startWait((e.body || {}).retry_after || 900);
     else if (e.status === 0) pinMsg("Can't reach the service. Check your connection.", "err");
-    else if (opts.blankEmail) pinMsg("Please enter your email address and PIN.", "err");
-    else if (e.status === 401) pinMsg("Wrong PIN." + (typeof b.remaining === "number" ? " " + b.remaining + (b.remaining === 1 ? " try" : " tries") + " left before a wait." : ""), "err");
-    else if (e.status === 409 && b.error === "not_set_up") pinMsg("No PIN has been set yet.", "err");
     else pinMsg("Something went wrong (" + (e.status || "error") + ").", "err");
   } finally { busy = false; }
 }
@@ -20544,7 +20558,6 @@ async function submitSignIn(ev) {
   const pinVal = (($("signInPin") && $("signInPin").value) || "").trim();
   if (remembered) {
     if (!USER_PIN_RE.test(pinVal)) { restoreLockAfterLoadError(); pinMsg("Use a PIN with 4 to 12 digits.", "err"); return; }
-    if (remembered.mode === "admin") { await submitUnlockPin(pinVal, { remembered: true }); return; }
     await submitUserLogin(remembered.email, pinVal, remembered);
     return;
   }
@@ -20554,10 +20567,11 @@ async function submitSignIn(ev) {
     await submitUserLogin(email, pinVal);
     return;
   }
-  if (pinVal) {
-    await submitUnlockPin(pinVal, { blankEmail: true });
+  if (pinVal === "0000") {
+    await submitGuestPin(pinVal);
     return;
   }
+  restoreLockAfterLoadError();
   pinMsg("Please enter your email address and PIN.", "err");
 }
 const RESET_PIN_RE = /^\d{4,8}$/;
@@ -20759,7 +20773,9 @@ async function submitResetPin(ev) {
 }
 function canChangePin() {
   const s = getSession();
-  return !!(s && s.role === "viewer");
+  if (!s) return false;
+  if (s.role === "viewer") return true;
+  return !!(s.role === "admin" && s.user && s.user.email && !isLegacyAdminSession(s));
 }
 function sessionEmail() {
   const s = getSession();
@@ -20786,7 +20802,7 @@ function syncAccountUi() {
   if (label) label.classList.toggle("hidden", !email);
   if (emailEl) emailEl.classList.toggle("hidden", !email);
   if (form) form.classList.toggle("hidden", !canChangeEmail());
-  if (note) note.classList.toggle("hidden", !admin);
+  if (note) note.classList.add("hidden");
 }
 function changeEmailStatus(t, cls) {
   const m = $("setChangeEmailStatus");
