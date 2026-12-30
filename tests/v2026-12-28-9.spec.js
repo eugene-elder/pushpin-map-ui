@@ -272,7 +272,7 @@ async function boot(page) {
   await page.setViewportSize({ width: 1366, height: 1024 });
   await mockApi(page, DATA);
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.16");
+  await expect(page.locator("#uiVer")).toHaveText("v2026.12.29.17");
   return errors;
 }
 
@@ -301,7 +301,7 @@ async function openSection(panel, key) {
   return section;
 }
 
-test.describe("HDT Pin Map v2026.12.29.16 Approach Routes and Rig Fit", () => {
+test.describe("HDT Pin Map v2026.12.29.17 Approach Routes and Rig Fit", () => {
   test("B75 lists both routes, marks Westbound Recommended, and moves largest observed rig to Rig Fit", async ({ page }) => {
     const errors = await boot(page);
     const panel = await openDetails(page, "b1075");

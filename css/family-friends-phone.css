@@ -17,6 +17,11 @@
   border-bottom: 2px solid #43a047;
 }
 
+#pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-title-area {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
 #pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-body {
   padding: 10px 12px 65vh;
 }
