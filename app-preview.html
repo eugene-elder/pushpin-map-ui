@@ -5117,6 +5117,7 @@ function showLock(msg, cls) {
   if (typeof showInviteBox === "function") showInviteBox(false);
   if (typeof showSignInView === "function") showSignInView();
   clearSatelliteCache();
+  previewCancelListJob();
   DATA = null; WATCH = {};
   if (typeof invalidatePinCaches === "function") invalidatePinCaches();
   COE = null; coeOn = false; coeLoading = null; coeSel = null;
@@ -8739,6 +8740,7 @@ let OPEN = new Set();
 // #pinsDrawer was still closed and cascaded lite-geometry hydrations after login.
 function saveOpen() { try { localStorage.setItem(OPEN_KEY, JSON.stringify([...OPEN])); } catch (_) {} }
 function setAllOpen(open) {
+  previewFlushListJob();
   OPEN = open ? new Set(allPins().map((p) => (typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number))) : new Set();
   saveOpen();
   document.querySelectorAll("#list details.pin").forEach((d) => { d.open = open; });
@@ -10468,6 +10470,23 @@ function render() {
   if ($("settingsDrawer") && $("settingsDrawer").classList.contains("open")) fillSettingsInfo();
 }
 // Hovering or tapping a map pin replaces the list with that pin's own card, opened (same code path).
+/* Preview only: build the first screen of cards now and the rest in small batches. */
+let previewListJob = null;
+let previewOpeningList = false;
+let previewOpeningScroll = 0;
+
+function previewCancelListJob() { previewListJob = null; }
+function previewFlushListJob() {
+  if (previewListJob) previewListJob.run(true);
+}
+function previewPinVideoCount(p) {
+  const hdt = uniquePinVideos(p.hdt_videos || []);
+  const other = uniquePinVideos(p.other_videos || []).filter((v) => {
+    const id = videoWatchId(v);
+    return !id || !hdt.some((h) => videoWatchId(h) === id);
+  });
+  return hdt.length + other.length;
+}
 function renderList() {
   if (!DATA) return;
   detailsListSelectedCard = null;
@@ -10479,6 +10498,7 @@ function renderList() {
     return;
   }
   pinListDirty = false;
+  previewCancelListJob();
   const list = $("list");
   releaseListMedia(list);
   list.textContent = "";
@@ -10499,14 +10519,60 @@ function renderList() {
     matched.push(p);
   });
   if (filters.q && hoverOnly === null) matched.sort((a, b) => pinSearchRank(a) - pinSearchRank(b));
-  matched.forEach((p) => {
-    shown++;
-    const r = pinCard(p, hoverOnly !== null || (selectedKey !== null && pinKey(p) === selectedKey));
+  shown = matched.length;
+  let initial = matched.length;
+  if (previewOpeningList && hoverOnly === null && matched.length > 40) {
+    initial = Math.min(matched.length, Math.max(16, Math.ceil(window.innerHeight / 65) + 8));
+    if (previewOpeningScroll > 0) initial = Math.min(matched.length, initial + Math.ceil(previewOpeningScroll / 70));
+    if (selectedKey !== null) {
+      const selectedIndex = matched.findIndex((p) => pinKey(p) === selectedKey);
+      if (selectedIndex >= initial) initial = selectedIndex + 1;
+    }
+  }
+  const buildCard = (p) => pinCard(p, hoverOnly !== null || (selectedKey !== null && pinKey(p) === selectedKey));
+  for (let i = 0; i < initial; i++) {
+    const r = buildCard(matched[i]);
     nvid += r.nvid;
     frag.append(r.card);
-  });
+  }
+  for (let i = initial; i < matched.length; i++) {
+    const p = matched[i];
+    const hide = isDesktopDetails() && detailsOpen && detailsPin && pinKey(detailsPin) === pinKey(p);
+    if (!hide) nvid += previewPinVideoCount(p);
+  }
   if (!sourceIsAll() && sourceParentSelected(SOURCE_BTBT) && !shown) frag.append(el("div", { class: "panel muted btbt-empty", text: ((DATA.btbt_pins || []).length ? "No Big Truck Big Travels pins match the other filters." : "No Big Truck Big Travels pins yet.") }));
   list.append(frag);
+  if (initial < matched.length) {
+    const job = { index: initial, data: DATA };
+    job.run = (all) => {
+      if (previewListJob !== job) return;
+      if (!DATA || DATA !== job.data || $("app").classList.contains("hidden")) {
+        previewCancelListJob();
+        return;
+      }
+      if (pinListDirty) {
+        previewCancelListJob();
+        return;
+      }
+      const started = performance.now();
+      const batch = document.createDocumentFragment();
+      while (job.index < matched.length) {
+        batch.append(buildCard(matched[job.index++]).card);
+        if (!all && performance.now() - started >= 8) break;
+      }
+      list.append(batch);
+      list.querySelectorAll(":scope > details.pin[open]").forEach((card) => hydrateVideoThumbs(card));
+      if (job.index >= matched.length) previewCancelListJob();
+    };
+    previewListJob = job;
+    const step = () => {
+      if (previewListJob !== job) return;
+      try { job.run(false); }
+      catch (e) { previewCancelListJob(); pinListDirty = true; throw e; }
+      if (previewListJob === job) setTimeout(step, 16);
+    };
+    setTimeout(step, 260);
+  }
   $("count").textContent = hoverOnly !== null ? countBefore : shown + " of " + pins.length + " pins" + (nvid ? " · " + nvid + " videos shown" : "") + (drafts ? " · " + plural(drafts, "draft") : "");
   if ($("listHead")) $("listHead").textContent = "Matching Pins (" + (shown + drafts) + ")";
   if (typeof syncPinsDrawerUi === "function") syncPinsDrawerUi();
@@ -12019,6 +12085,7 @@ function moreButton(p, cardSel, onOpen) {
   const go = el("button", { type: "button", text: "More" });
   go.setAttribute("aria-label", "More about " + pinWhat(p) + " in the list");
   go.addEventListener("click", () => {
+    previewFlushListJob();
     const card = document.querySelector(cardSel);
     if (card) { card.open = true; if (onOpen) onOpen(); card.scrollIntoView({ behavior: "smooth", block: "start" }); }
     hideTip();
@@ -12252,7 +12319,7 @@ function renderMap() {
   if (pinClusteringOn()) {
     const clusterable = [], solo = [];
     outlinePins.forEach((p) => {
-      if (pinShouldStayUnclustered(p)) { solo.push(p); return; }
+      if (pinShouldStayUnclustered(p) || (typeof window.previewClusterExpanded === "function" && window.previewClusterExpanded(p))) { solo.push(p); return; }
       const moving = isMovingThisPin(p);
       const lat = moving ? movePinState.lat : p.lat, lon = moving ? movePinState.lon : p.lon;
       const pt = outlineScreenPoint(lat, lon);
@@ -13122,9 +13189,10 @@ function infoButtonLabel(b) {
   while (prev && prev.matches(".info-i, .veteran-info-btn")) prev = prev.previousElementSibling;
   return prev;
 }
-function cleanupInfoButtons() {
+function cleanupInfoButtons(root) {
   const unmatched = [];
-  document.querySelectorAll(".info-i, .veteran-info-btn").forEach(b => {
+  const scope = root instanceof Element ? root : document;
+  scope.querySelectorAll(".info-i, .veteran-info-btn").forEach(b => {
     const p = b.parentElement;
     if (!p) return;
     const label = infoButtonLabel(b);
@@ -13208,7 +13276,7 @@ function closeInfo() {
 function startSiteTypeBoxes() { return [...$("setStartSiteTypes").querySelectorAll("input[type=checkbox]")]; }
 function openSettings() {
   const d = $("settingsDrawer"), b = $("settingsBackdrop");
-  if (typeof cleanupInfoButtons === "function") setTimeout(cleanupInfoButtons, 0);
+  if (typeof cleanupInfoButtons === "function") previewWhenIdle(() => cleanupInfoButtons(d));
   syncSettingsForm();
   if (typeof syncAdminSettingsUi === "function") syncAdminSettingsUi();
   syncCabPreviewControls();
@@ -18740,6 +18808,7 @@ function syncPinsDrawerUi() {
 }
 function setPinsDrawer(open) {
   pinsDrawerOpen = !!open;
+  previewOpeningScroll = $("pinsDrawer") ? $("pinsDrawer").scrollTop : 0;
   if (typeof placeMapLayerNote === "function") {
     requestAnimationFrame(placeMapLayerNote);
     setTimeout(placeMapLayerNote, 260);
@@ -18752,7 +18821,12 @@ function setPinsDrawer(open) {
     else backdrop.setAttribute("hidden", "");
   }
   bindPinsDrawerMediaHydrate();
-  if (pinsDrawerOpen && pinListDirty && DATA && typeof renderList === "function") renderList();
+  if (pinsDrawerOpen && pinListDirty && DATA && typeof renderList === "function") {
+    previewOpeningList = true;
+    try { renderList(); }
+    finally { previewOpeningList = false; }
+    if ($("pinsDrawer") && previewOpeningScroll) $("pinsDrawer").scrollTop = previewOpeningScroll;
+  }
   if (pinsDrawerOpen) {
     queuePinsDrawerMediaHydrate();
     // The drawer slides in over 220ms; hydrate again after layout so open cards
@@ -19308,7 +19382,7 @@ function renderMainLeafletPins() {
   }
   const clusterable = [], solo = [];
   pins.forEach((p) => {
-    if (pinShouldStayUnclustered(p)) { solo.push(p); return; }
+    if (pinShouldStayUnclustered(p) || (typeof window.previewClusterExpanded === "function" && window.previewClusterExpanded(p))) { solo.push(p); return; }
     const moving = isMovingThisPin(p);
     const lat = moving ? movePinState.lat : p.lat, lon = moving ? movePinState.lon : p.lon;
     const pt = mainLeaflet.latLngToContainerPoint([lat, lon]);
@@ -20017,13 +20091,52 @@ function closeAppMenu() {
   if (p) p.hidden = true;
   if (b) b.setAttribute("aria-expanded", "false");
 }
+let previewMenuRefreshPending = false;
+function previewAfterPaint(fn) {
+  let done = false;
+  const run = () => { if (done) return; done = true; fn(); };
+  requestAnimationFrame(() => setTimeout(run, 0));
+  setTimeout(run, 250);
+}
+function previewWhenIdle(fn) {
+  previewAfterPaint(() => {
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(fn, { timeout: 500 });
+    else setTimeout(fn, 50);
+  });
+}
+let previewMenuControlsPending = false;
+let previewMenuInfoPending = false;
 function openAppMenu() {
   const p = $("appMenuPanel"), b = $("appMenuBtn");
-  if (typeof syncAdminMenuToggleStates === "function") syncAdminMenuToggleStates();
-  if (typeof fillWarnCatControls === "function") { fillWarnCatControls(); syncAckClearUi(); }
-  if (typeof cleanupInfoButtons === "function") cleanupInfoButtons();
+  // Paint the existing menu before refreshing its controls.
   if (p) p.hidden = false;
   if (b) b.setAttribute("aria-expanded", "true");
+  if (!previewMenuControlsPending) {
+    previewMenuControlsPending = true;
+    previewAfterPaint(() => {
+      try {
+        if (p && !p.hidden) {
+          if (typeof syncAdminMenuToggleStates === "function") syncAdminMenuToggleStates();
+          // Some warning controls have been moved into the administrator's menu.
+          const warn = $("setWarnCats");
+          if (warn && p.contains(warn)) {
+            fillWarnCatControls();
+            syncAckClearUi();
+          }
+        }
+      } finally {
+        previewMenuControlsPending = false;
+      }
+    });
+  }
+  if (!previewMenuInfoPending) {
+    previewMenuInfoPending = true;
+    previewWhenIdle(() => {
+      previewMenuInfoPending = false;
+      // Settings refreshes its own information buttons when it opens.
+      if (typeof cleanupInfoButtons === "function" && p) cleanupInfoButtons(p);
+    });
+  }
 }
 function toggleAppMenu() {
   if (appMenuOpen()) closeAppMenu();
@@ -22484,8 +22597,11 @@ renderSignInState();
 if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
 else if (!inviteQueryToken() && !resetQueryToken() && getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
 </script>
-<script src="preview-filters.js?v=20261229-corps"></script>
-<script src="preview-filter-close.js?v=20261229-1"></script>
+<script src="preview-filters.js?v=20261230-3"></script>
+<script src="preview-filter-close.js?v=20261230-2"></script>
 <script src="preview-map-controls.js?v=20261229-1"></script>
+<script src="preview-panel-orientation.js?v=20261230-2"></script>
+<script src="preview-clusters.js?v=20261230-1"></script>
+<script src="preview-notices.js?v=20261230-1"></script>
 </body>
 </html>

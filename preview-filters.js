@@ -634,47 +634,69 @@
 
   function placeChip() {
     const chip = $("filterSummaryChip");
-    if (!chip || chip.hidden) return;
-    const header = document.querySelector(".topbar");
-    const note = $("mapLayerNote");
-    let top = 8;
-    if (header) top = Math.max(top, header.getBoundingClientRect().bottom + 8);
-    if (note && note.textContent && getComputedStyle(note).display !== "none") top = Math.max(top, note.getBoundingClientRect().bottom + 6);
     const search = document.querySelector(".map-float-search");
-    if (search && search.getClientRects().length) {
-      const sr = search.getBoundingClientRect();
-      if (sr.bottom > top - 4 && sr.top < top + 48) top = Math.max(top, sr.bottom + 6);
+    const dropdown = $("mapSearchPlaces");
+    if (search) {
+      search.classList.remove("preview-search-with-filter");
+      search.style.removeProperty("width");
+      search.style.removeProperty("left");
+      search.style.removeProperty("right");
+      search.style.removeProperty("transform");
     }
-    chip.style.top = Math.round(top) + "px";
-    let left = 10, right = 10;
+    if (dropdown) {
+      ["left", "right", "width"].forEach((k) => dropdown.style.removeProperty(k));
+    }
+    if (!chip || chip.hidden || !search) return;
+
+    const sr = search.getBoundingClientRect();
     const map = $("mapWrap");
-    if (map) {
-      const mr = map.getBoundingClientRect();
-      left = Math.max(10, mr.left + 10);
-      right = Math.max(10, innerWidth - mr.right + 10);
-    }
-    const drawer = $("pinsDrawer");
-    if (drawer && drawer.dataset.open === "true" && innerWidth >= 768) {
-      const dr = drawer.getBoundingClientRect();
-      if (dr.width > 40 && dr.left < innerWidth / 2) left = Math.max(left, dr.right + 8);
-      else if (dr.width > 40) right = Math.max(right, innerWidth - dr.left + 8);
-    }
-    chip.style.left = Math.round(left) + "px";
+    const text = $("filterSummaryText");
+    chip.classList.add("preview-search-filter");
     chip.style.right = "auto";
-    chip.style.maxWidth = Math.max(160, innerWidth - left - right) + "px";
+    chip.style.maxWidth = "none";
+
+    if (!sr.width || !map) return;
+    const natural = chip.getBoundingClientRect().width;
+    const gap = 6;
+    // Keep enough room to type in search while retaining the full existing controls.
+    const minimumSearch = innerWidth < 768 ? Math.min(96, sr.width * 0.3) : Math.max(160, sr.width * 0.4);
+    const available = Math.max(0, sr.width - gap - minimumSearch);
+    const chipWidth = Math.min(natural, available);
+    const searchWidth = Math.max(0, sr.width - chipWidth - gap);
+
+    chip.style.maxWidth = chipWidth + "px";
+    search.classList.add("preview-search-with-filter");
+    const mapRect = map.getBoundingClientRect();
+    search.style.setProperty("left", (sr.left - mapRect.left - map.clientLeft) + "px", "important");
+    search.style.setProperty("right", "auto", "important");
+    search.style.setProperty("transform", "none", "important");
+    search.style.setProperty("width", searchWidth + "px", "important");
+
+    chip.style.left = (sr.right - chip.getBoundingClientRect().width) + "px";
+    chip.style.top = Math.round(sr.top + (sr.height - chip.getBoundingClientRect().height) / 2) + "px";
+
+    // The results list retains the original full search-row width.
+    if (dropdown) {
+      dropdown.style.left = "0px";
+      dropdown.style.right = "auto";
+      dropdown.style.width = sr.width + "px";
+    }
+    if (text) text.title = text.textContent;
   }
 
   function updateChip() {
     const chip = $("filterSummaryChip");
     if (!chip || !DATA) return;
     const parts = activeParts();
-    if (!parts.length) { chip.hidden = true; return; }
+    if (!parts.length) { chip.hidden = true; placeChip(); return; }
     chip.hidden = false;
     const total = matchingShown().total;
     const shown = parts.slice(0, innerWidth < 768 ? 2 : 4);
     const extra = parts.length - shown.length;
     const prefix = startupStillApplied() ? "Startup filters: " : "";
-    $("filterSummaryText").textContent = prefix + shown.join(" · ") + (extra > 0 ? " · +" + extra + " more" : "") + " · " + total + (total === 1 ? " pin" : " pins");
+    const label = el("span", { class: "preview-filter-label", text: prefix + shown.join(" · ") + (extra > 0 ? " · +" + extra + " more" : "") });
+    const count = el("span", { class: "preview-filter-count", text: " · " + total + (total === 1 ? " pin" : " pins") });
+    $("filterSummaryText").replaceChildren(label, count);
     placeChip();
   }
 
@@ -738,6 +760,21 @@
     + "#previewCorpsFilters{margin:8px 0 12px}#previewCorpsFilters .preview-corps-filter-title{font-weight:800;font-size:.9rem;color:var(--ink)}"
     + "#previewCorpsFilters #coeFilters{margin-top:4px}#previewStatusEmpty{margin:6px 0}";
   style.textContent += "#moreFiltersBody #onlyVideos span:not(.more-count),#moreFiltersBody #onlyUnwatched span:not(.more-count){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}";
+  style.textContent +=
+    "#filterSummaryChip.preview-search-filter{box-sizing:border-box;flex-wrap:nowrap;white-space:nowrap;min-width:0;z-index:48;}" +
+    "#filterSummaryChip.preview-search-filter #filterSummaryText{display:flex;align-items:center;flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-align:left;}" +
+    "#filterSummaryChip .preview-filter-label{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
+    "#filterSummaryChip .preview-filter-count{flex:0 0 auto;white-space:pre;}" +
+    "#filterSummaryChip.preview-search-filter #filterSummaryClear{flex:0 0 auto;white-space:nowrap;}" +
+    "@media(max-width:767px){.map-float-search.preview-search-with-filter input{padding-left:32px;padding-right:8px;}.map-float-search.preview-search-with-filter svg{left:9px;width:18px;}#filterSummaryChip.preview-search-filter{gap:4px;padding-left:8px;padding-right:4px;}#filterSummaryChip.preview-search-filter #filterSummaryText{padding-left:0;padding-right:0;}#filterSummaryChip.preview-search-filter #filterSummaryClear{padding-left:8px;padding-right:8px;}}" ;
   document.head.append(style);
   window.addEventListener("resize", placeChip);
+  window.addEventListener("orientationchange", placeChip);
+  document.addEventListener("transitionend", (e) => {
+    if (e.target === $("pinsDrawer")) placeChip();
+  });
+  const chipDrawer = $("pinsDrawer");
+  if (chipDrawer) new MutationObserver(() => requestAnimationFrame(placeChip)).observe(chipDrawer, { attributes: true, attributeFilter: ["data-open"] });
+  const chipLayers = $("mapLayersPanel");
+  if (chipLayers) new MutationObserver(() => requestAnimationFrame(placeChip)).observe(chipLayers, { attributes: true, attributeFilter: ["class", "hidden"] });
 })();
