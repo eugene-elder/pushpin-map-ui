@@ -10,7 +10,7 @@ const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"
 const data = require(path.join(root, "assets", "visited-map-data.js"));
 const visitedJs = fs.readFileSync(path.join(root, "assets", "visited-map.js"), "utf8");
 
-test("app.html and index.html ship HDT Pin Map v2027.01.01.12 My Visited Map", () => {
+test("app.html and index.html ship HDT Pin Map v2027.01.01.14 My Visited Map", () => {
   assert.equal(html, indexHtml);
   assert.match(html, /const UI_VERSION = "v2026\.12\.29\.2"/);
   assert.match(html, /<title>HDT Pin Map · v2026\.12\.29\.2<\/title>/);

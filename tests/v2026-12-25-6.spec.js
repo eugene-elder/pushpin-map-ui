@@ -389,7 +389,7 @@ test("approved pushpin glyphs replace map numbers and keep numbers in Pin Detail
   const errors = attachConsoleGuard(page);
   await mockVeteranApi(page, { role: "admin", isVeteran: true });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.12");
+  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.14");
 
   await revealMapPin(page, "m70");
   const commercial = page.locator('#mainLeaflet .mpin[data-key="m70"]');
