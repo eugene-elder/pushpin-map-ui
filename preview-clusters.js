@@ -79,7 +79,7 @@
       return { x: m.left - box.left + p.x, y: m.top - box.top + p.y };
     }
     const svg = document.getElementById("usmap");
-    const r = svg.getBoundingClientRect();
+    const r = typeof outlineMapRect === "function" ? outlineMapRect() : svg.getBoundingClientRect();
     return {
       x: r.left - box.left + (center[0] - mapView.x) / mapView.w * r.width,
       y: r.top - box.top + (center[1] - mapView.y) / mapView.h * r.height

@@ -2469,6 +2469,9 @@
   .pin-nav-media { display:block; width:100%; max-height:65vh; object-fit:contain; }
   .pin-nav-external { display:inline-flex; align-items:center; min-height:48px; margin-top:12px; font-weight:800; }
 
+  html.main-layer-outline #usmap.outline-expanded {
+    position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; z-index: 1;
+  }
 </style>
 <link rel="stylesheet" href="held-review.css"/>
 </head>
@@ -7346,6 +7349,14 @@ function coeCanvasPoint(lat, lon) {
   const svg = $("usmap"), canvas = $("coeLayer");
   const [x, y] = project(lat, lon);
   const r = svg.getBoundingClientRect();
+  if (svg.classList.contains("outline-expanded")) {
+    const frame = outlineMapRect();
+    return {
+      x: frame.left - r.left + ((x - mapView.x) / mapView.w) * frame.width,
+      y: frame.top - r.top + ((y - mapView.y) / mapView.h) * frame.height,
+      w: r.width, h: r.height,
+    };
+  }
   return {
     x: ((x - mapView.x) / mapView.w) * r.width,
     y: ((y - mapView.y) / mapView.h) * r.height,
@@ -9404,7 +9415,7 @@ function clientToLatLon(clientX, clientY) {
   }
   const svg = $("usmap");
   if (!svg) return null;
-  const r = svg.getBoundingClientRect();
+  const r = outlineMapRect();
   if (!r.width || !r.height) return null;
   const x = mapView.x + (clientX - r.left) / r.width * mapView.w;
   const y = mapView.y + (clientY - r.top) / r.height * mapView.h;
@@ -9827,7 +9838,7 @@ function updateMapPinch() {
   if (!mapPinch || pts.length < 2) return;
   const svg = $("usmap");
   if (!svg) return;
-  const r = svg.getBoundingClientRect();
+  const r = outlineMapRect();
   if (!r.width || !r.height) return;
   const a = pts[0], b = pts[1];
   const dist = Math.max(1, mapPointerDistance(a, b));
@@ -10713,7 +10724,7 @@ function nearerCoePark(clientX, clientY, p) {
   const park = hitCoePark(clientX, clientY);
   if (!park || !hasLatLon(park)) return null;
   const pinPt = coeCanvasPoint(p.lat, p.lon), coePt = coeCanvasPoint(park.lat, park.lon);
-  const box = $("usmap").getBoundingClientRect();
+  const box = outlineMapRect();
   const x = clientX - box.left, y = clientY - box.top;
   return Math.hypot(coePt.x - x, coePt.y - y) <= Math.hypot(pinPt.x - x, pinPt.y - y) ? park : null;
 }
@@ -10759,7 +10770,7 @@ function project(lat, lon) {
 let mapView = { x: 0, y: 0, w: PROJ.W, h: PROJ.H }, mapSel = null;
 function mapZoom() { return PROJ.W / mapView.w; }
 // Outline pins stay a constant screen unit via pinScale(); visual size then follows the live zoom curve.
-function pinScale() { const px = $("usmap").getBoundingClientRect().width || PROJ.W; return mapView.w / px; }
+function pinScale() { const px = outlineMapRect().width || PROJ.W; return mapView.w / px; }
 const PIN_HEIGHT_POINTS = [[4, 50], [6, 48], [7, 46], [8, 42], [9, 40], [10, 36], [11, 32], [14, 28]];
 const PIN_DETAIL_ZOOM = 8;
 const PIN_CLUSTER_ZOOM = 6.5;
@@ -11307,7 +11318,7 @@ function zoomIntoPinCluster(members) {
 }
 function outlineScreenPoint(lat, lon) {
   const svg = $("usmap");
-  const r = svg ? svg.getBoundingClientRect() : { width: PROJ.W, height: PROJ.H };
+  const r = svg ? outlineMapRect() : { width: PROJ.W, height: PROJ.H };
   const [x, y] = project(lat, lon);
   return {
     x: ((x - mapView.x) / mapView.w) * (r.width || PROJ.W),
@@ -11318,7 +11329,7 @@ function outlineScreenPoint(lat, lon) {
 }
 function syncMapLabelScale() {
   // Keep state/province/country labels readable: they may grow a little while zooming, then cap so deep local zooms stay clean.
-  const px = $("usmap").getBoundingClientRect().width || PROJ.W;
+  const px = outlineMapRect().width || PROJ.W;
   const unitPx = px / mapView.w;
   const setSize = (sel, base, maxPx) => {
     const screen = Math.min(maxPx, base * unitPx);
@@ -11334,6 +11345,43 @@ function syncZoomButtons() {
   const zin = $("zoomIn"), zout = $("zoomOut");
   if (zin) zin.disabled = z >= MAP_MAX_ZOOM - 0.001;
   if (zout) zout.disabled = z <= 1.001;
+}
+const PHONE_MAP_QUERY = "(max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse)";
+function phoneMapLayout() {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(PHONE_MAP_QUERY).matches;
+}
+function originalOutlineFrame() {
+  const wrap = $("mapWrap").getBoundingClientRect();
+  const scale = Math.min(wrap.width / PROJ.W, wrap.height / PROJ.H);
+  const width = PROJ.W * scale, height = PROJ.H * scale;
+  const left = wrap.left + (wrap.width - width) / 2;
+  const top = wrap.top + (wrap.height - height) / 2;
+  return { left, top, width, height, right: left + width, bottom: top + height };
+}
+// Keep the original map frame for coordinates, pin sizes, and gesture distances.
+function outlineMapRect() {
+  const svg = $("usmap");
+  if (!svg.classList.contains("outline-expanded")) return svg.getBoundingClientRect();
+  const actual = svg.getBoundingClientRect();
+  return actual.width && actual.height ? originalOutlineFrame() : actual;
+}
+function renderOutlineViewBox(x, y, w, h) {
+  const svg = $("usmap"), wrap = $("mapWrap");
+  const bounds = wrap ? wrap.getBoundingClientRect() : null;
+  const expand = !!(bounds && bounds.width && bounds.height && phoneMapLayout() && w < PROJ.W - 0.5);
+  svg.classList.toggle("outline-expanded", expand);
+  if (expand) {
+    const frame = originalOutlineFrame();
+    const ux = w / frame.width, uy = h / frame.height;
+    svg.setAttribute("viewBox", [
+      x + (bounds.left - frame.left) * ux,
+      y + (bounds.top - frame.top) * uy,
+      bounds.width * ux,
+      bounds.height * uy
+    ].join(" "));
+  } else {
+    svg.setAttribute("viewBox", x + " " + y + " " + w + " " + h);
+  }
 }
 function invalidateMapSize() {
   try {
@@ -11358,7 +11406,7 @@ function setView(v) {
     hidePinClusterTip();
   }
   mapView = { x, y, w, h };
-  $("usmap").setAttribute("viewBox", x + " " + y + " " + w + " " + h);
+  renderOutlineViewBox(x, y, w, h);
   $("mapWrap").classList.toggle("zoomed", w < PROJ.W - 0.5);
   const s = pinScale();
   document.querySelectorAll("#pinLayer .mpin").forEach((g) => g.setAttribute("transform", "translate(" + g.dataset.x + " " + g.dataset.y + ") scale(" + s + ")"));
@@ -12354,7 +12402,7 @@ function initMap() {
   syncZoomButtons();
   syncMapLabelScale();
   const svg = $("usmap");
-  const toMap = (e) => { const r = svg.getBoundingClientRect(); return [mapView.x + (e.clientX - r.left) / r.width * mapView.w, mapView.y + (e.clientY - r.top) / r.height * mapView.h]; };
+  const toMap = (e) => { const r = outlineMapRect(); return [mapView.x + (e.clientX - r.left) / r.width * mapView.w, mapView.y + (e.clientY - r.top) / r.height * mapView.h]; };
   svg.addEventListener("dblclick", (e) => {
     e.preventDefault();
     if (movePinState) {
@@ -12396,7 +12444,7 @@ function initMap() {
       moveMovingPinPointer(e);
       return;
     }
-    if (!drag) return; const r = svg.getBoundingClientRect();
+    if (!drag) return; const r = outlineMapRect();
     const dx = (e.clientX - drag.x) / r.width * drag.v.w, dy = (e.clientY - drag.y) / r.height * drag.v.h;
     if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
     setView({ x: drag.v.x - dx, y: drag.v.y - dy, w: drag.v.w });
@@ -12463,7 +12511,7 @@ function initMap() {
     }
     const overPin = e.target.closest && e.target.closest(".mpin");
     if (overPin && overPin.dataset && overPin.dataset.x && overPin.dataset.y) {
-      const box = svg.getBoundingClientRect();
+      const box = outlineMapRect();
       const x = e.clientX - box.left, y = e.clientY - box.top;
       const pinScreen = {
         x: ((Number(overPin.dataset.x) - mapView.x) / mapView.w) * box.width,
@@ -18996,6 +19044,7 @@ function syncLayerSwitcherUi() {
   if (wrap) wrap.dataset.layer = mainLayer;
   const leafletEl = $("mainLeaflet");
   if (leafletEl) leafletEl.dataset.layer = mainLayer;
+  if (typeof window.schedulePhoneMapSize === "function") window.schedulePhoneMapSize();
 }
 function fallbackToOutline(reason) {
   if (mainLayer === "outline") return;
@@ -22563,6 +22612,55 @@ function initHdtDriverFeatures() {
 function hardReload() { location.replace(location.pathname + "?v=" + Date.now()); }
 document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
 initMap();
+
+(function () {
+  let frame = 0, timer = 0;
+  function refreshPhoneMapSize() {
+    if (typeof mainLeaflet !== "undefined" && mainLeaflet && typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet()) {
+      const el = mainLeaflet.getContainer(), r = el.getBoundingClientRect();
+      if (r.width && r.height) {
+        try { mainLeaflet.invalidateSize({ animate: false }); } catch (_) {}
+      }
+    }
+    const svg = $("usmap");
+    if (svg && $("mapWrap")) {
+      const before = svg.getAttribute("viewBox"), wasExpanded = svg.classList.contains("outline-expanded");
+      renderOutlineViewBox(mapView.x, mapView.y, mapView.w, mapView.h);
+      const svgRect = svg.getBoundingClientRect();
+      if ((before !== svg.getAttribute("viewBox") || wasExpanded !== svg.classList.contains("outline-expanded") || svgRect.width !== lastOutlineWidth || svgRect.height !== lastOutlineHeight) &&
+          !(typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet())) {
+        const s = pinScale();
+        document.querySelectorAll("#pinLayer .mpin, #bridgeLayer .bridge-hazard").forEach((g) =>
+          g.setAttribute("transform", "translate(" + g.dataset.x + " " + g.dataset.y + ") scale(" + s + ")"));
+        syncMapLabelScale();
+        drawCoeLayer();
+      }
+      lastOutlineWidth = svgRect.width;
+      lastOutlineHeight = svgRect.height;
+    }
+  }
+  let lastOutlineWidth = -1, lastOutlineHeight = -1;
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; refreshPhoneMapSize(); });
+    clearTimeout(timer);
+    timer = setTimeout(refreshPhoneMapSize, 250);
+  }
+  window.schedulePhoneMapSize = schedule;
+  window.addEventListener("load", schedule);
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  window.addEventListener("pageshow", schedule);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", schedule);
+  if (typeof ResizeObserver !== "undefined" && $("mapWrap")) {
+    let size = "";
+    new ResizeObserver(() => {
+      const r = $("mapWrap").getBoundingClientRect();
+      const next = r.width + "x" + r.height;
+      if (next !== size) { size = next; schedule(); }
+    }).observe($("mapWrap"));
+  }
+  schedule();
+})();
 initMainMapUi();
 initSettings();
 bindProfilePhotoControls();

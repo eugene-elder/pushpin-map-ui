@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2026.12.29.19</title>
+<title>HDT Pin Map · v2026.12.31.1</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.29.19"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2026.12.31.1"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1575,7 +1575,7 @@
     #pinDetailsPanel[data-dock="bottom"] .pin-details-cols { grid-template-columns: 1fr; }
   }
 
-  /* ---------- Full-screen interactive map (v2026.12.29.19) ---------- */
+  /* ---------- Full-screen interactive map (v2026.12.31.1) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2104,7 +2104,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2026.12.29.19) ---------- */
+  /* ---------- My Visited Map (v2026.12.31.1) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2179,7 +2179,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2026.12.29.19 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2026.12.31.1 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2273,7 +2273,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2026.12.29.19 driver reports, badges, admin review ---------- */
+  /* ---------- v2026.12.31.1 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2486,6 +2486,9 @@
   .pin-nav-media { display:block; width:100%; max-height:65vh; object-fit:contain; }
   .pin-nav-external { display:inline-flex; align-items:center; min-height:48px; margin-top:12px; font-weight:800; }
 
+  html.main-layer-outline #usmap.outline-expanded {
+    position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; z-index: 1;
+  }
 </style>
 <link rel="stylesheet" href="held-review.css"/>
 </head>
@@ -2570,7 +2573,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.29.19</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2026.12.31.1</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2622,7 +2625,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2026.12.29.19</span>
+        <span class="ver-label js-ver" id="uiVer">v2026.12.31.1</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2864,7 +2867,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.29.19</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2026.12.31.1</span></div>
     </section>
   </div>
 
@@ -3414,7 +3417,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.29.19</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2026.12.31.1</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3813,7 +3816,7 @@
 <script src="held-review.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2026.12.29.19";
+const UI_VERSION = "v2026.12.31.1";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -7363,6 +7366,14 @@ function coeCanvasPoint(lat, lon) {
   const svg = $("usmap"), canvas = $("coeLayer");
   const [x, y] = project(lat, lon);
   const r = svg.getBoundingClientRect();
+  if (svg.classList.contains("outline-expanded")) {
+    const frame = outlineMapRect();
+    return {
+      x: frame.left - r.left + ((x - mapView.x) / mapView.w) * frame.width,
+      y: frame.top - r.top + ((y - mapView.y) / mapView.h) * frame.height,
+      w: r.width, h: r.height,
+    };
+  }
   return {
     x: ((x - mapView.x) / mapView.w) * r.width,
     y: ((y - mapView.y) / mapView.h) * r.height,
@@ -9420,7 +9431,7 @@ function clientToLatLon(clientX, clientY) {
   }
   const svg = $("usmap");
   if (!svg) return null;
-  const r = svg.getBoundingClientRect();
+  const r = outlineMapRect();
   if (!r.width || !r.height) return null;
   const x = mapView.x + (clientX - r.left) / r.width * mapView.w;
   const y = mapView.y + (clientY - r.top) / r.height * mapView.h;
@@ -9843,7 +9854,7 @@ function updateMapPinch() {
   if (!mapPinch || pts.length < 2) return;
   const svg = $("usmap");
   if (!svg) return;
-  const r = svg.getBoundingClientRect();
+  const r = outlineMapRect();
   if (!r.width || !r.height) return;
   const a = pts[0], b = pts[1];
   const dist = Math.max(1, mapPointerDistance(a, b));
@@ -10665,7 +10676,7 @@ function nearerCoePark(clientX, clientY, p) {
   const park = hitCoePark(clientX, clientY);
   if (!park || !hasLatLon(park)) return null;
   const pinPt = coeCanvasPoint(p.lat, p.lon), coePt = coeCanvasPoint(park.lat, park.lon);
-  const box = $("usmap").getBoundingClientRect();
+  const box = outlineMapRect();
   const x = clientX - box.left, y = clientY - box.top;
   return Math.hypot(coePt.x - x, coePt.y - y) <= Math.hypot(pinPt.x - x, pinPt.y - y) ? park : null;
 }
@@ -10711,7 +10722,7 @@ function project(lat, lon) {
 let mapView = { x: 0, y: 0, w: PROJ.W, h: PROJ.H }, mapSel = null;
 function mapZoom() { return PROJ.W / mapView.w; }
 // Outline pins stay a constant screen unit via pinScale(); visual size then follows the live zoom curve.
-function pinScale() { const px = $("usmap").getBoundingClientRect().width || PROJ.W; return mapView.w / px; }
+function pinScale() { const px = outlineMapRect().width || PROJ.W; return mapView.w / px; }
 const PIN_HEIGHT_POINTS = [[4, 50], [6, 48], [7, 46], [8, 42], [9, 40], [10, 36], [11, 32], [14, 28]];
 const PIN_DETAIL_ZOOM = 8;
 const PIN_CLUSTER_ZOOM = 6.5;
@@ -11259,7 +11270,7 @@ function zoomIntoPinCluster(members) {
 }
 function outlineScreenPoint(lat, lon) {
   const svg = $("usmap");
-  const r = svg ? svg.getBoundingClientRect() : { width: PROJ.W, height: PROJ.H };
+  const r = svg ? outlineMapRect() : { width: PROJ.W, height: PROJ.H };
   const [x, y] = project(lat, lon);
   return {
     x: ((x - mapView.x) / mapView.w) * (r.width || PROJ.W),
@@ -11270,7 +11281,7 @@ function outlineScreenPoint(lat, lon) {
 }
 function syncMapLabelScale() {
   // Keep state/province/country labels readable: they may grow a little while zooming, then cap so deep local zooms stay clean.
-  const px = $("usmap").getBoundingClientRect().width || PROJ.W;
+  const px = outlineMapRect().width || PROJ.W;
   const unitPx = px / mapView.w;
   const setSize = (sel, base, maxPx) => {
     const screen = Math.min(maxPx, base * unitPx);
@@ -11286,6 +11297,43 @@ function syncZoomButtons() {
   const zin = $("zoomIn"), zout = $("zoomOut");
   if (zin) zin.disabled = z >= MAP_MAX_ZOOM - 0.001;
   if (zout) zout.disabled = z <= 1.001;
+}
+const PHONE_MAP_QUERY = "(max-width: 767px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse)";
+function phoneMapLayout() {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(PHONE_MAP_QUERY).matches;
+}
+function originalOutlineFrame() {
+  const wrap = $("mapWrap").getBoundingClientRect();
+  const scale = Math.min(wrap.width / PROJ.W, wrap.height / PROJ.H);
+  const width = PROJ.W * scale, height = PROJ.H * scale;
+  const left = wrap.left + (wrap.width - width) / 2;
+  const top = wrap.top + (wrap.height - height) / 2;
+  return { left, top, width, height, right: left + width, bottom: top + height };
+}
+// Keep the original map frame for coordinates, pin sizes, and gesture distances.
+function outlineMapRect() {
+  const svg = $("usmap");
+  if (!svg.classList.contains("outline-expanded")) return svg.getBoundingClientRect();
+  const actual = svg.getBoundingClientRect();
+  return actual.width && actual.height ? originalOutlineFrame() : actual;
+}
+function renderOutlineViewBox(x, y, w, h) {
+  const svg = $("usmap"), wrap = $("mapWrap");
+  const bounds = wrap ? wrap.getBoundingClientRect() : null;
+  const expand = !!(bounds && bounds.width && bounds.height && phoneMapLayout() && w < PROJ.W - 0.5);
+  svg.classList.toggle("outline-expanded", expand);
+  if (expand) {
+    const frame = originalOutlineFrame();
+    const ux = w / frame.width, uy = h / frame.height;
+    svg.setAttribute("viewBox", [
+      x + (bounds.left - frame.left) * ux,
+      y + (bounds.top - frame.top) * uy,
+      bounds.width * ux,
+      bounds.height * uy
+    ].join(" "));
+  } else {
+    svg.setAttribute("viewBox", x + " " + y + " " + w + " " + h);
+  }
 }
 function invalidateMapSize() {
   try {
@@ -11310,7 +11358,7 @@ function setView(v) {
     hidePinClusterTip();
   }
   mapView = { x, y, w, h };
-  $("usmap").setAttribute("viewBox", x + " " + y + " " + w + " " + h);
+  renderOutlineViewBox(x, y, w, h);
   $("mapWrap").classList.toggle("zoomed", w < PROJ.W - 0.5);
   const s = pinScale();
   document.querySelectorAll("#pinLayer .mpin").forEach((g) => g.setAttribute("transform", "translate(" + g.dataset.x + " " + g.dataset.y + ") scale(" + s + ")"));
@@ -12305,7 +12353,7 @@ function initMap() {
   syncZoomButtons();
   syncMapLabelScale();
   const svg = $("usmap");
-  const toMap = (e) => { const r = svg.getBoundingClientRect(); return [mapView.x + (e.clientX - r.left) / r.width * mapView.w, mapView.y + (e.clientY - r.top) / r.height * mapView.h]; };
+  const toMap = (e) => { const r = outlineMapRect(); return [mapView.x + (e.clientX - r.left) / r.width * mapView.w, mapView.y + (e.clientY - r.top) / r.height * mapView.h]; };
   svg.addEventListener("dblclick", (e) => {
     e.preventDefault();
     if (movePinState) {
@@ -12347,7 +12395,7 @@ function initMap() {
       moveMovingPinPointer(e);
       return;
     }
-    if (!drag) return; const r = svg.getBoundingClientRect();
+    if (!drag) return; const r = outlineMapRect();
     const dx = (e.clientX - drag.x) / r.width * drag.v.w, dy = (e.clientY - drag.y) / r.height * drag.v.h;
     if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
     setView({ x: drag.v.x - dx, y: drag.v.y - dy, w: drag.v.w });
@@ -12414,7 +12462,7 @@ function initMap() {
     }
     const overPin = e.target.closest && e.target.closest(".mpin");
     if (overPin && overPin.dataset && overPin.dataset.x && overPin.dataset.y) {
-      const box = svg.getBoundingClientRect();
+      const box = outlineMapRect();
       const x = e.clientX - box.left, y = e.clientY - box.top;
       const pinScreen = {
         x: ((Number(overPin.dataset.x) - mapView.x) / mapView.w) * box.width,
@@ -18952,6 +19000,7 @@ function syncLayerSwitcherUi() {
   if (wrap) wrap.dataset.layer = mainLayer;
   const leafletEl = $("mainLeaflet");
   if (leafletEl) leafletEl.dataset.layer = mainLayer;
+  if (typeof window.schedulePhoneMapSize === "function") window.schedulePhoneMapSize();
 }
 function fallbackToOutline(reason) {
   if (mainLayer === "outline") return;
@@ -20204,7 +20253,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2026.12.29.19 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2026.12.31.1 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -21788,7 +21837,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2026.12.29.19 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2026.12.31.1 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
@@ -22480,6 +22529,55 @@ function initHdtDriverFeatures() {
 function hardReload() { location.replace(location.pathname + "?v=" + Date.now()); }
 document.querySelectorAll(".js-ver").forEach((n) => { n.textContent = UI_VERSION; });
 initMap();
+
+(function () {
+  let frame = 0, timer = 0;
+  function refreshPhoneMapSize() {
+    if (typeof mainLeaflet !== "undefined" && mainLeaflet && typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet()) {
+      const el = mainLeaflet.getContainer(), r = el.getBoundingClientRect();
+      if (r.width && r.height) {
+        try { mainLeaflet.invalidateSize({ animate: false }); } catch (_) {}
+      }
+    }
+    const svg = $("usmap");
+    if (svg && $("mapWrap")) {
+      const before = svg.getAttribute("viewBox"), wasExpanded = svg.classList.contains("outline-expanded");
+      renderOutlineViewBox(mapView.x, mapView.y, mapView.w, mapView.h);
+      const svgRect = svg.getBoundingClientRect();
+      if ((before !== svg.getAttribute("viewBox") || wasExpanded !== svg.classList.contains("outline-expanded") || svgRect.width !== lastOutlineWidth || svgRect.height !== lastOutlineHeight) &&
+          !(typeof mainMapIsLeaflet === "function" && mainMapIsLeaflet())) {
+        const s = pinScale();
+        document.querySelectorAll("#pinLayer .mpin, #bridgeLayer .bridge-hazard").forEach((g) =>
+          g.setAttribute("transform", "translate(" + g.dataset.x + " " + g.dataset.y + ") scale(" + s + ")"));
+        syncMapLabelScale();
+        drawCoeLayer();
+      }
+      lastOutlineWidth = svgRect.width;
+      lastOutlineHeight = svgRect.height;
+    }
+  }
+  let lastOutlineWidth = -1, lastOutlineHeight = -1;
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; refreshPhoneMapSize(); });
+    clearTimeout(timer);
+    timer = setTimeout(refreshPhoneMapSize, 250);
+  }
+  window.schedulePhoneMapSize = schedule;
+  window.addEventListener("load", schedule);
+  window.addEventListener("resize", schedule);
+  window.addEventListener("orientationchange", schedule);
+  window.addEventListener("pageshow", schedule);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", schedule);
+  if (typeof ResizeObserver !== "undefined" && $("mapWrap")) {
+    let size = "";
+    new ResizeObserver(() => {
+      const r = $("mapWrap").getBoundingClientRect();
+      const next = r.width + "x" + r.height;
+      if (next !== size) { size = next; schedule(); }
+    }).observe($("mapWrap"));
+  }
+  schedule();
+})();
 initMainMapUi();
 initSettings();
 bindProfilePhotoControls();
