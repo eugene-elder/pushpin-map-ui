@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2027.01.01.4</title>
+<title>HDT Pin Map · v2027.01.01.5</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2027.01.01.4"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2027.01.01.5"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1577,7 +1577,7 @@
   #pinDetailsPanel .pin-details-title-area + .pin-details-body { padding-top: 8px; }
   #pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-title-area + .pin-details-body { padding-top: 8px; }
   #pinDetailsPanel .pin-details-body > .pin-details-action-bar:first-child { margin-top: 0; }
-  /* ---------- Full-screen interactive map (v2027.01.01.4) ---------- */
+  /* ---------- Full-screen interactive map (v2027.01.01.5) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2106,7 +2106,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2027.01.01.4) ---------- */
+  /* ---------- My Visited Map (v2027.01.01.5) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2181,7 +2181,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2027.01.01.4 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2027.01.01.5 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2275,7 +2275,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2027.01.01.4 driver reports, badges, admin review ---------- */
+  /* ---------- v2027.01.01.5 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2491,6 +2491,11 @@
   html.main-layer-outline #usmap.outline-expanded {
     position: absolute; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; z-index: 1;
   }
+
+  #fullNameBubble { position: fixed; z-index: 2147482000; box-sizing: border-box; width: max-content; max-width: min(340px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-wrap: anywhere; white-space: normal; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: var(--shadow-lg); font-size: .95rem; font-weight: 600; line-height: 1.35; text-align: left; }
+  @media (pointer: coarse) {
+    .pinhead .htitle, .maptip .nb-name, #newStopPlacement .new-stop-address { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  }
 </style>
 <link rel="stylesheet" href="held-review.css"/>
 </head>
@@ -2575,7 +2580,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2027.01.01.4</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2027.01.01.5</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2627,7 +2632,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2027.01.01.4</span>
+        <span class="ver-label js-ver" id="uiVer">v2027.01.01.5</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2869,7 +2874,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2027.01.01.4</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2027.01.01.5</span></div>
     </section>
   </div>
 
@@ -3419,7 +3424,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2027.01.01.4</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2027.01.01.5</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3818,7 +3823,7 @@
 <script src="held-review.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2027.01.01.4";
+const UI_VERSION = "v2027.01.01.5";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -20523,7 +20528,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2027.01.01.4 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2027.01.01.5 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -22107,7 +22112,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2027.01.01.4 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2027.01.01.5 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
@@ -22925,6 +22930,251 @@ $("dockList").addEventListener("click", () => { setPinsDrawer(true); resetPinsDr
 renderSignInState();
 if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
 else if (!inviteQueryToken() && !resetQueryToken() && getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
+</script>
+<script>
+/* ---------- Full names for truncated park and place labels ---------- */
+(function () {
+  const primary = [
+    ".pinhead .htitle", ".nb-name", ".approach-route-label", ".leaflet-tooltip.approach-label",
+    "#newStopPlacement .new-stop-address"
+  ];
+  const additional = [
+    ".tt > span:first-child", ".pin-details-title", "#parkMapTitle",
+    ".search-place-go", ".admin-user-name", ".held-name", ".admin-incomplete-item > b"
+  ];
+  const excluded = "#updated, .pinhead .hsub .meaning, #catTriggerLabel, #srcTriggerLabel, #statusTriggerLabel, #filterSummaryChip .preview-filter-label, input, textarea, select";
+  let selector = primary.concat(additional).join(",");
+  const managed = new WeakMap();
+  let bubble = null, press = null, dismissTap = null, suppressClick = false;
+
+  function discover() {
+    const found = primary.concat(additional);
+    const walk = rules => {
+      for (const rule of rules) {
+        if (rule.cssRules) walk(rule.cssRules);
+        const s = rule.style;
+        if (!s || !rule.selectorText) continue;
+        const clamp = s.getPropertyValue("-webkit-line-clamp") || s.getPropertyValue("line-clamp");
+        if (s.textOverflow === "ellipsis" || (clamp && clamp !== "none")) {
+          for (const part of rule.selectorText.split(",")) {
+            const p = part.trim();
+            if (p && !p.includes("::")) {
+              try { document.documentElement.matches(p); found.push(p); } catch (_) {}
+            }
+          }
+        }
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try { walk(sheet.cssRules); } catch (_) {}
+    }
+    selector = [...new Set(found)].join(",");
+  }
+
+  function annotate(node) {
+    if (!node || node.nodeType !== 1 || node.matches(excluded) || node.closest("#fullNameBubble")) return;
+    const full = String(node.dataset.fullName || node.textContent || "").trim();
+    const prev = managed.get(node);
+    if (!full) {
+      if (prev) {
+        if (node.getAttribute("title") === prev.full) node.removeAttribute("title");
+        if (node.getAttribute("aria-label") === prev.full) node.removeAttribute("aria-label");
+        managed.delete(node);
+        node.removeAttribute("data-full-name-label");
+      }
+      return;
+    }
+    const isPrimary = node.matches(primary.join(",")) || node.hasAttribute("data-full-name");
+    const oldTitle = node.getAttribute("title");
+    const oldAria = node.getAttribute("aria-label");
+    // Preserve richer existing descriptions outside the CSS-truncated name elements.
+    if (isPrimary || !oldTitle || (prev && oldTitle === prev.full)) {
+      if (oldTitle !== full) node.setAttribute("title", full);
+    }
+    if (isPrimary || !oldAria || (prev && oldAria === prev.full)) {
+      if (oldAria !== full) node.setAttribute("aria-label", full);
+    }
+    if (!node.hasAttribute("data-full-name-label")) node.setAttribute("data-full-name-label", "");
+    managed.set(node, { full });
+  }
+
+  function scan(root) {
+    if (!root) return;
+    if (root.nodeType === 3) root = root.parentElement;
+    if (!root || root.nodeType !== 1) return;
+    if (root.id === "fullNameBubble" || root.closest("#fullNameBubble")) return;
+    const parent = root.closest(selector + ",[data-full-name]");
+    if (parent) annotate(parent);
+    root.querySelectorAll(selector + ",[data-full-name]").forEach(annotate);
+  }
+
+  function detect(target) {
+    if (!(target instanceof Element)) return null;
+    let node = target.closest("[data-full-name-label],[data-full-name]");
+    if (!node) node = target.closest(selector);
+    if (node && !node.matches(excluded)) { annotate(node); return node; }
+    // Also cover name elements whose truncation is applied by an inline style.
+    for (let n = target, depth = 0; n && n !== document.body && depth < 4; n = n.parentElement, depth++) {
+      if (n.matches(excluded)) return null;
+      const c = typeof n.className === "string" ? n.className + " " + n.id : (n.id || "");
+      if (!/(name|title|place|park|label)/i.test(c)) continue;
+      const cs = getComputedStyle(n);
+      if (cs.textOverflow === "ellipsis" || (cs.webkitLineClamp && cs.webkitLineClamp !== "none") ||
+          (cs.lineClamp && cs.lineClamp !== "none")) {
+        if (!n.querySelector("button,input,a,select,textarea")) { annotate(n); return n; }
+      }
+    }
+    return null;
+  }
+
+  function truncated(node) {
+    if (!node) return false;
+    if (node.dataset.fullName && node.dataset.fullName !== node.textContent.trim()) return true;
+    return node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1;
+  }
+
+  function close() {
+    if (bubble) { bubble.remove(); bubble = null; }
+  }
+  function cancel() {
+    if (press) clearTimeout(press.timer);
+    press = null;
+  }
+  function show(node) {
+    annotate(node);
+    if (!node.isConnected || !truncated(node)) return false;
+    const full = node.dataset.fullName || node.textContent.trim();
+    if (!full) return false;
+    close();
+    bubble = document.createElement("div");
+    bubble.id = "fullNameBubble";
+    bubble.setAttribute("role", "tooltip");
+    bubble.textContent = full;
+    (document.fullscreenElement || document.body).appendChild(bubble);
+    const r = node.getBoundingClientRect();
+    const b = bubble.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const left = Math.max(8, Math.min(vw - b.width - 8, r.left + r.width / 2 - b.width / 2));
+    let top = r.top - b.height - 8;
+    if (top < 8) top = r.bottom + 8;
+    top = Math.max(8, Math.min(vh - b.height - 8, top));
+    bubble.style.left = left + "px";
+    bubble.style.top = top + "px";
+    return true;
+  }
+  function stop(e) {
+    if (e.cancelable) e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+
+  window.addEventListener("pointerdown", e => {
+    suppressClick = false;
+    cancel();
+    dismissTap = null;
+    if (bubble) {
+      dismissTap = { id: e.pointerId, x: e.clientX, y: e.clientY, inside: bubble.contains(e.target), moved: false };
+      return;
+    }
+    if (e.pointerType !== "touch" || !e.isPrimary) return;
+    let node = detect(e.target);
+    // Touch adjustment can target the surrounding pin card instead of its name.
+    if (!node && e.target instanceof Element && e.target.matches("details.pin, .pinhead, .htext, .hline, .nb-row, .nb-main")) {
+      for (const candidate of e.target.querySelectorAll("[data-full-name-label]")) {
+        const r = candidate.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && truncated(candidate)) {
+          node = candidate;
+          break;
+        }
+      }
+    }
+    if (!node || !truncated(node)) return;
+    const state = { node, id: e.pointerId, x: e.clientX, y: e.clientY, shown: false, timer: 0 };
+    state.timer = setTimeout(() => {
+      if (press === state) state.shown = show(node);
+    }, 500);
+    press = state;
+  }, true);
+
+  window.addEventListener("pointermove", e => {
+    if (dismissTap && e.pointerId === dismissTap.id &&
+        Math.hypot(e.clientX - dismissTap.x, e.clientY - dismissTap.y) > 10) dismissTap.moved = true;
+    if (!press) return;
+    if (e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10 && !press.shown) cancel();
+  }, true);
+
+  window.addEventListener("pointerup", e => {
+    if (dismissTap && e.pointerId === dismissTap.id) {
+      const d = dismissTap;
+      dismissTap = null;
+      if (!d.moved) {
+        close();
+        if (d.inside) suppressClick = true;
+      }
+    }
+    if (!press || e.pointerId !== press.id) return;
+    if (press.shown) {
+      suppressClick = true;
+      clearTimeout(press.timer);
+      press = null;
+    } else cancel();
+  }, true);
+
+  window.addEventListener("pointercancel", e => {
+    if (dismissTap && e.pointerId === dismissTap.id) dismissTap = null;
+    if (press && e.pointerId === press.id) {
+      if (press.shown) suppressClick = true;
+      cancel();
+    }
+  }, true);
+
+  window.addEventListener("touchstart", e => {
+    if (e.touches && e.touches.length > 1 && press && !press.shown) cancel();
+  }, { capture: true, passive: true });
+
+  window.addEventListener("scroll", () => {
+    if (press && !press.shown) cancel();
+  }, { capture: true, passive: true });
+
+  window.addEventListener("contextmenu", e => {
+    if (press || (suppressClick && bubble)) stop(e);
+  }, true);
+
+  window.addEventListener("click", e => {
+    if (suppressClick) {
+      suppressClick = false;
+      stop(e);
+      return;
+    }
+    if (bubble && !dismissTap) close();
+  }, true);
+
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && bubble) close();
+  }, true);
+  window.addEventListener("resize", close);
+  document.addEventListener("mouseover", e => { detect(e.target); }, true);
+
+  discover();
+  scan(document.body);
+  new MutationObserver(records => {
+    const roots = new Set();
+    for (const r of records) {
+      if (r.type === "characterData") {
+        if (r.target.parentElement) roots.add(r.target.parentElement);
+      } else {
+        if (r.target instanceof Element && r.target.closest(selector + ",[data-full-name]")) roots.add(r.target);
+        for (const n of r.addedNodes) {
+          if (n.nodeType === 1) roots.add(n);
+          else if (n.parentElement) roots.add(n.parentElement);
+        }
+      }
+    }
+    for (const root of roots) if (root.isConnected) scan(root);
+  }).observe(document.body, { childList: true, characterData: true, subtree: true });
+
+  const refresh = () => { discover(); scan(document.body); };
+  window.addEventListener("load", refresh, { once: true });
+})();
 </script>
 <script defer src="preview-filters.js?v=20270101-2"></script>
 <script defer src="preview-filter-close.js?v=20261230-2"></script>
