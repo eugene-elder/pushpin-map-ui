@@ -5234,7 +5234,54 @@ const USER_PREF_SETTING_KEYS = [
   "tractorLengthFt", "trailerLengthFt", "rigLengthFt", "rigWidthFt", "rigHeightInches",
   "kingpinToAxleCenterFt", "grossCombinedWeightLbs", "heaviestAxleWeightLbs",
   "muteTrainHorn", "trainHornAlert", "hideTrainHornExplainer",
+  "startBridgeHazards", "startApproachRoutes", "startRoutes",
 ];
+const OVERLAY_PREF_KEYS = ["startBridgeHazards", "startApproachRoutes", "startRoutes"];
+let overlayPrefsAppliedSettings = null;
+let overlayPrefsAppliedUser = null;
+let overlayPrefsChangedThisSession = {};
+
+function overlayPreferencesIdentity() {
+  const s = getSession();
+  if (!s) return "";
+  const u = s.user && typeof s.user === "object" ? s.user : {};
+  return [s.role || "", u.id || "", u.email || "", s.token || ""].join("|");
+}
+
+function applyOverlayStartupSetting(key) {
+  if (key === "startBridgeHazards") {
+    if (typeof bridgesLayerPref !== "undefined") bridgesLayerPref = settings.startBridgeHazards ? "auto" : "off";
+    if (typeof syncBridgeToggleUi === "function") syncBridgeToggleUi();
+    if (typeof drawBridgeHazards === "function") drawBridgeHazards();
+    return;
+  }
+  if (typeof mainApproachesOn === "undefined" || typeof mainRoutesOn === "undefined") return;
+  if (key === "startApproachRoutes") mainApproachesOn = !!settings.startApproachRoutes;
+  if (key === "startRoutes") mainRoutesOn = !!settings.startRoutes;
+  mainTurningOn = !!(mainApproachesOn || mainRoutesOn);
+  turningOverlaysOn = mainTurningOn;
+  parkOverlayOverride = false;
+  syncRouteToggleUi();
+  if (parkMapPin) drawParkOverlays(parkMapPin);
+  if (DATA && typeof renderMainLeaflet === "function") renderMainLeaflet();
+}
+
+function applySyncedOverlayStartup(hydrateOnlyFirst) {
+  const identity = overlayPreferencesIdentity();
+  const first = !overlayPrefsAppliedSettings || overlayPrefsAppliedUser !== identity;
+  const previous = overlayPrefsAppliedSettings || {};
+  OVERLAY_PREF_KEYS.forEach((key) => {
+    const value = !!settings[key];
+    // Later background loads must not undo a temporary toolbar toggle unless the saved account value changed.
+    if (first || previous[key] !== value) applyOverlayStartupSetting(key);
+  });
+  overlayPrefsAppliedSettings = Object.fromEntries(OVERLAY_PREF_KEYS.map((k) => [k, !!settings[k]]));
+  overlayPrefsAppliedUser = identity;
+  OVERLAY_PREF_KEYS.forEach((key, i) => {
+    const input = $("set" + key.charAt(0).toUpperCase() + key.slice(1));
+    if (input) input.checked = !!settings[key];
+  });
+}
 const RIG_SYNC_KEYS = [
   "tractorLengthFt", "trailerLengthFt", "rigLengthFt", "rigWidthFt", "rigHeightInches",
   "kingpinToAxleCenterFt", "grossCombinedWeightLbs", "heaviestAxleWeightLbs",
@@ -5353,6 +5400,9 @@ function syncTrainHornPreferences(immediate) {
 }
 function clearUserPreferenceCache() {
   userPrefSyncReady = false;
+  overlayPrefsAppliedSettings = null;
+  overlayPrefsAppliedUser = null;
+  overlayPrefsChangedThisSession = {};
   userPrefPatchPending = null;
   clearTimeout(userPrefPatchTimer);
   userPrefPatchTimer = 0;
@@ -5368,8 +5418,9 @@ function clearUserPreferenceCache() {
   WATCH = {};
   lastHornPinKey = null;
   try { applyDisplay(); } catch (_) {}
+  try { OVERLAY_PREF_KEYS.forEach((key) => applyOverlayStartupSetting(key)); } catch (_) {}
 }
-async function hydrateUserPreferencesFromData(data) {
+async function hydrateUserPreferencesFromData(data, fromCache) {
   userPrefSyncReady = false;
   if (!canSyncAccountPreferences()) {
     USER_PREFERENCES = {};
@@ -5434,14 +5485,34 @@ async function hydrateUserPreferencesFromData(data) {
     migrate.train_horn_enabled = false;
   }
 
+  let overlayPrefsPresent = false;
+  if (!fromCache) {
+    OVERLAY_PREF_KEYS.forEach((key) => {
+      if (Object.prototype.hasOwnProperty.call(overlayPrefsChangedThisSession, key)) {
+        settings[key] = overlayPrefsChangedThisSession[key];
+        overlayPrefsPresent = true;
+      } else if (typeof prefs[key] === "boolean") {
+        settings[key] = prefs[key];
+        overlayPrefsPresent = true;
+      } else if (!rigPrefsUnknown) {
+        overlayPrefsPresent = true;
+        if (settings[key] === false) {
+          // Preserve a choice saved locally before these settings synced.
+          migrate[key] = false;
+        }
+      }
+    });
+  }
+
   if (typeof saveViewerWatched === "function") saveViewerWatched(WATCH || {});
-  if (serverRigHasValues(prefs.rig) || localRigSaved
+  if (overlayPrefsPresent || serverRigHasValues(prefs.rig) || localRigSaved
     || typeof prefs.train_horn_enabled === "boolean"
     || typeof prefs.train_horn_explainer_seen === "boolean"
     || localHornEnabled === false
     || localExplainerSeen) {
     saveSettings();
   }
+  applySyncedOverlayStartup(true);
   if (Object.keys(migrate).length) await patchUserPreferences(migrate);
   userPrefSyncReady = true;
 }
@@ -5733,14 +5804,14 @@ function resetCoeLoading() {
   coeFreshLoaded = false;
 }
 
-async function applyStartupData(j, coeState) {
+async function applyStartupData(j, coeState, fromCache) {
   applyVeteranFromPayload(j);
   DATA = j.pins;
   coeOn = savedCoeLayerOn();
   if (typeof syncCoeUi === "function") syncCoeUi();
   PERSONAL_PINS = Array.isArray(j.personal_pins) ? j.personal_pins : [];
   invalidatePinCaches();
-  await hydrateUserPreferencesFromData(j);
+  await hydrateUserPreferencesFromData(j, fromCache);
   if (typeof syncVisitedMapFromAccount === "function") syncVisitedMapFromAccount();
   if (isGuest()) WATCH = loadGuestWatched();
   else if (!WATCH || typeof WATCH !== "object") WATCH = currentWatchedMap(j);
@@ -5858,7 +5929,7 @@ async function load() {
         if (cached.coe && !COE) COE = cached.coe;
         startupShownFromCache = true;
         try {
-          await applyStartupData(cached.data, COE ? true : "pending");
+          await applyStartupData(cached.data, COE ? true : "pending", true);
         } catch (_) { startupShownFromCache = false; }
       }
     }
@@ -13169,6 +13240,7 @@ function fillSettingsInfo() {
   syncEditModeUi();
 }
 function applySetting(key) {
+  if (OVERLAY_PREF_KEYS.includes(key)) { syncOverlayPreference(key); return; }
   if (key === "theme" || key === "textSize") { applyDisplay(); if (key === "textSize") { sizeThumbs(document.querySelectorAll("#list .vid")); setView(mapView); } }
   else if (key === "satZoom") refreshSatelliteLinks();
   else if (key === "mapZoom") applyMapZoom();
@@ -13216,6 +13288,13 @@ function updateSetting(key, value) {
   settings[key] = v;
   saveSettings();
   applySetting(key);
+}
+
+function syncOverlayPreference(key) {
+  // Saving a startup default doesn't change the current view; only the next launch uses it.
+  if (overlayPrefsAppliedSettings) overlayPrefsAppliedSettings[key] = !!settings[key];
+  if (canSyncAccountPreferences()) overlayPrefsChangedThisSession[key] = !!settings[key];
+  queueUserPreferencePatch({ [key]: !!settings[key] }, true);
 }
 function resetSettings() {
   const before = settings;
@@ -13448,9 +13527,9 @@ const SETTING_INFO = [
   ['label[for="setTheme"]', "Theme", "Sunlight is a high-contrast light look that stays readable on a tablet in direct sun. Night is a dark look for after sundown. Match device follows your tablet or phone's own light or dark mode."],
   ['label[for="setSatZoom"]', "Satellite View zoom", ""],
   ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
-  ["label[for=\"setStartBridgeHazards\"]", "Bridge Hazards", "Show FHWA NBI bridge hazard markers. Auto-shown only when zoomed in to a local area around parks. Zoom in to enable Bridge Hazards. This sets whether bridges start on each time the app opens. The map toolbar button changes only the current view."],
-  ["label[for=\"setStartApproachRoutes\"]", "Approach Routes", "Approaches: Suggested Last-Mile Approach — verify posted signs. Turning overlays and highway approaches. Shows the dashed suggested approach line for the selected park when it has no highway-to-entrance routes. Applies each time the app opens; the Approach Routes toolbar button changes only the current view."],
-  ["label[for=\"setStartRoutes\"]", "Routes", "Highway-to-entrance, both directions. Shows the route lines, tight-turn tags, and site pads. Applies each time the app opens; the Routes toolbar button changes only the current view."],
+  ["label[for=\"setStartBridgeHazards\"]", "Bridge Hazards", "Show FHWA NBI bridge hazard markers. Auto-shown only when zoomed in to a local area around parks. Zoom in to enable Bridge Hazards. This sets whether bridges start on each time the app opens. The map toolbar button changes only the current view. Synced across your devices when you are signed in."],
+  ["label[for=\"setStartApproachRoutes\"]", "Approach Routes", "Approaches: Suggested Last-Mile Approach — verify posted signs. Turning overlays and highway approaches. Shows the dashed suggested approach line for the selected park when it has no highway-to-entrance routes. Applies each time the app opens; the Approach Routes toolbar button changes only the current view. Synced across your devices when you are signed in."],
+  ["label[for=\"setStartRoutes\"]", "Routes", "Highway-to-entrance, both directions. Shows the route lines, tight-turn tags, and site pads. Applies each time the app opens; the Routes toolbar button changes only the current view. Synced across your devices when you are signed in."],
   ['label[for="setMapZoom"]', "Default map zoom", "How far the map is zoomed in when the app opens. Whole map shows the US and southern Canada; bigger numbers start closer in. You can still zoom with + and − any time."],
   ['label[for="setShowDrafts"]', "Drafts (Draft-Pin Mode)", ""],
   ['label[for="setDaysNew"]', "Days shown as New", "A pin, park or video added within this many days gets a green NEW badge, and the Status filter's New choice shows just those."],
