@@ -100,7 +100,7 @@ async function boot(page, data, opts = {}) {
   });
   await mockApi(page, data);
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.2");
+  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.3");
   await expect(page.locator("#mainLeaflet")).toBeVisible();
   return errors;
 }

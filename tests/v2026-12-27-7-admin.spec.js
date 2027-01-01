@@ -88,11 +88,11 @@ async function boot(page, opts) {
   const captured = await mockAdminApi(page, opts);
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.2");
+  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.3");
   return { errors, captured };
 }
 
-test.describe("HDT Pin Map v2027.01.01.2 admin pending driver reports", () => {
+test.describe("HDT Pin Map v2027.01.01.3 admin pending driver reports", () => {
   test("admin login auto-opens Pending Driver Reports when at least one report is waiting", async ({ page }) => {
     const { errors, captured } = await boot(page, { role: "admin", reports: [PENDING_REPORT] });
     await expect(page.locator("#adminInvitesModal")).toBeVisible();
