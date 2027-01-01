@@ -3384,7 +3384,6 @@
       <li class="move-recalc-row" data-step="routes" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">Highway-to-entrance approaches &amp; swept path</div><p class="move-recalc-summary">Waiting to start</p></div></li>
       <li class="move-recalc-row" data-step="bridges" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">Bridge clearances &amp; weight limits</div><p class="move-recalc-summary">Waiting to start</p></div></li>
       <li class="move-recalc-row" data-step="railroads" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">Railroad &amp; train-horn check</div><p class="move-recalc-summary">Waiting to start</p></div></li>
-      <li class="move-recalc-row" data-step="videos" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">YouTube video lookup</div><p class="move-recalc-summary">Waiting to start</p></div></li>
       <li class="move-recalc-row" data-step="nearby" data-status="pending"><span class="move-recalc-icon" aria-hidden="true">•</span><div><div class="move-recalc-label">25-mile nearby big-rig RV parks</div><p class="move-recalc-summary">Waiting to start</p></div></li>
     </ol>
     <p id="movePinRecalcCommit" data-status="pending">Saving moved pin: waiting</p>
@@ -10374,7 +10373,6 @@ const MOVE_RECALC_STEPS = [
   ["routes", "Highway-to-entrance approaches & swept path"],
   ["bridges", "Bridge clearances & weight limits"],
   ["railroads", "Railroad & train-horn check"],
-  ["videos", "YouTube video lookup"],
   ["nearby", "25-mile nearby big-rig RV parks"],
 ];
 let movePinRecalc = null;
@@ -10421,7 +10419,6 @@ const MOVE_RECALC_BACKGROUND_TEXT = {
   routes: "Highway approaches: finishing in the background, check back shortly",
   bridges: "Bridges: finishing the clearance and weight check in the background",
   railroads: "Railroad check: finishing in the background, check back shortly",
-  videos: "Videos: still searching for clips of this park",
   nearby: "Nearby parks: finishing the search in the background",
 };
 function updateMovePinRecalcStep(step, status, summary, data) {
@@ -10628,7 +10625,7 @@ async function finishMovePinRecalcComplete(state, payload) {
   if (payload && payload.updated_at && DATA) DATA.updated_at = payload.updated_at;
   const bg = payload && payload.background && payload.background.message
     ? String(payload.background.message)
-    : "Full AI & video review queued on the server — usually completes within ~60 minutes";
+    : "Full AI review queued on the server — usually completes within ~60 minutes";
   showMovePinRecalcNotice(bg);
   const ok = $("movePinRecalcOk");
   if (ok) ok.textContent = "OK";
