@@ -135,7 +135,7 @@ test.describe("First-Run Rig Setup Wizard", () => {
     await expect(page.locator(".hdt-tag")).toHaveText("68+ ft HDT/big-rig");
     await expandFirstWarning(page);
     await expect(page.locator("#pinDetailsPanel .rig-badge")).toHaveCount(0);
-    // The pins list is built when the drawer opens (v2027.01.01.4+), and the wizard kept it closed.
+    // The pins list is built when the drawer opens (v2027.01.01.5+), and the wizard kept it closed.
     await openPinsDrawer(page);
     await expect(page.locator('#list details.pin[data-pin="1"] .warn-item.sev-clear')).toContainText("clearance is OK");
 
