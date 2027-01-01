@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2027.01.01.14</title>
+<title>HDT Pin Map · v2027.01.01.15</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2027.01.01.14"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2027.01.01.15"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1599,7 +1599,7 @@
   #pinDetailsPanel .pin-details-title-area + .pin-details-body { padding-top: 8px; }
   #pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-title-area + .pin-details-body { padding-top: 8px; }
   #pinDetailsPanel .pin-details-body > .pin-details-action-bar:first-child { margin-top: 0; }
-  /* ---------- Full-screen interactive map (v2027.01.01.14) ---------- */
+  /* ---------- Full-screen interactive map (v2027.01.01.15) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2128,7 +2128,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2027.01.01.14) ---------- */
+  /* ---------- My Visited Map (v2027.01.01.15) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2203,7 +2203,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2027.01.01.14 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2027.01.01.15 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2297,7 +2297,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2027.01.01.14 driver reports, badges, admin review ---------- */
+  /* ---------- v2027.01.01.15 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2547,6 +2547,39 @@
   html body #mapWrap.preview-map-controls .map-quick .map-overlay-btn svg { width: 20px; height: 20px; }
   .map-overlay-btn .map-overlay-caption { display: block; font-size: 10px; line-height: 11px; font-weight: 800; letter-spacing: 0; }
   html body #mapWrap.preview-map-controls .map-quick #bridgeZoomHint { display: none !important; }
+  /* ---------- SSB-256 park call flags ---------- */
+  .call-needed-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .call-needed-slot { display: contents; }
+  .call-needed-slot:empty { display: none; }
+  .call-needed-pill { position: relative; display: inline-flex; align-items: center; height: 36px; min-height: 36px; margin: 0; padding: 0 12px; border: 2px dashed #0f766e; border-radius: 999px; background: #fff; color: #0f766e; font-weight: 800; font-size: .92rem; cursor: pointer; white-space: nowrap; }
+  .call-needed-pill::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+  html[data-theme=night] .call-needed-pill { background: #374151; }
+  @media (prefers-color-scheme: dark) { html[data-theme=auto] .call-needed-pill { background: #374151; } }
+  @media (max-width: 640px) {
+    .call-needed-wrap { flex-direction: column; align-items: stretch; gap: 6px; }
+    .call-needed-wrap .call-needed-slot { display: flex; justify-content: flex-start; }
+    .call-needed-wrap .coe-call { width: 100%; }
+  }
+  .call-needed-card { position: fixed; z-index: 1200; background: var(--card); color: var(--ink); border: 1.5px solid #0f766e; border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  .call-needed-card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .call-needed-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  .call-needed-queue-link { margin-top: 8px; min-height: 44px; font-weight: 800; }
+  .cf-park-row { display: block; width: 100%; text-align: left; }
+  .cf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .cf-chip { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: .76rem; font-weight: 700; }
+  .cf-chip-suggested { border-style: dashed; }
+  .cf-flag { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px; margin: 0 0 8px; background: var(--card2); }
+  .cf-inactive { opacity: .65; }
+  .cf-actions, .cf-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .cf-inline > * { flex: 1 1 140px; min-width: 0; }
+  .cf-btn, #adminCallQueuePane button.cf-btn { min-height: 44px; min-width: 44px; padding: 6px 12px; font-weight: 800; }
+  .cf-btn.cf-primary { background: #0f766e; color: #fff; }
+  .cf-step { margin: 0 0 8px; }
+  .cf-step-q { font-weight: 700; margin: 6px 0 4px; }
+  #adminCallQueuePane input, #adminCallQueuePane select, #adminCallQueuePane textarea { min-height: 44px; }
+  .cf-detail-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .cf-section-head { display: flex; align-items: center; gap: 6px; }
+  #cfParkDetail { border-top: 2px solid var(--line); margin-top: 10px; padding-top: 6px; }
 </style>
 <link rel="stylesheet" href="held-review.css"/>
 </head>
@@ -2631,7 +2664,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2027.01.01.14</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2027.01.01.15</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2683,7 +2716,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2027.01.01.14</span>
+        <span class="ver-label js-ver" id="uiVer">v2027.01.01.15</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2898,6 +2931,7 @@
         <div class="toggles">
           <button type="button" class="xall" id="onlyVideos" aria-pressed="false" aria-label="Has videos" title="Has videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Has videos</span></button>
           <button type="button" class="xall" id="onlyUnwatched" aria-pressed="false" aria-label="Unwatched videos" title="Unwatched videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><mask id="uwSlash" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/><path d="M4.5 3.5l15 17" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask><g mask="url(#uwSlash)"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></g><path d="M4.5 3.5l15 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Unwatched</span></button>
+          <button type="button" class="xall hidden" id="onlyOpenCallFlags" hidden aria-pressed="false" aria-label="Has open call flags" title="Admin only. Show only parks with open call flags (queued or in progress)."><span>Has open call flags</span> <span class="lg-count" id="onlyOpenCallFlagsCount">(0)</span></button><button type="button" class="info-i" id="onlyOpenCallFlagsInfo" hidden aria-label="About Has open call flags" title="Admin only. Show only parks with open call flags (queued or in progress)."><span>i</span></button>
           <button type="button" class="xall hidden" id="showDrafts" hidden aria-pressed="true" aria-label="Drafts" title="Show the working draft pin from Site Builder (amber square)"><i class="draftkey" aria-hidden="true"></i><span>Drafts</span></button>
           <button type="button" class="xall" id="showCoe" aria-pressed="false" aria-label="COE Parks" title="Show USACE / COE campgrounds as a separate map layer"><i class="coekey" aria-hidden="true"></i><span>COE Parks</span></button>
           <span class="spacer"></span>
@@ -2925,7 +2959,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2027.01.01.14</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2027.01.01.15</span></div>
     </section>
   </div>
 
@@ -3478,7 +3512,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2027.01.01.14</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2027.01.01.15</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3608,20 +3642,42 @@
       <div id="adminIncompleteList"></div>
     </div>
     <div id="adminCallQueuePane" class="hidden">
-      <p class="small">Parks waiting for a phone check. This list does not place calls. Use the script, then add or update a park when you are ready.</p>
-      <div class="call-script" id="adminCallScript"></div>
-      <form id="adminCallQueueForm">
-        <h3>Add or update a queued park</h3>
-        <div class="admin-invite-grid">
-          <div class="tester-field"><label for="callQueuePinId">Park number or id</label><input id="callQueuePinId" type="text" maxlength="40"/></div>
-          <div class="tester-field"><label for="callQueuePinName">Park name</label><input id="callQueuePinName" type="text" maxlength="120"/></div>
-          <div class="tester-field"><label for="callQueuePhone">Phone</label><input id="callQueuePhone" type="tel" maxlength="40"/></div>
-          <div class="tester-field"><label for="callQueueNotes">Notes</label><input id="callQueueNotes" type="text" maxlength="240"/></div>
-        </div>
-        <button type="submit" id="adminCallQueueSave">Add / Update Park</button>
-      </form>
+      <div class="cf-section-head"><p class="small">Parks with call flags, one row per park. Tap a park to see its flags, log a call, and see call history. This list never places calls.</p><button type="button" class="info-i" id="cfQueueInfo" aria-label="About Phone Verification Queue" title="Each park can have several call flags, one per question. Open flags are queued or in progress. Suggested flags from AI or the sweep wait for Admin to promote or dismiss them. Logged answers that change park details go to Held for review first."><span>i</span></button></div>
+      <div id="adminCallQueueList" class="hidden" hidden></div>
+      <div id="cfParkList"></div>
+      <div id="cfParkDetail" class="hidden"></div>
       <div id="adminCallQueueMsg" class="small" role="status"></div>
-      <div id="adminCallQueueList"></div>
+      <div class="cf-section-head"><h3>Suggested</h3><button type="button" class="info-i" id="cfSuggestedInfo" aria-label="About Suggested flags" title="Flags created by AI or the sweep start as Suggested. Promote moves a flag into the call queue. Dismiss closes it."><span>i</span></button></div>
+      <div id="cfSuggestedList"></div>
+      <form id="cfAddFlagForm">
+        <div class="cf-section-head"><h3>Add flag</h3><button type="button" class="info-i" id="cfAddFlagInfo" aria-label="About Add flag" title="Pick a question from the catalog, or choose One-off question and type it. A park can have only one open flag per question."><span>i</span></button></div>
+        <div class="admin-invite-grid">
+          <div class="tester-field"><label for="cfAddPinId">Park number</label><input id="cfAddPinId" type="text" maxlength="40"/></div>
+          <div class="tester-field"><label for="cfAddCollection">Collection</label><select id="cfAddCollection"><option value="pins" selected>Pins</option><option value="btbt_pins">BTBT pins</option><option value="coe">COE parks</option><option value="stay_away">Stay Away</option><option value="draft_pins">Draft pins</option></select></div>
+          <div class="tester-field"><label for="cfAddName">Park name</label><input id="cfAddName" type="text" maxlength="120"/></div>
+          <div class="tester-field"><label for="cfAddPhone">Phone</label><input id="cfAddPhone" type="tel" maxlength="40"/></div>
+          <div class="tester-field"><label for="cfAddQuestion">Question</label><select id="cfAddQuestion"></select></div>
+          <div class="tester-field hidden" id="cfOneOffWrap"><label for="cfAddOneOff">One-off question</label><input id="cfAddOneOff" type="text" maxlength="300"/></div>
+          <div class="tester-field"><label for="cfAddReason">Reason</label><input id="cfAddReason" type="text" maxlength="240"/></div>
+          <div class="tester-field"><label for="cfAddPriority">Priority</label><select id="cfAddPriority"><option value="high">High</option><option value="normal" selected>Normal</option><option value="low">Low</option></select></div>
+        </div>
+        <button type="submit" id="cfAddFlagSave" class="cf-btn cf-primary">Add flag</button>
+      </form>
+      <details id="cfQuestionsSection">
+        <summary><span class="cf-section-head"><b>Questions</b></span></summary>
+        <p class="small">The catalog of call questions. Edit wording and answer type, deactivate, or reorder. The gatekeeper question is always asked first.</p>
+        <div id="cfQuestionsList"></div>
+        <form id="cfNewQuestionForm">
+          <h4>Add question</h4>
+          <div class="admin-invite-grid">
+            <div class="tester-field"><label for="cfNewWording">Wording</label><input id="cfNewWording" type="text" maxlength="500"/></div>
+            <div class="tester-field"><label for="cfNewCategory">Category</label><input id="cfNewCategory" type="text" maxlength="80"/></div>
+            <div class="tester-field"><label for="cfNewType">Answer type</label><select id="cfNewType"><option value="yes_no">Yes / No</option><option value="number_ft">Number (ft)</option><option value="text" selected>Text</option><option value="months">Months</option><option value="choice">Choice</option></select></div>
+            <div class="tester-field"><label for="cfNewChoices">Choices (comma separated)</label><input id="cfNewChoices" type="text" maxlength="400"/></div>
+          </div>
+          <button type="submit" class="cf-btn cf-primary">Add question</button>
+        </form>
+      </details>
     </div>
   </div>
 </div>
@@ -3877,7 +3933,7 @@
 <script src="held-review.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2027.01.01.14";
+const UI_VERSION = "v2027.01.01.15";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -3985,7 +4041,7 @@ let COE = null, coeOn = false, coeLoading = null, coeSel = null;
 const coeFilters = { openOnly: false, pullThrough: false, padFt: 0 };
 // siteTypes: checked site type keys; empty means no site type filter.
 // colors: checked Category keys; every key means All, empty means None.
-const filters = { colors: CATEGORY_KEYS.slice(), statuses: STATUS_KEYS.slice(), sources: null, hookElectric: [], hookWater: [], hookSewer: [], status: "", q: "", videos: false, unwatched: false, siteTypes: [], bestGuess: true };
+const filters = { colors: CATEGORY_KEYS.slice(), statuses: STATUS_KEYS.slice(), sources: null, hookElectric: [], hookWater: [], hookSewer: [], status: "", q: "", videos: false, unwatched: false, openCallFlags: false, siteTypes: [], bestGuess: true };
 let sortMode = "newest";
 let lockTimer = null;
 
@@ -7176,6 +7232,7 @@ function pinMatches(p) {
   const vids = pinVideos(p);
   if (filters.videos && !vids.length) return false;
   if (filters.unwatched && !vids.some((v) => !isWatched(v))) return false;
+  if (filters.openCallFlags && callFlagsAdmin() && !pinHasOpenCallFlags(p)) return false;
   if (filters.q && !pinQueryMatches(p, filters.q)) return false;
   return true;
 }
@@ -7652,6 +7709,7 @@ function coeMatches(p) {
   const vids = Array.isArray(p.videos) ? p.videos : [];
   if (filters.videos && !vids.length) return false;
   if (filters.unwatched && !vids.some((v) => !isWatched(v))) return false;
+  if (filters.openCallFlags && callFlagsAdmin() && !pinHasOpenCallFlags(p)) return false;
   if (filters.q && !coeSearchMatch(p)) return false;
   return hasLatLon(p);
 }
@@ -7882,6 +7940,7 @@ function showCoeTip(t, p) {
   t.append(el("div", { class: "small", text: p.wooded_shaded ? "Wooded / shaded sites" : "Not listed as wooded / shaded" }));
   const call = callButton(p);
   if (call) t.append(call);
+  attachCallNeeded(p, call, t);
   if (p.recreation_gov_url) {
     const rec = el("a", { class: "coe-rec", href: p.recreation_gov_url, target: "_blank", rel: "noopener noreferrer", text: "Recreation.gov" });
     t.append(rec);
@@ -7929,7 +7988,7 @@ function initUi() {
     applyStartupPrefs();
   }
   if (typeof syncFamCampFilterAccess === "function") syncFamCampFilterAccess();
-  fillLegend(); fillChips(); fillStatusCounts(); fillSiteTypeCounts(); syncDraftToggle(); syncCoeUi();
+  fillLegend(); fillChips(); fillStatusCounts(); fillSiteTypeCounts(); syncDraftToggle(); syncCoeUi(); if (typeof syncCallFlagsFilter === "function") syncCallFlagsFilter();
 }
 function categoryLabel(color) {
   const hit = CATEGORY_FILTERS.find((c) => c.color === color);
@@ -8677,6 +8736,7 @@ function setAllPanelFilters(on) {
   filters.siteTypes = [];
   filters.videos = false;
   filters.unwatched = false;
+  filters.openCallFlags = false;
   if (on) {
     updateSetting("showDrafts", true);
     filters.statuses = STATUS_KEYS.slice();
@@ -12589,6 +12649,7 @@ function showDraftTip(t, p) {
   if (p.notes) t.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
   const draftCall = callButton(p);
   if (draftCall) t.append(draftCall);
+  attachCallNeeded(p, draftCall, t);
   t.append(el("div", { class: "tip-actions" }, ...mapLinks(p), moreButton(p, '#list details.pin[data-draft="' + p.key + '"]', () => { draftOpen = true; })));
   bindDetailActionBar(t);
 }
@@ -12605,6 +12666,7 @@ function showStayAwayTip(t, p) {
   if (p.notes) t.append(el("div", { class: "tsec", text: "Notes" }), notesBlock(p.notes));
   const stayCall = callButton(p);
   if (stayCall) t.append(stayCall);
+  attachCallNeeded(p, stayCall, t);
   t.append(el("div", { class: "tip-actions" }, ...mapLinks(p)));
   bindDetailActionBar(t);
 }
@@ -12661,6 +12723,7 @@ function showTip(g, p) {
   const go = moreButton(p, '#list details.pin[data-pin="' + (typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number) + '"]', () => { OPEN.add(typeof pinOpenKey === "function" ? pinOpenKey(p) : p.number); saveOpen(); });
   const pinCall = callButton(p);
   if (pinCall) t.append(pinCall);
+  attachCallNeeded(p, pinCall, t);
   const personalActs = (typeof isPersonalPin === "function" && isPersonalPin(p)) ? personalPinButtons(p) : [];
   const visitedBtn = (typeof markVisitedButton === "function" && !(typeof isPersonalPin === "function" && isPersonalPin(p))) ? markVisitedButton(p) : null;
   const stayAwayReportBtn = typeof reportStayAwayButton === "function" ? reportStayAwayButton(p) : null;
@@ -18259,6 +18322,8 @@ function fillPinDetailsInner(p, opts) {
   }
   const primaryActions = el("div", { class: "pin-details-primary-actions" + (isStayAwayPin(p) ? " pin-details-stay-actions" : "") });
   const primaryCall = callButton(p); if (primaryCall) primaryActions.append(primaryCall);
+  if (primaryCall) attachCallNeeded(p, primaryCall, primaryActions);
+  else attachCallNeeded(p, null, body);
   if (primaryActions.childNodes.length) body.append(primaryActions);
   const loc = pinDetailsLocation(p);
   if (loc) body.append(el("div", { class: "pin-details-loc", text: loc }));
@@ -18332,6 +18397,19 @@ function fillPinDetailsInner(p, opts) {
   sat.classList.add("pin-details-sat-open");
   cols.append(left, sat);
   body.append(cols);
+  // No Call button: the "Call needed" pill goes under the Fees / Park Website line.
+  const orphanSlot = body.querySelector(":scope > .call-needed-slot");
+  if (orphanSlot) {
+    const parkCol = body.querySelector(".pin-details-park");
+    const feesCol = body.querySelector(".pin-details-fees");
+    const site = parkCol && parkCol.querySelector(".pin-details-website, .coe-rec");
+    // Sections collapse, so sit the pill right after the section that holds the line.
+    const feesSec = feesCol && feesCol.closest(".pin-sec");
+    const sec = feesSec || (site && site.closest(".pin-sec")) || (parkCol && parkCol.closest(".pin-sec"));
+    if (sec) sec.insertAdjacentElement("afterend", orphanSlot);
+    else if (feesCol) feesCol.insertAdjacentElement("afterend", orphanSlot);
+    else if (parkCol) parkCol.insertAdjacentElement("afterend", orphanSlot);
+  }
   const actions = el("div", { class: "pin-details-actions tip-actions" });
   if (typeof isPersonalPin === "function" && isPersonalPin(p)) personalPinButtons(p).forEach((b) => actions.append(b));
   if (actions.childNodes.length) body.append(actions);
@@ -20969,7 +21047,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2027.01.01.14 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2027.01.01.15 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -22552,7 +22630,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2027.01.01.14 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2027.01.01.15 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
@@ -23145,45 +23223,6 @@ async function decideAdminReport(decision) {
     hdtToast("Could not save that decision.");
   }
 }
-async function loadAdminCallQueue() {
-  if ($("adminCallScript")) $("adminCallScript").textContent = callVerifyScript();
-  const list = $("adminCallQueueList");
-  if (!list) return;
-  list.textContent = "Loading phone verification queue…";
-  try {
-    const j = await api("/admin/call-queue");
-    const rows = Array.isArray(j.parks) ? j.parks : (Array.isArray(j.queue) ? j.queue : []);
-    list.textContent = "";
-    if (!rows.length) { list.append(el("p", { class: "small", text: "No parks in the phone verification queue." })); return; }
-    rows.forEach((park) => {
-      const row = el("div", { class: "call-queue-row" });
-      row.append(el("div", { class: "admin-user-name", text: park.pin_name || park.name || "Unverified park" }));
-      row.append(el("div", { class: "small", text: [park.pin_id || park.number, park.phone, park.notes].filter(Boolean).join(" · ") }));
-      list.append(row);
-    });
-  } catch (e) {
-    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
-    list.textContent = "Could not load the phone verification queue.";
-  }
-}
-async function saveAdminCallQueue(ev) {
-  if (ev) ev.preventDefault();
-  const body = {
-    pin_id: $("callQueuePinId") ? String($("callQueuePinId").value || "").trim() : "",
-    pin_name: $("callQueuePinName") ? String($("callQueuePinName").value || "").trim() : "",
-    phone: $("callQueuePhone") ? String($("callQueuePhone").value || "").trim() : "",
-    notes: $("callQueueNotes") ? String($("callQueueNotes").value || "").trim() : "",
-  };
-  if (!body.pin_id && !body.pin_name) { $("adminCallQueueMsg").textContent = "Enter a park number or park name."; return; }
-  try {
-    await api("/admin/call-queue", { method: "POST", body });
-    $("adminCallQueueMsg").textContent = "Park saved to the phone verification queue.";
-    await loadAdminCallQueue();
-  } catch (e) {
-    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
-    $("adminCallQueueMsg").textContent = "Could not save that park.";
-  }
-}
 function startSilentGpsTracking() {
   const onPos = (lat, lon) => { recordNearbyUnverifiedVisits(lat, lon); };
   if (window.__hdtPinMapGps) onPos(Number(window.__hdtPinMapGps.lat), Number(window.__hdtPinMapGps.lon));
@@ -23237,7 +23276,11 @@ function initHdtDriverFeatures() {
   if ($("adminTabReports")) $("adminTabReports").addEventListener("click", async () => { setAdminTab("reports"); await loadAdminReports(); });
   if ($("adminTabCallQueue")) $("adminTabCallQueue").addEventListener("click", async () => { setAdminTab("callqueue"); await loadAdminCallQueue(); });
   if ($("adminTabIncomplete")) $("adminTabIncomplete").addEventListener("click", async () => { setAdminTab("incomplete"); await loadAdminIncomplete(); });
-  if ($("adminCallQueueForm")) $("adminCallQueueForm").addEventListener("submit", saveAdminCallQueue);
+  bindCallFlagsUi();
+  ["cfQueueInfo", "cfSuggestedInfo", "cfAddFlagInfo", "onlyOpenCallFlagsInfo"].forEach((id) => {
+    const b = $(id); if (!b) return;
+    b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (typeof openFilterInfo === "function" && $("filterInfoPop")) openFilterInfo(b, b.getAttribute("aria-label").replace(/^About /,""), b.title, true); });
+  });
 }
 
 /* ---------- boot ---------- */
@@ -23370,6 +23413,506 @@ $("dockList").addEventListener("click", () => { setPinsDrawer(true); resetPinsDr
 renderSignInState();
 if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
 else if (!inviteQueryToken() && !resetQueryToken() && getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
+
+/* ---------- SSB-256 park call flags: admin Phone Verification Queue, Call needed pill, admin filter ---------- */
+const CALL_NEEDED_INFO = "Admin plans to call this park to confirm these details.";
+var openCallFlags = null, openCallFlagsPromise = null, openCallFlagsAt = 0;
+var cfQuestions = [], cfCurrentPark = null, cfPendingPark = null;
+function callFlagsAdmin() { return typeof isAdmin === "function" && isAdmin(); }
+function callFlagPinRef(p) {
+  if (!p) return null;
+  const collection = typeof pinGeometryCollection === "function" ? pinGeometryCollection(p) : "pins";
+  const id = typeof pinGeometryNumber === "function" ? pinGeometryNumber(p, collection) : (p.number != null ? p.number : p.id);
+  if (id == null || id === "") return null;
+  return { collection, id: String(id), key: collection + ":" + String(id) };
+}
+function loadOpenCallFlags(force) {
+  const s = typeof getSession === "function" ? getSession() : null;
+  if (!s || s.role === "guest") return Promise.resolve(null);
+  if (!force && openCallFlags && Date.now() - openCallFlagsAt < 60000) return Promise.resolve(openCallFlags);
+  if (openCallFlagsPromise) return openCallFlagsPromise;
+  openCallFlagsPromise = api("/call-flags/open").then((j) => {
+    openCallFlags = (j && j.pins) || {};
+    openCallFlagsAt = Date.now();
+    syncCallFlagsFilter();
+    document.querySelectorAll("[data-call-needed-slot]").forEach((slot) => fillCallNeededSlot(slot));
+    if (filters.openCallFlags && typeof render === "function") render();
+    return openCallFlags;
+  }).catch(() => openCallFlags).finally(() => { openCallFlagsPromise = null; });
+  return openCallFlagsPromise;
+}
+function openFlagsForPin(p) {
+  const ref = callFlagPinRef(p);
+  if (!ref || !openCallFlags) return [];
+  return openCallFlags[ref.key] || [];
+}
+function callNeededSlot(p) {
+  const slot = el("span", { class: "call-needed-slot" });
+  slot.setAttribute("data-call-needed-slot", "1");
+  slot.__pin = p;
+  fillCallNeededSlot(slot);
+  if (!openCallFlags) loadOpenCallFlags();
+  return slot;
+}
+function fillCallNeededSlot(slot) {
+  const p = slot.__pin;
+  slot.textContent = "";
+  const flags = openFlagsForPin(p);
+  if (!flags.length) return;
+  const n = flags.length;
+  const pill = el("button", { type: "button", class: "call-needed-pill", text: "📞? Call needed" + (n > 1 ? " (" + n + ")" : "") });
+  pill.setAttribute("aria-haspopup", "dialog");
+  pill.setAttribute("aria-expanded", "false");
+  pill.setAttribute("aria-label", "Call needed" + (n > 1 ? ", " + n + " questions" : ""));
+  pill.addEventListener("pointerdown", (e) => e.stopPropagation());
+  pill.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleCallNeededCard(pill, p, flags); });
+  slot.append(pill);
+}
+function attachCallNeeded(p, callEl, container) {
+  if (!p || (typeof isPersonalPin === "function" && isPersonalPin(p))) return;
+  const slot = callNeededSlot(p);
+  if (callEl && callEl.parentNode) {
+    const wrap = el("div", { class: "call-needed-wrap" });
+    callEl.parentNode.insertBefore(wrap, callEl);
+    wrap.append(callEl, slot);
+    return;
+  }
+  if (!container) return;
+  const anchor = container.querySelector(".pin-details-website, .coe-rec, .pin-fees-updated, .pin-fees-list");
+  if (anchor && anchor.parentNode === container) anchor.insertAdjacentElement("afterend", slot);
+  else container.append(slot);
+}
+var callNeededCard = null;
+function closeCallNeededCard() {
+  if (callNeededCard) { callNeededCard.remove(); callNeededCard = null; }
+  document.querySelectorAll(".call-needed-pill[aria-expanded=true]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+}
+function toggleCallNeededCard(pill, p, flags) {
+  const wasOpen = callNeededCard && callNeededCard.__pill === pill;
+  closeCallNeededCard();
+  if (wasOpen) return;
+  const card = el("div", { class: "call-needed-card", role: "dialog" });
+  card.__pill = pill;
+  card.setAttribute("aria-label", "Questions for a call");
+  const head = el("div", { class: "call-needed-card-head" });
+  head.append(el("b", { text: "Questions for a call" }));
+  const info = el("button", { type: "button", class: "info-i" }, el("span", { text: "i" }));
+  info.setAttribute("aria-label", "About Call needed");
+  info.setAttribute("aria-expanded", "false");
+  info.title = CALL_NEEDED_INFO;
+  info.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (typeof openFilterInfo === "function" && $("filterInfoPop")) openFilterInfo(info, "Call needed", CALL_NEEDED_INFO, true);
+    else window.alert(CALL_NEEDED_INFO);
+  });
+  head.append(info);
+  card.append(head);
+  const admin = callFlagsAdmin();
+  const ul = el("ul", { class: "call-needed-list" });
+  flags.forEach((f) => {
+    const li = el("li");
+    li.append(el("div", { text: f.question || f.category || "Question" }));
+    if (admin) {
+      const bits = [];
+      if (f.reason) bits.push("Reason: " + f.reason);
+      const by = { admin: "Admin", ai: "AI", sweep: "Sweep", driver_report: "Driver report" }[f.flagged_by] || "Admin";
+      bits.push("Flagged by " + by);
+      if (f.flagged_at) bits.push(typeof fmtDate === "function" ? (fmtDate(f.flagged_at) || f.flagged_at) : f.flagged_at);
+      li.append(el("div", { class: "small", text: bits.join(" · ") }));
+    }
+    ul.append(li);
+  });
+  card.append(ul);
+  if (admin) {
+    const link = el("button", { type: "button", class: "call-needed-queue-link", text: "Open in Phone Verification Queue" });
+    link.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      closeCallNeededCard();
+      const ref = callFlagPinRef(p);
+      cfPendingPark = ref;
+      if (typeof openAdminInvites === "function") await openAdminInvites("callqueue");
+      await loadAdminCallQueue();
+    });
+    card.append(link);
+  }
+  card.addEventListener("click", (e) => e.stopPropagation());
+  card.addEventListener("pointerdown", (e) => e.stopPropagation());
+  document.body.append(card);
+  const r = pill.getBoundingClientRect();
+  const w = Math.min(320, window.innerWidth - 16);
+  card.style.width = w + "px";
+  card.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px";
+  card.style.top = (r.bottom + 6) + "px";
+  const cr = card.getBoundingClientRect();
+  if (cr.bottom > window.innerHeight - 8) card.style.top = Math.max(8, r.top - cr.height - 6) + "px";
+  pill.setAttribute("aria-expanded", "true");
+  callNeededCard = card;
+}
+document.addEventListener("click", (e) => { if (callNeededCard && !callNeededCard.contains(e.target)) closeCallNeededCard(); }, true);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCallNeededCard(); });
+
+/* Admin Pins-list filter: Has open call flags */
+function syncCallFlagsFilter() {
+  const b = $("onlyOpenCallFlags");
+  if (!b) return;
+  const admin = callFlagsAdmin();
+  b.classList.toggle("hidden", !admin);
+  b.hidden = !admin;
+  b.setAttribute("aria-pressed", String(!!filters.openCallFlags && admin));
+  const ib = $("onlyOpenCallFlagsInfo");
+  if (ib) { ib.classList.toggle("hidden", !admin); ib.hidden = !admin; }
+  if (admin && !openCallFlags) loadOpenCallFlags();
+  const n = openCallFlags ? Object.keys(openCallFlags).length : 0;
+  const c = $("onlyOpenCallFlagsCount");
+  if (c) c.textContent = "(" + n + ")";
+}
+function pinHasOpenCallFlags(p) { return openFlagsForPin(p).length > 0; }
+
+/* ---------- Admin tab ---------- */
+function cfInfo(label, text) {
+  const btn = el("button", { type: "button", class: "info-i" }, el("span", { text: "i" }));
+  btn.setAttribute("aria-label", "About " + label);
+  btn.setAttribute("aria-expanded", "false");
+  btn.title = text;
+  btn.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (typeof openFilterInfo === "function" && $("filterInfoPop")) openFilterInfo(btn, label, text, true);
+    else window.alert(text);
+  });
+  return btn;
+}
+function cfMsg(text) { const m = $("adminCallQueueMsg"); if (m) m.textContent = text || ""; }
+function cfDate(v) { if (!v) return ""; return typeof fmtDate === "function" ? (fmtDate(v) || v) : String(v).slice(0, 10); }
+function cfField(label, input) { const w = el("div", { class: "tester-field" }); const id = input.id; const l = el("label", { text: label }); if (id) l.htmlFor = id; w.append(l, input); return w; }
+function cfInput(id, type, max) { const i = el("input", { type: type || "text" }); if (id) i.id = id; if (max) i.maxLength = max; return i; }
+function cfSelect(id, options) { const s = el("select"); if (id) s.id = id; options.forEach(([v, t]) => s.append(el("option", { value: v, text: t }))); return s; }
+function cfBtn(text, cls) { return el("button", { type: "button", class: "cf-btn" + (cls ? " " + cls : ""), text }); }
+function cfPriorityLabel(p) { return p === "high" ? "High" : p === "low" ? "Low" : "Normal"; }
+function cfStatusLabel(s) { return ({ suggested: "Suggested", queued: "Queued", in_progress: "In progress", answered: "Answered", skipped: "Skipped", closed: "Closed" })[s] || s; }
+function cfByLabel(b) { return ({ admin: "Admin", ai: "AI", sweep: "Sweep", driver_report: "Driver report" })[b] || "Admin"; }
+
+async function loadAdminCallQueue() {
+  if (!callFlagsAdmin()) return;
+  const list = $("cfParkList");
+  if (!list) return;
+  list.textContent = "Loading phone verification queue…";
+  try {
+    const [j, q] = await Promise.all([api("/admin/call-flags"), api("/admin/call-questions")]);
+    cfQuestions = Array.isArray(q.questions) ? q.questions : [];
+    renderCfQuestionPicker();
+    renderCfQuestions();
+    const parks = (j.parks || []).filter((pk) => pk.open_count > 0 || (pk.flags || []).some((f) => f.status !== "closed"));
+    list.textContent = "";
+    const openParks = parks.filter((pk) => pk.call_needed_count > 0 || pk.flags.some((f) => f.status !== "suggested" ));
+    if (!parks.length) list.append(el("p", { class: "small", text: "No parks have call flags yet." }));
+    parks.forEach((pk) => {
+      const row = el("button", { type: "button", class: "call-queue-row cf-park-row" });
+      row.append(el("div", { class: "admin-user-name", text: pk.pin_name || "Park" }));
+      const meta = [pk.phone, pk.call_needed_count + " open", pk.highest_priority ? cfPriorityLabel(pk.highest_priority) + " priority" : "", pk.follow_up_at ? "Follow up " + cfDate(pk.follow_up_at) : ""].filter(Boolean).join(" · ");
+      row.append(el("div", { class: "small", text: meta }));
+      const chips = el("div", { class: "cf-chips" });
+      (pk.categories || []).forEach((c) => chips.append(el("span", { class: "cf-chip", text: c })));
+      if (pk.suggested_count) chips.append(el("span", { class: "cf-chip cf-chip-suggested", text: pk.suggested_count + " suggested" }));
+      row.append(chips);
+      row.addEventListener("click", () => openCfPark(pk.pin_collection, pk.pin_id));
+      list.append(row);
+    });
+    renderCfSuggested(j.flags || []);
+    if (cfPendingPark) { const t = cfPendingPark; cfPendingPark = null; await openCfPark(t.collection, t.id); }
+    else if (cfCurrentPark) await openCfPark(cfCurrentPark.collection, cfCurrentPark.id, true);
+    loadOpenCallFlags(true);
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    list.textContent = "Could not load the phone verification queue.";
+  }
+}
+function renderCfSuggested(flags) {
+  const box = $("cfSuggestedList");
+  if (!box) return;
+  box.textContent = "";
+  const sug = flags.filter((f) => f.status === "suggested");
+  if (!sug.length) { box.append(el("p", { class: "small", text: "No suggested flags." })); return; }
+  sug.forEach((f) => {
+    const row = el("div", { class: "cf-flag" });
+    row.append(el("div", { class: "admin-user-name", text: f.pin_name }));
+    row.append(el("div", { text: f.question_wording || f.question_text || "" }));
+    row.append(el("div", { class: "small", text: [f.reason_category, "Flagged by " + cfByLabel(f.flagged_by), cfDate(f.flagged_at), f.reason].filter(Boolean).join(" · ") }));
+    const acts = el("div", { class: "cf-actions" });
+    const promote = cfBtn("Promote to queue", "cf-primary");
+    promote.addEventListener("click", () => cfUpdateFlag(f.id, { action: "promote" }));
+    const dismiss = cfBtn("Dismiss");
+    dismiss.addEventListener("click", () => cfUpdateFlag(f.id, { action: "dismiss" }));
+    acts.append(promote, dismiss);
+    row.append(acts);
+    box.append(row);
+  });
+}
+async function cfUpdateFlag(id, patch) {
+  try {
+    await api("/admin/call-flags/" + encodeURIComponent(id), { method: "PATCH", body: patch });
+    cfMsg("Flag updated.");
+    await loadAdminCallQueue();
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    cfMsg((e && e.body && e.body.message) || "Could not update that flag.");
+  }
+}
+async function openCfPark(collection, pinId, quiet) {
+  const box = $("cfParkDetail");
+  if (!box) return;
+  cfCurrentPark = { collection, id: String(pinId) };
+  box.classList.remove("hidden");
+  if (!quiet) box.textContent = "Loading park…";
+  try {
+    const j = await api("/admin/call-flags/park?pin_collection=" + encodeURIComponent(collection) + "&pin_id=" + encodeURIComponent(pinId));
+    renderCfPark(box, j);
+    if (!quiet) box.scrollIntoView({ block: "start", behavior: "smooth" });
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    box.textContent = "Could not load that park.";
+  }
+}
+function cfAnswerInput(step) {
+  let input;
+  if (step.answer_type === "yes_no") input = cfSelect("", [["", "—"], ["yes", "Yes"], ["no", "No"], ["unsure", "Unsure"]]);
+  else if (step.answer_type === "choice") input = cfSelect("", [["", "—"]].concat((step.choices || []).map((c) => [c, c === "full_time_only" ? "Full-time residents only" : c === "overnight_ok" ? "Overnight / short-term OK" : c.replace(/_/g, " ")])));
+  else { input = cfInput("", step.answer_type === "number_ft" ? "number" : "text", 500); if (step.answer_type === "months") input.placeholder = "e.g. March through October"; if (step.answer_type === "number_ft") input.placeholder = "feet"; }
+  input.classList.add("cf-answer");
+  return input;
+}
+function renderCfPark(box, j) {
+  box.textContent = "";
+  const pk = j.park || {};
+  const head = el("div", { class: "cf-detail-head" });
+  head.append(el("h3", { text: pk.pin_name || "Park" }));
+  const back = cfBtn("Back to list");
+  back.addEventListener("click", () => { cfCurrentPark = null; box.classList.add("hidden"); box.textContent = ""; });
+  head.append(back);
+  box.append(head);
+  if (pk.phone) box.append(el("div", { class: "small", text: "Phone: " + pk.phone }));
+  const flags = j.flags || [];
+  const fh = el("h4", { text: "Flags" });
+  box.append(fh);
+  if (!flags.length) box.append(el("p", { class: "small", text: "No flags for this park." }));
+  flags.forEach((f) => {
+    const row = el("div", { class: "cf-flag" });
+    row.append(el("div", { text: f.question_wording || f.question_text || "" }));
+    row.append(el("div", { class: "small", text: [cfStatusLabel(f.status), f.reason_category, cfPriorityLabel(f.priority) + " priority", "Flagged by " + cfByLabel(f.flagged_by), cfDate(f.flagged_at), f.attempt_count ? f.attempt_count + " no-answer" : "", f.follow_up_at ? "Follow up " + cfDate(f.follow_up_at) : ""].filter(Boolean).join(" · ") }));
+    if (f.reason) row.append(el("div", { class: "small", text: "Reason: " + f.reason }));
+    if (f.answer) row.append(el("div", { class: "small", text: "Answer: " + f.answer }));
+    if (f.pin_change && f.pin_change.held_review_id) row.append(el("div", { class: "small", text: "Sent to Held for review." }));
+    const acts = el("div", { class: "cf-actions" });
+    if (f.status === "suggested") {
+      const pr = cfBtn("Promote to queue", "cf-primary"); pr.addEventListener("click", () => cfUpdateFlag(f.id, { action: "promote" }));
+      const dm = cfBtn("Dismiss"); dm.addEventListener("click", () => cfUpdateFlag(f.id, { action: "dismiss" }));
+      acts.append(pr, dm);
+    } else if (f.status === "queued" || f.status === "in_progress") {
+      if (f.status === "queued") { const ip = cfBtn("In progress"); ip.addEventListener("click", () => cfUpdateFlag(f.id, { status: "in_progress" })); acts.append(ip); }
+      const sk = cfBtn("Skip"); sk.addEventListener("click", () => cfUpdateFlag(f.id, { status: "skipped" }));
+      const cl = cfBtn("Close"); cl.addEventListener("click", () => cfUpdateFlag(f.id, { status: "closed" }));
+      const pr = cfSelect("", [["high", "High"], ["normal", "Normal"], ["low", "Low"]]); pr.value = f.priority; pr.setAttribute("aria-label", "Priority");
+      pr.addEventListener("change", () => cfUpdateFlag(f.id, { priority: pr.value }));
+      acts.append(pr, sk, cl);
+    } else {
+      const ro = cfBtn("Reopen"); ro.addEventListener("click", () => cfUpdateFlag(f.id, { status: "queued" }));
+      acts.append(ro);
+    }
+    row.append(acts);
+    box.append(row);
+  });
+
+  // Log call form
+  const form = el("form", { class: "cf-form", id: "cfLogCallForm" });
+  const lh = el("h4", { text: "Log call" });
+  lh.append(cfInfo("Log call", "Records a call you already made. It never places a call. Only the questions this park's open flags need are shown, with the gatekeeper question first. Answers that change park details go to Held for review before anything changes."));
+  form.append(lh);
+  form.append(el("p", { class: "small", text: "This does not place calls." }));
+  const openFlags = flags.filter((f) => f.status === "queued" || f.status === "in_progress");
+  const answerInputs = [];
+  (j.script || []).forEach((step) => {
+    const wrap = el("div", { class: "cf-step" });
+    const lab = el("div", { class: "cf-step-q", text: "Question " + step.step + (step.gatekeeper ? " (gatekeeper)" : "") + ": " + step.wording });
+    const input = cfAnswerInput(step);
+    input.setAttribute("aria-label", step.wording);
+    wrap.append(lab, input);
+    if (step.help_text) wrap.append(el("div", { class: "small", text: step.help_text }));
+    form.append(wrap);
+    answerInputs.push({ step, input });
+  });
+  const flagAnswers = [];
+  if (openFlags.length) form.append(el("div", { class: "cf-step-q", text: "Answer for each flag" }));
+  openFlags.forEach((f) => {
+    const wrap = el("div", { class: "cf-step" });
+    wrap.append(el("div", { class: "small", text: (f.question_wording || f.question_text || "") + (f.reason ? " — " + f.reason : "") }));
+    const outcome = cfSelect("", [["answered", "Answered"], ["not_asked", "Not asked"], ["refused", "Refused"]]);
+    outcome.setAttribute("aria-label", "Outcome");
+    const ans = cfInput("", "text", 500); ans.placeholder = "Answer";
+    const line = el("div", { class: "cf-inline" });
+    line.append(outcome, ans);
+    wrap.append(line);
+    form.append(wrap);
+    flagAnswers.push({ flag: f, outcome, ans });
+  });
+  const result = cfSelect("cfResult", [["answered", "Answered"], ["voicemail", "Voicemail"], ["left_message", "Left message"], ["no_answer", "No answer"], ["wrong_number", "Wrong number"], ["disconnected", "Disconnected"]]);
+  const spoke = cfInput("cfSpoke", "text", 120);
+  const phone = cfInput("cfDialed", "tel", 40); phone.value = pk.phone || "";
+  const notes = el("textarea", { id: "cfNotes" }); notes.maxLength = 2000; notes.rows = 2;
+  const follow = cfInput("cfFollow", "date");
+  const grid = el("div", { class: "admin-invite-grid" });
+  grid.append(cfField("Result", result), cfField("Spoke with", spoke), cfField("Phone dialed", phone), cfField("Follow-up date", follow), cfField("Notes", notes));
+  form.append(grid);
+  const save = el("button", { type: "submit", class: "cf-btn cf-primary", text: "Save call" });
+  form.append(save);
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const script_answers = {};
+    answerInputs.forEach(({ step, input }) => { if (input.value) script_answers[step.key] = input.value; });
+    const body = {
+      pin_collection: cfCurrentPark.collection, pin_id: cfCurrentPark.id, result: result.value,
+      spoke_with: spoke.value.trim(), phone_dialed: phone.value.trim(), notes: notes.value.trim(),
+      follow_up_at: follow.value || undefined, script_answers,
+      flag_answers: flagAnswers.map(({ flag, outcome, ans }) => ({ flag_id: flag.id, outcome: outcome.value, answer: ans.value.trim() })),
+    };
+    try {
+      const r = await api("/admin/call-attempts", { method: "POST", body });
+      const held = (r.held_review_items || []).length;
+      cfMsg("Call saved." + (r.full_time_only ? " Full-time residents only: all open flags for this park closed." : "") + (held ? " " + held + " item sent to Held for review." : ""));
+      await loadAdminCallQueue();
+    } catch (e) {
+      if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+      cfMsg((e && e.body && e.body.message) || "Could not save that call.");
+    }
+  });
+  box.append(form);
+
+  const hh = el("h4", { text: "Call history" });
+  box.append(hh);
+  const attempts = j.attempts || [];
+  if (!attempts.length) box.append(el("p", { class: "small", text: "No calls logged yet." }));
+  attempts.forEach((a) => {
+    const row = el("div", { class: "cf-flag" });
+    row.append(el("div", { text: cfDate(a.called_at) + " · " + String(a.result || "").replace(/_/g, " ") + (a.spoke_with ? " · spoke with " + a.spoke_with : "") }));
+    if (a.notes) row.append(el("div", { class: "small", text: a.notes }));
+    (a.flags || []).forEach((l) => { if (l.answer) row.append(el("div", { class: "small", text: "Answer: " + l.answer })); });
+    box.append(row);
+  });
+}
+function renderCfQuestionPicker() {
+  const sel = $("cfAddQuestion");
+  if (!sel) return;
+  const prev = sel.value;
+  sel.textContent = "";
+  cfQuestions.filter((q) => q.active).forEach((q) => sel.append(el("option", { value: q.key, text: (q.category ? q.category + ": " : "") + q.wording })));
+  sel.append(el("option", { value: "__one_off__", text: "One-off question" }));
+  if (prev) sel.value = prev;
+  syncCfOneOff();
+}
+function syncCfOneOff() {
+  const sel = $("cfAddQuestion"), w = $("cfOneOffWrap");
+  if (sel && w) w.classList.toggle("hidden", sel.value !== "__one_off__");
+}
+async function saveCfAddFlag(ev) {
+  if (ev) ev.preventDefault();
+  const v = (id) => ($(id) ? String($(id).value || "").trim() : "");
+  const qk = v("cfAddQuestion");
+  const body = { pin_id: v("cfAddPinId"), pin_collection: v("cfAddCollection") || "pins", pin_name: v("cfAddName"), phone: v("cfAddPhone"), reason: v("cfAddReason"), priority: v("cfAddPriority") || "normal" };
+  if (qk === "__one_off__") { body.one_off = true; body.question_text = v("cfAddOneOff"); }
+  else body.question_key = qk;
+  if (!body.pin_id) { cfMsg("Enter a park number."); return; }
+  try {
+    await api("/admin/call-flags", { method: "POST", body });
+    cfMsg("Flag added.");
+    ["cfAddPinId", "cfAddName", "cfAddPhone", "cfAddReason", "cfAddOneOff"].forEach((id) => { if ($(id)) $(id).value = ""; });
+    await loadAdminCallQueue();
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    cfMsg(e && e.status === 409 ? "This park already has an open flag for that question." : ((e && e.body && e.body.message) || "Could not add that flag."));
+  }
+}
+function renderCfQuestions() {
+  const box = $("cfQuestionsList");
+  if (!box) return;
+  box.textContent = "";
+  cfQuestions.forEach((q, idx) => {
+    const row = el("div", { class: "cf-flag" + (q.active ? "" : " cf-inactive") });
+    const top = el("div", { class: "cf-inline" });
+    const wording = el("textarea"); wording.value = q.wording; wording.rows = 2; wording.maxLength = 500; wording.setAttribute("aria-label", "Question wording");
+    top.append(wording);
+    row.append(top);
+    const line = el("div", { class: "cf-inline" });
+    const cat = cfInput("", "text", 80); cat.value = q.category || ""; cat.placeholder = "Category"; cat.setAttribute("aria-label", "Category");
+    const type = cfSelect("", [["yes_no", "Yes / No"], ["number_ft", "Number (ft)"], ["text", "Text"], ["months", "Months"], ["choice", "Choice"]]); type.value = q.answer_type; type.setAttribute("aria-label", "Answer type");
+    line.append(cat, type);
+    row.append(line);
+    const choices = cfInput("", "text", 400); choices.value = (q.choices || []).join(", "); choices.placeholder = "Choices, comma separated"; choices.setAttribute("aria-label", "Choices");
+    choices.classList.toggle("hidden", q.answer_type !== "choice");
+    type.addEventListener("change", () => choices.classList.toggle("hidden", type.value !== "choice"));
+    row.append(choices);
+    row.append(el("div", { class: "small", text: (q.gatekeeper ? "Gatekeeper · " : "") + (q.active ? "Active" : "Inactive") }));
+    const acts = el("div", { class: "cf-actions" });
+    const save = cfBtn("Save", "cf-primary");
+    save.addEventListener("click", () => cfSaveQuestion(q.key, { wording: wording.value.trim(), category: cat.value.trim(), answer_type: type.value, choices: type.value === "choice" ? choices.value : undefined }));
+    const toggle = cfBtn(q.active ? "Deactivate" : "Reactivate");
+    toggle.addEventListener("click", () => cfSaveQuestion(q.key, { active: !q.active }));
+    const up = cfBtn("Move up"); up.disabled = idx === 0;
+    up.addEventListener("click", () => cfMoveQuestion(idx, -1));
+    const down = cfBtn("Move down"); down.disabled = idx === cfQuestions.length - 1;
+    down.addEventListener("click", () => cfMoveQuestion(idx, 1));
+    const gk = cfBtn("Make gatekeeper"); gk.disabled = !!q.gatekeeper;
+    gk.addEventListener("click", () => cfSaveQuestion(q.key, { gatekeeper: true }));
+    acts.append(save, toggle, up, down, gk);
+    row.append(acts);
+    box.append(row);
+  });
+}
+async function cfSaveQuestion(key, patch) {
+  try {
+    await api("/admin/call-questions/" + encodeURIComponent(key), { method: "PATCH", body: patch });
+    cfMsg("Question saved.");
+    await loadAdminCallQueue();
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    cfMsg("Could not save that question.");
+  }
+}
+async function cfMoveQuestion(idx, dir) {
+  const a = cfQuestions[idx], b = cfQuestions[idx + dir];
+  if (!a || !b) return;
+  try {
+    await api("/admin/call-questions/" + encodeURIComponent(a.key), { method: "PATCH", body: { sort_order: b.sort_order, order: [{ key: b.key, sort_order: a.sort_order }] } });
+    await loadAdminCallQueue();
+  } catch (e) { cfMsg("Could not reorder questions."); }
+}
+async function saveCfNewQuestion(ev) {
+  if (ev) ev.preventDefault();
+  const v = (id) => ($(id) ? String($(id).value || "").trim() : "");
+  if (!v("cfNewWording")) { cfMsg("Enter the question wording."); return; }
+  const body = { wording: v("cfNewWording"), category: v("cfNewCategory"), answer_type: v("cfNewType") || "text" };
+  if (body.answer_type === "choice") body.choices = v("cfNewChoices");
+  try {
+    await api("/admin/call-questions", { method: "POST", body });
+    cfMsg("Question added.");
+    ["cfNewWording", "cfNewCategory", "cfNewChoices"].forEach((id) => { if ($(id)) $(id).value = ""; });
+    await loadAdminCallQueue();
+  } catch (e) {
+    if (authFailed(e)) { lockNow(sessionRevokedMessage(e)); return; }
+    cfMsg(e && e.status === 409 ? "A question like that already exists." : "Could not add that question.");
+  }
+}
+function bindCallFlagsUi() {
+  if ($("cfAddFlagForm")) $("cfAddFlagForm").addEventListener("submit", saveCfAddFlag);
+  if ($("cfAddQuestion")) $("cfAddQuestion").addEventListener("change", syncCfOneOff);
+  if ($("cfNewQuestionForm")) $("cfNewQuestionForm").addEventListener("submit", saveCfNewQuestion);
+  const fb = $("onlyOpenCallFlags");
+  if (fb) fb.addEventListener("click", () => {
+    if (!callFlagsAdmin()) return;
+    filters.openCallFlags = !filters.openCallFlags;
+    syncCallFlagsFilter();
+    if (!openCallFlags) loadOpenCallFlags();
+    render();
+  });
+  syncCallFlagsFilter();
+}
 </script>
 <script>
 /* ---------- Full names for truncated park and place labels ---------- */
@@ -23616,7 +24159,7 @@ else if (!inviteQueryToken() && !resetQueryToken() && getSession()) load();   //
   window.addEventListener("load", refresh, { once: true });
 })();
 </script>
-<script defer src="preview-filters.js?v=20270101-8"></script>
+<script defer src="preview-filters.js?v=20270101-10"></script>
 <script defer src="preview-filter-close.js?v=20261230-2"></script>
 <script defer src="preview-map-controls.js?v=20270101-overlays"></script>
 <script defer src="preview-panel-orientation.js?v=20261230-2"></script>

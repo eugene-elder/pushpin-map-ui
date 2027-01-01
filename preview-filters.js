@@ -274,6 +274,7 @@
     const vids = pinVideos(p);
     if (!skipped("videos") && filters.videos && !vids.length) return false;
     if (!skipped("unwatched") && filters.unwatched && !vids.some((v) => !isWatched(v))) return false;
+    if (filters.openCallFlags && typeof callFlagsAdmin === "function" && callFlagsAdmin() && !pinHasOpenCallFlags(p)) return false;
     if (!searchOk(p)) return false;
     return true;
   }
