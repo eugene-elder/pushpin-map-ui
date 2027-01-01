@@ -2,12 +2,14 @@
 (function () {
   window.__pinMapPreview = true;
 
+  // Only the preview page is read-only. The live app (app.html / index.html) keeps normal pin writes.
+  const previewReadOnly = /(?:^|\/)app-preview\.html$/.test(location.pathname);
   const nativeFetch = window.fetch.bind(window);
   const AUTH_WRITE = /\/(unlock|auth\/login|auth\/accept-invite|auth\/forgot-pin|auth\/reset-pin)(\?|$)/;
   window.fetch = function (input, init) {
     const url = typeof input === "string" ? input : (input && input.url) || "";
     const method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
-    if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && String(url).includes("pinmap-service") && !AUTH_WRITE.test(url)) {
+    if (previewReadOnly && method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && String(url).includes("pinmap-service") && !AUTH_WRITE.test(url)) {
       return Promise.resolve(new Response(JSON.stringify({ error: "preview_read_only", message: "This preview does not save changes." }), { status: 403, headers: { "Content-Type": "application/json" } }));
     }
     return nativeFetch(input, init);
@@ -502,7 +504,7 @@
   function ensureUi() {
     if (!$("filtersPanel") || $("filtersPanel").dataset.previewReady === "1") return;
     $("filtersPanel").dataset.previewReady = "1";
-    document.body.append(el("div", { id: "previewBanner", text: "Preview — filter redesign. Not the live app." }));
+    if (previewReadOnly) document.body.append(el("div", { id: "previewBanner", text: "Preview — filter redesign. Not the live app." }));
 
     const locTitle = $("catTitle");
     if (locTitle && !$("locAllBtn")) {

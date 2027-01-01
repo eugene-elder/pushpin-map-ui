@@ -4843,17 +4843,46 @@ function applyVeteranFromPayload(payload) {
   setSession(next);
   return getSession();
 }
+// Startup speed: pin filters ask for the session once per pin. Re-reading and re-parsing
+// sessionStorage thousands of times costs about a second on a phone. Reuse the last read for a
+// very short time; any write to sessionStorage/localStorage clears it immediately.
+let sessionMemo = null;
+function clearSessionMemo() { sessionMemo = null; }
+(function watchSessionStorageWrites() {
+  try {
+    const proto = Storage.prototype;
+    ["setItem", "removeItem", "clear"].forEach((name) => {
+      const native = proto[name];
+      if (typeof native !== "function" || native.__sessionMemoWrapped) return;
+      const wrapped = function () { sessionMemo = null; return native.apply(this, arguments); };
+      wrapped.__sessionMemoWrapped = true;
+      proto[name] = wrapped;
+    });
+    window.addEventListener("storage", clearSessionMemo);
+  } catch (_) {}
+})();
 function getSession() {
+  const now = Date.now();
+  if (sessionMemo && now - sessionMemo.at < 1000) {
+    if (!sessionMemo.value) return null;
+    if (sessionMemo.value.expires_at > now) return normalizeSession(sessionMemo.value);
+  }
+  sessionMemo = null;
   try {
     const store = sessionStore();
     const s = JSON.parse(store.getItem(SESSION_KEY) || "null");
     if (s) migrateRememberedAdmin();
-    if (s && s.token && s.expires_at > Date.now() && !isLegacyAdminSession(s)) return normalizeSession(s);
+    if (s && s.token && s.expires_at > Date.now() && !isLegacyAdminSession(s)) {
+      const v = normalizeSession(s);
+      sessionMemo = { at: now, store, value: v };
+      return normalizeSession(v);
+    }
     store.removeItem(SESSION_KEY);
+    sessionMemo = { at: now, store, value: null };
   } catch (_) {}
   return null;
 }
-function setSession(s) { try { sessionStore().setItem(SESSION_KEY, JSON.stringify(normalizeSession(s))); } catch (_) {} }
+function setSession(s) { sessionMemo = null; try { sessionStore().setItem(SESSION_KEY, JSON.stringify(normalizeSession(s))); } catch (_) {} }
 function migrateRememberedAdmin() {
   try {
     const raw = JSON.parse(localStorage.getItem("pinmap_remembered_user_v1") || "null");
@@ -4864,7 +4893,7 @@ function migrateRememberedAdmin() {
     if (next.email) localStorage.setItem("pinmap_remembered_user_v1", JSON.stringify(next));
   } catch (_) {}
 }
-function clearSession() { try { migrateRememberedAdmin(); sessionStore().removeItem(SESSION_KEY); } catch (_) {} }
+function clearSession() { sessionMemo = null; try { migrateRememberedAdmin(); sessionStore().removeItem(SESSION_KEY); } catch (_) {} }
 function isGuest() { const s = getSession(); return !!(s && s.role === "guest"); }
 function isViewerSession() { const s = getSession(); return !!(s && s.role === "viewer"); }
 function loadGuestWatched() {
@@ -5132,7 +5161,7 @@ function showLock(msg, cls) {
   if (msg !== undefined) pinMsg(msg, cls);
   if (typeof focusSignInField === "function") focusSignInField();
 }
-function lockNow(msg) { if (typeof resetAdminReportsAutoOpen === "function") resetAdminReportsAutoOpen(); clearSession(); clearUserPreferenceCache(); showLock(msg || "Locked."); }
+function lockNow(msg) { if (typeof resetAdminReportsAutoOpen === "function") resetAdminReportsAutoOpen(); if (typeof clearStartupCache === "function") clearStartupCache().catch(() => {}); clearSession(); clearUserPreferenceCache(); showLock(msg || "Locked."); }
 function armAutoLock() {
   clearTimeout(lockTimer);
   const s = getSession(); if (!s) return;
@@ -5540,46 +5569,158 @@ async function saveWatched(vid, value) {
   WATCH = watched;
   queueUserPreferencePatch({ watched_videos: watchedIdsFromMap(watched) }, true);
 }
+/* ---------- Startup speed: show the last loaded pins right away, then refresh ----------
+   The pin data and Corps parks from the last successful load are kept in IndexedDB on this device.
+   On the next open they are drawn immediately while fresh copies download in the background.
+   The cache is only reused for the same sign-in (same account and role), and is cleared on Lock. */
+const STARTUP_CACHE_DB = "pinmapStartupCache";
+const STARTUP_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+let startupShownFromCache = false;
+let startupFreshApplied = false;
+function startupCacheIdentity() {
+  const s = getSession();
+  if (!s) return null;
+  const u = s.user && typeof s.user === "object" ? s.user : {};
+  return [s.role || "", s.account_role || "", u.id || "", u.email || "", s.is_veteran ? "v" : "n"].join("|");
+}
+function startupCacheDb() {
+  return new Promise((resolve) => {
+    try {
+      if (!window.indexedDB) return resolve(null);
+      const req = indexedDB.open(STARTUP_CACHE_DB, 1);
+      req.onupgradeneeded = () => { try { req.result.createObjectStore("kv"); } catch (_) {} };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+}
+async function readStartupCache() {
+  const id = startupCacheIdentity();
+  if (!id) return null;
+  const db = await startupCacheDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction("kv", "readonly");
+      const req = tx.objectStore("kv").get("startup:" + id);
+      req.onsuccess = () => {
+        const v = req.result;
+        if (!v || !v.data || !v.data.pins || !(Date.now() - (v.at || 0) < STARTUP_CACHE_MAX_AGE_MS)) return resolve(null);
+        resolve(v);
+      };
+      req.onerror = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+}
+async function writeStartupCache(part) {
+  const id = startupCacheIdentity();
+  if (!id) return;
+  const db = await startupCacheDb();
+  if (!db) return;
+  try {
+    const tx = db.transaction("kv", "readwrite");
+    const store = tx.objectStore("kv");
+    if (part.data && !part.coe) {
+      // Common case: store the fresh pins directly (one structured clone, off the main thread).
+      try { store.put(Object.assign({ at: Date.now() }, part), "startup:" + id); } catch (_) {}
+      return;
+    }
+    const req = store.get("startup:" + id);
+    req.onsuccess = () => {
+      const v = Object.assign({ at: Date.now() }, req.result || {}, part);
+      if (part.data) v.at = Date.now();
+      try { store.put(v, "startup:" + id); } catch (_) {}
+    };
+  } catch (_) {}
+}
+async function clearStartupCache() {
+  const db = await startupCacheDb();
+  if (!db) return;
+  try { db.transaction("kv", "readwrite").objectStore("kv").clear(); } catch (_) {}
+}
+async function applyStartupData(j, coeState) {
+  applyVeteranFromPayload(j);
+  DATA = j.pins;
+  if (coeState === "pending") {
+    // Corps parks are still downloading: draw the pins now and add the parks when they arrive.
+  } else if (coeState) {
+    coeOn = true;
+  } else {
+    coeOn = false;
+  }
+  if (typeof syncCoeUi === "function") syncCoeUi();
+  PERSONAL_PINS = Array.isArray(j.personal_pins) ? j.personal_pins : [];
+  invalidatePinCaches();
+  await hydrateUserPreferencesFromData(j);
+  if (typeof syncVisitedMapFromAccount === "function") syncVisitedMapFromAccount();
+  if (isGuest()) WATCH = loadGuestWatched();
+  else if (!WATCH || typeof WATCH !== "object") WATCH = currentWatchedMap(j);
+  $("lockBox").classList.add("hidden"); $("inviteBox") && $("inviteBox").classList.add("hidden"); $("app").classList.remove("hidden");
+  if (typeof startMainMapAfterAuth === "function") {
+    try { startMainMapAfterAuth(); } catch (_) {}
+  }
+  const firstLoad = !uiReady;
+  initUi(); render();
+  if (typeof syncAccessUi === "function") syncAccessUi(); else syncGuestUi();
+  syncFitLabels();
+  if (firstLoad) applyMapZoom();
+  document.documentElement.classList.add("app-ready");
+  if (mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
+  setMsg(""); armAutoLock();
+  if (typeof flushPendingClientErrors === "function") flushPendingClientErrors();
+  if (typeof isAdmin === "function" && isAdmin() && typeof refreshAdminPendingCount === "function") {
+    refreshAdminPendingCount().then(() => {
+      if (typeof maybeAutoOpenPendingDriverReports === "function") return maybeAutoOpenPendingDriverReports();
+    }).catch(() => {});
+  }
+  if (typeof startHdtDriverFeatures === "function") startHdtDriverFeatures();
+  if (firstLoad) maybeOpenRigWizard();
+  return firstLoad;
+}
+function startupCoeArrived(ok) {
+  if (!DATA) return;
+  coeOn = !!ok;
+  if (typeof syncCoeUi === "function") syncCoeUi();
+  try { fillLegend(); } catch (_) {}
+  try { renderMap(); } catch (_) {}
+}
 async function load() {
   setMsg("Loading…");
   try {
-    const j = await fetchLiteOrFull("/data?lite=1", "/data");
-    applyVeteranFromPayload(j);
-    DATA = j.pins;
-    try {
-      await loadCoeParks();
-      coeOn = true;
-    } catch (_) {
-      coeOn = false;
+    // Start the Corps parks download together with the pin data instead of after it.
+    const coePromise = loadCoeParks().then(() => true, (e) => ({ failed: true, error: e }));
+    const dataPromise = fetchLiteOrFull("/data?lite=1", "/data");
+    dataPromise.catch(() => {});
+    if (!DATA && !startupShownFromCache) {
+      const cached = await Promise.race([readStartupCache(), dataPromise.then(() => null, () => null)]);
+      if (cached && !DATA && !startupFreshApplied && startupCacheIdentity()) {
+        let coeState = "pending";
+        if (cached.coe && !COE) {
+          try { COE = cached.coe; coeState = true; } catch (_) {}
+        }
+        startupShownFromCache = true;
+        try {
+          await applyStartupData(cached.data, coeState);
+          if (coeState === "pending") coePromise.then((ok) => { if (!startupFreshApplied) startupCoeArrived(ok === true); });
+        } catch (_) { startupShownFromCache = false; }
+      }
     }
-    if (typeof syncCoeUi === "function") syncCoeUi();
-    PERSONAL_PINS = Array.isArray(j.personal_pins) ? j.personal_pins : [];
-    invalidatePinCaches();
-    await hydrateUserPreferencesFromData(j);
-    if (typeof syncVisitedMapFromAccount === "function") syncVisitedMapFromAccount();
-    if (isGuest()) WATCH = loadGuestWatched();
-    else if (!WATCH || typeof WATCH !== "object") WATCH = currentWatchedMap(j);
-    $("lockBox").classList.add("hidden"); $("inviteBox") && $("inviteBox").classList.add("hidden"); $("app").classList.remove("hidden");
-    if (typeof startMainMapAfterAuth === "function") {
-      try { startMainMapAfterAuth(); } catch (_) {}
-    }
-    const firstLoad = !uiReady;
-    initUi(); render();
-    if (typeof syncAccessUi === "function") syncAccessUi(); else syncGuestUi();
-    syncFitLabels();
-    if (firstLoad) applyMapZoom();
-    document.documentElement.classList.add("app-ready");
-    if (mainLeaflet) requestAnimationFrame(() => { try { mainLeaflet.invalidateSize(); } catch (_) {} });
-    setMsg(""); armAutoLock();
-    if (typeof flushPendingClientErrors === "function") flushPendingClientErrors();
-    if (typeof isAdmin === "function" && isAdmin() && typeof refreshAdminPendingCount === "function") {
-      refreshAdminPendingCount().then(() => {
-        if (typeof maybeAutoOpenPendingDriverReports === "function") return maybeAutoOpenPendingDriverReports();
-      }).catch(() => {});
-    }
-    if (typeof startHdtDriverFeatures === "function") startHdtDriverFeatures();
-    if (firstLoad) maybeOpenRigWizard();
+    const j = await dataPromise;
+    const coeResult = await coePromise;
+    // If the Corps refresh fails but saved parks are already drawn, keep showing them.
+    const coeOk = coeResult === true || !!(startupShownFromCache && COE);
+    if (coeResult && coeResult.failed && coeResult.error && authFailed(coeResult.error)) throw coeResult.error;
+    startupFreshApplied = true;
+    await applyStartupData(j, coeOk);
+    writeStartupCache({ data: j }).catch(() => {});
+    if (coeOk && COE) writeStartupCache({ coe: COE }).catch(() => {});
   } catch (e) {
+    if (startupShownFromCache && DATA && !authFailed(e) && !(e && e.status === 429)) {
+      // The saved pins are already on screen; keep showing them when the refresh fails.
+      setMsg(e && e.status === 0 ? "Can't reach the service. Showing the last loaded pins." : "Could not refresh. Showing the last loaded pins.", "err");
+      return;
+    }
     if (mapLoadOverlayVisible() && !authFailed(e)) { mapLoadRetryFn = function () { return load(); }; showMapLoadError(); }
     else if (mapLoadOverlayVisible()) restoreLockAfterLoadError();
     if (authFailed(e)) { lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again."); return; }
@@ -22695,11 +22836,11 @@ renderSignInState();
 if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
 else if (!inviteQueryToken() && !resetQueryToken() && getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
 </script>
-<script src="preview-filters.js?v=20261230-3"></script>
-<script src="preview-filter-close.js?v=20261230-2"></script>
-<script src="preview-map-controls.js?v=20261229-1"></script>
-<script src="preview-panel-orientation.js?v=20261230-2"></script>
-<script src="preview-clusters.js?v=20261230-1"></script>
-<script src="preview-notices.js?v=20261230-1"></script>
+<script defer src="preview-filters.js?v=20261230-3"></script>
+<script defer src="preview-filter-close.js?v=20261230-2"></script>
+<script defer src="preview-map-controls.js?v=20261229-1"></script>
+<script defer src="preview-panel-orientation.js?v=20261230-2"></script>
+<script defer src="preview-clusters.js?v=20261230-1"></script>
+<script defer src="preview-notices.js?v=20261230-1"></script>
 </body>
 </html>
