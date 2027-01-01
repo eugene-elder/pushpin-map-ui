@@ -43,7 +43,7 @@ async function boot(page) {
   await mockApi(page, DATA);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.3");
+  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.4");
   return errors;
 }
 
