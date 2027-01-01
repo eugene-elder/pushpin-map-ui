@@ -5150,7 +5150,7 @@ async function api(path, opts) {
   if (!opts.noAuth) { if (!s) throw new ApiError(401, { error: "no_session" }); headers["Authorization"] = "Bearer " + s.token; }
   let r;
   const method = opts.method || "GET";
-  try { r = await fetch(API + path, { method, headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", keepalive: !!opts.keepalive }); }
+  try { r = await fetch(API + path, { method, headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", keepalive: !!opts.keepalive, ...(opts.signal ? { signal: opts.signal } : {}) }); }
   catch (_) { reportFailedApiWrite(path, method, 0, { error: "network" }); throw new ApiError(0, { error: "network" }); }
   try {
     const serverTime = r.headers && (r.headers.get("X-Server-Time") || r.headers.get("Date"));
@@ -5212,6 +5212,7 @@ function showLock(msg, cls) {
   previewCancelListJob();
   DATA = null; WATCH = {};
   if (typeof invalidatePinCaches === "function") invalidatePinCaches();
+  if (typeof resetCoeLoading === "function") resetCoeLoading();
   COE = null; coeOn = false; coeLoading = null; coeSel = null;
   coeFilters.openOnly = false; coeFilters.pullThrough = false; coeFilters.padFt = 0;
   $("list").textContent = ""; $("app").classList.add("hidden"); $("lockBox").classList.remove("hidden");
@@ -5606,14 +5607,15 @@ function hydratePinGeometryForUi(p, collectionHint) {
   }
   return pending.then((hydrated) => hydrated || p).catch(() => p);
 }
-async function fetchLiteOrFull(litePath, fullPath) {
+async function fetchLiteOrFull(litePath, fullPath, opts) {
   try {
-    const j = await api(litePath);
+    const j = await api(litePath, opts);
     if (j && typeof j === "object" && (j.pins || j.parks || (j.coe_parks && j.coe_parks.parks) || j.lite === true)) return j;
   } catch (e) {
     if (authFailed(e) || (e && (e.status === 401 || e.status === 429))) throw e;
+    if (opts && opts.signal && opts.signal.aborted) throw e;
   }
-  return api(fullPath);
+  return api(fullPath, opts);
 }
 async function saveWatched(vid, value) {
   if (isGuest()) {
@@ -5679,10 +5681,10 @@ async function writeStartupCache(part) {
   const db = await startupCacheDb();
   if (!db) return;
   try {
+    if (startupCacheIdentity() !== id) return;
     const tx = db.transaction("kv", "readwrite");
     const store = tx.objectStore("kv");
-    if (part.data && !part.coe) {
-      // Common case: store the fresh pins directly (one structured clone, off the main thread).
+    if (part.data && part.coe) {
       try { store.put(Object.assign({ at: Date.now() }, part), "startup:" + id); } catch (_) {}
       return;
     }
@@ -5699,16 +5701,42 @@ async function clearStartupCache() {
   if (!db) return;
   try { db.transaction("kv", "readwrite").objectStore("kv").clear(); } catch (_) {}
 }
+
+/* Corps visibility is a user choice, independent of whether its data has downloaded. */
+const COE_LAYER_PREF_KEY = "pinmapCoeLayerOn";
+let coeLayerMemoryPref = null;
+let coeRetryTimer = null;
+let coeRetryAttempt = 0;
+let coeGeneration = 0;
+let coeFreshLoaded = false;
+
+function savedCoeLayerOn() {
+  try {
+    const v = localStorage.getItem(COE_LAYER_PREF_KEY);
+    if (v === "0" || v === "1") return v === "1";
+  } catch (_) {}
+  return coeLayerMemoryPref === null ? true : coeLayerMemoryPref;
+}
+function saveCoeLayerChoice(on) {
+  coeLayerMemoryPref = !!on;
+  try { localStorage.setItem(COE_LAYER_PREF_KEY, on ? "1" : "0"); } catch (_) {}
+  if (!on) {
+    clearTimeout(coeRetryTimer);
+    coeRetryTimer = null;
+  }
+}
+function resetCoeLoading() {
+  coeGeneration++;
+  clearTimeout(coeRetryTimer);
+  coeRetryTimer = null;
+  coeRetryAttempt = 0;
+  coeFreshLoaded = false;
+}
+
 async function applyStartupData(j, coeState) {
   applyVeteranFromPayload(j);
   DATA = j.pins;
-  if (coeState === "pending") {
-    // Corps parks are still downloading: draw the pins now and add the parks when they arrive.
-  } else if (coeState) {
-    coeOn = true;
-  } else {
-    coeOn = false;
-  }
+  coeOn = savedCoeLayerOn();
   if (typeof syncCoeUi === "function") syncCoeUi();
   PERSONAL_PINS = Array.isArray(j.personal_pins) ? j.personal_pins : [];
   invalidatePinCaches();
@@ -5739,42 +5767,117 @@ async function applyStartupData(j, coeState) {
   return firstLoad;
 }
 function startupCoeArrived(ok) {
-  if (!DATA) return;
-  coeOn = !!ok;
+  if (!DATA || !getSession()) return;
+  coeOn = savedCoeLayerOn();
   if (typeof syncCoeUi === "function") syncCoeUi();
   try { fillLegend(); } catch (_) {}
+  try { mainLeafletPinsSig = ""; } catch (_) {}
   try { renderMap(); } catch (_) {}
+  // Refresh counts without closing any details the user opened while waiting.
+  try { fillChips(); } catch (_) {}
+  try { syncFilterBadges(); } catch (_) {}
+  try { if (typeof window.refreshCorpsFilterUi === "function") window.refreshCorpsFilterUi(); } catch (_) {}
+  try {
+    if (typeof visiblePinCount === "function" && $("pinsDrawerTitle")) $("pinsDrawerTitle").textContent = "Pins (" + visiblePinCount() + ")";
+  } catch (_) {}
 }
+function scheduleCoeRetry(error) {
+  clearTimeout(coeRetryTimer);
+  coeRetryTimer = null;
+  if (!getSession() || !savedCoeLayerOn()) return;
+  const delays = [2000, 5000, 10000, 20000, 30000, 60000];
+  let delay = delays[Math.min(coeRetryAttempt, delays.length - 1)];
+  coeRetryAttempt++;
+  if (error && error.status === 429 && error.body && Number(error.body.retry_after) > 0) {
+    delay = Math.max(delay, Number(error.body.retry_after) * 1000);
+  }
+  const generation = coeGeneration;
+  coeRetryTimer = setTimeout(() => {
+    coeRetryTimer = null;
+    if (generation !== coeGeneration || !getSession()) return;
+    if (!savedCoeLayerOn()) return;
+    runCoeRefresh();
+  }, delay);
+}
+let coeRefreshPromise = null;
+function runCoeRefresh() {
+  if (coeRefreshPromise && coeRefreshPromise.generation === coeGeneration) return coeRefreshPromise.promise;
+  const generation = coeGeneration;
+  const current = () => generation === coeGeneration && !!getSession();
+  const promise = (async () => {
+    try {
+      await loadCoeParks(true);
+      if (!current()) return false;
+      coeFreshLoaded = true;
+      clearTimeout(coeRetryTimer);
+      coeRetryTimer = null;
+      coeRetryAttempt = 0;
+      startupCoeArrived(true);
+      if (DATA && startupFreshApplied) writeStartupCache({ coe: COE }).catch(() => {});
+      return true;
+    } catch (e) {
+      if (!current()) return false;
+      if (authFailed(e)) {
+        lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again.");
+        return false;
+      }
+      coeFreshLoaded = false;
+      // Keep the user's setting and any saved parks, and try again quietly.
+      if (DATA) startupCoeArrived(false);
+      else coeOn = savedCoeLayerOn();
+      scheduleCoeRetry(e);
+      return false;
+    } finally {
+      if (coeRefreshPromise && coeRefreshPromise.generation === generation) coeRefreshPromise = null;
+    }
+  })();
+  coeRefreshPromise = { generation, promise };
+  return promise;
+}
+function retryCoeNow() {
+  if (!getSession() || !DATA || !savedCoeLayerOn() || coeFreshLoaded) return;
+  if (coeRefreshPromise || coeLoading) return;
+  clearTimeout(coeRetryTimer);
+  coeRetryTimer = null;
+  runCoeRefresh();
+}
+window.addEventListener("online", retryCoeNow);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && coeRetryTimer) retryCoeNow(); });
+
 async function load() {
   setMsg("Loading…");
   try {
-    // Start the Corps parks download together with the pin data instead of after it.
-    const coePromise = loadCoeParks().then(() => true, (e) => ({ failed: true, error: e }));
+    const generation = coeGeneration;
+    // Corps parks download independently so a slow or failed request never holds up the pins.
+    const coePromise = runCoeRefresh();
     const dataPromise = fetchLiteOrFull("/data?lite=1", "/data");
     dataPromise.catch(() => {});
     if (!DATA && !startupShownFromCache) {
       const cached = await Promise.race([readStartupCache(), dataPromise.then(() => null, () => null)]);
-      if (cached && !DATA && !startupFreshApplied && startupCacheIdentity()) {
-        let coeState = "pending";
-        if (cached.coe && !COE) {
-          try { COE = cached.coe; coeState = true; } catch (_) {}
-        }
+      if (cached && !DATA && !startupFreshApplied && startupCacheIdentity() && generation === coeGeneration) {
+        if (cached.coe && !COE) COE = cached.coe;
         startupShownFromCache = true;
         try {
-          await applyStartupData(cached.data, coeState);
-          if (coeState === "pending") coePromise.then((ok) => { if (!startupFreshApplied) startupCoeArrived(ok === true); });
+          await applyStartupData(cached.data, COE ? true : "pending");
         } catch (_) { startupShownFromCache = false; }
       }
     }
     const j = await dataPromise;
-    const coeResult = await coePromise;
-    // If the Corps refresh fails but saved parks are already drawn, keep showing them.
-    const coeOk = coeResult === true || !!(startupShownFromCache && COE);
-    if (coeResult && coeResult.failed && coeResult.error && authFailed(coeResult.error)) throw coeResult.error;
+    if (generation !== coeGeneration) return;
     startupFreshApplied = true;
-    await applyStartupData(j, coeOk);
-    writeStartupCache({ data: j }).catch(() => {});
-    if (coeOk && COE) writeStartupCache({ coe: COE }).catch(() => {});
+    await applyStartupData(j, COE ? true : "pending");
+    if (generation !== coeGeneration) return;
+    // Corps may have arrived while the fresh pins were being drawn.
+    startupCoeArrived(!!COE);
+    // Keep either the fresh Corps data or the last saved copy while a retry is pending.
+    const write = { data: j };
+    if (COE) write.coe = COE;
+    writeStartupCache(write).then(() => {
+      if (generation === coeGeneration && COE && !write.coe) writeStartupCache({ coe: COE }).catch(() => {});
+    }).catch(() => {});
+    coePromise.then((ok) => {
+      if (!ok && generation === coeGeneration && getSession() && !coeFreshLoaded && !coeRetryTimer && !coeRefreshPromise) scheduleCoeRetry(null);
+    }).catch(() => {});
   } catch (e) {
     if (startupShownFromCache && DATA && !authFailed(e) && !(e && e.status === 429)) {
       // The saved pins are already on screen; keep showing them when the refresh fails.
@@ -7498,49 +7601,56 @@ function syncCoeUi() {
   const canvas = $("coeLayer");
   if (canvas) canvas.classList.toggle("hidden", !coeOn);
 }
-async function loadCoeParks() {
-  if (COE) return COE;
+async function loadCoeParks(force) {
+  if (COE && !(force && !coeFreshLoaded)) return COE;
   if (coeLoading) return coeLoading;
-  coeLoading = (async () => {
-    const j = await fetchLiteOrFull("/coe_parks?lite=1", "/coe_parks");
-    const raw = j && Array.isArray(j.parks) ? j : (j && j.coe_parks && Array.isArray(j.coe_parks.parks) ? j.coe_parks : null);
-    if (!raw) throw new ApiError(502, { error: "bad_coe" });
-    COE = {
-      version: raw.version, updated_at: raw.updated_at, source: raw.source,
-      min_pad_length_ft: raw.min_pad_length_ft, total_count: raw.total_count,
-      plotted_count: raw.plotted_count || (raw.parks || []).length,
-      parks: (raw.parks || []).filter((d) => d && typeof d === "object").map(normCoePark),
-    };
-    return COE;
+  const generation = coeGeneration;
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  let timer = null;
+  const request = (async () => {
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new ApiError(0, { error: "timeout" }));
+        if (controller) controller.abort();
+      }, 20000);
+    });
+    try {
+      const j = await Promise.race([
+        fetchLiteOrFull("/coe_parks?lite=1", "/coe_parks", controller ? { signal: controller.signal } : undefined),
+        timeout
+      ]);
+      if (generation !== coeGeneration) throw new ApiError(0, { error: "session_changed" });
+      const raw = j && Array.isArray(j.parks) ? j : (j && j.coe_parks && Array.isArray(j.coe_parks.parks) ? j.coe_parks : null);
+      if (!raw) throw new ApiError(502, { error: "bad_coe" });
+      COE = {
+        version: raw.version, updated_at: raw.updated_at, source: raw.source,
+        min_pad_length_ft: raw.min_pad_length_ft, total_count: raw.total_count,
+        plotted_count: raw.plotted_count || (raw.parks || []).length,
+        parks: (raw.parks || []).filter((d) => d && typeof d === "object").map(normCoePark),
+      };
+      coeFreshLoaded = true;
+      return COE;
+    } finally {
+      clearTimeout(timer);
+    }
   })();
-  try { return await coeLoading; }
-  finally { coeLoading = null; }
+  coeLoading = request;
+  try { return await request; }
+  finally { if (coeLoading === request) coeLoading = null; }
 }
 async function toggleCoeLayer() {
   if (coeOn) {
+    saveCoeLayerChoice(false);
     coeOn = false; coeSel = null;
     if (tipPin && isCoePark(tipPin)) { hideTip(); closeDetail(); }
     syncCoeUi(); if (DATA) { fillLegend(); renderMap(); }
     return;
   }
-  const b = $("showCoe");
-  const legendCoe = document.querySelector("#layerCoeCheck");
-  b.disabled = true;
-  if (legendCoe) legendCoe.disabled = true;
-  setMsg("Loading COE parks…");
-  try {
-    await loadCoeParks();
-    coeOn = true;
-    setMsg("");
-    syncCoeUi(); fillLegend(); renderMap();
-  } catch (e) {
-    if (authFailed(e)) { lockNow(typeof sessionRevokedMessage === "function" ? sessionRevokedMessage(e) : "Please enter the PIN again."); return; }
-    setMsg(e.status === 0 ? "Can't reach the service." : "Could not load COE parks (" + (e.status || "error") + ").", "err");
-  } finally {
-    b.disabled = false;
-    const legendAfter = document.querySelector("#layerCoeCheck");
-    if (legendAfter) legendAfter.disabled = false;
-  }
+  saveCoeLayerChoice(true);
+  coeOn = true;
+  syncCoeUi();
+  if (DATA) { fillLegend(); renderMap(); }
+  if (!COE || !coeFreshLoaded) await runCoeRefresh();
 }
 function setCoePad(ft) {
   coeFilters.padFt = coeFilters.padFt === ft ? 0 : ft;
@@ -12170,6 +12280,7 @@ async function commitExactPinSearch() {
   if (hits.length !== 1) return;
   const hit = hits[0];
   if (typeof isCoePark === "function" && isCoePark(hit) && !coeOn) {
+    saveCoeLayerChoice(true);
     coeOn = true;
     if (typeof syncCoeUi === "function") syncCoeUi();
     if (typeof fillLegend === "function") fillLegend();

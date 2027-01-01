@@ -116,6 +116,13 @@
 
   let previewCorpsLoading = null;
   function ensurePreviewCorps() {
+    if (typeof saveCoeLayerChoice === "function" && typeof runCoeRefresh === "function") {
+      saveCoeLayerChoice(true);
+      coeOn = true;
+      syncCoeUi();
+      if (typeof coeFreshLoaded !== "undefined" && COE && coeFreshLoaded) return Promise.resolve(COE);
+      return runCoeRefresh().then(() => COE);
+    }
     if (COE) {
       if (!coeOn) { coeOn = true; syncCoeUi(); }
       return Promise.resolve(COE);
@@ -360,6 +367,15 @@
   };
 
   scheduleFilterCheckboxRender = function () { render(); };
+
+  const origSetCategoryColorsForCorps = setCategoryColors;
+  setCategoryColors = function () {
+    const result = origSetCategoryColorsForCorps.apply(this, arguments);
+    if (typeof saveCoeLayerChoice === "function" && categoryIsAll() && !savedCoeLayerOn()) {
+      ensurePreviewCorps();
+    }
+    return result;
+  };
 
   function setCheckedVisual() {
     document.querySelectorAll("#mapLegend .map-filter-opt").forEach((row) => {
@@ -703,6 +719,11 @@
     placeChip();
   }
 
+  window.refreshCorpsFilterUi = function () {
+    if (!DATA) return;
+    try { ensureUi(); removeSeparateCorpsToggles(); ensureCorpsLegendRow(); setCheckedVisual(); paintCounts(); groupAllState(); updateChip(); } catch (_) {}
+  };
+
   visiblePinCount = function () {
     if (!DATA) return 0;
     return matchingShown().total;
@@ -743,7 +764,7 @@
     coeFilters.padFt = 0;
     syncCoeUi();
     const result = origResetPreviewFilters.apply(this, arguments);
-    if (DATA && (!COE || !coeOn) && !coeLoading) ensurePreviewCorps();
+    if (DATA && (!COE || !coeOn) && (!coeLoading || typeof runCoeRefresh === "function")) ensurePreviewCorps();
     return result;
   };
   removeSeparateCorpsToggles();
