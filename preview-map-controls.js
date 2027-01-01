@@ -35,6 +35,22 @@
     else if (fine.addListener) fine.addListener(changed);
   }
 
+  const overlayIcons = {
+    mapBridgeBtn: ["Bridges", '<path d="M2 17h20M3 12h18M5 12v8M12 12v8M19 12v8M3 12c3-7 15-7 18 0"/>'],
+    mainTurningToggle: ["Approach", '<path d="M4 20c5 0 4-8 9-8h7"/><path d="m16 8 4 4-4 4"/>'],
+    mapRoutesBtn: ["Routes", '<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M5 17V12a3 3 0 0 1 3-3h8a3 3 0 0 0 3-2"/>']
+  };
+  for (const [id, [caption, path]] of Object.entries(overlayIcons)) {
+    const button = document.getElementById(id);
+    if (!button) continue;
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
+    const text = document.createElement("span");
+    text.className = "map-overlay-caption";
+    text.setAttribute("aria-hidden", "true");
+    text.textContent = caption;
+    button.append(text);
+  }
+
   wrap.classList.add("preview-map-controls");
   const style = document.createElement("style");
   style.textContent = `

@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2027.01.01.6</title>
+<title>HDT Pin Map · v2027.01.01.7</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2027.01.01.6"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2027.01.01.7"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1577,7 +1577,7 @@
   #pinDetailsPanel .pin-details-title-area + .pin-details-body { padding-top: 8px; }
   #pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-title-area + .pin-details-body { padding-top: 8px; }
   #pinDetailsPanel .pin-details-body > .pin-details-action-bar:first-child { margin-top: 0; }
-  /* ---------- Full-screen interactive map (v2027.01.01.6) ---------- */
+  /* ---------- Full-screen interactive map (v2027.01.01.7) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2106,7 +2106,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2027.01.01.6) ---------- */
+  /* ---------- My Visited Map (v2027.01.01.7) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2181,7 +2181,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2027.01.01.6 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2027.01.01.7 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2207,7 +2207,7 @@
   .maplegend .lg-count, .map-tools-panel .lg-count { flex: none; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--muted); }
   .maplegend .lg-glyph, .map-tools-panel .lg-glyph { width: 18px; height: 22px; }
   .map-quick { left: 10px; bottom: 18px; flex-wrap: nowrap; max-width: calc(100% - 90px); }
-  .map-quick .layer-moved, .map-quick #visitedStatesToggle, .map-quick #bridgeZoomHint {
+  .map-quick #visitedStatesToggle, .map-quick #bridgeZoomHint {
     display: none !important;
   }
   #mapLayersList .map-filter-opt, #mapLayersListPhone .map-filter-opt { justify-content: flex-start; }
@@ -2275,7 +2275,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2027.01.01.6 driver reports, badges, admin review ---------- */
+  /* ---------- v2027.01.01.7 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2496,6 +2496,35 @@
   @media (pointer: coarse) {
     .pinhead .htitle, .maptip .nb-name, #newStopPlacement .new-stop-address { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   }
+  /* Overlay quick controls and startup settings */
+  .map-layers-moved-note { margin: 8px 6px 0; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+  .routes-hidden-note { display: block; box-sizing: border-box; width: 100%; margin: 0 0 8px; padding: 8px 10px; min-height: 40px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--card2); color: var(--ink); font-size: .85rem; cursor: pointer; }
+  .routes-hidden-note.hidden { display: none !important; }
+  html body #mapWrap.preview-map-controls .map-quick {
+    display: grid; grid-template-columns: repeat(3, 60px);
+    gap: 8px; width: 196px; max-width: 196px; align-items: center; justify-items: center;
+    pointer-events: none;
+  }
+  html body #mapWrap.preview-map-controls .map-quick > * { pointer-events: auto; }
+  html body #mapWrap.preview-map-controls .map-quick #mapBridgeBtn { grid-row: 1; grid-column: 1; }
+  html body #mapWrap.preview-map-controls .map-quick #mainTurningToggle { grid-row: 1; grid-column: 2; }
+  html body #mapWrap.preview-map-controls .map-quick #mapRoutesBtn { grid-row: 1; grid-column: 3; }
+  html body #mapWrap.preview-map-controls .map-quick #fitUsBtn { grid-row: 2; grid-column: 3; }
+  html body #mapWrap.preview-map-controls .map-quick #locateBtn { grid-row: 3; grid-column: 3; }
+  html body #mapWrap.preview-map-controls .map-quick .map-overlay-btn {
+    position: relative; box-sizing: border-box; display: inline-flex; flex-direction: column;
+    align-items: center; justify-content: center; width: 60px; min-width: 60px; max-width: 60px;
+    height: 44px; min-height: 44px; max-height: 44px; padding: 0; margin: 0;
+    border-radius: 22px; background: var(--card); color: var(--ink);
+    border: 1.5px solid var(--line); box-shadow: var(--shadow);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html body #mapWrap.preview-map-controls .map-quick .map-overlay-btn[aria-pressed="true"] {
+    background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on);
+  }
+  html body #mapWrap.preview-map-controls .map-quick .map-overlay-btn svg { width: 20px; height: 20px; }
+  .map-overlay-btn .map-overlay-caption { display: block; font-size: 10px; line-height: 11px; font-weight: 800; letter-spacing: 0; }
+  html body #mapWrap.preview-map-controls .map-quick #bridgeZoomHint { display: none !important; }
 </style>
 <link rel="stylesheet" href="held-review.css"/>
 </head>
@@ -2580,7 +2609,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2027.01.01.6</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2027.01.01.7</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2632,7 +2661,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2027.01.01.6</span>
+        <span class="ver-label js-ver" id="uiVer">v2027.01.01.7</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2680,13 +2709,15 @@
             <h3>Map Layers</h3>
             <div id="mapLayersList" role="group" aria-label="Map overlays"></div>
             <div id="mapLayersListPhone" hidden></div>
+            <p class="map-layers-moved-note">Bridges and routes are on the map toolbar; set startup defaults in Settings.</p>
           </div>
           <div class="map-quick" role="toolbar" aria-label="Map tools">
             <button type="button" id="fitUsBtn" aria-label="Reset Map" title="Reset Map">Reset Map</button>
             <button type="button" id="locateBtn" aria-label="Locate" title="Locate">Locate</button>
-            <button type="button" id="mapBridgeBtn" class="layer-moved" aria-pressed="false" aria-label="Bridge Hazards" title="Bridge Hazards">Bridge Hazards</button>
+            <button type="button" id="mapBridgeBtn" class="map-overlay-btn" aria-pressed="false" aria-label="Bridge Hazards" title="Bridge Hazards">Bridge Hazards</button>
             <span id="bridgeZoomHint" class="bridge-zoom-hint hidden" role="status">Zoom in for bridges</span>
-            <button type="button" id="mainTurningToggle" class="layer-moved" aria-pressed="true" aria-label="Approach Routes" title="Turning overlays and highway approaches">Approach Routes</button>
+            <button type="button" id="mainTurningToggle" class="map-overlay-btn" aria-pressed="true" aria-label="Approach Routes" title="Approach Routes">Approach Routes</button>
+            <button type="button" id="mapRoutesBtn" class="map-overlay-btn" aria-pressed="true" aria-label="Routes" title="Routes: highway-to-entrance, both directions, and tight turns">Routes</button>
             <button type="button" id="visitedStatesToggle" class="hidden" aria-pressed="false" aria-label="Visited States" title="Visited States">Visited States</button>
           </div>
           <div id="adminReviewOverlay" class="hidden" hidden role="dialog" aria-labelledby="adminReviewTitle"></div>
@@ -2847,8 +2878,6 @@
           <button type="button" class="xall" id="onlyUnwatched" aria-pressed="false" aria-label="Unwatched videos" title="Unwatched videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><mask id="uwSlash" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/><path d="M4.5 3.5l15 17" stroke="#000" stroke-width="4.5" stroke-linecap="round"/></mask><g mask="url(#uwSlash)"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></g><path d="M4.5 3.5l15 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Unwatched</span></button>
           <button type="button" class="xall hidden" id="showDrafts" hidden aria-pressed="true" aria-label="Drafts" title="Show the working draft pin from Site Builder (amber square)"><i class="draftkey" aria-hidden="true"></i><span>Drafts</span></button>
           <button type="button" class="xall" id="showCoe" aria-pressed="false" aria-label="COE Parks" title="Show USACE / COE campgrounds as a separate map layer"><i class="coekey" aria-hidden="true"></i><span>COE Parks</span></button>
-          <button type="button" class="xall" id="showBridges" aria-pressed="false" aria-label="Bridge Hazards" title="Show FHWA NBI bridge hazard markers. Auto-shown only when zoomed in to a local area around parks. Zoom in to enable Bridge Hazards."><i class="bridgekey" aria-hidden="true"></i><span>Bridge Hazards</span></button>
-          <span id="bridgeZoomHintLegend" class="bridge-zoom-hint hidden" role="status">Zoom in for bridges</span>
           <span class="spacer"></span>
           <button type="button" class="xall" id="expandAll" aria-label="Expand all" title="Expand all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 8l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Expand</span></button>
           <button type="button" class="xall" id="collapseAll" aria-label="Collapse all" title="Collapse all"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Collapse</span></button>
@@ -2874,7 +2903,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2027.01.01.6</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2027.01.01.7</span></div>
     </section>
   </div>
 
@@ -3121,6 +3150,12 @@
         <button type="button" class="iconbtn" id="setNearbyMore" aria-label="5 miles more">+</button>
       </div>
       <p class="set-hint">Nearby sites in the map popup lists other pins within this distance, closest first. Pick a preset or any whole number of miles from 1 to 500.</p>
+      <div class="set-sub" id="setStartupOverlays" role="group" aria-labelledby="setStartupOverlaysTitle">
+        <div class="set-sub-title" id="setStartupOverlaysTitle">Show at startup</div>
+        <div class="set-row"><label for="setStartBridgeHazards">Bridge Hazards</label><input type="checkbox" role="switch" id="setStartBridgeHazards" checked/></div>
+        <div class="set-row"><label for="setStartApproachRoutes">Approach Routes</label><input type="checkbox" role="switch" id="setStartApproachRoutes" checked/></div>
+        <div class="set-row"><label for="setStartRoutes">Routes</label><input type="checkbox" role="switch" id="setStartRoutes" checked/></div>
+      </div>
       <div class="set-row"><label for="setMapZoom">Default map zoom</label>
         <select id="setMapZoom">
           <option value="1">Whole map</option>
@@ -3422,7 +3457,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2027.01.01.6</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2027.01.01.7</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3821,7 +3856,7 @@
 <script src="held-review.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2027.01.01.6";
+const UI_VERSION = "v2027.01.01.7";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -3972,6 +4007,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   satZoom: 19, mapZoom: 1, daysNew: 7, cardState: "remember", thumbSize: "medium",
   startStatus: "", startFit: "", startSiteTypes: Object.freeze([]), startVideos: false, startUnwatched: false,
   theme: "auto", textSize: "normal", nearbyMi: 25, showDrafts: true,
+  startBridgeHazards: true, startApproachRoutes: true, startRoutes: true,
   tractorLengthFt: 31, trailerLengthFt: 42, rigLengthFt: 72, rigWidthFt: 8.5, rigHeightInches: 159, kingpinToAxleCenterFt: 31,
   muteTrainHorn: false, trainHornAlert: true, hideTrainHornExplainer: false,
   grossCombinedWeightLbs: null, heaviestAxleWeightLbs: null,
@@ -3993,6 +4029,7 @@ const SETTING_CHOICES = {
   startVideos: [false, true],
   startUnwatched: [false, true],
   showDrafts: [false, true],
+  startBridgeHazards: [false, true], startApproachRoutes: [false, true], startRoutes: [false, true],
   warningSensitivity: ["standard", "conservative", "relaxed"],
 };
 // Valid site type keys from a list, deduplicated, in SITE_TYPES order; null if v is not a list.
@@ -7672,7 +7709,6 @@ function showCoeTip(t, p) {
 }
 function bindCoeControls() {
   $("showCoe").addEventListener("click", () => toggleCoeLayer());
-  if ($("showBridges")) $("showBridges").addEventListener("click", () => toggleBridgeLayer());
   $("coeOpenOnly").addEventListener("click", () => { coeFilters.openOnly = !coeFilters.openOnly; syncCoeUi(); renderMap(); });
   $("coePullThru").addEventListener("click", () => { coeFilters.pullThrough = !coeFilters.pullThrough; syncCoeUi(); renderMap(); });
   $("coePad45").addEventListener("click", () => setCoePad(45));
@@ -8539,23 +8575,41 @@ function fillMapLayersList(box) {
     if (id === "coe") { cb.id = box.id === "mapLayersList" ? "layerCoeCheck" : "layerCoeCheckPhone"; row.querySelector(".lg-count") && row.querySelector(".lg-count").classList.add("layer-coe-count"); }
     box.append(row);
   };
-  add("bridges", "Bridge Hazards", !!globalBridgeHazardsOn(), null, () => toggleBridgeLayer());
-  add("approaches", "Approaches", !!mainApproachesOn, null, (on) => { mainApproachesOn = !!on; syncTurningFromLayers(); });
-  add("routes", "Routes", !!mainRoutesOn, null, (on) => { mainRoutesOn = !!on; syncTurningFromLayers(); });
   add("coe", "Corps of Engineers parks", !!coeOn, legendCoeCount(), () => toggleCoeLayer());
   if ($("visitedStatesToggle") && !$("visitedStatesToggle").classList.contains("hidden")) {
     add("visited", "Visited States", $("visitedStatesToggle").getAttribute("aria-pressed") === "true", null, () => $("visitedStatesToggle").click());
   }
 }
+function syncRouteToggleUi() {
+  const turns = $("mainTurningToggle"), routes = $("mapRoutesBtn");
+  if (turns) turns.setAttribute("aria-pressed", String(!!mainApproachesOn));
+  if (routes) routes.setAttribute("aria-pressed", String(!!mainRoutesOn));
+  syncRoutesHiddenNotes();
+}
 function syncTurningFromLayers() {
   mainTurningOn = !!(mainApproachesOn || mainRoutesOn);
   turningOverlaysOn = mainTurningOn;
-  const turns = $("mainTurningToggle");
-  if (turns) turns.setAttribute("aria-pressed", String(mainTurningOn));
+  parkOverlayOverride = false;
+  syncRouteToggleUi();
   if (parkMapPin) drawParkOverlays(parkMapPin);
   if (typeof renderMainLeaflet === "function") renderMainLeaflet();
-  fillMapLayersList($("mapLayersList"));
-  fillMapLayersList($("mapLayersListPhone"));
+}
+function pinHasTightTurn(p) {
+  return tightTurnItems(pinAccess(p) || {}).some((turn) => {
+    if (!turn) return false;
+    const verdict = turnFinalVerdict(turn);
+    return verdict === "tight" || verdict === "blocked";
+  });
+}
+function routesHiddenNoteVisible(p) {
+  if (!p || typeof mainRoutesOn === "undefined" || typeof mainApproachesOn === "undefined") return false;
+  const parkHidden = !!parkMapPin && pinKey(parkMapPin) === pinKey(p) && !turningOverlaysOn;
+  return (!mainApproachesOn || !mainRoutesOn || parkHidden) && pinHasTightTurn(p);
+}
+function syncRoutesHiddenNotes() {
+  document.querySelectorAll(".routes-hidden-note").forEach((note) => {
+    note.classList.toggle("hidden", !routesHiddenNoteVisible(note._pin));
+  });
 }
 function activeFilterCount() {
   let n = 0;
@@ -12864,6 +12918,9 @@ const SETTING_INPUTS = [
   ["setStartStatus", "startStatus", String],
   ["setStartVideos", "startVideos", Boolean],
   ["setStartUnwatched", "startUnwatched", Boolean],
+  ["setStartBridgeHazards", "startBridgeHazards", Boolean],
+  ["setStartApproachRoutes", "startApproachRoutes", Boolean],
+  ["setStartRoutes", "startRoutes", Boolean],
 ];
 function syncSettingsForm() {
   for (const [id, key] of SETTING_INPUTS) {
@@ -13280,6 +13337,9 @@ const SETTING_INFO = [
   ['label[for="setTheme"]', "Theme", "Sunlight is a high-contrast light look that stays readable on a tablet in direct sun. Night is a dark look for after sundown. Match device follows your tablet or phone's own light or dark mode."],
   ['label[for="setSatZoom"]', "Satellite View zoom", ""],
   ["#setNearbyLabel", "Nearby sites radius", "When you tap a pin on the map, its popup lists the other pins within this many miles, closest first. Distances are straight-line, not driving miles. The 15 / 25 / 50 / 100 mi chips in the popup change this same setting, and it is remembered on this device."],
+  ["label[for=\"setStartBridgeHazards\"]", "Bridge Hazards", "Show FHWA NBI bridge hazard markers. Auto-shown only when zoomed in to a local area around parks. Zoom in to enable Bridge Hazards. This sets whether bridges start on each time the app opens. The map toolbar button changes only the current view."],
+  ["label[for=\"setStartApproachRoutes\"]", "Approach Routes", "Approaches: Suggested Last-Mile Approach — verify posted signs. Turning overlays and highway approaches. Shows the dashed suggested approach line for the selected park when it has no highway-to-entrance routes. Applies each time the app opens; the Approach Routes toolbar button changes only the current view."],
+  ["label[for=\"setStartRoutes\"]", "Routes", "Highway-to-entrance, both directions. Shows the route lines, tight-turn tags, and site pads. Applies each time the app opens; the Routes toolbar button changes only the current view."],
   ['label[for="setMapZoom"]', "Default map zoom", "How far the map is zoomed in when the app opens. Whole map shows the US and southern Canada; bigger numbers start closer in. You can still zoom with + and − any time."],
   ['label[for="setShowDrafts"]', "Drafts (Draft-Pin Mode)", ""],
   ['label[for="setDaysNew"]', "Days shown as New", "A pin, park or video added within this many days gets a green NEW badge, and the Status filter's New choice shows just those."],
@@ -13855,7 +13915,7 @@ const TURN_COLORS = { green: "#16a34a", amber: "#d97706", red: "#dc2626" };
 const APPROACH_DIR_COLORS = ["#2563eb", "#ea580c"];
 const LEGACY_ROUTE_KINDS = { entry: 1, interior: 1, drive_through: 1, exit: 1 };
 let parkLeaflet = null, parkStreetLayer = null, parkSatLayer = null, parkOverlayGroup = null, parkBridgeGroup = null;
-let parkBasemap = "satellite", turningOverlaysOn = true, parkMapPin = null, parkMapLocked = false;
+let parkBasemap = "satellite", turningOverlaysOn = !!(settings.startApproachRoutes || settings.startRoutes), parkMapPin = null, parkMapLocked = false, parkOverlayOverride = false;
 let parkMapFullscreen = false, parkMapFsHome = null, parkMapFsScrollY = 0;
 const PARK_SAT_ATTR = "Satellite imagery © Esri";
 const PARK_STREET_ATTR = "Esri World Street Map © Esri, HERE, Garmin, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom";
@@ -14150,6 +14210,7 @@ function buildApproachSatPreview(p, width, height) {
 function openApproachParkMapFullscreen(p) {
   if (!p) return;
   turningOverlaysOn = true;
+  parkOverlayOverride = true;
   hydratePinGeometryForUi(p);
   showParkMap(p);
   applyDetailsSatTab("live");
@@ -14825,6 +14886,17 @@ function clearParkOverlays() {
 function parkMapHasApproachOverlay(p) {
   return accessRouteSegments(pinAccess(p)).length > 0 || pinApproachFallbackCoords(p).length >= 2;
 }
+function parkOverlayShows(kind) {
+  if (!turningOverlaysOn) return false;
+  if (parkOverlayOverride) return true;
+  if (typeof mainRoutesOn === "undefined") return true;
+  return kind === "routes" ? !!mainRoutesOn : !!mainApproachesOn;
+}
+function parkOverlayVisibleForCurrent() {
+  if (!parkMapPin) return !!turningOverlaysOn;
+  const segments = accessRouteSegments(pinAccess(parkMapPin) || {});
+  return parkOverlayShows(segments.length ? "routes" : "approaches");
+}
 function syncTurningOverlayControl(hasRoutes) {
   const toggle = $("turningOverlayToggle");
   const note = $("parkTurnNote");
@@ -14832,7 +14904,7 @@ function syncTurningOverlayControl(hasRoutes) {
     toggle.classList.remove("hidden");
     toggle.disabled = !hasRoutes;
     toggle.setAttribute("aria-disabled", String(!hasRoutes));
-    toggle.setAttribute("aria-pressed", String(hasRoutes && !!turningOverlaysOn));
+    toggle.setAttribute("aria-pressed", String(hasRoutes && parkOverlayVisibleForCurrent()));
     toggle.title = hasRoutes ? "Show or hide highway-to-entrance approach routes" : "No approach route yet";
   }
   if (note) {
@@ -15019,8 +15091,10 @@ function drawParkOverlays(p) {
   drawParkBridgeHazards(p);
   if (!hasRoutes || !turningOverlaysOn) return;
   if (segments.length) {
+    if (!parkOverlayShows("routes")) return;
     segments.forEach((seg, index) => drawApproachSegmentOnGroup(parkOverlayGroup, parkLeaflet, seg, index));
   } else if (fallback.length >= 2) {
+    if (!parkOverlayShows("approaches")) return;
     const hit = addApproachHitLine(parkOverlayGroup, fallback, null);
     const line = L.polyline(fallback, { color: "#f59e0b", weight: 6, opacity: 0.95, dashArray: "10 8", className: "approach-line", lineCap: "round", lineJoin: "round", interactive: !!parkMapFullscreen });
     bindApproachRouteLabelInteraction(parkLeaflet, line, hit, APPROACH_LABEL, "approach-label");
@@ -15089,9 +15163,12 @@ function initTurningGeometry() {
   if (street) street.addEventListener("click", () => setParkBasemap("street"));
   if (toggle) toggle.addEventListener("click", () => {
     if (toggle.disabled || !parkMapPin || !parkMapHasApproachOverlay(parkMapPin)) return;
-    turningOverlaysOn = !turningOverlaysOn;
-    toggle.setAttribute("aria-pressed", String(turningOverlaysOn));
+    const turnOn = !parkOverlayVisibleForCurrent();
+    turningOverlaysOn = turnOn;
+    parkOverlayOverride = turnOn;
+    toggle.setAttribute("aria-pressed", String(turnOn));
     drawParkOverlays(parkMapPin);
+    syncRoutesHiddenNotes();
   });
   const fsBtn = $("parkMapFullscreenBtn"), fsExit = $("parkMapExitFullscreen");
   if (fsBtn) fsBtn.addEventListener("click", () => enterParkMapFullscreen());
@@ -15962,6 +16039,17 @@ function detailsAccessCol(p) {
 }
 function detailsApproachCol(p) {
   const col = el("div", { class: "pin-details-col pin-details-approach" });
+  const hiddenNote = el("button", { type: "button", class: "routes-hidden-note small", text: "Routes hidden — turn on Approach Routes to see tight-turn tags." });
+  hiddenNote._pin = p;
+  hiddenNote.title = "Show approach routes and routes";
+  hiddenNote.classList.toggle("hidden", !routesHiddenNoteVisible(p));
+  hiddenNote.addEventListener("click", (e) => {
+    e.stopPropagation();
+    mainApproachesOn = true;
+    mainRoutesOn = true;
+    syncTurningFromLayers();
+  });
+  col.append(hiddenNote);
   const accessCard = accessGeometryCard(p);
   if (accessCard) {
     const sat = accessCard.querySelector(".sat-snap");
@@ -18632,7 +18720,7 @@ function initRigWizard() {
 const BRIDGE_HAZARD_MIN_ZOOM = 20;
 const BRIDGE_CLEARANCE_MAX_REAL_IN = 240;
 const BRIDGE_TIGHT_MARGIN_IN = 1;
-let bridgesLayerPref = "auto";
+let bridgesLayerPref = settings.startBridgeHazards ? "auto" : "off";
 let bridgeHazardsDrawnCount = 0;
 let bridgeLayerZoomOn = false;
 let bridgeLayerZoomGated = false;
@@ -18700,7 +18788,7 @@ function globalBridgeHazardsOn() {
 function showBridgeZoomHint(force) {
   const gated = bridgeHazardsZoomGated();
   const show = !!(gated || force);
-  [$("bridgeZoomHint"), $("bridgeZoomHintLegend")].forEach((n) => {
+  [$("bridgeZoomHint")].forEach((n) => {
     if (!n) return;
     n.textContent = BRIDGE_ZOOM_HINT;
     n.classList.toggle("hidden", !show);
@@ -18713,12 +18801,6 @@ function syncBridgeToggleUi() {
   const gated = bridgeHazardsZoomGated();
   const disableOn = gated && !on;
   const title = disableOn ? BRIDGE_ZOOM_HINT : (gated ? "Bridge Hazards stay hidden until zoom 10" : "Bridge Hazards");
-  const b = $("showBridges");
-  if (b) {
-    b.setAttribute("aria-pressed", String(on));
-    b.classList.toggle("bridge-zoom-gated", disableOn);
-    b.title = disableOn ? BRIDGE_ZOOM_HINT : "Show FHWA NBI bridge hazard markers. Auto-shown only when zoomed in to a local area around parks. Zoom in to enable Bridge Hazards.";
-  }
   const mb = $("mapBridgeBtn");
   if (mb) {
     mb.setAttribute("aria-pressed", String(on));
@@ -18974,7 +19056,7 @@ const MAIN_STREET_ATTR = "Esri World Street Map © Esri, HERE, Garmin, USGS, Int
 let mainLeaflet = null, mainSatLayer = null, mainSatLabelLayer = null, mainStreetLayer = null;
 let mainPinGroup = null, mainBridgeGroup = null, mainOverlayGroup = null, mainCoeGroup = null, mainNearbyCircle = null;
 let mainLayerPref = "satellite", mainLayer = "satellite", mainTileFails = 0, mainFellBack = false;
-let pinsDrawerOpen = false, mainTurningOn = true, mainApproachesOn = true, mainRoutesOn = true, mainLeafletReady = false;
+let pinsDrawerOpen = false, mainApproachesOn = !!settings.startApproachRoutes, mainRoutesOn = !!settings.startRoutes, mainTurningOn = !!(mainApproachesOn || mainRoutesOn), mainLeafletReady = false;
 let mainLeafletLayerRefreshTimer = null, mainLeafletRenderedZoom = null;
 const MAIN_LEAFLET_LAYER_REFRESH_MS = 110;
 function syncMainLeafletZoomUi() {
@@ -19961,7 +20043,8 @@ function renderMainLeaflet() {
   warmLeafletPinMarkers();
   syncPinsDrawerUi();
   const toggle = $("mainTurningToggle");
-  if (toggle) toggle.setAttribute("aria-pressed", String(mainTurningOn));
+  if (toggle) toggle.setAttribute("aria-pressed", String(mainApproachesOn));
+  if ($("mapRoutesBtn")) $("mapRoutesBtn").setAttribute("aria-pressed", String(mainRoutesOn));
 }
 function flyToMainPin(p, zoom) {
   if (!p || !hasLatLon(p)) return;
@@ -20117,14 +20200,13 @@ function initMainMapUi() {
   if (locate) locate.addEventListener("click", locateMainMap);
   if (bridges) bridges.addEventListener("click", () => toggleBridgeLayer());
   if (turns) turns.addEventListener("click", () => {
-    mainTurningOn = !mainTurningOn;
-    mainApproachesOn = mainTurningOn;
-    mainRoutesOn = mainTurningOn;
-    turningOverlaysOn = mainTurningOn;
-    turns.setAttribute("aria-pressed", String(mainTurningOn));
-    if (parkMapPin) drawParkOverlays(parkMapPin);
-    renderMainLeaflet();
-    if (typeof fillLegend === "function" && DATA) fillLegend();
+    mainApproachesOn = !mainApproachesOn;
+    syncTurningFromLayers();
+  });
+  const routes = $("mapRoutesBtn");
+  if (routes) routes.addEventListener("click", () => {
+    mainRoutesOn = !mainRoutesOn;
+    syncTurningFromLayers();
   });
   if (typeof initMapTools === "function") initMapTools();
   if ($("rotateLeftBtn")) $("rotateLeftBtn").addEventListener("click", () => { ensureMainLeaflet(); nudgeMapBearing(mainLeaflet, -MAP_ROTATE_STEP); });
@@ -20526,7 +20608,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2027.01.01.6 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2027.01.01.7 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -22109,7 +22191,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2027.01.01.6 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2027.01.01.7 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
@@ -23175,7 +23257,7 @@ else if (!inviteQueryToken() && !resetQueryToken() && getSession()) load();   //
 </script>
 <script defer src="preview-filters.js?v=20270101-2"></script>
 <script defer src="preview-filter-close.js?v=20261230-2"></script>
-<script defer src="preview-map-controls.js?v=20261229-1"></script>
+<script defer src="preview-map-controls.js?v=20270101-overlays"></script>
 <script defer src="preview-panel-orientation.js?v=20261230-2"></script>
 <script defer src="preview-clusters.js?v=20261230-1"></script>
 <script defer src="preview-notices.js?v=20261230-1"></script>
