@@ -1,6 +1,6 @@
 {
   "name": "pushpin-map-ui",
-  "version": "v2027.01.01.1",
+  "version": "v2027.01.01.2",
   "private": true,
   "scripts": {
     "test": "node --test tests/route-note-dedupe.test.js tests/satellite-worker.test.js tests/pin-worker.test.js tests/train-horn.test.js tests/bridge-hazards-canvas.test.js tests/approach-routes.test.js tests/pinmap-v4.test.js tests/pinmap-v5.test.js tests/pinmap-v6.test.js tests/pinmap-v7.test.js tests/pinmap-v8.test.js tests/pinmap-v9.test.js tests/pinmap-v10.test.js tests/pinmap-v11.test.js tests/pinmap-v12.test.js tests/pinmap-v13.test.js && playwright test",

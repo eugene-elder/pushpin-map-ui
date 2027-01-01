@@ -450,6 +450,7 @@
         if (cb && c) c.textContent = "(" + (source.get(cb.value) || 0) + ")";
       });
     });
+    applySourceChannelFilter();
     if ($("siteTypeAll")) $("siteTypeAll").textContent = "All";
     siteTypeBoxes().forEach((cb) => {
       const label = cb.nextElementSibling;
