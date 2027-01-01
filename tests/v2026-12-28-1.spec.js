@@ -223,7 +223,7 @@ async function boot(page, opts = {}) {
   await mockApi(page, DATA, opts.coe ? COE : undefined, { role: "viewer" });
   await unlock(page, { keepDrawerClosed: true });
   await closePinsDrawer(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.12");
   return { errors };
 }
 
@@ -254,7 +254,7 @@ async function openCoe(page) {
   return panel;
 }
 
-test.describe("HDT Pin Map v2027.01.01.10 Pin Details Fees section", () => {
+test.describe("HDT Pin Map v2027.01.01.12 Pin Details Fees section", () => {
   test("collapsed Fees header shows the accurate item count and stays collapsed by default", async ({ page }) => {
     const { errors } = await boot(page, { viewport: { width: 1366, height: 1024 } });
     const panel = await openPin(page, "m21");

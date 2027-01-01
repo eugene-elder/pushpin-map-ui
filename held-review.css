@@ -308,3 +308,4 @@ html .topactions #menuAdminBlock #setAckClear {
 }
 
 #menuAdminBlock .warn-cat-row { padding: 4px 12px; min-height: 48px; }
+.held-reverification-checks { margin: 4px 0; padding-left: 20px; overflow-wrap: anywhere; }

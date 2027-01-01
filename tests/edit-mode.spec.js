@@ -178,7 +178,7 @@ async function boot(page, opts) {
   const captured = await mockEditApi(page, opts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.10");
+  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.12");
   return { errors, captured };
 }
 
@@ -258,7 +258,7 @@ test.describe("Edit Mode", () => {
     await page.locator("#setClose").click();
     await expect(page.locator("#editModePill")).toHaveCount(0);
     await expect(page.locator("#setEditMode")).not.toBeChecked();
-    // The closed drawer keeps its old cards until it opens again (v2027.01.01.10+).
+    // The closed drawer keeps its old cards until it opens again (v2027.01.01.12+).
     await openPinsDrawer(page);
     await expect(page.locator(".edit-pin-btn")).toHaveCount(0);
     expect(errors, errors.join("\n")).toEqual([]);

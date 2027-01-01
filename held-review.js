@@ -1,6 +1,6 @@
 /* Admin Held for review. Reads held items and saves decisions through the worker API. */
 (function () {
-  const TYPES = ["new park", "misplaced pin", "field edit", "Corps move", "route", "video"];
+  const TYPES = ["new park", "misplaced pin", "field edit", "Corps move", "route", "video", "re-verification"];
   let heldData = null;
   let heldLoading = null;
   let heldLoadTried = false;
@@ -18,7 +18,7 @@
     return !!(item.proposed.text || (item.proposed.lat != null && item.proposed.lon != null));
   }
   function allItems() {
-    return ((heldData && heldData.items) || []).filter(hasProposal);
+    return ((heldData && heldData.items) || []).filter((item) => hasProposal(item) || !!(item && item.type === "re-verification" && item.reverification));
   }
   function isUndecided(item) {
     const d = item && item.decision_record;
@@ -244,7 +244,16 @@
         st.textContent = statusLabel(item.decision_record);
         st.className = "held-row-status held-status-pill held-status-" + item.decision_record.status;
       }
+      row.querySelector(".held-name").title = item.name;
       row.querySelector(".held-reason").textContent = item.reason;
+      if (item.reverification) {
+        const detail = row.querySelector(".held-reason");
+        detail.textContent = "";
+        detail.append(el("div", { text: item.reverification.reason }));
+        const checks = el("ul", { class: "held-reverification-checks" });
+        for (const issue of item.reverification.issues || []) checks.append(el("li", { text: issue.message }));
+        detail.append(checks);
+      }
       row.addEventListener("click", () => openHeldDetail(item.id));
       list.append(row);
     });
@@ -331,14 +340,61 @@
 
     box.append(el("p", { class: "held-reason-line", text: item.reason }));
     box.append(el("p", { class: "small", text: item.state + " · " + item.type }));
-    if (!(item.pads && item.pads.length)) box.append(el("p", { class: "small", text: "No site pads are saved for this park." }));
-    if (!(item.routes && item.routes.length)) box.append(el("p", { class: "small", text: "No approach routes are saved for this park." }));
+    if (!item.reverification && !(item.pads && item.pads.length)) box.append(el("p", { class: "small", text: "No site pads are saved for this park." }));
+    if (!item.reverification && !(item.routes && item.routes.length)) box.append(el("p", { class: "small", text: "No approach routes are saved for this park." }));
     if (item.live || item.proposed) {
       const cmp = el("div", { class: "held-compare" });
       if (item.live) cmp.append(el("div", null, el("b", { text: (item.live.label || "Live now") + ": " }), compareText(item.live) || "Not listed"));
       if (item.proposed) cmp.append(el("div", null, el("b", { text: (item.proposed.label || "Proposed change") + ": " }), compareText(item.proposed) || "Not listed"));
       box.append(cmp);
     }
+    if (item.reverification) {
+      const checks = el("ul", { class: "held-reverification-checks", id: "heldReverificationChecks" });
+      for (const issue of item.reverification.issues || []) checks.append(el("li", { text: issue.message }));
+      // The reason line above already contains the full list; show the reason and steps separately here.
+      const reasonLine = box.querySelector(".held-reason-line");
+      if (reasonLine) reasonLine.textContent = item.reverification.reason;
+      box.append(checks);
+      box.append(el("p", { class: "small", text: "After a move, this pin leaves the list automatically when every check and the AI check pass. An Admin can confirm it now." }));
+      const status = el("p", { class: "small", id: "heldDecisionStatus" });
+      const actions = el("div", { class: "held-actions" });
+      const confirm = el("button", { type: "button", text: "Admin confirm" });
+      confirm.dataset.heldAction = "keep";
+      confirm.addEventListener("click", async () => {
+        if (savingDecision || !admin()) return;
+        savingDecision = true;
+        confirm.disabled = true;
+        status.textContent = "Saving...";
+        try {
+          await api("/admin/held-review/" + encodeURIComponent(item.id) + "/decide", {
+            method: "POST",
+            body: { decision: "keep", immediate: true },
+          });
+          await loadHeldData(true);
+          updateHeldBadge();
+          closeHeldDetail();
+          await openHeldReviewList();
+        } catch (err) {
+          status.textContent = (err && err.message) ? String(err.message) : "Could not save the confirmation right now.";
+          confirm.disabled = false;
+        } finally {
+          savingDecision = false;
+        }
+      });
+      actions.append(confirm);
+      box.append(actions, status);
+      const nav = el("div", { class: "held-nav" });
+      const prev = el("button", { type: "button", text: "Previous" });
+      const next = el("button", { type: "button", text: "Next" });
+      prev.addEventListener("click", () => stepHeld(-1));
+      next.addEventListener("click", () => stepHeld(1));
+      nav.append(prev, next);
+      box.append(nav);
+      box.classList.remove("hidden");
+      box.hidden = false;
+      return;
+    }
+
     const imm = el("label", { class: "held-immediate" });
     imm.append(el("span", { text: "Do it immediately" }));
     const toggle = el("input", { type: "checkbox", id: "heldImmediate" });
