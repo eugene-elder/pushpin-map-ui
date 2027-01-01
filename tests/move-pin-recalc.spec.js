@@ -148,7 +148,7 @@ async function boot(page, viewport, mockOpts) {
   await installSseMock(page, mockOpts);
   await unlock(page);
   await useOutlineMap(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.8");
+  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.9");
   return errors;
 }
 
