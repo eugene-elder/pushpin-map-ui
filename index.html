@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2027.01.01.12</title>
+<title>HDT Pin Map · v2027.01.01.14</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2027.01.01.12"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2027.01.01.14"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1471,6 +1471,28 @@
     }
     .pin-fees-refresh-status { margin-left: 8px; color: var(--ink2); font-size: .76rem; font-weight: 500; }
     .pin-fees-updated { margin: 0 0 8px; color: var(--ink2); font-size: .82rem; }
+    .pin-fees-date-row { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; max-width:100%; }
+    .pin-fees-date { min-width:0; font-size:.78rem; }
+    .pin-fees-actions { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px; max-width:100%; }
+    #pinDetailsPanel .pin-fees-action {
+      display:inline-flex; align-items:center; justify-content:center; gap:3px;
+      box-sizing:border-box; min-height:28px; margin:0; padding:2px 6px;
+      border:1px solid var(--line); border-radius:6px; background:var(--card);
+      color:var(--act); font-family:inherit; font-size:.72rem; font-weight:650;
+      line-height:1.2; text-decoration:none; white-space:nowrap; cursor:pointer;
+    }
+    html[data-theme=night] #pinDetailsPanel .pin-fees-action { color:var(--ink); }
+    @media (prefers-color-scheme: dark) {
+      html[data-theme=auto] #pinDetailsPanel .pin-fees-action { color:var(--ink); }
+    }
+    #pinDetailsPanel .pin-fees-action:disabled { opacity:.7; cursor:default; }
+    .pin-fees-error { flex-basis:100%; color:var(--ink); font-size:.78rem; font-weight:650; }
+    .pin-fees-spinner {
+      display:inline-block; flex:none; width:10px; height:10px; box-sizing:border-box;
+      border:1.5px solid var(--line); border-top-color:currentColor; border-radius:50%;
+      animation:pin-fees-spin .7s linear infinite;
+    }
+    @keyframes pin-fees-spin { to { transform:rotate(360deg); } }
     .pin-fees-history {
       position: relative; margin: 2px 0 10px; padding: 8px 10px 6px;
       border: 1.5px solid var(--line); border-radius: 10px; background: var(--card);
@@ -1577,7 +1599,7 @@
   #pinDetailsPanel .pin-details-title-area + .pin-details-body { padding-top: 8px; }
   #pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-title-area + .pin-details-body { padding-top: 8px; }
   #pinDetailsPanel .pin-details-body > .pin-details-action-bar:first-child { margin-top: 0; }
-  /* ---------- Full-screen interactive map (v2027.01.01.12) ---------- */
+  /* ---------- Full-screen interactive map (v2027.01.01.14) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2106,7 +2128,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2027.01.01.12) ---------- */
+  /* ---------- My Visited Map (v2027.01.01.14) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2181,7 +2203,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2027.01.01.12 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2027.01.01.14 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2275,7 +2297,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2027.01.01.12 driver reports, badges, admin review ---------- */
+  /* ---------- v2027.01.01.14 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2609,7 +2631,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2027.01.01.12</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2027.01.01.14</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2661,7 +2683,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2027.01.01.12</span>
+        <span class="ver-label js-ver" id="uiVer">v2027.01.01.14</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2903,7 +2925,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2027.01.01.12</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2027.01.01.14</span></div>
     </section>
   </div>
 
@@ -3456,7 +3478,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2027.01.01.12</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2027.01.01.14</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3855,7 +3877,7 @@
 <script src="held-review.js"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2027.01.01.12";
+const UI_VERSION = "v2027.01.01.14";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -16669,7 +16691,7 @@ async function autoRefreshPinFees(p) {
     if (!rec.source_url && !p.website) return;
     const id = pinFeesAutoId(p);
     const attempt = id + "|" + today;
-    if (pinFeesAutoPending.has(id) || pinFeesAutoSeen(attempt)) return;
+    if (pinFeesAutoPending.has(id) || pinFeesManualPending.has(id) || pinFeesAutoSeen(attempt)) return;
     pinFeesAutoAttempts.add(attempt);
     pinFeesAutoPending.add(id);
     try { sessionStorage.setItem("hdt-auto-fees:" + attempt, "1"); } catch (_) {}
@@ -16696,7 +16718,7 @@ async function autoRefreshPinFees(p) {
     try {
       const payload = await api("/api/pins/refresh-fees", {
         method:"POST",
-        body:{ collection:pinFeesRefreshCollection(p), pin_key:key, auto:true },
+        body:{ collection:pinFeesRefreshCollection(p), pin_key:pinFeesRefreshServerKey(p), auto:true },
       });
       pinFeesAutoPending.delete(id);
       if (payload && payload.ok !== false && (payload.status === "updated" || payload.status === "unchanged") &&
@@ -16726,10 +16748,162 @@ function pinFeeIsBaseRate(fee) {
   if (/\b(rv )?sites?\b|\bcampsites?\b|\bpull[ -]?throughs?\b|\bback[ -]?ins?\b/.test(name)) return true;
   return /^(?:(?:base|standard|regular|weekday|weekend|seasonal|off[ -]?season|in[ -]?season)\s+)*(?:(?:nightly|daily|weekly|monthly|overnight|camping|rv)\s+)*(?:rate|rates|nightly|overnight)(?:\s*[—–-].*)?$/.test(name);
 }
+// The map uses prefixed display keys; the fee service stores plain pin numbers.
+function pinFeesRefreshServerKey(p) {
+  if (!p) return null;
+  if (pinFeesRefreshCollection(p) === "coe") {
+    if (p.id != null && String(p.id) !== "") return String(p.id);
+    return String(p.key || "").replace(/^c/, "");
+  }
+  return p.number != null && String(p.number) !== "" ? String(p.number) : null;
+}
+const pinFeesManualPending = new Set();
+const pinFeesManualErrors = new Map();
+
+function canManuallyRefreshPinFees(p) {
+  if (!p || typeof isAdmin !== "function" || !isAdmin()) return false;
+  if ((typeof isPersonalPin === "function" && isPersonalPin(p)) ||
+      (typeof isDraft === "function" && isDraft(p)) ||
+      (typeof isStayAwayPin === "function" && isStayAwayPin(p)) ||
+      (typeof isFamilyFriendPin === "function" && isFamilyFriendPin(p))) return false;
+  return !!pinFeesRefreshServerKey(p);
+}
+function pinFeesWebUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const u = new URL(value.trim());
+    if ((u.protocol !== "https:" && u.protocol !== "http:") || u.username || u.password) return null;
+    return u.href;
+  } catch (_) { return null; }
+}
+function pinFeesViewPageUrl(p) {
+  if (!p) return null;
+  const fees = p.fees && typeof p.fees === "object" && !Array.isArray(p.fees) ? p.fees : null;
+  const source = fees && typeof fees.source_url === "string" ? fees.source_url.trim() : "";
+  if (source) return pinFeesWebUrl(source);
+  const website = pinFeesWebUrl(p.website);
+  if (!website) return null;
+  const u = new URL(website);
+  const path = u.pathname + u.search + u.hash;
+  return /(?:^|[^a-z])(?:rates?|prices?|pricing|fees?)(?:$|[^a-z])/i.test(path) ||
+         /(?:^|[\/_.-])(?:rv|camping|campground|nightly)(?:rates|prices|fees)(?:$|[\/_.-])/i.test(path) ? website : null;
+}
+function rerenderPinFees(id) {
+  const current = pinFeesCurrentDetails(id);
+  if (!current) return;
+  const old = document.querySelector('#pinDetailsPanel .pin-sec[data-section="fees"]');
+  if (!old) return;
+  const focused = old.contains(document.activeElement) && document.activeElement.classList.contains("pin-fees-reread");
+  const next = wrapPinSection("fees", "Fees (" + pinFees(current).length + ")", detailsFeesCol(current), "pin-details-fees", {
+    title: "Fees", text: FEES_INFO_TEXT,
+  });
+  old.replaceWith(next);
+  if (focused) {
+    const b = next.querySelector(".pin-fees-reread");
+    if (b && !b.disabled) b.focus({ preventScroll:true });
+  }
+}
+async function manualRefreshPinFees(p) {
+  if (!canManuallyRefreshPinFees(p)) return;
+  const id = pinFeesAutoId(p);
+  if (pinFeesManualPending.has(id)) return;
+  if (pinFeesAutoPending.has(id)) {
+    pinFeesManualErrors.set(id, "Fees are already being checked. Please wait.");
+    rerenderPinFees(id);
+    return;
+  }
+  pinFeesManualPending.add(id);
+  pinFeesManualErrors.delete(id);
+  rerenderPinFees(id);
+  try {
+    const payload = await api("/api/pins/refresh-fees", {
+      method:"POST",
+      body:{ collection:pinFeesRefreshCollection(p), pin_key:pinFeesRefreshServerKey(p), manual:true },
+    });
+    if (payload && payload.ok === true && (payload.status === "updated" || payload.status === "unchanged") &&
+        payload.fees && typeof payload.fees === "object" && !Array.isArray(payload.fees) && payload.fees.checked_at) {
+      applyPinFeesRefresh(p, payload.fees);
+      const current = pinFeesCurrentDetails(id);
+      if (current) current.fees = payload.fees;
+    } else {
+      const status = payload && payload.status;
+      let message = "Couldn't refresh fees. Fees unchanged.";
+      if (status === "fetch_failed") message = "Couldn't reach the park website. Fees unchanged.";
+      else if (status === "parse_failed") message = "Couldn't read fees from the park website. Fees unchanged.";
+      else if (status === "no_website") message = "No park website on file. Fees unchanged.";
+      else if (status === "cooldown") message = "A fee check is already running. Try again shortly. Fees unchanged.";
+      pinFeesManualErrors.set(id, message);
+    }
+  } catch (e) {
+    let message = "Couldn't refresh fees. Fees unchanged.";
+    if (e && e.status === 429) {
+      const sec = Number(e.body && e.body.retry_after_sec);
+      const wait = sec > 0 ? " Try again in " + Math.ceil(sec / 60) + " min." : " Try again later.";
+      message = "Refresh limit reached (5 per hour)." + wait + " Fees unchanged.";
+    } else if (e && (e.status === 401 || e.status === 403)) {
+      message = "You don't have permission to refresh fees. Fees unchanged.";
+    } else if (e && e.status === 0) {
+      message = "Couldn't connect to refresh fees. Fees unchanged.";
+    } else if (e && e.status === 409) {
+      message = "This park's data changed. Try again. Fees unchanged.";
+    }
+    pinFeesManualErrors.set(id, message);
+  } finally {
+    pinFeesManualPending.delete(id);
+    rerenderPinFees(id);
+  }
+}
+function pinFeesDateRow(p, feesAsOf) {
+  const admin = canManuallyRefreshPinFees(p);
+  const url = pinFeesViewPageUrl(p);
+  if (!admin && !url) return feesAsOf ? el("div", { class:"small pin-fees-updated", text:"Fees as of " + feesAsOf }) : null;
+  const row = el("div", { class:"small pin-fees-updated pin-fees-date-row" });
+  if (feesAsOf) row.append(el("span", { class:"pin-fees-date", text:"Fees as of " + feesAsOf }));
+  const actions = el("span", { class:"pin-fees-actions" });
+  if (admin) {
+    const id = pinFeesAutoId(p);
+    const busy = pinFeesManualPending.has(id);
+    const b = el("button", { type:"button", class:"pin-fees-action pin-fees-reread" });
+    if (busy) {
+      const spinner = el("span", { class:"pin-fees-spinner" });
+      spinner.setAttribute("aria-hidden", "true");
+      b.append(spinner);
+    }
+    b.append(el("span", { text:busy ? "Reading…" : "Re-read fees" }));
+    b.title = "Refresh fees from the park website. Saves the latest fees for everyone.";
+    b.setAttribute("aria-label", "Refresh fees from the park website");
+    b.disabled = busy;
+    if (busy) b.setAttribute("aria-busy", "true");
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      manualRefreshPinFees(p);
+    });
+    actions.append(b);
+  }
+  if (url) {
+    const a = el("a", { class:"pin-fees-action pin-fees-view", href:url, target:"_blank", rel:"noopener noreferrer", text:"View page" });
+    a.title = "Open the park's fee page in a new tab";
+    a.setAttribute("aria-label", "View page: open the park's fee page in a new tab");
+    a.addEventListener("click", (e) => e.stopPropagation());
+    actions.append(a);
+  }
+  row.append(actions);
+  if (admin) {
+    const error = pinFeesManualErrors.get(pinFeesAutoId(p));
+    if (error) {
+      const msg = el("span", { class:"pin-fees-error", text:error });
+      msg.setAttribute("role", "alert");
+      row.append(msg);
+    }
+  }
+  return row;
+}
 function detailsFeesCol(p) {
   const col = el("div", { class: "pin-details-col pin-details-fees" });
   const feesAsOf = pinFeesUpdatedLabel(p);
-  if (feesAsOf) col.append(el("div", { class: "small pin-fees-updated", text: "Fees as of " + feesAsOf }));
+  const feesDateRow = pinFeesDateRow(p, feesAsOf);
+  if (feesDateRow) col.append(feesDateRow);
   const fees = pinFees(p);
   const feeRec = p && p.fees && typeof p.fees === "object" && !Array.isArray(p.fees) ? p.fees : null;
   const dateBased = !!(feeRec && String(feeRec.pricing_mode || "") === "date_based") || !!(p && String(p.pricing_mode || "") === "date_based");
@@ -20795,7 +20969,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2027.01.01.12 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2027.01.01.14 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -22378,7 +22552,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2027.01.01.12 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2027.01.01.14 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
