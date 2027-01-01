@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, "app.html"), "utf8");
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const manifest = fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8");
 
-test("app.html and index.html ship HDT Pin Map v2027.01.01.5 veteran FamCamp gate and glyph set", () => {
+test("app.html and index.html ship HDT Pin Map v2027.01.01.6 veteran FamCamp gate and glyph set", () => {
   assert.equal(html, indexHtml);
   assert.match(html, /const UI_VERSION = "v2026\.12\.29\.2"/);
   assert.match(html, /<title>HDT Pin Map · v2026\.12\.29\.2<\/title>/);
@@ -20,7 +20,7 @@ test("app.html and index.html ship HDT Pin Map v2027.01.01.5 veteran FamCamp gat
   assert.match(html, /id="inviteVeteranHelp"/);
   assert.match(html, /id="setVeteranHelp"/);
   assert.match(html, /id="inviteVeteranPop"/);
-  assert.match(html, /id="setVeteranPop"/);
+  assert.doesNotMatch(html, /id="setVeteranPop"/);
   assert.match(html, /id="setVeteranCheck"/);
   assert.match(html, /id="aboutFamcamp"/);
   assert.match(html, /Military Family Camps \(Veterans &amp; Authorized DoD Access\)/);

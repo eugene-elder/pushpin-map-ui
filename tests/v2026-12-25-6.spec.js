@@ -315,11 +315,9 @@ test("viewer can toggle Military FamCamp access in Settings and the map updates"
   await expect(page.locator("#setVeteranCheck")).toBeVisible();
   await expect(page.locator("#setVeteranCheck")).not.toBeChecked();
   await expect(page.locator('label[for="setVeteranCheck"]')).toHaveAttribute("title", TIP);
-  await expect(page.locator("#setVeteranInfo")).toHaveAttribute("title", TIP);
+  await expect(page.locator("#setVeteranInfo")).toHaveCount(0);
+  await expect(page.locator("#setVeteranPop")).toHaveCount(0);
   await expect(page.locator("#setVeteranHelp")).toHaveText(HELP);
-  await page.locator("#setVeteranInfo").click();
-  await expect(page.locator("#setVeteranPop")).toBeVisible();
-  await expect(page.locator("#setVeteranPop")).toHaveText(TIP);
   await page.locator("#setVeteranCheck").check();
   await expect.poll(() => state.mePatches.length).toBe(1);
   expect(state.mePatches[0]).toEqual({ is_veteran: true });
@@ -391,7 +389,7 @@ test("approved pushpin glyphs replace map numbers and keep numbers in Pin Detail
   const errors = attachConsoleGuard(page);
   await mockVeteranApi(page, { role: "admin", isVeteran: true });
   await unlock(page, { keepDrawerClosed: true });
-  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.5");
+  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.6");
 
   await revealMapPin(page, "m70");
   const commercial = page.locator('#mainLeaflet .mpin[data-key="m70"]');
