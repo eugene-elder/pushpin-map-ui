@@ -209,7 +209,7 @@ async function boot(page, opts) {
   const coe = opts && Object.prototype.hasOwnProperty.call(opts, "coe") ? opts.coe : null;
   await mockApi(page, DATA, coe, opts || { role: "viewer" });
   await unlock(page);
-  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.9");
+  await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.10");
   await openPinsDrawer(page);
   await expect(page.locator("#filtersPanel")).toBeVisible();
   await expect(page.locator("#mapFiltersPanel")).toHaveCount(0);
@@ -230,7 +230,7 @@ function routePoints() {
   return EAST_WEST_ROUTE.concat(NORTH_SOUTH_ROUTE).concat([[39.3444, -101.78685]]);
 }
 
-test.describe("HDT Pin Map v2027.01.01.9 unified filters, places search, and #N zoom", () => {
+test.describe("HDT Pin Map v2027.01.01.10 unified filters, places search, and #N zoom", () => {
   test("Reset, All/None scopes, Unverified, approximate locations, counts, and accordion", async ({ page }) => {
     const errors = await boot(page);
 
@@ -569,7 +569,7 @@ test.describe("HDT Pin Map v2027.01.01.9 unified filters, places search, and #N 
     await page.setViewportSize({ width: 1366, height: 1024 });
     await mockApi(page, verifiedData, null, { role: "viewer" });
     await unlock(page);
-    await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.9");
+    await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.10");
     await openPinsDrawer(page);
 
     for (const value of ["human", "ai", "park_listing", "unverified"]) {
