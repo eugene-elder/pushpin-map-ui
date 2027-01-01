@@ -324,7 +324,7 @@ describe("pinmap-service POST /client-error", () => {
           code: "upstream",
           message: "save failed",
           detail: "",
-          app_version: "v2027.01.01.1",
+          app_version: "v2027.01.01.2",
         }),
       }),
       env

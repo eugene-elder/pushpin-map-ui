@@ -7893,14 +7893,28 @@ function applySourceChannelFilter() {
     if (input && input.value !== sourceChannelQuery) input.value = sourceChannelQuery;
   });
   let drawerVisible = 0;
+  let filterVisible = 0;
   if ($("srcOptions")) {
+    const allSources = sourceIsAll();
     $("srcOptions").querySelectorAll(".src-tree").forEach((tree) => {
-      const show = sourceChannelNameMatches(tree.dataset.source, q);
+      const name = tree.dataset.source || "";
+      const count = tree.querySelector(".src-parent .catdd-count");
+      const text = count ? count.textContent.trim() : "";
+      const zero = text === "(0)";
+      const selected = !allSources && sourceParentSelected(name);
+      const available = !zero || selected;
+      if (available) filterVisible += 1;
+      const show = available && sourceChannelNameMatches(name, q);
       tree.classList.toggle("hidden", !show);
       if (show) drawerVisible += 1;
     });
   }
-  setSourceChannelEmpty("srcChannelSearchEmpty", !!q && drawerVisible === 0);
+  const channelEmpty = $("srcChannelSearchEmpty");
+  if (channelEmpty) {
+    const message = filterVisible === 0 ? "No channels match these filters" : "No matching channels";
+    if (channelEmpty.textContent !== message) channelEmpty.textContent = message;
+  }
+  setSourceChannelEmpty("srcChannelSearchEmpty", typeof DATA !== "undefined" && !!DATA && drawerVisible === 0 && (!!q || filterVisible === 0));
   let mapVisible = 0;
   if ($("mapSourceFilters")) {
     $("mapSourceFilters").querySelectorAll(".map-filter-opt").forEach((row) => {
@@ -8010,6 +8024,7 @@ function fillSourceCounts() {
       if (cb && count) count.textContent = "(" + (counts.get(cb.value) || 0) + ")";
     });
   });
+  applySourceChannelFilter();
 }
 function setStatuses(next) {
   const want = new Set(next);
@@ -22836,7 +22851,7 @@ renderSignInState();
 if (API.indexOf("__API" + "_BASE__") !== -1) { pinMsg("This page is not connected to the service yet.", "err"); }
 else if (!inviteQueryToken() && !resetQueryToken() && getSession()) load();   // same-tab refresh keeps the 12 h session; a new tab opens blank
 </script>
-<script defer src="preview-filters.js?v=20261230-3"></script>
+<script defer src="preview-filters.js?v=20270101-2"></script>
 <script defer src="preview-filter-close.js?v=20261230-2"></script>
 <script defer src="preview-map-controls.js?v=20261229-1"></script>
 <script defer src="preview-panel-orientation.js?v=20261230-2"></script>
