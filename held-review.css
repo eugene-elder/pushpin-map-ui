@@ -327,3 +327,27 @@ html .topactions #menuAdminBlock #setAckClear {
 .admin-confirm-open { min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card2); color: var(--ink); font-weight: 700; cursor: pointer; }
 .admin-confirm-btn { min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1.5px solid #15803d; background: #16a34a; color: #fff; font-weight: 800; cursor: pointer; }
 .admin-confirm-err { color: #f87171; font-size: .84rem; font-weight: 700; width: 100%; }
+
+/* SSB-266: triage summary, website link, satellite before/after */
+.held-triage-summary { margin: 0 12px 10px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; }
+.held-triage-summary[hidden] { display: none !important; }
+.held-triage-summary h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.held-triage-counts { margin: 0 0 6px; padding-left: 18px; }
+.held-triage-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.held-triage-actions button { min-height: 48px; }
+.held-triage-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: .78rem; background: #475569; color: #fff; }
+.held-triage-pill.held-triage-approve { background: #15803d; }
+.held-triage-pill.held-triage-reject { background: #b91c1c; }
+.held-triage-pill.held-triage-wrong_position { background: #6d28d9; }
+.held-triage-pill.held-triage-questionable { background: #b45309; }
+.held-triage-pill.held-triage-already_handled { background: #0369a1; }
+.held-triage-note { margin: 6px 0; }
+#adminReviewOverlay.held-detail .held-website a { font-weight: 800; text-decoration: underline; }
+#adminReviewOverlay.held-detail .held-sat-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 8px 0; }
+#adminReviewOverlay.held-detail .held-sat { margin: 0; }
+#adminReviewOverlay.held-detail .held-sat-frame { position: relative; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--line); aspect-ratio: 360 / 280; background: #1e293b; }
+#adminReviewOverlay.held-detail .held-sat img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#adminReviewOverlay.held-detail .held-sat-dot { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px #111; }
+#adminReviewOverlay.held-detail .held-sat figcaption { text-align: center; font-weight: 800; font-size: .85rem; margin-top: 3px; }
+#adminReviewOverlay.held-detail .held-sat-missing { display: flex; align-items: center; justify-content: center; padding: 8px; }
+#adminReviewOverlay.held-detail .held-compare div { overflow-wrap: anywhere; }
