@@ -11,9 +11,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta name="theme-color" content="#0b3d91"/>
 <meta name="color-scheme" content="light dark"/>
-<title>HDT Pin Map · v2027.01.01.21</title>
+<title>HDT Pin Map · v2027.01.01.22</title>
 <meta name="apple-mobile-web-app-title" content="HDT Pin Map"/>
-<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2027.01.01.21"/>
+<link rel="manifest" href="https://eugene-elder.github.io/pushpin-map-ui/manifest.webmanifest?v=v2027.01.01.22"/>
 <link rel="apple-touch-icon" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
 <link rel="icon" type="image/png" sizes="180x180" href="https://eugene-elder.github.io/pushpin-map-ui/pin-map-icon-v2.png"/>
@@ -1637,7 +1637,7 @@
   #pinDetailsPanel .pin-details-title-area + .pin-details-body { padding-top: 8px; }
   #pinDetailsPanel.pin-family-friend[data-pin-kind="family-friend"] .pin-details-title-area + .pin-details-body { padding-top: 8px; }
   #pinDetailsPanel .pin-details-body > .pin-details-action-bar:first-child { margin-top: 0; }
-  /* ---------- Full-screen interactive map (v2027.01.01.21) ---------- */
+  /* ---------- Full-screen interactive map (v2027.01.01.22) ---------- */
   html.app-ready, html.app-ready body { height: 100%; overflow: hidden; }
   #app:not(.hidden) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
   .topbar-in { max-width: none; }
@@ -2166,7 +2166,7 @@
     .about-hero-copy h2 { font-size: 1.2rem; }
   }
 
-  /* ---------- My Visited Map (v2027.01.01.21) ---------- */
+  /* ---------- My Visited Map (v2027.01.01.22) ---------- */
   #visitedMapBtn { min-height: 44px; padding: 0 12px; border-radius: 999px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32); white-space: nowrap; }
   @media (max-width: 720px) { #visitedMapBtn { display: none !important; } }
   #visitedMapBtn:hover, #visitedMapBtn:focus-visible { background: #ffb000; color: #2a1a00; border-color: #ffb000; }
@@ -2241,7 +2241,7 @@
     .visited-progress { grid-template-columns: 1fr; }
   }
 
-  /* ---------- v2027.01.01.21 three-layout toolbar, checkbox Filters/Layers ---------- */
+  /* ---------- v2027.01.01.22 three-layout toolbar, checkbox Filters/Layers ---------- */
   .map-tools-bar { position: absolute; left: 10px; top: 10px; z-index: 47; display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; max-width: calc(100% - 20px); }
   .map-tools-bar button { min-height: 44px; padding: 6px 12px; border-radius: 999px; font-weight: 800; background: var(--card); color: var(--ink); box-shadow: var(--shadow); white-space: nowrap; }
   .map-tools-bar .filters-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #0b3d91; color: #fff; font-size: .75rem; }
@@ -2335,7 +2335,7 @@
     .visited-map-zoom { right: 10px; bottom: 10px; }
   }
 
-  /* ---------- v2027.01.01.21 driver reports, badges, admin review ---------- */
+  /* ---------- v2027.01.01.22 driver reports, badges, admin review ---------- */
   #hdtToast { position: fixed; z-index: 120; left: 50%; bottom: 22px; transform: translateX(-50%);
     max-width: min(520px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 12px; background: #0a0f1c; color: #fff;
     font-weight: 800; box-shadow: var(--shadow-lg); }
@@ -2703,7 +2703,7 @@
       <div id="resetPinMsg" class="small" role="status" aria-live="polite"></div>
     </div>
     <div id="pinMsg" class="small" role="status" aria-live="polite"></div>
-    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2027.01.01.21</span> <button type="button" id="pinRefresh">Refresh</button></div>
+    <div class="ver-footer lock-foot">HDT Pin Map <span class="js-ver">v2027.01.01.22</span> <button type="button" id="pinRefresh">Refresh</button></div>
   </div>
 </div>
 
@@ -2755,7 +2755,7 @@
           <button type="button" id="movePinSave" class="move-pin-header-btn hidden">Save / Confirm</button>
         </div>
         <button type="button" id="visitedMapBtn" class="hidden">My Visited Map</button>
-        <span class="ver-label js-ver" id="uiVer">v2027.01.01.21</span>
+        <span class="ver-label js-ver" id="uiVer">v2027.01.01.22</span>
         <div class="app-menu" id="appMenu">
           <button type="button" id="appMenuBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="appMenuPanel" aria-expanded="false"><span id="appMenuHamburger" aria-hidden="true">☰</span><img id="appMenuBtnPhoto" class="hidden" alt="" width="40" height="40"/><span id="appMenuPendingBadge" class="menu-count-badge hidden" hidden></span></button>
           <div id="appMenuPanel" role="menu" hidden>
@@ -2997,7 +2997,7 @@
       <div id="list" class="scroll-target"></div>
       <div class="fsec-title" id="statusDefsTitle">Status</div>
       <div class="panel muted" id="statusDefs"></div>
-      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2027.01.01.21</span></div>
+      <div class="ver-footer">HDT Pin Map <span class="js-ver">v2027.01.01.22</span></div>
     </section>
   </div>
 
@@ -3548,7 +3548,7 @@
     <svg class="about-wm about-wm-rail" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#ffffff" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <svg class="about-wm about-wm-main" viewBox="0 0 24 24" width="860" height="860" aria-hidden="true"><path fill="#1e293b" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
     <div class="about-statsbar" id="aboutStatsBar">
-      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2027.01.01.21</b></div>
+      <div class="about-ver"><span>App version</span><b id="aboutVersion">v2027.01.01.22</b></div>
       <div class="about-counts">
         <div class="about-count"><b id="aboutPinCount">–</b><span>Pins</span></div>
         <div class="about-count"><b id="aboutBridgeCount">–</b><span>Bridge Hazards</span></div>
@@ -3968,10 +3968,10 @@
 <script src="assets/visited-map.js"></script>
 <script src="held-review.js"></script>
 <script src="wrong-position.js"></script>
-<script src="parking-sources-ui.js?v=v2027.01.01.21"></script>
+<script src="parking-sources-ui.js?v=v2027.01.01.22"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2027.01.01.21";
+const UI_VERSION = "v2027.01.01.22";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -14635,6 +14635,14 @@ function buildApproachSatPreview(p, width, height) {
     svg.append(sv("polyline", { points, fill: "none", stroke: style.color, "stroke-width": "5", "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": style.dashArray || "", class: style.className }));
   });
   const access = pinAccess(p);
+  highwayExtensions(access).forEach((ext) => {
+    const coords = cleanCoords(ext.coords);
+    const points = coords.map(([lat, lon]) => {
+      const [wx, wy] = latLonToWorldPx(lat, lon, z);
+      return (wx - layout.originX).toFixed(1) + "," + (wy - layout.originY).toFixed(1);
+    }).join(" ");
+    svg.append(sv("polyline", { points, fill: "none", stroke: highwayExtensionColor(access, ext), "stroke-width": "3", "stroke-opacity": "0.45", "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": "2 6", class: "highway-extension" }));
+  });
   const eLat = finiteNum(access && access.entrance_lat), eLon = finiteNum(access && access.entrance_lon);
   const mark = (eLat != null && eLon != null) ? [eLat, eLon] : (hasLatLon(p) ? [Number(p.lat), Number(p.lon)] : null);
   if (mark) {
@@ -15476,6 +15484,75 @@ function approachDrawCoords(seg) {
   const lane = cleanCoords(seg && seg.lane_coords);
   return lane.length >= 2 ? lane : cleanCoords(seg && seg.coords);
 }
+/* ---------- SSB-270: highway extensions (lighter lines past where the approach joins the highway) ---------- */
+function highwayExtensions(access) {
+  const list = access && Array.isArray(access.highway_extensions) ? access.highway_extensions : [];
+  return list.filter((e) => e && cleanCoords(e.coords).length >= 2);
+}
+function highwayExtensionColor(access, ext) {
+  const segs = accessRouteSegments(access);
+  const idx = segs.findIndex((s) => s && ext && s.label === ext.approach_label);
+  const style = approachLineStyle(idx >= 0 ? segs[idx] : null, idx >= 0 ? idx : 0);
+  return style.color;
+}
+function highwayExtensionTip(ext) {
+  const mi = finiteNum(ext && ext.distance_mi);
+  return [ext && ext.label, mi == null ? "" : (Math.round(mi * 10) / 10) + " mi", "Highway stretch beyond the approach route"].filter(Boolean).join(" · ");
+}
+function drawHighwayExtensionsOnGroup(group, map, access, pane) {
+  highwayExtensions(access).forEach((ext) => {
+    const coords = cleanCoords(ext.coords);
+    const color = highwayExtensionColor(access, ext);
+    const opts = { color, weight: 4, opacity: 0.45, className: "highway-extension", lineCap: "round", lineJoin: "round", dashArray: "2 8" };
+    if (pane) opts.pane = pane;
+    const mini = parkOverlayIsMini(group);
+    if (mini) opts.interactive = false;
+    const line = L.polyline(coords, opts);
+    line._highwayExtension = true;
+    if (!mini) line.bindTooltip(highwayExtensionTip(ext), { sticky: true, direction: "top", opacity: 0.92, className: "highway-extension-label" });
+    group.addLayer(line);
+  });
+}
+function highwayExtensionClearanceText(inches) {
+  const n = Math.floor(Number(inches) + 1e-6);
+  return Math.floor(n / 12) + "'" + (n % 12) + '"';
+}
+function highwayExtensionSection(p) {
+  const access = pinAccess(p) || {};
+  const exts = highwayExtensions(access);
+  if (!exts.length) return null;
+  const rig = getRigSettings();
+  const height = finiteNum(rig.rigHeightInches);
+  const minClear = height == null ? null : height + 1;
+  const box = el("div", { class: "pin-highway-extensions" });
+  const head = el("div", { class: "tsec" });
+  head.append(el("span", { text: "Highway beyond the approach" }));
+  const info = el("button", { type: "button", class: "info-i", "aria-label": "About Highway beyond the approach" });
+  info.setAttribute("data-tip", "The lighter dotted lines continue each approach route back along the highway it joins, both ways, to the next major road (up to about 30 miles). Bridges, weight limits, and overhead clearances on those stretches are listed here, separate from the final approach. Clearances are compared with your own rig height.");
+  info.append(el("span", { text: "i" }));
+  head.append(info);
+  box.append(head);
+  exts.forEach((ext) => {
+    const mi = finiteNum(ext.distance_mi);
+    const chk = ext.bridge_check && typeof ext.bridge_check === "object" ? ext.bridge_check : {};
+    const checked = [...(Array.isArray(chk.checked) ? chk.checked : []), ...(Array.isArray(chk.osm_maxheight) ? chk.osm_maxheight : [])];
+    const issues = [];
+    checked.forEach((b) => {
+      const bits = [];
+      if (b && b.weight_flagged && b.reason) bits.push(String(b.reason));
+      const c = finiteNum(b && b.clearance_in);
+      if (c != null && minClear != null && c <= minClear) bits.push((c < minClear ? "low clearance " : "tight clearance ") + highwayExtensionClearanceText(c));
+      if (bits.length) issues.push(bits.join("; "));
+    });
+    const n = checked.length;
+    let text = (ext.label || "Highway stretch") + (mi == null ? "" : ", " + (Math.round(mi * 10) / 10) + " mi") + ": ";
+    if (!n) text += "no bridges or overpasses found.";
+    else if (!issues.length) text += n + " bridge" + (n === 1 ? "" : "s") + " and overpass" + (n === 1 ? "" : "es") + " checked, none posted or too low for your rig.";
+    else text += issues.join("; ") + ".";
+    box.append(el("div", { class: "small highway-extension-row" + (issues.length ? " sev-caution" : ""), text }));
+  });
+  return box;
+}
 function drawApproachSegmentOnGroup(group, map, seg, index, pane) {
   const coords = approachDrawCoords(seg);
   if (coords.length < 2) return;
@@ -15533,6 +15610,7 @@ function drawParkOverlays(p) {
   if (segments.length) {
     if (!forceApproach && !parkOverlayShows("routes")) return;
     segments.forEach((seg, index) => drawApproachSegmentOnGroup(parkOverlayGroup, parkLeaflet, seg, index));
+    drawHighwayExtensionsOnGroup(parkOverlayGroup, parkLeaflet, access);
   } else if (fallback.length >= 2) {
     if (!parkOverlayShows("approaches")) return;
     const hit = addApproachHitLine(parkOverlayGroup, fallback, null);
@@ -17949,6 +18027,8 @@ function detailsWeightCol(p) {
     if (item.detail) card.append(el("div", { class: "warn-detail", text: item.detail }));
     col.append(card);
   });
+  const hwy = highwayExtensionSection(p);
+  if (hwy) col.append(hwy);
   const area = bridgeAreaSection(p);
   if (area) col.append(area);
   return col;
@@ -20647,6 +20727,7 @@ function renderMainLeafletOverlays() {
       accessRouteSegments(access).forEach((seg, index) => {
         drawApproachSegmentOnGroup(mainOverlayGroup, mainLeaflet, seg, index, "mainOverlayPane");
       });
+      drawHighwayExtensionsOnGroup(mainOverlayGroup, mainLeaflet, access, "mainOverlayPane");
       drawTightTurnMarkers(mainOverlayGroup, access, "mainOverlayPane");
       (Array.isArray(access.pads) ? access.pads : []).forEach((pad) => {
         const coords = cleanCoords(pad && pad.coords);
@@ -21330,7 +21411,7 @@ function initAppChrome() {
 }
 
 
-/* ---------- v2027.01.01.21 tester login, invites, admin, personal pins ---------- */
+/* ---------- v2027.01.01.22 tester login, invites, admin, personal pins ---------- */
 const PERSONAL_PIN_LABEL = "Personal — Only visible to you";
 const VIEWER_WATCH_KEY = "pinmapViewerWatched";
 const REMEMBERED_USER_KEY = "pinmap_remembered_user_v1";
@@ -22913,7 +22994,7 @@ async function afterSplashReady() {
   if (resetQueryToken()) { await beginResetFlow(); return; }
 }
 
-/* ---------- v2027.01.01.21 Stay Away reports, post-stay prompt, badges, admin review ---------- */
+/* ---------- v2027.01.01.22 Stay Away reports, post-stay prompt, badges, admin review ---------- */
 const STAY_AWAY_REASONS = [
   ["too_tight", "Too tight / sharp turns for HDT"],
   ["low_trees", "Low trees / branches / canopy clearance"],
