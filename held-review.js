@@ -58,14 +58,7 @@
     panel.append(block);
     const adminItem = $("menuAdminInvites");
     if (adminItem) block.append(adminItem);
-    const held = document.createElement("button");
-    held.type = "button";
-    held.className = "app-menu-item";
-    held.id = "menuHeldReview";
-    held.setAttribute("role", "menuitem");
-    held.innerHTML = 'Held for review<span id="menuHeldReviewBadge" class="menu-count-badge hidden" hidden></span>';
-    held.addEventListener("click", () => { closeAppMenu(); openHeldReviewList(); });
-    block.append(held);
+    // Held for Review is now a single entry inside the expandable Admin menu (SSB-265).
 
     const adminGroup = $("setAdminGroup");
     const edit = $("setEditModeGroup");
@@ -142,23 +135,15 @@
       badge.hidden = !n;
       badge.classList.toggle("hidden", !n);
     }
-    const tabBadge = $("adminTabHeldBadge");
-    if (tabBadge && typeof setMenuBadge === "function") setMenuBadge(tabBadge, n);
+    const subBadge = $("menuAdminCountHeld");
+    if (subBadge && typeof setMenuBadge === "function") setMenuBadge(subBadge, n);
+    if (typeof window.syncWrongPositionAdminBadges === "function") window.syncWrongPositionAdminBadges();
   }
 
   function ensureAdminTab() {
-    const tabs = document.querySelector(".admin-tabs");
-    if (!tabs || $("adminTabHeld")) return;
-    const tab = document.createElement("button");
-    tab.type = "button";
-    tab.id = "adminTabHeld";
-    tab.setAttribute("role", "tab");
-    tab.innerHTML = 'Held for review<span id="adminTabHeldBadge" class="menu-count-badge hidden" hidden></span>';
-    tab.addEventListener("click", () => {
-      if (typeof closeAdminInvites === "function") closeAdminInvites();
-      openHeldReviewList();
-    });
-    tabs.append(tab);
+    // Removed duplicate Held for Review tab (SSB-265).
+    const old = $("adminTabHeld");
+    if (old) old.remove();
   }
 
   function ensureScreen() {
@@ -582,6 +567,8 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+  window.openHeldReviewList = openHeldReviewList;
+  window.getHeldReviewUndecidedCount = undecidedCount;
 })();
 
 function syncAdminMenuToggleStates() {
