@@ -11,6 +11,182 @@
   let heldFix = null;
   let immediate = false;
   let savingDecision = false;
+  let triageSummary = null;
+  let showAllHeld = false;
+
+  // SSB-266: plain-English rendering. Raw JSON never reaches the screen.
+  const HELD_VALUE_WORDS = {
+    dump_station: "dump station only", at_site: "sewer hookup at the site", full: "full hookups",
+    unknown: "unknown", none: "none", electric: "electric",
+  };
+  const HELD_FIELD_LABELS = {
+    "hookups.sewer": "Sewer hookups", "hookups.electric": "Electric hookups", "hookups.water": "Water hookups",
+    hookups: "Hookups", fees: "Fees", notes: "Notes", verification_label: "Verification label",
+  };
+  function heldWords(v) {
+    if (v == null) return "not listed";
+    if (Array.isArray(v)) return v.length ? v.map(heldWords).join(", ") : "none listed";
+    if (typeof v === "boolean") return v ? "yes" : "no";
+    const t = String(v);
+    return HELD_VALUE_WORDS[t] || t.replace(/_/g, " ");
+  }
+  function heldTryParse(text) {
+    if (typeof text !== "string") return { ok: false };
+    const t = text.trim();
+    if (t === "null") return { ok: true, value: null };
+    if (!/^[\[{]/.test(t)) return { ok: false };
+    try { return { ok: true, value: JSON.parse(t) }; } catch (_) { return { ok: false }; }
+  }
+  function heldHookupsText(h) {
+    if (!h || typeof h !== "object") return heldWords(h);
+    return "Electric: " + heldWords(h.electric) + "; Water: " + heldWords(h.water) + "; Sewer: " + heldWords(h.sewer);
+  }
+  function heldFeesText(f) {
+    if (f == null) return "No fees listed";
+    if (typeof f !== "object") return String(f);
+    const items = Array.isArray(f.items) ? f.items : [];
+    if (!items.length) return "No fee amounts listed";
+    return items.map((it) => ((it.name || heldWords(it.key || "Fee")) + ": " + (it.amount || "") + (it.frequency ? " " + it.frequency : "")).trim()).join("; ");
+  }
+  function heldPlainValue(field, side) {
+    if (side == null) return "";
+    if (typeof side === "string") side = { text: side };
+    if (side.lat != null && side.lon != null && !side.text) return "Pin position shown on the satellite view";
+    if (side.text == null) return "";
+    const parsed = heldTryParse(side.text);
+    if (!parsed.ok) return String(side.text);
+    const v = parsed.value;
+    if (v == null) return field === "fees" ? "No fees listed" : "Not listed";
+    if (typeof v !== "object") return heldWords(v);
+    if (field && String(field).indexOf("hookups") === 0) return heldHookupsText(v);
+    if (field === "fees" || "items" in v) return heldFeesText(v);
+    return Object.entries(v)
+      .filter(([k]) => !/hash|checked_at|history/i.test(k))
+      .map(([k, val]) => {
+        const label = heldWords(k).replace(/^\w/, (c) => c.toUpperCase());
+        return label + ": " + (val && typeof val === "object" ? heldPlainValue(null, { text: JSON.stringify(val) }) : heldWords(val));
+      }).join("; ");
+  }
+  function heldFieldLabel(field) {
+    if (!field) return "";
+    return HELD_FIELD_LABELS[field] || String(field).replace(/[._]/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+  }
+  const TRIAGE_LABELS = {
+    approve: "Approved by triage", reject: "Rejected by triage", wrong_position: "Sent to Wrong Position",
+    questionable: "Needs Admin review", already_handled: "Already handled",
+  };
+  function triageActive() {
+    return !!(triageSummary && triageSummary.run && !triageSummary.run.undone_at);
+  }
+  // After a triage run, Admin sees only the questionable items (plus anything not triaged yet).
+  function shownByTriage(item) {
+    if (!triageActive() || showAllHeld) return true;
+    const t = item.triage;
+    return !t || t.outcome === "questionable";
+  }
+  function satImageUrl(lat, lon, spanM) {
+    lat = Number(lat); lon = Number(lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return "";
+    const dLat = (spanM || 450) / 111320;
+    const dLon = dLat / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
+    const bbox = [lon - dLon, lat - dLat, lon + dLon, lat + dLat].join(",");
+    return "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=" + bbox
+      + "&bboxSR=4326&imageSR=3857&size=360,280&format=jpg&f=image";
+  }
+  function beforeAfterPoints(item) {
+    const liveSide = item.live && item.live.lat != null ? { lat: Number(item.live.lat), lon: Number(item.live.lon) } : null;
+    const propSide = item.proposed && item.proposed.lat != null ? { lat: Number(item.proposed.lat), lon: Number(item.proposed.lon) } : null;
+    const here = { lat: Number(item.lat), lon: Number(item.lon) };
+    const current = item.live_position && item.live_position.lat != null
+      ? { lat: Number(item.live_position.lat), lon: Number(item.live_position.lon) } : null;
+    if (item.type === "Corps move" || item.type === "misplaced pin") {
+      return { before: liveSide || here, after: propSide || here, current };
+    }
+    const spot = current || here;
+    return { before: spot, after: propSide && item.type === "new park" ? propSide : spot, current };
+  }
+  function renderBeforeAfter(box, item) {
+    const pts = beforeAfterPoints(item);
+    const moved = item.triage && item.triage.outcome === "already_handled";
+    const wrap = el("div", { class: "held-sat-pair", id: "heldSatPair" });
+    const add = (label, p, color) => {
+      if (!p || !Number.isFinite(p.lat) || !Number.isFinite(p.lon)) return;
+      const fig = el("figure", { class: "held-sat" });
+      const img = el("img", { src: satImageUrl(p.lat, p.lon), alt: label + " satellite view", loading: "lazy" });
+      img.addEventListener("error", () => { fig.classList.add("held-sat-missing"); img.remove(); fig.append(el("span", { text: "Satellite view could not load." })); });
+      const frame = el("div", { class: "held-sat-frame" });
+      frame.append(img, el("span", { class: "held-sat-dot", style: "background:" + color }));
+      fig.append(frame, el("figcaption", { text: label }));
+      wrap.append(fig);
+    };
+    const sameSpot = pts.before && pts.after && Math.abs(pts.before.lat - pts.after.lat) < 1e-6 && Math.abs(pts.before.lon - pts.after.lon) < 1e-6;
+    if (item.type === "new park") add("Proposed spot", pts.after, "#facc15");
+    else if (sameSpot) add("Satellite view", pts.before, "#e11d48");
+    else {
+      add("Before", pts.before, "#e11d48");
+      add("Proposed", pts.after, "#facc15");
+    }
+    if (pts.current && pts.before && (Math.abs(pts.current.lat - pts.before.lat) > 2e-4 || Math.abs(pts.current.lon - pts.before.lon) > 2e-4)) {
+      add(moved ? "Where the pin is now" : "Current live spot", pts.current, "#16a34a");
+    }
+    box.append(wrap);
+  }
+  function renderWebsiteLink(box, item) {
+    const url = item.website;
+    const p = el("p", { class: "held-website", id: "heldWebsite" });
+    if (url && /^https?:\/\//i.test(url)) {
+      const a = el("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: "Open the park website" });
+      p.append(a);
+    } else {
+      p.append(el("span", { class: "small", text: "No website is saved for this park." }));
+    }
+    box.append(p);
+  }
+  async function loadTriageSummary() {
+    try {
+      const data = await api("/admin/held-review/triage/summary");
+      triageSummary = data && typeof data === "object" ? data : null;
+    } catch (_) {
+      triageSummary = null;
+    }
+  }
+  function renderTriageSummary() {
+    const host = $("heldTriageSummary");
+    if (!host) return;
+    host.textContent = "";
+    if (!triageActive()) { host.hidden = true; return; }
+    host.hidden = false;
+    const c = triageSummary.counts || {};
+    host.append(el("h2", { text: "Triage summary" }));
+    const list = el("ul", { class: "held-triage-counts" });
+    ["questionable", "approve", "reject", "wrong_position", "already_handled"].forEach((k) => {
+      list.append(el("li", { text: TRIAGE_LABELS[k] + ": " + (Number(c[k]) || 0) }));
+    });
+    host.append(list);
+    host.append(el("p", { class: "small", text: showAllHeld ? "Showing every held item." : "Showing only the items that need Admin review." }));
+    const row = el("div", { class: "held-triage-actions" });
+    const toggle = el("button", { type: "button", id: "heldTriageShowAll", text: showAllHeld ? "Show only items for Admin" : "Show all items" });
+    toggle.addEventListener("click", () => { showAllHeld = !showAllHeld; renderHeldList(); });
+    const undo = el("button", { type: "button", id: "heldTriageUndo", text: "Undo this triage run" });
+    const status = el("span", { class: "small", id: "heldTriageUndoStatus" });
+    undo.addEventListener("click", async () => {
+      if (!window.confirm("Undo the last triage run? Items go back to how they were before it.")) return;
+      undo.disabled = true;
+      status.textContent = "Undoing...";
+      try {
+        await api("/admin/held-review/triage/undo", { method: "POST", body: { run_id: triageSummary.run.run_id } });
+        await loadHeldData(true);
+        await loadTriageSummary();
+        renderHeldList();
+        updateHeldBadge();
+      } catch (err) {
+        status.textContent = "Could not undo the triage run right now.";
+        undo.disabled = false;
+      }
+    });
+    row.append(toggle, undo, status);
+    host.append(row);
+  }
 
   function admin() { return typeof isAdmin === "function" && isAdmin(); }
   function hasProposal(item) {
@@ -30,7 +206,7 @@
     return allItems().filter(isUndecided).length;
   }
   function visibleItems() {
-    return allItems().filter((item) => !heldFilter || item.type === heldFilter);
+    return allItems().filter((item) => (!heldFilter || item.type === heldFilter) && shownByTriage(item));
   }
 
   function statusLabel(dec) {
@@ -162,6 +338,7 @@
       + '<div class="held-tools" id="heldReviewTools"><label for="heldReviewFilter">Type</label><select id="heldReviewFilter"><option value="">All types</option>'
       + TYPES.map((t) => '<option value="' + t + '">' + t + '</option>').join("")
       + '</select><span class="held-count" id="heldReviewCount"></span></div>'
+      + '<section id="heldTriageSummary" class="held-triage-summary" hidden aria-live="polite"></section>'
       + '<div id="heldReviewList"></div>'
       + '<div id="adminConfirmQueueList" hidden></div>';
     document.body.append(screen);
@@ -204,6 +381,7 @@
     $("heldReviewList").textContent = "Loading held items...";
     try {
       await loadHeldData(true);
+      await loadTriageSummary();
       renderHeldList();
       renderAdminConfirmQueue();
       syncHeldViewTabs();
@@ -244,6 +422,8 @@
     if (tAdmin) tAdmin.setAttribute("aria-selected", String(!isHeld));
     if (tools) tools.hidden = !isHeld;
     if (listHeld) listHeld.hidden = !isHeld;
+    const triageHost = $("heldTriageSummary");
+    if (triageHost) triageHost.hidden = !isHeld || !triageActive();
     if (listAdmin) listAdmin.hidden = isHeld;
     const heldCnt = $("heldViewTabHeldCount");
     if (heldCnt) heldCnt.textContent = "(" + undecidedCount() + ")";
@@ -345,6 +525,7 @@
   }
 
   function renderHeldList() {
+    renderTriageSummary();
     const list = $("heldReviewList");
     const items = visibleItems();
     const waitN = items.filter(isUndecided).length;
@@ -368,6 +549,10 @@
       }
       row.querySelector(".held-name").title = item.name;
       row.querySelector(".held-reason").textContent = item.reason;
+      if (item.triage && TRIAGE_LABELS[item.triage.outcome]) {
+        const pill = el("span", { class: "held-triage-pill held-triage-" + item.triage.outcome, text: TRIAGE_LABELS[item.triage.outcome] });
+        row.querySelector(".held-reason").prepend(pill, document.createTextNode(" "));
+      }
       if (item.reverification) {
         const detail = row.querySelector(".held-reason");
         detail.textContent = "";
@@ -410,11 +595,9 @@
     }
   }
 
-  function compareText(side) {
+  function compareText(side, field) {
     if (!side) return "";
-    if (side.text) return side.text;
-    if (side.lat != null && side.lon != null) return Number(side.lat).toFixed(5) + ", " + Number(side.lon).toFixed(5);
-    return "";
+    return heldPlainValue(field || null, side);
   }
 
   function renderStatusBanner(banner, dec) {
@@ -462,12 +645,24 @@
 
     box.append(el("p", { class: "held-reason-line", text: item.reason }));
     box.append(el("p", { class: "small", text: item.state + " · " + item.type }));
+    if (item.triage && TRIAGE_LABELS[item.triage.outcome]) {
+      const t = el("p", { class: "held-triage-note", id: "heldTriageNote" });
+      t.append(el("span", { class: "held-triage-pill held-triage-" + item.triage.outcome, text: TRIAGE_LABELS[item.triage.outcome] }));
+      if (item.triage.reason) t.append(document.createTextNode(" " + item.triage.reason));
+      box.append(t);
+    }
+    if (!item.reverification) {
+      renderWebsiteLink(box, item);
+      renderBeforeAfter(box, item);
+    }
     if (!item.reverification && !(item.pads && item.pads.length)) box.append(el("p", { class: "small", text: "No site pads are saved for this park." }));
     if (!item.reverification && !(item.routes && item.routes.length)) box.append(el("p", { class: "small", text: "No approach routes are saved for this park." }));
     if (item.live || item.proposed) {
       const cmp = el("div", { class: "held-compare" });
-      if (item.live) cmp.append(el("div", null, el("b", { text: (item.live.label || "Live now") + ": " }), compareText(item.live) || "Not listed"));
-      if (item.proposed) cmp.append(el("div", null, el("b", { text: (item.proposed.label || "Proposed change") + ": " }), compareText(item.proposed) || "Not listed"));
+      const fieldName = item.field || null;
+      if (fieldName && heldFieldLabel(fieldName)) cmp.append(el("div", { class: "held-field-label" }, el("b", { text: "Field: " }), heldFieldLabel(fieldName)));
+      if (item.live) cmp.append(el("div", null, el("b", { text: (item.live.label || "Live now") + ": " }), compareText(item.live, fieldName) || "Not listed"));
+      if (item.proposed) cmp.append(el("div", null, el("b", { text: (item.proposed.label || "Proposed change") + ": " }), compareText(item.proposed, fieldName) || "Not listed"));
       box.append(cmp);
     }
     if (item.reverification) {
