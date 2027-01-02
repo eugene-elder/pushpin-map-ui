@@ -86,7 +86,7 @@ for (const layout of LAYOUTS) {
       await mockCalls(page, "admin");
       await boot(page);
       await page.evaluate((t) => { document.documentElement.setAttribute("data-theme", t); }, theme);
-      await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.17");
+      await expect(page.locator("#uiVer")).toHaveText("v2027.01.01.18");
 
       // Admin filter
       await openPinsDrawer(page);
