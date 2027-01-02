@@ -3196,6 +3196,12 @@
       <div class="set-row"><label for="setRigTrailer">Trailer Length (ft)</label>
         <input type="number" id="setRigTrailer" inputmode="numeric" min="1" max="80" step="1" value="42"/></div>
       <p class="set-hint">Bumper to front cap. Default 42 ft.</p>
+      <div class="set-row"><label for="setRigTrailerSpec">Trailer Spec Length (ft)</label>
+        <input type="number" id="setRigTrailerSpec" inputmode="numeric" min="1" max="80" step="1" placeholder="Optional"/></div>
+      <p class="set-hint">Optional. Advertised length (inside wall to inside wall) for site fit; if blank, uses Trailer Length minus 10 ft.</p>
+      <div class="set-row"><label for="setRigRearOverhang">Rear Overhang Allowed (ft)</label>
+        <input type="number" id="setRigRearOverhang" inputmode="decimal" min="0" max="30" step="0.5" placeholder="Optional"/></div>
+      <p class="set-hint">Optional. How far your trailer can hang past the back edge of a pad on satellite checks.</p>
       <div class="set-row"><label for="setRigLength">Combined Length (ft)</label>
         <input type="number" id="setRigLength" inputmode="numeric" min="1" max="200" step="1" value="72"/></div>
       <div class="set-row"><label for="setRigWidth">Rig Width (ft)</label>
@@ -3975,7 +3981,7 @@
 <script src="parking-sources-ui.js?v=v2027.01.02.3"></script>
 <script>
 "use strict";
-const UI_VERSION = "v2027.01.02.3";
+const UI_VERSION = "v2027.01.02.4";
 // Set at deploy time (see README): the Worker's address. The page never holds a GitHub token.
 const API = "https://pinmap-service.eugene-elder.workers.dev";
 const SESSION_KEY = "pinmapSession";
@@ -4125,7 +4131,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   startStatus: "", startFit: "", startSiteTypes: Object.freeze([]), startVideos: false, startUnwatched: false,
   theme: "auto", textSize: "normal", nearbyMi: 25, showDrafts: true,
   startBridgeHazards: true, startApproachRoutes: true, startRoutes: true,
-  tractorLengthFt: 31, trailerLengthFt: 42, rigLengthFt: 72, rigWidthFt: 8.5, rigHeightInches: 159, kingpinToAxleCenterFt: 31,
+  tractorLengthFt: 31, trailerLengthFt: 42, trailerSpecLengthFt: null, rearOverhangFt: null, rigLengthFt: 72, rigWidthFt: 8.5, rigHeightInches: 159, kingpinToAxleCenterFt: 31,
   muteTrainHorn: false, trainHornAlert: true, hideTrainHornExplainer: false,
   grossCombinedWeightLbs: null, heaviestAxleWeightLbs: null,
   warningPrefs: DEFAULT_WARNING_PREFS, warningSensitivity: "standard",
@@ -4169,6 +4175,16 @@ function normSetting(key, v) {
     return Number.isFinite(n) && n >= 4 && n <= 16 ? Math.round(n * 10) / 10 : undefined;
   }
   if (key === "tractorLengthFt" || key === "trailerLengthFt") { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 80 ? n : undefined; }
+  if (key === "trailerSpecLengthFt") {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 1 && n <= 80 ? n : undefined;
+  }
+  if (key === "rearOverhangFt") {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 && n <= 30 ? Math.round(n * 10) / 10 : undefined;
+  }
   if (key === "rigHeightInches") { const n = Number(v); return Number.isInteger(n) && n >= 0 && n <= 300 ? n : undefined; }
   if (key === "kingpinToAxleCenterFt") {
     if (v === null || v === undefined || v === "") return DEFAULT_SETTINGS.kingpinToAxleCenterFt;
@@ -4383,9 +4399,23 @@ function verifiedPinsStandardTip() {
 function stayAwayRigText() {
   return "STAY AWAY — Do not bring a " + rigFitFt() + " ft rig";
 }
+function siteFitRequiredLengthFt(rig) {
+  const r = rig || settings || DEFAULT_SETTINGS;
+  const spec = finiteNum(r.trailerSpecLengthFt);
+  if (spec != null && spec > 0) return spec;
+  const trailer = finiteNum(r.trailerLengthFt);
+  if (trailer != null && trailer > 0) return Math.max(1, trailer - 10);
+  return Math.max(1, DEFAULT_SETTINGS.trailerLengthFt - 10);
+}
+function padEffectiveLengthFt(padLenFt, rig) {
+  const n = finiteNum(padLenFt);
+  if (n == null) return null;
+  const r = rig || settings || DEFAULT_SETTINGS;
+  const ov = finiteNum(r.rearOverhangFt);
+  return n + (ov != null && ov > 0 ? ov : 0);
+}
 function statusInfoText() {
-  const plus = hdtPlusLabel();
-  return "Verified: fits your profile's combined rig length (" + plus + "), confirmed by Admin confirmed, AI checked, or Park specs (highest level wins). Unverified: not yet checked for your rig. No Fit / Too Small: checked and too small or not a fit for your rig. Stay Away: red pins stay off the zoomed-out overview map and appear after you zoom in to the close-up park view, unless you filter Stay Away only, search for that spot, or open it from Admin review.";
+  return "Verified: site length fits your trailer profile (spec length, or overall trailer length minus 10 ft when spec length is blank; tractor or overflow parking is noted separately), confirmed by Admin confirmed, AI checked, or Park specs (highest level wins). Unverified: not yet checked for your rig. No Fit / Too Small: checked and too small or not a fit for your rig. Stay Away: red pins stay off the zoomed-out overview map and appear after you zoom in to the close-up park view, unless you filter Stay Away only, search for that spot, or open it from Admin review.";
 }
 function satZoomHintText() {
   return "Used by every Satellite View button. 15 shows the area, 21 is closest (good for checking a " + hdtBadgeLabel() + " turn-in).";
@@ -4452,6 +4482,9 @@ function getRigSettings() {
   return {
     tractorLengthFt: settings.tractorLengthFt,
     trailerLengthFt: settings.trailerLengthFt,
+    trailerSpecLengthFt: settings.trailerSpecLengthFt,
+    rearOverhangFt: settings.rearOverhangFt,
+    siteFitLengthFt: siteFitRequiredLengthFt(settings),
     rigLengthFt: savedRigLengthFt() || DEFAULT_SETTINGS.rigLengthFt,
     rigWidthFt: settings.rigWidthFt || DEFAULT_SETTINGS.rigWidthFt,
     rigHeightInches,
@@ -4650,10 +4683,10 @@ function measureCategorizedWarning(w, rig) {
     }
   }
   if (maxLen != null) {
-    const need = Number(rig.rigLengthFt) || 0;
+    const need = siteFitRequiredLengthFt(rig);
     if (maxLen < need) {
       sev = "danger";
-      bits.push("TOO LONG: " + maxLen + " ft max — YOUR RIG IS " + need + " ft");
+      bits.push("SITE TOO SHORT: " + maxLen + " ft max listed — YOUR TRAILER NEEDS " + need + " ft");
     } else if (sev == null) sev = "clear";
   }
   return { sev, bits, clearIn, tons, maxLen };
@@ -5400,7 +5433,7 @@ function applySyncedOverlayStartup(hydrateOnlyFirst) {
   });
 }
 const RIG_SYNC_KEYS = [
-  "tractorLengthFt", "trailerLengthFt", "rigLengthFt", "rigWidthFt", "rigHeightInches",
+  "tractorLengthFt", "trailerLengthFt", "trailerSpecLengthFt", "rearOverhangFt", "rigLengthFt", "rigWidthFt", "rigHeightInches",
   "kingpinToAxleCenterFt", "grossCombinedWeightLbs", "heaviestAxleWeightLbs",
 ];
 const RIG_PREF_ALIASES = {
@@ -5408,6 +5441,8 @@ const RIG_PREF_ALIASES = {
   height_in: "rigHeightInches",
   weight_lbs: "grossCombinedWeightLbs",
   kingpin_to_axle_ft: "kingpinToAxleCenterFt",
+  trailer_spec_length_ft: "trailerSpecLengthFt",
+  rear_overhang_ft: "rearOverhangFt",
 };
 let userPrefPatchTimer = 0;
 let userPrefPatchPending = null;
@@ -7214,11 +7249,11 @@ function pinMaxListedLengthFt(p) {
   return parsed.length ? Math.max(...parsed) : null;
 }
 function pinFitsUserRigLength(p) {
-  const userLen = typeof savedRigLengthFt === "function" ? savedRigLengthFt() : null;
-  if (userLen == null) return true;
+  const needFt = siteFitRequiredLengthFt(getRigSettings());
+  if (needFt == null) return true;
   const maxFt = pinMaxListedLengthFt(p);
   if (maxFt == null) return true;
-  return maxFt >= userLen;
+  return maxFt >= needFt;
 }
 function pinIsNoFit(p) {
   if (!p || isStayAwayPin(p) || isDraft(p)) return false;
@@ -13480,10 +13515,13 @@ function syncAckClearUi() {
 }
 function syncRigForm() {
   const tractor = $("setRigTractor"), trailer = $("setRigTrailer");
+  const trailerSpec = $("setRigTrailerSpec"), overhang = $("setRigRearOverhang");
   const len = $("setRigLength"), ft = $("setRigHeightFt"), inch = $("setRigHeightIn");
   const kp = $("setRigKingpin"), gcw = $("setRigGcw"), axle = $("setRigAxle");
   if (tractor && document.activeElement !== tractor) tractor.value = String(settings.tractorLengthFt);
   if (trailer && document.activeElement !== trailer) trailer.value = String(settings.trailerLengthFt);
+  if (trailerSpec && document.activeElement !== trailerSpec) trailerSpec.value = settings.trailerSpecLengthFt == null ? "" : String(settings.trailerSpecLengthFt);
+  if (overhang && document.activeElement !== overhang) overhang.value = settings.rearOverhangFt == null ? "" : String(settings.rearOverhangFt);
   if (document.activeElement !== len) len.value = savedRigLengthFt() == null ? "" : String(settings.rigLengthFt);
   const width = $("setRigWidth");
   if (width && document.activeElement !== width) width.value = String(settings.rigWidthFt || DEFAULT_SETTINGS.rigWidthFt);
@@ -13584,8 +13622,10 @@ function applySetting(key) {
     if ($("setTrainHornAlert")) $("setTrainHornAlert").checked = trainHornEnabled();
     if (typeof syncTrainHornPreferences === "function") syncTrainHornPreferences(true);
   }
-  else if (key === "tractorLengthFt" || key === "trailerLengthFt" || key === "rigLengthFt" || key === "rigWidthFt" || key === "rigHeightInches" || key === "kingpinToAxleCenterFt" || key === "grossCombinedWeightLbs" || key === "heaviestAxleWeightLbs" || key === "warningPrefs" || key === "warningSensitivity") {
-    refreshRigSafety(); drawBridgeHazards(); if (parkMapPin) drawParkBridgeHazards(parkMapPin);
+  else if (key === "tractorLengthFt" || key === "trailerLengthFt" || key === "trailerSpecLengthFt" || key === "rearOverhangFt" || key === "rigLengthFt" || key === "rigWidthFt" || key === "rigHeightInches" || key === "kingpinToAxleCenterFt" || key === "grossCombinedWeightLbs" || key === "heaviestAxleWeightLbs" || key === "warningPrefs" || key === "warningSensitivity") {
+    refreshRigSafety(); drawBridgeHazards();
+    if (parkMapPin) { drawParkBridgeHazards(parkMapPin); drawParkOverlays(parkMapPin); }
+    if (typeof refreshOpenPinDetails === "function") refreshOpenPinDetails();
     if (key !== "warningPrefs" && key !== "warningSensitivity" && typeof syncRigPreferences === "function") syncRigPreferences(false);
   }
 }
@@ -13863,7 +13903,9 @@ const SETTING_INFO = [
   ['label[for="setStartUnwatched"]', "Only unwatched videos", "Start with only the pins that still have videos you haven't ticked off as watched."],
   ["#infoFiltered", "Filtered pins", "How many pins pass the filters set right now on the main screen, out of all the pins in the data."],
   ['label[for="setRigTractor"]', "Tractor Length", "Length of the tractor from bumper to the rear-mounted pin, in feet. Default is 31 ft."],
-  ['label[for="setRigTrailer"]', "Trailer Length", "Trailer length from bumper to front cap, in feet. Default is 42 ft."],
+  ['label[for="setRigTrailer"]', "Trailer Length", "Overall trailer length from bumper to front cap, in feet. Default is 42 ft."],
+  ['label[for="setRigTrailerSpec"]', "Trailer Spec Length", "Optional. Advertised trailer length (inside wall to inside wall), used to compare against a park's listed max RV or site length. If left blank, site fit uses your overall trailer length minus 10 ft. Room to park the tractor is checked and noted separately."],
+  ['label[for="setRigRearOverhang"]', "Rear Overhang Allowed", "Optional. How many feet your trailer can hang past the back edge of a pad. Used for pad-based checks on satellite."],
   ['label[for="setRigLength"]', "Combined Length", ""],
   ["#setRigHeightLabel", "Rig Height", "Enter your exact rig height. Red (Danger): bridge clearance is at or below your rig height. Yellow (Caution): clearance is exactly 1 inch higher. Green (OK / Clear): clearance is 2 or more inches higher. A 13 ft 3 in rig treats 13 ft 3 in or lower as red, 13 ft 4 in as yellow, and 13 ft 5 in or higher as green."],
   ['label[for="setRigKingpin"]', "Kingpin to Axle Center", "Measure from the kingpin to the midpoint between two axles, or to the center axle on a 3-axle rig. Default is 31 ft. Used for turning radius and off-tracking."],
@@ -14117,6 +14159,14 @@ function initSettings() {
   $("setRigTractor").addEventListener("change", () => commitRigPart("setRigTractor", "tractorLengthFt"));
   $("setRigTrailer").addEventListener("input", () => { if ($("setRigTrailer").value.trim() !== "") commitRigPart("setRigTrailer", "trailerLengthFt"); });
   $("setRigTrailer").addEventListener("change", () => commitRigPart("setRigTrailer", "trailerLengthFt"));
+  if ($("setRigTrailerSpec")) {
+    $("setRigTrailerSpec").addEventListener("input", () => persistOptionalNumber("setRigTrailerSpec", "trailerSpecLengthFt"));
+    $("setRigTrailerSpec").addEventListener("change", () => commitOptionalNumber("setRigTrailerSpec", "trailerSpecLengthFt"));
+  }
+  if ($("setRigRearOverhang")) {
+    $("setRigRearOverhang").addEventListener("input", () => persistOptionalNumber("setRigRearOverhang", "rearOverhangFt"));
+    $("setRigRearOverhang").addEventListener("change", () => commitOptionalNumber("setRigRearOverhang", "rearOverhangFt"));
+  }
   $("setRigLength").addEventListener("input", () => { if ($("setRigLength").value.trim() !== "") commitRigLength(); });
   $("setRigLength").addEventListener("change", commitRigLength);
   $("setRigLength").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); commitRigLength(); } });
@@ -14582,24 +14632,30 @@ function approachLineStyle(seg, index) {
 }
 function tightTurnItems(access) {
   const swept = access && access.swept_path && typeof access.swept_path === "object" ? access.swept_path : null;
-  const direct = swept && Array.isArray(swept.tight_turns) ? swept.tight_turns : [];
-  if (direct.length) return direct;
   const out = [];
   const seen = new Set();
-  const push = (t) => {
+  const push = (t, extra) => {
     if (!t || typeof t !== "object") return;
     const key = t.lat != null && t.lon != null ? Number(t.lat).toFixed(5) + "," + Number(t.lon).toFixed(5) : JSON.stringify(t);
     if (seen.has(key)) return;
     seen.add(key);
-    out.push(t);
+    out.push(extra ? Object.assign({}, extra, t) : t);
   };
-  if (swept && Array.isArray(swept.approach_evals)) {
-    swept.approach_evals.forEach((ev) => { if (ev && Array.isArray(ev.tight_turns)) ev.tight_turns.forEach(push); });
-  }
+  if (swept && Array.isArray(swept.tight_turns)) swept.tight_turns.forEach((t) => push(t));
   if (swept && Array.isArray(swept.approaches)) {
-    swept.approaches.forEach((ap) => { if (ap && Array.isArray(ap.tight_turns)) ap.tight_turns.forEach(push); });
+    swept.approaches.forEach((ap, idx) => {
+      if (!ap || typeof ap !== "object") return;
+      const meta = { approach_index: idx, approach_label: ap.label || "" };
+      if (Array.isArray(ap.scored_turns)) ap.scored_turns.forEach((t) => {
+        if (t && finiteNum(t.available_pavement_ft) != null) push(t, meta);
+      });
+      if (Array.isArray(ap.tight_turns)) ap.tight_turns.forEach((t) => push(t, meta));
+    });
   }
-  if (access && Array.isArray(access.tight_turns)) access.tight_turns.forEach(push);
+  if (swept && Array.isArray(swept.approach_evals)) {
+    swept.approach_evals.forEach((ev) => { if (ev && Array.isArray(ev.tight_turns)) ev.tight_turns.forEach((t) => push(t)); });
+  }
+  if (access && Array.isArray(access.tight_turns)) access.tight_turns.forEach((t) => push(t));
   return out;
 }
 function pinApproachFallbackCoords(p) {
@@ -15021,7 +15077,16 @@ function approachReferenceRig(access) {
   });
   return { length, kingpin };
 }
+function accessHasMeasuredTurns(access) {
+  const swept = access && access.swept_path && typeof access.swept_path === "object" ? access.swept_path : null;
+  if (!swept) return false;
+  const apps = Array.isArray(swept.approaches) ? swept.approaches : [];
+  if (apps.some((a) => Array.isArray(a && a.scored_turns) && a.scored_turns.some((t) => t && finiteNum(t.available_pavement_ft) != null))) return true;
+  if (Array.isArray(swept.tight_turns) && swept.tight_turns.some((t) => t && finiteNum(t.available_pavement_ft) != null)) return true;
+  return false;
+}
 function approachTurnsCheckedForSmallerRig(access) {
+  if (accessHasMeasuredTurns(access)) return false;
   const ref = approachReferenceRig(access);
   if (ref.length == null && ref.kingpin == null) return false;
   const userLen = savedRigProfileValue("rigLengthFt");
@@ -15063,6 +15128,8 @@ function tightTurnsForApproach(access, seg, index) {
   const label = String((seg && seg.label) || "").trim().toLowerCase();
   return tightTurnItems(access).filter((turn) => {
     if (!turn || typeof turn !== "object") return false;
+    const v = turnFinalVerdict(turn);
+    if (v !== "tight" && v !== "blocked") return false;
     if (turn.approach_index != null && Number(turn.approach_index) === index) return true;
     if (label && String(turn.approach_label || "").trim().toLowerCase() === label) return true;
     return false;
@@ -15460,11 +15527,66 @@ function drawApproachArrowsOnMap(map, group, coords, color, pane, title) {
     group.addLayer(L.marker(arrow.latlng, opts));
   });
 }
-function turnFinalVerdict(turn) {
-  const vr = turn && turn.visual_review && typeof turn.visual_review === "object" ? turn.visual_review : null;
-  if (turn && turn.final_verdict) return String(turn.final_verdict);
-  if (vr && vr.verdict) return String(vr.verdict);
-  const sev = String((turn && turn.severity) || "");
+const TURN_REF_RIG = Object.freeze({ rig_length_ft: 72, kingpin_to_trailer_axle_ft: 30, width_ft: 8.5 });
+const TURN_MARGIN_FT = 2;
+function userRigScaleForTurns(rig) {
+  const r = rig || getRigSettings();
+  const kp = finiteNum(r && r.kingpinToAxleCenterFt);
+  if (kp != null && kp > 0) return kp / TURN_REF_RIG.kingpin_to_trailer_axle_ft;
+  const len = finiteNum(r && r.rigLengthFt);
+  if (len != null && len > 0) return len / TURN_REF_RIG.rig_length_ft;
+  return 1;
+}
+function userRigSweptWidthFt(turn, rig) {
+  const r = rig || getRigSettings();
+  const scale = userRigScaleForTurns(r);
+  const L = TURN_REF_RIG.kingpin_to_trailer_axle_ft * scale;
+  const widthFt = finiteNum(r && r.rigWidthFt) || TURN_REF_RIG.width_ft;
+  const radius = finiteNum(turn && turn.radius_ft);
+  const angle = Math.abs(finiteNum(turn && turn.turn_angle_deg) || 0);
+  let off = 0;
+  if (radius != null && radius > 0) {
+    const steady = radius > L ? radius - Math.sqrt(radius * radius - L * L) : L * 0.9;
+    const frac = Math.min(1, angle / 90);
+    off = steady * (0.35 + 0.65 * frac);
+  } else {
+    const sampled = finiteNum(turn && turn.offtrack_ft);
+    off = sampled != null ? sampled * scale : 0;
+  }
+  return Math.round((widthFt + off) * 10) / 10;
+}
+function turnMathVerdictForRig(turn, rig) {
+  if (!turn || typeof turn !== "object") return "not_tight";
+  const avail = finiteNum(turn.available_pavement_ft);
+  if (avail != null && avail > 0) {
+    const need = userRigSweptWidthFt(turn, rig);
+    if (avail + TURN_MARGIN_FT < need) {
+      const raw = avail < need * 0.6 ? "blocked" : "tight";
+      if (turn.commercial_rule && raw !== "blocked") return "not_tight";
+      return raw;
+    }
+    return "not_tight";
+  }
+  const sev = String(turn.severity || "");
+  return sev === "clean" ? "not_tight" : (sev || "not_tight");
+}
+function turnFinalVerdict(turn, rig) {
+  if (!turn || typeof turn !== "object") return "not_tight";
+  const r = rig || getRigSettings();
+  const vr = turn.visual_review && typeof turn.visual_review === "object" ? turn.visual_review : null;
+  if (vr && vr.verdict) {
+    const judgedLen = finiteNum(vr.judged_rig_length_ft) ?? finiteNum(vr.rig_length_ft) ?? finiteNum(vr.reviewed_rig_length_ft) ?? TURN_REF_RIG.rig_length_ft;
+    const judgedKp = finiteNum(vr.judged_kingpin_ft) ?? finiteNum(vr.kingpin_to_trailer_axle_ft);
+    const userLen = finiteNum(r && r.rigLengthFt);
+    const userKp = finiteNum(r && r.kingpinToAxleCenterFt);
+    const exceedsLen = userLen != null && userLen > 0 && userLen > judgedLen;
+    const exceedsKp = judgedKp != null && judgedKp > 0 && userKp != null && userKp > 0 && userKp > judgedKp;
+    if (!exceedsLen && !exceedsKp) return String(vr.verdict);
+    return turnMathVerdictForRig(turn, r);
+  }
+  if (finiteNum(turn.available_pavement_ft) != null) return turnMathVerdictForRig(turn, r);
+  if (turn.final_verdict) return String(turn.final_verdict);
+  const sev = String(turn.severity || "");
   return sev === "clean" ? "not_tight" : sev;
 }
 function parkOverlayIsMini(group) {
@@ -17542,21 +17664,21 @@ function detailsSectionNoIssues(p, key, withReason = false) {
             return Number(range ? range[1] : m[1]);
           }).filter(n => n > 0);
       };
+      const needSiteFt = siteFitRequiredLengthFt(rig);
       const explicit = [
         finiteNum(p.max_rig_length_ft), finiteNum(p.max_length_ft), finiteNum(pr.max_length_ft),
         finiteNum(p.max_ft)
       ].filter(n => n != null && n > 0);
-      if (explicit.some(n => n < combined)) return withhold("fit_length");
+      if (explicit.some(n => n < needSiteFt)) return withhold("fit_length");
       if (explicit.length) return true;
       const listed = lengths(pr.max_ft != null ? pr.max_ft : p.max_ft);
       if (listed.length) {
         const fitType = lengths(pr.fit_type);
-        return Math.max(...listed, ...fitType) >= combined || withhold("fit_length");
+        return Math.max(...listed, ...fitType) >= needSiteFt || withhold("fit_length");
       }
       const verifiedLength = finiteNum(p.verified_length_ft) ?? finiteNum(p.verified_rig_length_ft);
-      if (verifiedLength != null && verifiedLength > 0) return verifiedLength >= combined || withhold("fit_length");
-      // Existing verification is against the standard 72 ft HDT rig.
-      return combined <= 72 || withhold("fit_rig");
+      if (verifiedLength != null && verifiedLength > 0) return verifiedLength >= needSiteFt || withhold("fit_length");
+      return true;
     }
 
     if (key === "approach") {
@@ -17566,14 +17688,14 @@ function detailsSectionNoIssues(p, key, withReason = false) {
       if (!bridgeClear(false)) return withhold("bridge_check");
       if (warnings.some(w => isAccessWarning(w) || isBridgeWarning(w))) return withhold("approach_warning",warnings.find(w => isAccessWarning(w) || isBridgeWarning(w)));
       if (approachTurnsCheckedForSmallerRig(access)) return withhold("smaller_rig");
-      if (combined > 72) {
+      if (!accessHasMeasuredTurns(access)) {
         const ref = approachReferenceRig(access);
-        if (ref.length == null || ref.length < combined) return withhold("rig_unconfirmed");
+        if (ref.length != null && combined != null && ref.length < combined) return withhold("rig_unconfirmed");
       }
       const swept = access.swept_path;
       if (!swept || typeof swept !== "object" || Number(swept.visual_review_pending) > 0) return withhold("turns_missing");
       const good = v => ["clean", "clear", "not_tight", "pass", "green", "ok", "none"].includes(lower(v));
-      const turnGood = t => t && typeof t === "object" && good(t.visual_review && t.visual_review.verdict ? t.visual_review.verdict : turnFinalVerdict(t));
+      const turnGood = t => t && typeof t === "object" && good(turnFinalVerdict(t, rig));
       if (!arr(swept.tight_turns).every(turnGood)) return withhold("turns",null);
       if (!good(swept.status)) {
         const all = arr(swept.approaches).flatMap(a => arr(a && a.scored_turns));
@@ -17758,7 +17880,7 @@ function detailsNoCheckReason(p, key, blocked) {
     };
 
     const good = v => ["clean", "clear", "not_tight", "pass", "green", "ok", "none"].includes(lower(v));
-    const verdict = t => t && typeof t === "object" ? lower(t.visual_review && t.visual_review.verdict ? t.visual_review.verdict : turnFinalVerdict(t)) : "";
+    const verdict = t => t && typeof t === "object" ? lower(turnFinalVerdict(t, getRigSettings())) : "";
     const turnBad = t => t && typeof t === "object" && !good(verdict(t));
 
     const turnIssue = () => {
@@ -19680,7 +19802,10 @@ function bridgeItemWeightPosted(item) {
   return /weight-posted|load-restricted|low load rating|\brestricted\b/i.test(String((item && item.reason) || ""));
 }
 function evaluateBridgeHazard(item, rig) {
-  const height = finiteNum(rig && rig.rigHeightInches) != null ? Number(rig.rigHeightInches) : (settings.rigHeightInches || 159);
+  const r = rig || getRigSettings();
+  const height = finiteNum(r && r.rigHeightInches) != null ? Number(r.rigHeightInches) : (settings.rigHeightInches || DEFAULT_SETTINGS.rigHeightInches);
+  const gcw = finiteNum(r && r.grossCombinedWeightLbs);
+  const tons = finiteNum(item && item.operating_tons);
   const clearIn = realBridgeClearanceIn(item);
   const closed = bridgeItemClosed(item);
   const posted = bridgeItemWeightPosted(item);
@@ -19688,8 +19813,12 @@ function evaluateBridgeHazard(item, rig) {
   if (closed) return "danger";
   const tier = bridgeHeightTier(clearIn, height);
   if (tier === "danger") return "danger";
+  if (gcw != null && tons != null && tons > 0 && tons * 2000 < gcw) return "danger";
   if (tier === "warning") return "caution";
-  if (posted) return "caution";
+  if (posted) {
+    if (gcw != null && tons != null && tons > 0 && tons * 2000 >= gcw) return "clear";
+    return "caution";
+  }
   if (backend === "warning" || backend === "danger") {
     if (clearIn != null && clearIn >= height + 2) return posted ? "caution" : "clear";
     return "danger";
@@ -23218,8 +23347,14 @@ function currentRigPayload() {
   const inches = Number(settings && settings.rigHeightInches);
   const ft = Number.isFinite(inches) ? Math.floor(inches / 12) : 13;
   const inn = Number.isFinite(inches) ? Math.round(inches % 12) : 3;
+  const r = getRigSettings();
   return {
-    length_ft: Number(settings && settings.rigLengthFt) || 72,
+    length_ft: r.rigLengthFt,
+    trailer_length_ft: r.trailerLengthFt,
+    trailer_spec_length_ft: r.trailerSpecLengthFt,
+    rear_overhang_ft: r.rearOverhangFt,
+    kingpin_to_axle_ft: r.kingpinToAxleCenterFt,
+    weight_lbs: r.grossCombinedWeightLbs,
     height_ft: ft,
     height_in: inn,
     height_label: ft + "' " + inn + '"',
