@@ -5,6 +5,7 @@
   let heldLoading = null;
   let heldLoadTried = false;
   let heldFilter = "";
+  let heldActiveView = "held"; // "held" | "admin_confirmed"
   let heldIndex = 0;
   let heldLayer = null;
   let heldFix = null;
@@ -154,12 +155,19 @@
     screen.setAttribute("role", "dialog");
     screen.setAttribute("aria-labelledby", "heldReviewTitle");
     screen.innerHTML = '<div class="held-head"><h1 id="heldReviewTitle">Held for review</h1><button type="button" id="heldReviewClose">Close</button></div>'
-      + '<div class="held-tools"><label for="heldReviewFilter">Type</label><select id="heldReviewFilter"><option value="">All types</option>'
+      + '<div class="held-view-tabs" role="tablist" aria-label="Review queues">'
+      + '<button type="button" id="heldViewTabHeld" class="held-view-tab" role="tab" aria-selected="true">Held for review <span class="held-tab-count" id="heldViewTabHeldCount">(0)</span></button>'
+      + '<button type="button" id="heldViewTabAdminConfirm" class="held-view-tab" role="tab" aria-selected="false">Admin confirmed <span class="held-tab-count" id="heldViewTabAdminConfirmCount">(0)</span></button>'
+      + '</div>'
+      + '<div class="held-tools" id="heldReviewTools"><label for="heldReviewFilter">Type</label><select id="heldReviewFilter"><option value="">All types</option>'
       + TYPES.map((t) => '<option value="' + t + '">' + t + '</option>').join("")
       + '</select><span class="held-count" id="heldReviewCount"></span></div>'
-      + '<div id="heldReviewList"></div>';
+      + '<div id="heldReviewList"></div>'
+      + '<div id="adminConfirmQueueList" hidden></div>';
     document.body.append(screen);
     $("heldReviewClose").addEventListener("click", closeHeldReviewList);
+    $("heldViewTabHeld").addEventListener("click", () => switchHeldView("held"));
+    $("heldViewTabAdminConfirm").addEventListener("click", () => switchHeldView("admin_confirmed"));
     $("heldReviewFilter").addEventListener("change", () => {
       heldFilter = $("heldReviewFilter").value;
       renderHeldList();
@@ -197,6 +205,8 @@
     try {
       await loadHeldData(true);
       renderHeldList();
+      renderAdminConfirmQueue();
+      syncHeldViewTabs();
       updateHeldBadge();
     } catch (err) {
       $("heldReviewList").textContent = "Could not load held items right now.";
@@ -205,6 +215,133 @@
   function closeHeldReviewList() {
     if ($("heldReviewScreen")) $("heldReviewScreen").hidden = true;
     closeHeldDetail();
+  }
+
+  function adminConfirmQueuePins() {
+    if (typeof allPins !== "function") return [];
+    return allPins().filter((p) => {
+      if (!p || (typeof isDraft === "function" && isDraft(p)) || (typeof isStayAwayPin === "function" && isStayAwayPin(p))) return false;
+      if (typeof pinVerifiedBy !== "function") return false;
+      return pinVerifiedBy(p) === "ai";
+    });
+  }
+
+  function pinCollectionForConfirm(p) {
+    if (!p) return "pins";
+    if (typeof isCoePark === "function" && isCoePark(p)) return "coe_parks";
+    if (p.layer === "btbt" || (typeof DATA !== "undefined" && DATA && Array.isArray(DATA.btbt_pins) && DATA.btbt_pins.includes(p))) return "btbt_pins";
+    return "pins";
+  }
+
+  function syncHeldViewTabs() {
+    const isHeld = heldActiveView !== "admin_confirmed";
+    const tHeld = $("heldViewTabHeld");
+    const tAdmin = $("heldViewTabAdminConfirm");
+    const tools = $("heldReviewTools");
+    const listHeld = $("heldReviewList");
+    const listAdmin = $("adminConfirmQueueList");
+    if (tHeld) tHeld.setAttribute("aria-selected", String(isHeld));
+    if (tAdmin) tAdmin.setAttribute("aria-selected", String(!isHeld));
+    if (tools) tools.hidden = !isHeld;
+    if (listHeld) listHeld.hidden = !isHeld;
+    if (listAdmin) listAdmin.hidden = isHeld;
+    const heldCnt = $("heldViewTabHeldCount");
+    if (heldCnt) heldCnt.textContent = "(" + undecidedCount() + ")";
+    const adminCnt = $("heldViewTabAdminConfirmCount");
+    if (adminCnt) adminCnt.textContent = "(" + adminConfirmQueuePins().length + ")";
+  }
+
+  function switchHeldView(view) {
+    heldActiveView = view === "admin_confirmed" ? "admin_confirmed" : "held";
+    if (heldActiveView === "admin_confirmed") renderAdminConfirmQueue();
+    else renderHeldList();
+    syncHeldViewTabs();
+  }
+
+  function renderAdminConfirmQueue() {
+    const host = $("adminConfirmQueueList");
+    if (!host) return;
+    host.textContent = "";
+    const pins = adminConfirmQueuePins();
+    const adminCnt = $("heldViewTabAdminConfirmCount");
+    if (adminCnt) adminCnt.textContent = "(" + pins.length + ")";
+    const intro = document.createElement("p");
+    intro.className = "held-queue-intro";
+    intro.textContent = pins.length
+      ? pins.length + (pins.length === 1 ? " AI-checked pin awaiting admin confirmation." : " AI-checked pins awaiting admin confirmation.")
+      : "No AI-checked pins are waiting for admin confirmation.";
+    host.append(intro);
+    pins.forEach((p) => {
+      const card = document.createElement("div");
+      card.className = "admin-confirm-row";
+      const code = (typeof pinRecordCode === "function" && pinRecordCode(p)) || p.label || p.number || "";
+      const head = document.createElement("div");
+      head.className = "admin-confirm-head";
+      const codeEl = document.createElement("span");
+      codeEl.className = "held-code";
+      codeEl.textContent = code ? "#" + String(code).replace(/^#/, "") : "";
+      const nameEl = document.createElement("span");
+      nameEl.className = "held-name";
+      nameEl.textContent = p.place || "Unnamed pin";
+      const dateEl = document.createElement("span");
+      dateEl.className = "admin-confirm-date";
+      const d = p.verified_at || p.last_verified_at || "";
+      dateEl.textContent = d && typeof rcDateLabel === "function" ? "AI checked · " + rcDateLabel(d) : "AI checked";
+      head.append(codeEl, nameEl, dateEl);
+
+      const reasonEl = document.createElement("div");
+      reasonEl.className = "admin-confirm-reason";
+      reasonEl.textContent = (typeof pinVerifiedReason === "function" && pinVerifiedReason(p)) || "AI satellite check passed; ready for admin confirmation.";
+
+      const actions = document.createElement("div");
+      actions.className = "admin-confirm-actions";
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "admin-confirm-open";
+      openBtn.textContent = "Open pin";
+      openBtn.addEventListener("click", () => {
+        closeHeldReviewList();
+        if (typeof selectPin === "function") selectPin(p);
+        else if (typeof openPinDetails === "function") openPinDetails(p);
+      });
+
+      const confirmBtn = document.createElement("button");
+      confirmBtn.type = "button";
+      confirmBtn.className = "admin-confirm-btn";
+      confirmBtn.textContent = "Confirm (Admin confirmed)";
+      confirmBtn.addEventListener("click", async () => {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Confirming…";
+        try {
+          const collection = pinCollectionForConfirm(p);
+          const pin_key = String(p.number != null ? p.number : (p.id != null ? p.id : ""));
+          const res = await api("/admin/pins/confirm", {
+            method: "POST",
+            body: JSON.stringify({ collection, pin_key }),
+          });
+          p.verified_by = "human";
+          p.fit_verified = true;
+          p.verified_at = (res && res.verified_at) || new Date().toISOString();
+          p.last_verified_at = p.verified_at;
+          if (res && res.verified_reason) p.verified_reason = res.verified_reason;
+          else p.verified_reason = "Admin confirmed.";
+          renderAdminConfirmQueue();
+          syncHeldViewTabs();
+          if (typeof render === "function") render();
+          if (typeof refreshOpenPinDetails === "function") refreshOpenPinDetails();
+        } catch (err) {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = "Confirm (Admin confirmed)";
+          const errNote = document.createElement("div");
+          errNote.className = "admin-confirm-err";
+          errNote.textContent = "Could not confirm right now. Please try again.";
+          actions.append(errNote);
+        }
+      });
+      actions.append(openBtn, confirmBtn);
+      card.append(head, reasonEl, actions);
+      host.append(card);
+    });
   }
 
   function renderHeldList() {
