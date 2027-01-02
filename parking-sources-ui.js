@@ -67,7 +67,8 @@
     (rec.sources || []).forEach(function (s) {
       var href = safeLink(s.url);
       var quotes = (s.quotes || []).filter(function (q) { return q && q.quote; });
-      if (!quotes.length) return;
+      var empty = !quotes.length && (s.show_empty === true || (rec.verdict === "none" && href));
+      if (!quotes.length && !empty) return;
       n++;
       var li = mk("li", "parking-sources-item");
       if (href) {
@@ -80,6 +81,7 @@
         li.append(mk("span", "parking-sources-name", s.source_name || "Source"));
       }
       li.append(document.createTextNode(": "));
+      if (empty) li.append(mk("span", "parking-sources-empty", "no parking information found"));
       quotes.forEach(function (q, i) {
         if (i) li.append(document.createTextNode(" "));
         var span = mk("span", "parking-sources-quote" + (q.status === "no_longer_found" ? " parking-sources-gone" : ""), "\u201c" + String(q.quote) + "\u201d");
@@ -92,7 +94,7 @@
       ol.append(li);
     });
     box.append(ol);
-    var checked = fmtDate(rec.checked_at);
+    var checked = rec.checked_at && !isNaN(new Date(rec.checked_at)) ? new Date(rec.checked_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
     if (checked) box.append(mk("div", "small parking-sources-checked", "Sources checked " + checked + "."));
     return n ? box : null;
   }
